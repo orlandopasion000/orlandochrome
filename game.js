@@ -2775,7 +2775,7 @@
     TIER9_SPECS,
     load() {
       if (typeof fetch !== 'function') return;
-      fetch('assets/core-geometry-db.json?v=arcade432_tier9_smart_weapons')
+      fetch('assets/core-geometry-db.json?v=arcade433_perfection_pass')
         .then((r) => (r && r.ok ? r.json() : null))
         .then((json) => {
           if (!json || !json.tierMaxTipXRef) return;
@@ -3182,12 +3182,12 @@
   }
 
   LayeredT4Assets.helixGlassShell.onload = () => { LayeredT4Assets.loaded.helixGlassShell = true; };
-  LayeredT4Assets.helixGlassShell.src = 'assets/core-helix-glass-shell.png?v=arcade432_tier9_smart_weapons';
+  LayeredT4Assets.helixGlassShell.src = 'assets/core-helix-glass-shell.png?v=arcade433_perfection_pass';
 
   LayeredT4Assets.bezelT5.dynamo.onload = () => { LayeredT4Assets.loaded.bezelT5.dynamo = true; };
-  LayeredT4Assets.bezelT5.dynamo.src = 'assets/core-dynamo-bezel-t5.png?v=arcade432_tier9_smart_weapons';
+  LayeredT4Assets.bezelT5.dynamo.src = 'assets/core-dynamo-bezel-t5.png?v=arcade433_perfection_pass';
   LayeredT4Assets.bezelT5.helix.onload = () => { LayeredT4Assets.loaded.bezelT5.helix = true; };
-  LayeredT4Assets.bezelT5.helix.src = 'assets/core-helix-bezel-t5.png?v=arcade432_tier9_smart_weapons';
+  LayeredT4Assets.bezelT5.helix.src = 'assets/core-helix-bezel-t5.png?v=arcade433_perfection_pass';
 
   ['dynamo', 'helix', 'meteor'].forEach((m) => {
     LayeredT4Assets.halo[m].onload = () => { LayeredT4Assets.loaded.halo[m] = true; };
@@ -3206,57 +3206,57 @@
     LayeredT4Assets.coreBaseT5[m].onload = () => {
       LayeredT4Assets.loaded.coreBaseT5[m] = true;
     };
-    LayeredT4Assets.coreBaseT5[m].src = `assets/core-${m}-t5.png?v=arcade432_tier9_smart_weapons`;
+    LayeredT4Assets.coreBaseT5[m].src = `assets/core-${m}-t5.png?v=arcade433_perfection_pass`;
 
     LayeredT4Assets.coreT6Body[m].onload = () => { LayeredT4Assets.loaded.coreT6Body[m] = true; };
-    LayeredT4Assets.coreT6Body[m].src = `assets/core-${m}-t6-body.png?v=arcade432_tier9_smart_weapons`;
+    LayeredT4Assets.coreT6Body[m].src = `assets/core-${m}-t6-body.png?v=arcade433_perfection_pass`;
 
     LayeredT4Assets.coreT6Guns[m].onload = () => { LayeredT4Assets.loaded.coreT6Guns[m] = true; };
-    LayeredT4Assets.coreT6Guns[m].src = `assets/core-${m}-t6-guns.png?v=arcade432_tier9_smart_weapons`;
+    LayeredT4Assets.coreT6Guns[m].src = `assets/core-${m}-t6-guns.png?v=arcade433_perfection_pass`;
 
     LayeredT4Assets.coreT6Showcase[m].onload = () => { LayeredT4Assets.loaded.coreT6Showcase[m] = true; };
-    LayeredT4Assets.coreT6Showcase[m].src = `assets/core-${m}-t6-showcase.png?v=arcade432_tier9_smart_weapons`;
+    LayeredT4Assets.coreT6Showcase[m].src = `assets/core-${m}-t6-showcase.png?v=arcade433_perfection_pass`;
 
     LayeredT4Assets.coreT7Body[m].onload = () => { LayeredT4Assets.loaded.coreT7Body[m] = true; };
-    LayeredT4Assets.coreT7Body[m].src = `assets/core-${m}-t7-body.png?v=arcade432_tier9_smart_weapons`;
+    LayeredT4Assets.coreT7Body[m].src = `assets/core-${m}-t7-body.png?v=arcade433_perfection_pass`;
 
     LayeredT4Assets.coreT7Guns[m].onload = () => { LayeredT4Assets.loaded.coreT7Guns[m] = true; };
-    LayeredT4Assets.coreT7Guns[m].src = `assets/core-${m}-t7-guns.png?v=arcade432_tier9_smart_weapons`;
+    LayeredT4Assets.coreT7Guns[m].src = `assets/core-${m}-t7-guns.png?v=arcade433_perfection_pass`;
 
     LayeredT4Assets.coreT7Showcase[m].onload = () => { LayeredT4Assets.loaded.coreT7Showcase[m] = true; };
-    LayeredT4Assets.coreT7Showcase[m].src = `assets/core-${m}-t7-showcase.png?v=arcade432_tier9_smart_weapons`;
+    LayeredT4Assets.coreT7Showcase[m].src = `assets/core-${m}-t7-showcase.png?v=arcade433_perfection_pass`;
 
     LayeredT4Assets.coreT8Body[m].onload = () => { LayeredT4Assets.loaded.coreT8Body[m] = true; };
-    LayeredT4Assets.coreT8Body[m].src = `assets/core-${m}-t8-body.png?v=arcade432_tier9_smart_weapons`;
+    LayeredT4Assets.coreT8Body[m].src = `assets/core-${m}-t8-body.png?v=arcade433_perfection_pass`;
 
     LayeredT4Assets.coreT8Guns[m].onload = () => { LayeredT4Assets.loaded.coreT8Guns[m] = true; };
-    LayeredT4Assets.coreT8Guns[m].src = `assets/core-${m}-t8-guns.png?v=arcade432_tier9_smart_weapons`;
+    LayeredT4Assets.coreT8Guns[m].src = `assets/core-${m}-t8-guns.png?v=arcade433_perfection_pass`;
 
     LayeredT4Assets.coreT8Showcase[m].onload = () => { LayeredT4Assets.loaded.coreT8Showcase[m] = true; };
-    LayeredT4Assets.coreT8Showcase[m].src = `assets/core-${m}-t8-showcase.png?v=arcade432_tier9_smart_weapons`;
+    LayeredT4Assets.coreT8Showcase[m].src = `assets/core-${m}-t8-showcase.png?v=arcade433_perfection_pass`;
 
     LayeredT4Assets.coreT9Body[m].onload = () => { LayeredT4Assets.loaded.coreT9Body[m] = true; };
-    LayeredT4Assets.coreT9Body[m].src = `assets/core-${m}-t9-body.png?v=arcade432_tier9_smart_weapons`;
+    LayeredT4Assets.coreT9Body[m].src = `assets/core-${m}-t9-body.png?v=arcade433_perfection_pass`;
 
     LayeredT4Assets.coreT9Guns[m].onload = () => { LayeredT4Assets.loaded.coreT9Guns[m] = true; };
-    LayeredT4Assets.coreT9Guns[m].src = `assets/core-${m}-t9-guns.png?v=arcade432_tier9_smart_weapons`;
+    LayeredT4Assets.coreT9Guns[m].src = `assets/core-${m}-t9-guns.png?v=arcade433_perfection_pass`;
 
     LayeredT4Assets.coreT9Showcase[m].onload = () => { LayeredT4Assets.loaded.coreT9Showcase[m] = true; };
-    LayeredT4Assets.coreT9Showcase[m].src = `assets/core-${m}-t9-showcase.png?v=arcade432_tier9_smart_weapons`;
+    LayeredT4Assets.coreT9Showcase[m].src = `assets/core-${m}-t9-showcase.png?v=arcade433_perfection_pass`;
 
     for (let t = 1; t <= 9; t++) {
       const cImg = new Image();
       LayeredT4Assets.coreTierSprites[m][t] = cImg;
       LayeredT4Assets.loaded.coreTierSprites[m][t] = false;
       cImg.onload = () => { LayeredT4Assets.loaded.coreTierSprites[m][t] = true; };
-      cImg.src = `assets/core-${m}-t${t}.png?v=arcade432_tier9_smart_weapons`;
+      cImg.src = `assets/core-${m}-t${t}.png?v=arcade433_perfection_pass`;
 
       if (t >= 2 && t <= 5) {
         const wImg = new Image();
         LayeredT4Assets.wingRightTiers[m][t] = wImg;
         LayeredT4Assets.loaded.wingRightTiers[m][t] = false;
         wImg.onload = () => { LayeredT4Assets.loaded.wingRightTiers[m][t] = true; };
-        wImg.src = `assets/core-${m}-wing-r-t${t}.png?v=arcade432_tier9_smart_weapons`;
+        wImg.src = `assets/core-${m}-wing-r-t${t}.png?v=arcade433_perfection_pass`;
       }
     }
   });
@@ -3302,23 +3302,23 @@
       LayeredT4Assets.poweredHazard[m][hk] = img;
       LayeredT4Assets.loaded.poweredHazard[m][hk] = false;
       img.onload = () => { LayeredT4Assets.loaded.poweredHazard[m][hk] = true; };
-      img.src = `assets/hazard-powered-${m}-${hk}.png?v=arcade432_tier9_smart_weapons`;
+      img.src = `assets/hazard-powered-${m}-${hk}.png?v=arcade433_perfection_pass`;
     });
 
     // v420 Luxury 3D Active Shield Barrier Rings, Heraldic Shield Relics & Upgraded 3D Hazard Cores
     LayeredT4Assets.shieldBarrier[m].onload = () => { LayeredT4Assets.loaded.shieldBarrier[m] = true; };
-    LayeredT4Assets.shieldBarrier[m].src = `assets/shield-barrier-${m}.png?v=arcade432_tier9_smart_weapons`;
+    LayeredT4Assets.shieldBarrier[m].src = `assets/shield-barrier-${m}.png?v=arcade433_perfection_pass`;
 
     LayeredT4Assets.powerupShield[m].onload = () => { LayeredT4Assets.loaded.powerupShield[m] = true; };
-    LayeredT4Assets.powerupShield[m].src = `assets/powerup-shield-${m}.png?v=arcade432_tier9_smart_weapons`;
+    LayeredT4Assets.powerupShield[m].src = `assets/powerup-shield-${m}.png?v=arcade433_perfection_pass`;
 
     LayeredT4Assets.hazardCore3D[m].onload = () => { LayeredT4Assets.loaded.hazardCore3D[m] = true; };
-    LayeredT4Assets.hazardCore3D[m].src = `assets/hazard-core-${m}-3d.png?v=arcade432_tier9_smart_weapons`;
+    LayeredT4Assets.hazardCore3D[m].src = `assets/hazard-core-${m}-3d.png?v=arcade433_perfection_pass`;
   });
 
   ['missiles', 'cluster', 'supercharge', 'chronos', 'singularity', 'catalyst'].forEach((pk) => {
     LayeredT4Assets.powerupRelics[pk].onload = () => { LayeredT4Assets.loaded.powerupRelics[pk] = true; };
-    LayeredT4Assets.powerupRelics[pk].src = `assets/powerup-${pk}-3d.png?v=arcade432_tier9_smart_weapons`;
+    LayeredT4Assets.powerupRelics[pk].src = `assets/powerup-${pk}-3d.png?v=arcade433_perfection_pass`;
   });
   ['dynamo', 'helix', 'meteor'].forEach((m) => {
     ['missiles', 'cluster', 'supercharge', 'chronos', 'singularity'].forEach((pk) => {
@@ -3326,12 +3326,12 @@
       LayeredT4Assets.powerupRelicsByRealm[m][pk] = rImg;
       LayeredT4Assets.loaded.powerupRelicsByRealm[m][pk] = false;
       rImg.onload = () => { LayeredT4Assets.loaded.powerupRelicsByRealm[m][pk] = true; };
-      rImg.src = `assets/powerup-${m}-${pk}.png?v=arcade432_tier9_smart_weapons`;
+      rImg.src = `assets/powerup-${m}-${pk}.png?v=arcade433_perfection_pass`;
     });
   });
 
   LayeredT4Assets.hazardSeekerRing.onload = () => { LayeredT4Assets.loaded.hazardSeekerRing = true; };
-  LayeredT4Assets.hazardSeekerRing.src = 'assets/hazard-seeker-ring-3d.png?v=arcade432_tier9_smart_weapons';
+  LayeredT4Assets.hazardSeekerRing.src = 'assets/hazard-seeker-ring-3d.png?v=arcade433_perfection_pass';
 
   // Preload all 5 Bespoke 3D Sculpted Sovereign Round Boss Sprites (Rounds 1 -> 5+)
   const BOSS_SPRITE_FILES = {
@@ -3400,12 +3400,12 @@
     const dcImg = new Image();
     VfxUltraAssets.t7DynamoCannon = dcImg;
     dcImg.onload = () => { VfxUltraAssets.loaded.t7DynamoCannon = true; };
-    dcImg.src = 'assets/vfx-t7-dynamo-cannon-3d.png?v=arcade432_tier9_smart_weapons';
+    dcImg.src = 'assets/vfx-t7-dynamo-cannon-3d.png?v=arcade433_perfection_pass';
 
     const mfImg = new Image();
     VfxUltraAssets.meteorFireMissile = mfImg;
     mfImg.onload = () => { VfxUltraAssets.loaded.meteorFireMissile = true; };
-    mfImg.src = 'assets/vfx-meteor-fire-missile.png?v=arcade432_tier9_smart_weapons';
+    mfImg.src = 'assets/vfx-meteor-fire-missile.png?v=arcade433_perfection_pass';
 
     VfxUltraAssets.dynamoArcs = [0, 1, 2, 3].map((idx) => {
       const aImg = new Image();
@@ -3413,19 +3413,19 @@
         VfxUltraAssets.loaded.dynamoArcsCount += 1;
         if (VfxUltraAssets.loaded.dynamoArcsCount >= 4) VfxUltraAssets.loaded.dynamoArcs = true;
       };
-      aImg.src = `assets/vfx-dynamo-arc-${idx}.png?v=arcade432_tier9_smart_weapons`;
+      aImg.src = `assets/vfx-dynamo-arc-${idx}.png?v=arcade433_perfection_pass`;
       return aImg;
     });
 
     const dtImg = new Image();
     VfxUltraAssets.dynamoTeslaBolt = dtImg;
     dtImg.onload = () => { VfxUltraAssets.loaded.dynamoTeslaBolt = true; };
-    dtImg.src = 'assets/vfx-dynamo-tesla-bolt.png?v=arcade432_tier9_smart_weapons';
+    dtImg.src = 'assets/vfx-dynamo-tesla-bolt.png?v=arcade433_perfection_pass';
 
     const dobImg = new Image();
     VfxUltraAssets.dynamoOriginBurst = dobImg;
     dobImg.onload = () => { VfxUltraAssets.loaded.dynamoOriginBurst = true; };
-    dobImg.src = 'assets/vfx-dynamo-origin-burst.png?v=arcade432_tier9_smart_weapons';
+    dobImg.src = 'assets/vfx-dynamo-origin-burst.png?v=arcade433_perfection_pass';
 
     VfxUltraAssets.meteorBreathFrames = [0, 1, 2, 3].map((idx) => {
       const bImg = new Image();
@@ -3433,19 +3433,19 @@
         VfxUltraAssets.loaded.meteorBreathCount += 1;
         if (VfxUltraAssets.loaded.meteorBreathCount >= 4) VfxUltraAssets.loaded.meteorBreath = true;
       };
-      bImg.src = `assets/vfx-meteor-breath-${idx}.png?v=arcade432_tier9_smart_weapons`;
+      bImg.src = `assets/vfx-meteor-breath-${idx}.png?v=arcade433_perfection_pass`;
       return bImg;
     });
 
     const mcvImg = new Image();
     VfxUltraAssets.meteorCheekVents = mcvImg;
     mcvImg.onload = () => { VfxUltraAssets.loaded.meteorCheekVents = true; };
-    mcvImg.src = 'assets/vfx-meteor-cheek-vents.png?v=arcade432_tier9_smart_weapons';
+    mcvImg.src = 'assets/vfx-meteor-cheek-vents.png?v=arcade433_perfection_pass';
 
     const msfImg = new Image();
     VfxUltraAssets.meteorSnoutFg = msfImg;
     msfImg.onload = () => { VfxUltraAssets.loaded.meteorSnoutFg = true; };
-    msfImg.src = 'assets/vfx-meteor-t7-snout-fg.png?v=arcade432_tier9_smart_weapons';
+    msfImg.src = 'assets/vfx-meteor-t7-snout-fg.png?v=arcade433_perfection_pass';
   })();
 
   // Helper: Identifies any hazard trap or anomaly archetype
@@ -11486,14 +11486,14 @@
       if (role === 'ult' || role === 'joyknob') {
         const cls = role === 'joyknob' ? 'oc-joy-knob-img' : 'oc-ult-mini-core';
         const src = curTier >= 9
-          ? `assets/core-${m}-t9-showcase.png?v=arcade432_tier9_smart_weapons`
+          ? `assets/core-${m}-t9-showcase.png?v=arcade433_perfection_pass`
           : (curTier >= 8
-          ? `assets/core-${m}-t8-showcase.png?v=arcade432_tier9_smart_weapons`
+          ? `assets/core-${m}-t8-showcase.png?v=arcade433_perfection_pass`
           : (curTier >= 7
-          ? `assets/core-${m}-t7-showcase.png?v=arcade432_tier9_smart_weapons`
+          ? `assets/core-${m}-t7-showcase.png?v=arcade433_perfection_pass`
           : (curTier >= 6
-            ? `assets/core-${m}-t6-showcase.png?v=arcade432_tier9_smart_weapons`
-            : `assets/core-${m}-t5.png?v=arcade432_tier9_smart_weapons`)));
+            ? `assets/core-${m}-t6-showcase.png?v=arcade433_perfection_pass`
+            : `assets/core-${m}-t5.png?v=arcade433_perfection_pass`)));
         return `<img class="${cls}" src="${src}" alt="" draggable="false" />`;
       }
       if (role === 'pulse') {
@@ -11614,14 +11614,14 @@
       cluster.setAttribute('aria-label', 'Touch Combat & Virtual Joystick Controls');
 
       const knobSrc = curTier >= 9
-        ? `assets/core-${curMode}-t9-showcase.png?v=arcade432_tier9_smart_weapons`
+        ? `assets/core-${curMode}-t9-showcase.png?v=arcade433_perfection_pass`
         : (curTier >= 8
-          ? `assets/core-${curMode}-t8-showcase.png?v=arcade432_tier9_smart_weapons`
+          ? `assets/core-${curMode}-t8-showcase.png?v=arcade433_perfection_pass`
           : (curTier >= 7
-            ? `assets/core-${curMode}-t7-showcase.png?v=arcade432_tier9_smart_weapons`
+            ? `assets/core-${curMode}-t7-showcase.png?v=arcade433_perfection_pass`
             : (curTier >= 6
-              ? `assets/core-${curMode}-t6-showcase.png?v=arcade432_tier9_smart_weapons`
-              : `assets/core-${curMode}-t5.png?v=arcade432_tier9_smart_weapons`)));
+              ? `assets/core-${curMode}-t6-showcase.png?v=arcade433_perfection_pass`
+              : `assets/core-${curMode}-t5.png?v=arcade433_perfection_pass`)));
 
       cluster.innerHTML =
         '<div id="ocTouchModePill" role="group" aria-label="Touch Movement Mode">' +
@@ -12022,14 +12022,14 @@
       }
       if (this.joyKnobImgEl) {
         this.joyKnobImgEl.src = curT >= 9
-          ? `assets/core-${curMode}-t9-showcase.png?v=arcade432_tier9_smart_weapons`
+          ? `assets/core-${curMode}-t9-showcase.png?v=arcade433_perfection_pass`
           : (curT >= 8
-            ? `assets/core-${curMode}-t8-showcase.png?v=arcade432_tier9_smart_weapons`
+            ? `assets/core-${curMode}-t8-showcase.png?v=arcade433_perfection_pass`
             : (curT >= 7
-              ? `assets/core-${curMode}-t7-showcase.png?v=arcade432_tier9_smart_weapons`
+              ? `assets/core-${curMode}-t7-showcase.png?v=arcade433_perfection_pass`
               : (curT >= 6
-                ? `assets/core-${curMode}-t6-showcase.png?v=arcade432_tier9_smart_weapons`
-                : `assets/core-${curMode}-t5.png?v=arcade432_tier9_smart_weapons`)));
+                ? `assets/core-${curMode}-t6-showcase.png?v=arcade433_perfection_pass`
+                : `assets/core-${curMode}-t5.png?v=arcade433_perfection_pass`)));
       }
       if (this.ultIconEl) this.ultIconEl.innerHTML = this._buildTouchPadArtwork(curMode, 'ult', tierNum);
       if (this.ultCapEl) this.ultCapEl.textContent = ars.ult;
@@ -15802,7 +15802,7 @@
 
       // Top bezel clearance radius per mode: Dynamo's jeweled crown reaches -85*u; Helix/Meteor spheres reach -68*u
       const coreCrownY = (mode === 'dynamo') ? (-86 * u) : (-69 * u);
-      const wingMuzzleX = (tier === 2) ? (76 * u) : (tier === 3 ? (92 * u) : (tier === 4 ? (112 * u) : (126 * u)));
+      const wingMuzzleX = (tier === 2) ? (58 * u) : (tier === 3 ? (84 * u) : (tier === 4 ? (108 * u) : (126 * u)));
       const wingMuzzleY = -58 * u;
 
       const bankMultMode = (mode === 'dynamo') ? 0.50 : (mode === 'helix' ? 0.44 : 0.36);
@@ -16041,9 +16041,13 @@
           pushShot(rx + 10 * u, ry + 8 * u, 1.35, 0.34, false, 2.2);
         } else if (tier <= 1) {
           pushShot(0, centerTipOy, 0, 1.0, true, 0);
-        } else if (tier <= 3) {
-          pushShot(-wingMuzzleX, flankTipOy, 0, 0.58, true, 0);
-          pushShot(wingMuzzleX, flankTipOy, 0, 0.58, true, Math.PI);
+        } else if (tier === 2) {
+          pushShot(-wingMuzzleX, flankTipOy, 0, 0.62, true, 0);
+          pushShot(wingMuzzleX, flankTipOy, 0, 0.62, true, Math.PI);
+        } else if (tier === 3) {
+          pushShot(0, centerTipOy, 0, 0.56, true, 0);
+          pushShot(-wingMuzzleX, flankTipOy, 0, 0.44, true, 0.8);
+          pushShot(wingMuzzleX, flankTipOy, 0, 0.44, true, 2.2);
         } else if (tier === 4) {
           pushShot(0, centerTipOy, 0, 0.75, true, 0);
           pushShot(-wingMuzzleX, flankTipOy, -1.15, 0.32, false, 1.0);
@@ -16068,7 +16072,8 @@
       // ─────────────────────────────────────────────────────────────────────────
       const hasAmmo = (state.coreAmmo || 0) > 0;
       const gunT = state.gunDeployT || 0;
-      const showTurrets = (tier >= 6) ? isFiringActive : (gunT > 0.02);
+      const tVis = (typeof CoreKinematics !== 'undefined' && typeof CoreKinematics.weaponVisualT === 'number') ? CoreKinematics.weaponVisualT : gunT;
+      const showTurrets = (tier >= 6) ? isFiringActive : (tVis > 0.02 || gunT > 0.02);
       if (showTurrets) {
         const arcR = ((mode === 'dynamo') ? 76 : 70) * u;
         const ammoFrac = Math.min(1, (state.coreAmmo || 0) / 150);
@@ -16077,11 +16082,15 @@
         const isHot = isFiringActive || (state.muzzleFlashUntil && now < state.muzzleFlashUntil + 140);
         const mfActive = Boolean(state.muzzleFlashUntil && now < state.muzzleFlashUntil);
         const mfT = mfActive ? Math.max(0, (state.muzzleFlashUntil - now) / 65) : 0;
-        const recoilY = (mfActive ? (mfT * 4.5 * u) : 0) + ((tier < 6) ? (1.0 - gunT) * 9 * u : 0);
+        const recoilY = (mfActive ? (mfT * 4.5 * u) : 0) + ((tier < 6) ? (1.0 - tVis) * 10 * u : 0);
 
         ctx.save();
         ctx.translate(cx, cy);
-        if (tier < 6) ctx.globalAlpha = Math.min(1, gunT * 1.25);
+        if (tier < 6) {
+          const emergeScale = 0.78 + 0.22 * Math.min(1, tVis * 1.12);
+          ctx.scale(emergeScale, emergeScale);
+          ctx.globalAlpha = Math.min(1, Math.max(tVis, gunT * 0.25) * 1.22);
+        }
         const bankAngle = (CoreKinematics && CoreKinematics.bodyBank) ? (CoreKinematics.bodyBank * 0.45) : 0;
         ctx.rotate(bankAngle);
 
@@ -16428,10 +16437,13 @@
           }
         } else if (tier <= 1) {
           drawMaterialTurret(0, coreCrownY, 1.0, true);
-        } else if (tier <= 3) {
-          drawMaterialTurret(0, coreCrownY, 0.92, true);
-          drawMaterialTurret(-wingMuzzleX, wingMuzzleY, 0.86, false);
-          drawMaterialTurret(wingMuzzleX, wingMuzzleY, 0.86, false);
+        } else if (tier === 2) {
+          drawMaterialTurret(-wingMuzzleX, wingMuzzleY, 0.88, false);
+          drawMaterialTurret(wingMuzzleX, wingMuzzleY, 0.88, false);
+        } else if (tier === 3) {
+          drawMaterialTurret(0, coreCrownY, 0.94, true);
+          drawMaterialTurret(-wingMuzzleX, wingMuzzleY, 0.90, false);
+          drawMaterialTurret(wingMuzzleX, wingMuzzleY, 0.90, false);
         } else if (tier === 4) {
           drawMaterialTurret(0, coreCrownY, 1.05, true);
           drawMaterialTurret(-wingMuzzleX, wingMuzzleY, 0.94, false);
@@ -16479,7 +16491,7 @@
           const beamLen = Math.max(180, cY - beamTop);
           const beamHalfW = (62 + Math.sin(now * 0.038) * 6) * u;
 
-          [mzs9W.left, mzs9W.right].concat(mzs9W.aux || []).forEach((sm, sIdx) => {
+          [mzs9W.left, mzs9W.right].forEach((sm, sIdx) => {
             ctx.strokeStyle = sIdx % 2 === 0 ? 'rgba(103, 232, 249, 0.86)' : 'rgba(244, 114, 182, 0.86)';
             ctx.lineWidth = Math.max(2.0, 3.4 * u);
             ctx.beginPath();
@@ -16487,17 +16499,15 @@
             ctx.lineTo(cX, cY + 24 * u);
             ctx.stroke();
 
-            if (sIdx < 2) {
-              const sideHW = 14 * u;
-              const sGrad = ctx.createLinearGradient(sm.x - sideHW, 0, sm.x + sideHW, 0);
-              sGrad.addColorStop(0.0, 'rgba(34, 211, 238, 0)');
-              sGrad.addColorStop(0.30, 'rgba(103, 232, 249, 0.84)');
-              sGrad.addColorStop(0.50, 'rgba(255, 255, 255, 0.99)');
-              sGrad.addColorStop(0.70, 'rgba(244, 114, 182, 0.80)');
-              sGrad.addColorStop(1.0, 'rgba(34, 211, 238, 0)');
-              ctx.fillStyle = sGrad;
-              ctx.fillRect(sm.x - sideHW, beamTop, sideHW * 2, Math.max(120, sm.y - beamTop));
-            }
+            const sideHW = 14 * u;
+            const sGrad = ctx.createLinearGradient(sm.x - sideHW, 0, sm.x + sideHW, 0);
+            sGrad.addColorStop(0.0, 'rgba(34, 211, 238, 0)');
+            sGrad.addColorStop(0.30, 'rgba(103, 232, 249, 0.84)');
+            sGrad.addColorStop(0.50, 'rgba(255, 255, 255, 0.99)');
+            sGrad.addColorStop(0.70, 'rgba(244, 114, 182, 0.80)');
+            sGrad.addColorStop(1.0, 'rgba(34, 211, 238, 0)');
+            ctx.fillStyle = sGrad;
+            ctx.fillRect(sm.x - sideHW, beamTop, sideHW * 2, Math.max(120, sm.y - beamTop));
           });
 
           const gradOuter = ctx.createLinearGradient(cX - beamHalfW * 1.75, 0, cX + beamHalfW * 1.75, 0);
@@ -16636,13 +16646,13 @@
 
           const coneLen = Math.min(700, Math.max(440, h * 0.84));
           ctx.save();
-          ctx.translate(cX, cY - coneLen * 0.45);
-          ctx.scale(0.92, 1.0);
-          const washR = coneLen * 0.80;
+          ctx.translate(cX, cY - coneLen * 0.56);
+          ctx.scale(0.86, 1.0);
+          const washR = coneLen * 0.72;
           const washGrad = ctx.createRadialGradient(0, washR * 0.42, 16 * u, 0, 0, washR);
-          washGrad.addColorStop(0.0, 'rgba(255, 250, 215, 0.88)');
-          washGrad.addColorStop(0.28, 'rgba(251, 146, 60, 0.64)');
-          washGrad.addColorStop(0.62, 'rgba(220, 38, 38, 0.38)');
+          washGrad.addColorStop(0.0, 'rgba(255, 250, 215, 0.48)');
+          washGrad.addColorStop(0.28, 'rgba(251, 146, 60, 0.36)');
+          washGrad.addColorStop(0.62, 'rgba(220, 38, 38, 0.20)');
           washGrad.addColorStop(1.0, 'rgba(127, 29, 29, 0)');
           ctx.fillStyle = washGrad;
           ctx.beginPath();
@@ -16650,14 +16660,14 @@
           ctx.fill();
           ctx.restore();
 
-          const boreY = cY + 24 * pxScale;
+          const boreY = cY + 12 * pxScale;
           const mCor = VfxUltraAssets.novaCorona && VfxUltraAssets.novaCorona.meteor;
           if (VfxUltraAssets.loaded && VfxUltraAssets.loaded.novaCorona && VfxUltraAssets.loaded.novaCorona.meteor && mCor && mCor.naturalWidth > 0) {
             ctx.save();
             ctx.translate(cX, boreY);
             ctx.rotate(now * 0.009);
-            const cs = (175 + 18 * mfT9) * u;
-            ctx.globalAlpha = 0.92;
+            const cs = (148 + 16 * mfT9) * u;
+            ctx.globalAlpha = 0.64;
             ctx.drawImage(mCor, -cs * 0.5, -cs * 0.5, cs, cs);
             ctx.restore();
           }
@@ -17095,13 +17105,13 @@
 
           const coneLen = Math.min(640, Math.max(400, h * 0.78));
           ctx.save();
-          ctx.translate(cX, cY - coneLen * 0.45);
-          ctx.scale(0.84, 1.0);
-          const washR = coneLen * 0.74;
+          ctx.translate(cX, cY - coneLen * 0.56);
+          ctx.scale(0.80, 1.0);
+          const washR = coneLen * 0.68;
           const washGrad = ctx.createRadialGradient(0, washR * 0.42, 14 * u, 0, 0, washR);
-          washGrad.addColorStop(0.0, 'rgba(255, 245, 200, 0.80)');
-          washGrad.addColorStop(0.28, 'rgba(251, 146, 60, 0.58)');
-          washGrad.addColorStop(0.62, 'rgba(220, 38, 38, 0.34)');
+          washGrad.addColorStop(0.0, 'rgba(255, 245, 200, 0.44)');
+          washGrad.addColorStop(0.28, 'rgba(251, 146, 60, 0.32)');
+          washGrad.addColorStop(0.62, 'rgba(220, 38, 38, 0.18)');
           washGrad.addColorStop(1.0, 'rgba(127, 29, 29, 0)');
           ctx.fillStyle = washGrad;
           ctx.beginPath();
@@ -17110,14 +17120,14 @@
           ctx.restore();
 
           // Hexagonal Magma Chamber Bore Corona + Pulsing Thermal Hex Shock-Rings
-          const boreY = cY + 26 * pxScale;
+          const boreY = cY + 14 * pxScale;
           const mCor = VfxUltraAssets.novaCorona && VfxUltraAssets.novaCorona.meteor;
           if (VfxUltraAssets.loaded && VfxUltraAssets.loaded.novaCorona && VfxUltraAssets.loaded.novaCorona.meteor && mCor && mCor.naturalWidth > 0) {
             ctx.save();
             ctx.translate(cX, boreY);
             ctx.rotate(now * 0.008);
-            const cs = (155 + 16 * mfT8) * u;
-            ctx.globalAlpha = 0.88;
+            const cs = (136 + 16 * mfT8) * u;
+            ctx.globalAlpha = 0.58;
             ctx.drawImage(mCor, -cs * 0.5, -cs * 0.5, cs, cs);
             ctx.restore();
           }
@@ -20319,7 +20329,7 @@
         dynamo: {
           status: 'FARADAY CONTAINMENT BREACH · SHIELDS DEPLETED',
           title: 'FARADAY SHIELDS DEPLETED',
-          emblem: 'assets/core-dynamo-t6-showcase.png?v=arcade432_tier9_smart_weapons',
+          emblem: 'assets/core-dynamo-t6-showcase.png?v=arcade433_perfection_pass',
           ctaMain: 'RE-IGNITE CHROME DYNAMO',
           ctaSub: 'FARADAY RAIL-ARC CORE',
           btnPng: 'assets/btn-dynamo-4k.png?v=arcade384',
@@ -20330,7 +20340,7 @@
         helix: {
           status: 'BIO-LATTICE DESYNC · SHIELDS DEPLETED',
           title: 'HELIX SHIELDS DEPLETED',
-          emblem: 'assets/core-helix-t6-showcase.png?v=arcade432_tier9_smart_weapons',
+          emblem: 'assets/core-helix-t6-showcase.png?v=arcade433_perfection_pass',
           ctaMain: 'RE-SEQUENCE CHROME HELIX',
           ctaSub: 'PHOTONIC DNA LATTICE',
           btnPng: 'assets/btn-helix-4k.png?v=arcade384',
@@ -20341,7 +20351,7 @@
         meteor: {
           status: 'AEGIS CALDERA CRITICAL · SHIELDS DEPLETED',
           title: 'CALDERA SHIELDS DEPLETED',
-          emblem: 'assets/core-meteor-t6-showcase.png?v=arcade432_tier9_smart_weapons',
+          emblem: 'assets/core-meteor-t6-showcase.png?v=arcade433_perfection_pass',
           ctaMain: 'RE-LAUNCH CHROME METEOR',
           ctaSub: 'AEGIS SOLAR CALDERA',
           btnPng: 'assets/btn-meteor-4k.png?v=arcade384',
@@ -20356,11 +20366,11 @@
       const peakCombo = Math.max(state.maxComboReached || 1, state.combo || 1);
       const tierRoman = { 1: 'TIER I', 2: 'TIER II', 3: 'TIER III', 4: 'TIER IV', 5: 'TIER V', 6: 'TIER VI', 7: 'TIER VII', 8: 'TIER VIII', 9: 'TIER IX' }[peakTier] || 'TIER I';
       const emblemSrc = (peakTier >= 9)
-        ? `assets/core-${rKey}-t9-showcase.png?v=arcade432_tier9_smart_weapons`
+        ? `assets/core-${rKey}-t9-showcase.png?v=arcade433_perfection_pass`
         : ((peakTier >= 8)
-          ? `assets/core-${rKey}-t8-showcase.png?v=arcade432_tier9_smart_weapons`
+          ? `assets/core-${rKey}-t8-showcase.png?v=arcade433_perfection_pass`
           : ((peakTier >= 7)
-            ? `assets/core-${rKey}-t7-showcase.png?v=arcade432_tier9_smart_weapons`
+            ? `assets/core-${rKey}-t7-showcase.png?v=arcade433_perfection_pass`
             : cfg.emblem));
       const nodesCaught = state.nodesCaughtTotal || 0;
       const bossesSlain = state.bossesDefeated || 0;
