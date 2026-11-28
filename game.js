@@ -2746,8 +2746,8 @@
       anchorY: 342,
       gunPivotY: 280,
       centerMuzzle: { x: 512, y: 80 },
-      muzzleL: { x: 382, y: 172 },
-      muzzleR: { x: 642, y: 172 },
+      muzzleL: { x: 400, y: 172 },
+      muzzleR: { x: 624, y: 172 },
       auxMuzzles: [{ x: 256, y: 222 }, { x: 768, y: 222 }],
       scaleMult: 1.33
     },
@@ -2775,7 +2775,7 @@
     TIER9_SPECS,
     load() {
       if (typeof fetch !== 'function') return;
-      fetch('assets/core-geometry-db.json?v=arcade433_perfection_pass')
+      fetch('assets/core-geometry-db.json?v=arcade434_audit_fixes')
         .then((r) => (r && r.ok ? r.json() : null))
         .then((json) => {
           if (!json || !json.tierMaxTipXRef) return;
@@ -3182,12 +3182,12 @@
   }
 
   LayeredT4Assets.helixGlassShell.onload = () => { LayeredT4Assets.loaded.helixGlassShell = true; };
-  LayeredT4Assets.helixGlassShell.src = 'assets/core-helix-glass-shell.png?v=arcade433_perfection_pass';
+  LayeredT4Assets.helixGlassShell.src = 'assets/core-helix-glass-shell.png?v=arcade434_audit_fixes';
 
   LayeredT4Assets.bezelT5.dynamo.onload = () => { LayeredT4Assets.loaded.bezelT5.dynamo = true; };
-  LayeredT4Assets.bezelT5.dynamo.src = 'assets/core-dynamo-bezel-t5.png?v=arcade433_perfection_pass';
+  LayeredT4Assets.bezelT5.dynamo.src = 'assets/core-dynamo-bezel-t5.png?v=arcade434_audit_fixes';
   LayeredT4Assets.bezelT5.helix.onload = () => { LayeredT4Assets.loaded.bezelT5.helix = true; };
-  LayeredT4Assets.bezelT5.helix.src = 'assets/core-helix-bezel-t5.png?v=arcade433_perfection_pass';
+  LayeredT4Assets.bezelT5.helix.src = 'assets/core-helix-bezel-t5.png?v=arcade434_audit_fixes';
 
   ['dynamo', 'helix', 'meteor'].forEach((m) => {
     LayeredT4Assets.halo[m].onload = () => { LayeredT4Assets.loaded.halo[m] = true; };
@@ -3206,57 +3206,57 @@
     LayeredT4Assets.coreBaseT5[m].onload = () => {
       LayeredT4Assets.loaded.coreBaseT5[m] = true;
     };
-    LayeredT4Assets.coreBaseT5[m].src = `assets/core-${m}-t5.png?v=arcade433_perfection_pass`;
+    LayeredT4Assets.coreBaseT5[m].src = `assets/core-${m}-t5.png?v=arcade434_audit_fixes`;
 
     LayeredT4Assets.coreT6Body[m].onload = () => { LayeredT4Assets.loaded.coreT6Body[m] = true; };
-    LayeredT4Assets.coreT6Body[m].src = `assets/core-${m}-t6-body.png?v=arcade433_perfection_pass`;
+    LayeredT4Assets.coreT6Body[m].src = `assets/core-${m}-t6-body.png?v=arcade434_audit_fixes`;
 
     LayeredT4Assets.coreT6Guns[m].onload = () => { LayeredT4Assets.loaded.coreT6Guns[m] = true; };
-    LayeredT4Assets.coreT6Guns[m].src = `assets/core-${m}-t6-guns.png?v=arcade433_perfection_pass`;
+    LayeredT4Assets.coreT6Guns[m].src = `assets/core-${m}-t6-guns.png?v=arcade434_audit_fixes`;
 
     LayeredT4Assets.coreT6Showcase[m].onload = () => { LayeredT4Assets.loaded.coreT6Showcase[m] = true; };
-    LayeredT4Assets.coreT6Showcase[m].src = `assets/core-${m}-t6-showcase.png?v=arcade433_perfection_pass`;
+    LayeredT4Assets.coreT6Showcase[m].src = `assets/core-${m}-t6-showcase.png?v=arcade434_audit_fixes`;
 
     LayeredT4Assets.coreT7Body[m].onload = () => { LayeredT4Assets.loaded.coreT7Body[m] = true; };
-    LayeredT4Assets.coreT7Body[m].src = `assets/core-${m}-t7-body.png?v=arcade433_perfection_pass`;
+    LayeredT4Assets.coreT7Body[m].src = `assets/core-${m}-t7-body.png?v=arcade434_audit_fixes`;
 
     LayeredT4Assets.coreT7Guns[m].onload = () => { LayeredT4Assets.loaded.coreT7Guns[m] = true; };
-    LayeredT4Assets.coreT7Guns[m].src = `assets/core-${m}-t7-guns.png?v=arcade433_perfection_pass`;
+    LayeredT4Assets.coreT7Guns[m].src = `assets/core-${m}-t7-guns.png?v=arcade434_audit_fixes`;
 
     LayeredT4Assets.coreT7Showcase[m].onload = () => { LayeredT4Assets.loaded.coreT7Showcase[m] = true; };
-    LayeredT4Assets.coreT7Showcase[m].src = `assets/core-${m}-t7-showcase.png?v=arcade433_perfection_pass`;
+    LayeredT4Assets.coreT7Showcase[m].src = `assets/core-${m}-t7-showcase.png?v=arcade434_audit_fixes`;
 
     LayeredT4Assets.coreT8Body[m].onload = () => { LayeredT4Assets.loaded.coreT8Body[m] = true; };
-    LayeredT4Assets.coreT8Body[m].src = `assets/core-${m}-t8-body.png?v=arcade433_perfection_pass`;
+    LayeredT4Assets.coreT8Body[m].src = `assets/core-${m}-t8-body.png?v=arcade434_audit_fixes`;
 
     LayeredT4Assets.coreT8Guns[m].onload = () => { LayeredT4Assets.loaded.coreT8Guns[m] = true; };
-    LayeredT4Assets.coreT8Guns[m].src = `assets/core-${m}-t8-guns.png?v=arcade433_perfection_pass`;
+    LayeredT4Assets.coreT8Guns[m].src = `assets/core-${m}-t8-guns.png?v=arcade434_audit_fixes`;
 
     LayeredT4Assets.coreT8Showcase[m].onload = () => { LayeredT4Assets.loaded.coreT8Showcase[m] = true; };
-    LayeredT4Assets.coreT8Showcase[m].src = `assets/core-${m}-t8-showcase.png?v=arcade433_perfection_pass`;
+    LayeredT4Assets.coreT8Showcase[m].src = `assets/core-${m}-t8-showcase.png?v=arcade434_audit_fixes`;
 
     LayeredT4Assets.coreT9Body[m].onload = () => { LayeredT4Assets.loaded.coreT9Body[m] = true; };
-    LayeredT4Assets.coreT9Body[m].src = `assets/core-${m}-t9-body.png?v=arcade433_perfection_pass`;
+    LayeredT4Assets.coreT9Body[m].src = `assets/core-${m}-t9-body.png?v=arcade434_audit_fixes`;
 
     LayeredT4Assets.coreT9Guns[m].onload = () => { LayeredT4Assets.loaded.coreT9Guns[m] = true; };
-    LayeredT4Assets.coreT9Guns[m].src = `assets/core-${m}-t9-guns.png?v=arcade433_perfection_pass`;
+    LayeredT4Assets.coreT9Guns[m].src = `assets/core-${m}-t9-guns.png?v=arcade434_audit_fixes`;
 
     LayeredT4Assets.coreT9Showcase[m].onload = () => { LayeredT4Assets.loaded.coreT9Showcase[m] = true; };
-    LayeredT4Assets.coreT9Showcase[m].src = `assets/core-${m}-t9-showcase.png?v=arcade433_perfection_pass`;
+    LayeredT4Assets.coreT9Showcase[m].src = `assets/core-${m}-t9-showcase.png?v=arcade434_audit_fixes`;
 
     for (let t = 1; t <= 9; t++) {
       const cImg = new Image();
       LayeredT4Assets.coreTierSprites[m][t] = cImg;
       LayeredT4Assets.loaded.coreTierSprites[m][t] = false;
       cImg.onload = () => { LayeredT4Assets.loaded.coreTierSprites[m][t] = true; };
-      cImg.src = `assets/core-${m}-t${t}.png?v=arcade433_perfection_pass`;
+      cImg.src = `assets/core-${m}-t${t}.png?v=arcade434_audit_fixes`;
 
       if (t >= 2 && t <= 5) {
         const wImg = new Image();
         LayeredT4Assets.wingRightTiers[m][t] = wImg;
         LayeredT4Assets.loaded.wingRightTiers[m][t] = false;
         wImg.onload = () => { LayeredT4Assets.loaded.wingRightTiers[m][t] = true; };
-        wImg.src = `assets/core-${m}-wing-r-t${t}.png?v=arcade433_perfection_pass`;
+        wImg.src = `assets/core-${m}-wing-r-t${t}.png?v=arcade434_audit_fixes`;
       }
     }
   });
@@ -3302,23 +3302,23 @@
       LayeredT4Assets.poweredHazard[m][hk] = img;
       LayeredT4Assets.loaded.poweredHazard[m][hk] = false;
       img.onload = () => { LayeredT4Assets.loaded.poweredHazard[m][hk] = true; };
-      img.src = `assets/hazard-powered-${m}-${hk}.png?v=arcade433_perfection_pass`;
+      img.src = `assets/hazard-powered-${m}-${hk}.png?v=arcade434_audit_fixes`;
     });
 
     // v420 Luxury 3D Active Shield Barrier Rings, Heraldic Shield Relics & Upgraded 3D Hazard Cores
     LayeredT4Assets.shieldBarrier[m].onload = () => { LayeredT4Assets.loaded.shieldBarrier[m] = true; };
-    LayeredT4Assets.shieldBarrier[m].src = `assets/shield-barrier-${m}.png?v=arcade433_perfection_pass`;
+    LayeredT4Assets.shieldBarrier[m].src = `assets/shield-barrier-${m}.png?v=arcade434_audit_fixes`;
 
     LayeredT4Assets.powerupShield[m].onload = () => { LayeredT4Assets.loaded.powerupShield[m] = true; };
-    LayeredT4Assets.powerupShield[m].src = `assets/powerup-shield-${m}.png?v=arcade433_perfection_pass`;
+    LayeredT4Assets.powerupShield[m].src = `assets/powerup-shield-${m}.png?v=arcade434_audit_fixes`;
 
     LayeredT4Assets.hazardCore3D[m].onload = () => { LayeredT4Assets.loaded.hazardCore3D[m] = true; };
-    LayeredT4Assets.hazardCore3D[m].src = `assets/hazard-core-${m}-3d.png?v=arcade433_perfection_pass`;
+    LayeredT4Assets.hazardCore3D[m].src = `assets/hazard-core-${m}-3d.png?v=arcade434_audit_fixes`;
   });
 
   ['missiles', 'cluster', 'supercharge', 'chronos', 'singularity', 'catalyst'].forEach((pk) => {
     LayeredT4Assets.powerupRelics[pk].onload = () => { LayeredT4Assets.loaded.powerupRelics[pk] = true; };
-    LayeredT4Assets.powerupRelics[pk].src = `assets/powerup-${pk}-3d.png?v=arcade433_perfection_pass`;
+    LayeredT4Assets.powerupRelics[pk].src = `assets/powerup-${pk}-3d.png?v=arcade434_audit_fixes`;
   });
   ['dynamo', 'helix', 'meteor'].forEach((m) => {
     ['missiles', 'cluster', 'supercharge', 'chronos', 'singularity'].forEach((pk) => {
@@ -3326,12 +3326,12 @@
       LayeredT4Assets.powerupRelicsByRealm[m][pk] = rImg;
       LayeredT4Assets.loaded.powerupRelicsByRealm[m][pk] = false;
       rImg.onload = () => { LayeredT4Assets.loaded.powerupRelicsByRealm[m][pk] = true; };
-      rImg.src = `assets/powerup-${m}-${pk}.png?v=arcade433_perfection_pass`;
+      rImg.src = `assets/powerup-${m}-${pk}.png?v=arcade434_audit_fixes`;
     });
   });
 
   LayeredT4Assets.hazardSeekerRing.onload = () => { LayeredT4Assets.loaded.hazardSeekerRing = true; };
-  LayeredT4Assets.hazardSeekerRing.src = 'assets/hazard-seeker-ring-3d.png?v=arcade433_perfection_pass';
+  LayeredT4Assets.hazardSeekerRing.src = 'assets/hazard-seeker-ring-3d.png?v=arcade434_audit_fixes';
 
   // Preload all 5 Bespoke 3D Sculpted Sovereign Round Boss Sprites (Rounds 1 -> 5+)
   const BOSS_SPRITE_FILES = {
@@ -3400,12 +3400,12 @@
     const dcImg = new Image();
     VfxUltraAssets.t7DynamoCannon = dcImg;
     dcImg.onload = () => { VfxUltraAssets.loaded.t7DynamoCannon = true; };
-    dcImg.src = 'assets/vfx-t7-dynamo-cannon-3d.png?v=arcade433_perfection_pass';
+    dcImg.src = 'assets/vfx-t7-dynamo-cannon-3d.png?v=arcade434_audit_fixes';
 
     const mfImg = new Image();
     VfxUltraAssets.meteorFireMissile = mfImg;
     mfImg.onload = () => { VfxUltraAssets.loaded.meteorFireMissile = true; };
-    mfImg.src = 'assets/vfx-meteor-fire-missile.png?v=arcade433_perfection_pass';
+    mfImg.src = 'assets/vfx-meteor-fire-missile.png?v=arcade434_audit_fixes';
 
     VfxUltraAssets.dynamoArcs = [0, 1, 2, 3].map((idx) => {
       const aImg = new Image();
@@ -3413,19 +3413,19 @@
         VfxUltraAssets.loaded.dynamoArcsCount += 1;
         if (VfxUltraAssets.loaded.dynamoArcsCount >= 4) VfxUltraAssets.loaded.dynamoArcs = true;
       };
-      aImg.src = `assets/vfx-dynamo-arc-${idx}.png?v=arcade433_perfection_pass`;
+      aImg.src = `assets/vfx-dynamo-arc-${idx}.png?v=arcade434_audit_fixes`;
       return aImg;
     });
 
     const dtImg = new Image();
     VfxUltraAssets.dynamoTeslaBolt = dtImg;
     dtImg.onload = () => { VfxUltraAssets.loaded.dynamoTeslaBolt = true; };
-    dtImg.src = 'assets/vfx-dynamo-tesla-bolt.png?v=arcade433_perfection_pass';
+    dtImg.src = 'assets/vfx-dynamo-tesla-bolt.png?v=arcade434_audit_fixes';
 
     const dobImg = new Image();
     VfxUltraAssets.dynamoOriginBurst = dobImg;
     dobImg.onload = () => { VfxUltraAssets.loaded.dynamoOriginBurst = true; };
-    dobImg.src = 'assets/vfx-dynamo-origin-burst.png?v=arcade433_perfection_pass';
+    dobImg.src = 'assets/vfx-dynamo-origin-burst.png?v=arcade434_audit_fixes';
 
     VfxUltraAssets.meteorBreathFrames = [0, 1, 2, 3].map((idx) => {
       const bImg = new Image();
@@ -3433,19 +3433,19 @@
         VfxUltraAssets.loaded.meteorBreathCount += 1;
         if (VfxUltraAssets.loaded.meteorBreathCount >= 4) VfxUltraAssets.loaded.meteorBreath = true;
       };
-      bImg.src = `assets/vfx-meteor-breath-${idx}.png?v=arcade433_perfection_pass`;
+      bImg.src = `assets/vfx-meteor-breath-${idx}.png?v=arcade434_audit_fixes`;
       return bImg;
     });
 
     const mcvImg = new Image();
     VfxUltraAssets.meteorCheekVents = mcvImg;
     mcvImg.onload = () => { VfxUltraAssets.loaded.meteorCheekVents = true; };
-    mcvImg.src = 'assets/vfx-meteor-cheek-vents.png?v=arcade433_perfection_pass';
+    mcvImg.src = 'assets/vfx-meteor-cheek-vents.png?v=arcade434_audit_fixes';
 
     const msfImg = new Image();
     VfxUltraAssets.meteorSnoutFg = msfImg;
     msfImg.onload = () => { VfxUltraAssets.loaded.meteorSnoutFg = true; };
-    msfImg.src = 'assets/vfx-meteor-t7-snout-fg.png?v=arcade433_perfection_pass';
+    msfImg.src = 'assets/vfx-meteor-t7-snout-fg.png?v=arcade434_audit_fixes';
   })();
 
   // Helper: Identifies any hazard trap or anomaly archetype
@@ -3607,8 +3607,8 @@
       const dt = Math.max(0.25, Math.min(2.5, dtScale));
       if (this.lastX === null) this.lastX = catcherPixelX;
       if (this.lastY === null) this.lastY = catcherPixelY;
-      const rawVx = (catcherPixelX - this.lastX) / dt;
-      const rawVy = (catcherPixelY - this.lastY) / dt;
+      const rawVx = Math.max(-36, Math.min(36, (catcherPixelX - this.lastX) / dt));
+      const rawVy = Math.max(-36, Math.min(36, (catcherPixelY - this.lastY) / dt));
       this.lastX = catcherPixelX;
       this.lastY = catcherPixelY;
 
@@ -11486,14 +11486,14 @@
       if (role === 'ult' || role === 'joyknob') {
         const cls = role === 'joyknob' ? 'oc-joy-knob-img' : 'oc-ult-mini-core';
         const src = curTier >= 9
-          ? `assets/core-${m}-t9-showcase.png?v=arcade433_perfection_pass`
+          ? `assets/core-${m}-t9-showcase.png?v=arcade434_audit_fixes`
           : (curTier >= 8
-          ? `assets/core-${m}-t8-showcase.png?v=arcade433_perfection_pass`
+          ? `assets/core-${m}-t8-showcase.png?v=arcade434_audit_fixes`
           : (curTier >= 7
-          ? `assets/core-${m}-t7-showcase.png?v=arcade433_perfection_pass`
+          ? `assets/core-${m}-t7-showcase.png?v=arcade434_audit_fixes`
           : (curTier >= 6
-            ? `assets/core-${m}-t6-showcase.png?v=arcade433_perfection_pass`
-            : `assets/core-${m}-t5.png?v=arcade433_perfection_pass`)));
+            ? `assets/core-${m}-t6-showcase.png?v=arcade434_audit_fixes`
+            : `assets/core-${m}-t5.png?v=arcade434_audit_fixes`)));
         return `<img class="${cls}" src="${src}" alt="" draggable="false" />`;
       }
       if (role === 'pulse') {
@@ -11614,14 +11614,14 @@
       cluster.setAttribute('aria-label', 'Touch Combat & Virtual Joystick Controls');
 
       const knobSrc = curTier >= 9
-        ? `assets/core-${curMode}-t9-showcase.png?v=arcade433_perfection_pass`
+        ? `assets/core-${curMode}-t9-showcase.png?v=arcade434_audit_fixes`
         : (curTier >= 8
-          ? `assets/core-${curMode}-t8-showcase.png?v=arcade433_perfection_pass`
+          ? `assets/core-${curMode}-t8-showcase.png?v=arcade434_audit_fixes`
           : (curTier >= 7
-            ? `assets/core-${curMode}-t7-showcase.png?v=arcade433_perfection_pass`
+            ? `assets/core-${curMode}-t7-showcase.png?v=arcade434_audit_fixes`
             : (curTier >= 6
-              ? `assets/core-${curMode}-t6-showcase.png?v=arcade433_perfection_pass`
-              : `assets/core-${curMode}-t5.png?v=arcade433_perfection_pass`)));
+              ? `assets/core-${curMode}-t6-showcase.png?v=arcade434_audit_fixes`
+              : `assets/core-${curMode}-t5.png?v=arcade434_audit_fixes`)));
 
       cluster.innerHTML =
         '<div id="ocTouchModePill" role="group" aria-label="Touch Movement Mode">' +
@@ -12022,14 +12022,14 @@
       }
       if (this.joyKnobImgEl) {
         this.joyKnobImgEl.src = curT >= 9
-          ? `assets/core-${curMode}-t9-showcase.png?v=arcade433_perfection_pass`
+          ? `assets/core-${curMode}-t9-showcase.png?v=arcade434_audit_fixes`
           : (curT >= 8
-            ? `assets/core-${curMode}-t8-showcase.png?v=arcade433_perfection_pass`
+            ? `assets/core-${curMode}-t8-showcase.png?v=arcade434_audit_fixes`
             : (curT >= 7
-              ? `assets/core-${curMode}-t7-showcase.png?v=arcade433_perfection_pass`
+              ? `assets/core-${curMode}-t7-showcase.png?v=arcade434_audit_fixes`
               : (curT >= 6
-                ? `assets/core-${curMode}-t6-showcase.png?v=arcade433_perfection_pass`
-                : `assets/core-${curMode}-t5.png?v=arcade433_perfection_pass`)));
+                ? `assets/core-${curMode}-t6-showcase.png?v=arcade434_audit_fixes`
+                : `assets/core-${curMode}-t5.png?v=arcade434_audit_fixes`)));
       }
       if (this.ultIconEl) this.ultIconEl.innerHTML = this._buildTouchPadArtwork(curMode, 'ult', tierNum);
       if (this.ultCapEl) this.ultCapEl.textContent = ars.ult;
@@ -12665,7 +12665,7 @@
                 }
               }
             }
-            if (Math.abs(state.boss.x - nv.x) <= ((state.boss.hitR || 46) * 1.4 + halfLane)) {
+            if (Math.abs(state.boss.x - (nv._beamX || nv.x)) <= ((state.boss.hitR || 46) * 1.4 + halfLane)) {
               const tickDmg = Math.max(4, Math.round(state.boss.maxHp * 0.045));
               nv.bossHitApplied = true;
               nv.damageApplyCalls = (nv.damageApplyCalls || 0) + 1;
@@ -13714,9 +13714,13 @@
 
             // TIER IX DEDICATED BESPOKE ULTIMATES (Meteor Slug+Rupture / Helix Water-Prism Lance / Dynamo Focused Cyber-Laser)
             if ((nv.tier || 1) >= 9) {
-              const t9Muz = CoreGeometryDB.getTier9Muzzles(mKey, CoreGeometryDB.computeCoreMetrics(w, h, 9, isMob, null).u, nv.x, nv.y, (CoreKinematics && CoreKinematics.bodyBank) ? CoreKinematics.bodyBank * ((mKey === 'dynamo') ? 0.50 : (mKey === 'helix' ? 0.44 : 0.36)) : 0);
-              const cmz = t9Muz.center || { x: nv.x, y: nv.y - 90 };
               const u9 = CoreGeometryDB.computeCoreMetrics(w, h, 9, isMob, null).u;
+              const motionMult9 = _prefersReducedMotion ? 0.25 : 1.0;
+              const levY9 = Math.sin(now * 0.0040) * 3.8 * u9 * motionMult9;
+              const recY9 = (CoreKinematics && CoreKinematics.t9Feel) ? (CoreKinematics.t9Feel.recoilY || 0) * u9 * 0.42 : 0;
+              const t9Muz = CoreGeometryDB.getTier9Muzzles(mKey, u9, nv.x, nv.y + levY9 + recY9, (CoreKinematics && CoreKinematics.bodyBank) ? CoreKinematics.bodyBank * ((mKey === 'dynamo') ? 0.50 : (mKey === 'helix' ? 0.44 : 0.36)) : 0);
+              const cmz = t9Muz.center || { x: nv.x, y: nv.y - 90 };
+              nv._beamX = cmz.x;
               if (mKey === 'meteor') {
                 const rupMs = nv.ruptureStartMs || 680;
                 const impX = Number.isFinite(nv.impactX) ? nv.impactX : cmz.x;
@@ -13811,8 +13815,8 @@
               } else if (mKey === 'helix') {
                 // HELIX TIER IX: Two short converging streams from side rails + sustained razor-crisp cyan-white water-prism lance
                 const halfCorridor = 74;
-                const colLeft = nv.x - halfCorridor;
-                const colRight = nv.x + halfCorridor;
+                const colLeft = cmz.x - halfCorridor;
+                const colRight = cmz.x + halfCorridor;
                 [t9Muz.left, t9Muz.right].forEach((smz) => {
                   if (!smz) return;
                   ctx.strokeStyle = `rgba(34, 211, 238, ${0.88 * alphaEnv})`;
@@ -13841,7 +13845,7 @@
                   ctx.lineWidth = 3.2;
                   ctx.beginPath();
                   for (let wy = cmz.y; wy >= 0; wy -= 22) {
-                    const wx = nv.x + side * (26 + Math.sin(wy * 0.035 + elapsed * 0.018) * 14);
+                    const wx = cmz.x + side * (26 + Math.sin(wy * 0.035 + elapsed * 0.018) * 14);
                     if (wy === cmz.y) ctx.moveTo(wx, wy); else ctx.lineTo(wx, wy);
                   }
                   ctx.stroke();
@@ -13849,8 +13853,8 @@
               } else {
                 // DYNAMO TIER IX: Sharp futuristic cyan-white laser + narrow wind ribbons + brief subtle warm orange muzzle accent at ignition
                 const halfLane = 70;
-                const lLeft = nv.x - halfLane;
-                const lRight = nv.x + halfLane;
+                const lLeft = cmz.x - halfLane;
+                const lRight = cmz.x + halfLane;
                 const laserG = ctx.createLinearGradient(lLeft, 0, lRight, 0);
                 laserG.addColorStop(0.0, 'rgba(14, 165, 233, 0)');
                 laserG.addColorStop(0.24, `rgba(56, 189, 248, ${0.46 * alphaEnv})`);
@@ -13868,23 +13872,23 @@
                   ctx.beginPath();
                   for (let wy = cmz.y; wy >= 0; wy -= 24) {
                     const ang = wy * 0.032 + elapsed * 0.022 + wr * Math.PI;
-                    const wx = nv.x + Math.sin(ang) * (24 + 10 * Math.cos(ang * 0.5));
+                    const wx = cmz.x + Math.sin(ang) * (24 + 10 * Math.cos(ang * 0.5));
                     if (wy === cmz.y) ctx.moveTo(wx, wy); else ctx.lineTo(wx, wy);
                   }
                   ctx.stroke();
                 }
-                // Brief thin warm orange flame accent strictly inside the center muzzle at ignition (first 200ms)
-                if (fireElapsed < 220) {
-                  const igFade = Math.max(0, 1 - fireElapsed / 220) * alphaEnv;
+                // Brief thin warm orange flame accent strictly inside the center muzzle at ignition (first 240ms)
+                if (fireElapsed < 240) {
+                  const igFade = Math.max(0, 1 - fireElapsed / 240) * alphaEnv;
                   const ignSpr = QuantumRenderer._getGlowSprite('amber');
                   if (ignSpr) {
-                    ctx.globalAlpha = 0.78 * igFade;
-                    ctx.drawImage(ignSpr, cmz.x - 20 * u9, cmz.y - 16 * u9, 40 * u9, 32 * u9);
+                    ctx.globalAlpha = 0.85 * igFade;
+                    ctx.drawImage(ignSpr, cmz.x - 22 * u9, cmz.y - 18 * u9, 44 * u9, 36 * u9);
                   }
                   ctx.globalAlpha = 1.0;
-                  ctx.fillStyle = `rgba(251, 146, 60, ${0.92 * igFade})`;
+                  ctx.fillStyle = `rgba(251, 146, 60, ${0.95 * igFade})`;
                   ctx.beginPath();
-                  ctx.ellipse(cmz.x, cmz.y, 7 * u9, 13 * u9, 0, 0, Math.PI * 2);
+                  ctx.ellipse(cmz.x, cmz.y - 2 * u9, 8 * u9, 15 * u9, 0, 0, Math.PI * 2);
                   ctx.fill();
                 }
               }
@@ -14676,13 +14680,17 @@
       const ry = rx * 0.33;
       const bankMultF = (ultTier >= 9) ? ((mKey === 'dynamo') ? 0.50 : (mKey === 'helix' ? 0.44 : 0.36)) : 0.44;
       const bank = (CoreKinematics && CoreKinematics.bodyBank) ? (CoreKinematics.bodyBank * bankMultF) : 0;
+      const motionMultFg = _prefersReducedMotion ? 0.25 : 1.0;
+      const fgAnchorY = (ultTier >= 9)
+        ? (nv.y + Math.sin(now * 0.0040) * 3.8 * u * motionMultFg + ((CoreKinematics && CoreKinematics.t9Feel) ? (CoreKinematics.t9Feel.recoilY || 0) * u * 0.42 : 0))
+        : (nv.y + Math.sin(now * 0.0044) * 3.2 * u * motionMultFg);
       const mzs = (ultTier >= 9)
-        ? CoreGeometryDB.getTier9Muzzles(mKey, u, nv.x, nv.y, bank)
+        ? CoreGeometryDB.getTier9Muzzles(mKey, u, nv.x, fgAnchorY, bank)
         : ((ultTier >= 8)
-          ? CoreGeometryDB.getTier8Muzzles(mKey, u, nv.x, nv.y, bank)
+          ? CoreGeometryDB.getTier8Muzzles(mKey, u, nv.x, fgAnchorY, bank)
           : ((ultTier >= 7)
-            ? CoreGeometryDB.getTier7Muzzles(mKey, u, nv.x, nv.y, bank)
-            : CoreGeometryDB.getTier6Muzzles(mKey, u, nv.x, nv.y, bank)));
+            ? CoreGeometryDB.getTier7Muzzles(mKey, u, nv.x, fgAnchorY, bank)
+            : CoreGeometryDB.getTier6Muzzles(mKey, u, nv.x, fgAnchorY, bank)));
 
       ctx.save();
       ctx.lineCap = 'round';
@@ -14690,8 +14698,8 @@
 
       // 1. Twin Shoulder Weapons Ignition Convergence Beams + Central Apex Conduit
       const apexY = Math.max(-20, nv.y - h * 0.78);
-      const centerX = nv.x;
-      const centerY = mKey === 'helix' ? (nv.y - 122 * u) : (nv.y - 72 * u);
+      const centerX = (ultTier >= 9 && mzs && mzs.center) ? mzs.center.x : nv.x;
+      const centerY = (ultTier >= 9 && mzs && mzs.center) ? mzs.center.y : (mKey === 'helix' ? (nv.y - 122 * u) : (nv.y - 72 * u));
       const beamCol = mKey === 'meteor' ? `rgba(251, 146, 60, ${0.78 * a})` : (mKey === 'helix' ? `rgba(34, 211, 238, ${0.78 * a})` : `rgba(167, 139, 250, ${0.78 * a})`);
       const coreSpr = QuantumRenderer._getGlowSprite(mKey === 'meteor' ? 'gold' : (mKey === 'helix' ? 'cyan' : 'violet'));
 
@@ -14729,6 +14737,19 @@
       } else {
         ctx.globalAlpha = 0.78 * a;
         ctx.drawImage(coreSpr, centerX - 34 * u, centerY - 34 * u, 68 * u, 68 * u);
+        if (mKey === 'dynamo' && ultTier >= 9 && fireElapsed >= 0 && fireElapsed < 260) {
+          const igFg = Math.max(0, 1 - fireElapsed / 260) * a;
+          const ignSprFg = QuantumRenderer._getGlowSprite('amber');
+          if (ignSprFg) {
+            ctx.globalAlpha = 0.85 * igFg;
+            ctx.drawImage(ignSprFg, centerX - 24 * u, centerY - 22 * u, 48 * u, 38 * u);
+          }
+          ctx.globalAlpha = 1.0;
+          ctx.fillStyle = `rgba(251, 146, 60, ${0.95 * igFg})`;
+          ctx.beginPath();
+          ctx.ellipse(centerX, centerY - 4 * u, 7.5 * u, 14 * u, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
       ctx.globalAlpha = 1.0;
 
@@ -15807,14 +15828,17 @@
 
       const bankMultMode = (mode === 'dynamo') ? 0.50 : (mode === 'helix' ? 0.44 : 0.36);
       const t7Bank = (CoreKinematics && CoreKinematics.bodyBank) ? (CoreKinematics.bodyBank * ((tier >= 9) ? bankMultMode : 0.44)) : 0;
+      const motionMultW = _prefersReducedMotion ? 0.25 : 1.0;
+      const liveCy9 = cy + Math.sin(now * 0.0040) * 3.8 * u * motionMultW + ((CoreKinematics && CoreKinematics.t9Feel) ? (CoreKinematics.t9Feel.recoilY || 0) * u * 0.42 : 0);
+      const liveCy68 = cy + Math.sin(now * 0.0044) * 3.2 * u * motionMultW;
       const mzs9W = (tier >= 9 && typeof CoreGeometryDB !== 'undefined')
-        ? CoreGeometryDB.getTier9Muzzles(mode, u, cx, cy, t7Bank)
+        ? CoreGeometryDB.getTier9Muzzles(mode, u, cx, liveCy9, t7Bank)
         : null;
       const mzs8W = (tier === 8 && typeof CoreGeometryDB !== 'undefined')
-        ? CoreGeometryDB.getTier8Muzzles(mode, u, cx, cy, t7Bank)
+        ? CoreGeometryDB.getTier8Muzzles(mode, u, cx, liveCy68, t7Bank)
         : null;
       const mzs7W = (tier === 7 && typeof CoreGeometryDB !== 'undefined')
-        ? CoreGeometryDB.getTier7Muzzles(mode, u, cx, cy, t7Bank)
+        ? CoreGeometryDB.getTier7Muzzles(mode, u, cx, liveCy68, t7Bank)
         : null;
 
       if (wantsFire && (now - (state.lastShotTime || 0)) >= fireInterval) {
@@ -16030,33 +16054,53 @@
           }
         } else if (tier >= 6 && typeof CoreGeometryDB !== 'undefined') {
           const t6Bank = (CoreKinematics && CoreKinematics.bodyBank) ? (CoreKinematics.bodyBank * 0.42) : 0;
-          const mzs = CoreGeometryDB.getTier6Muzzles(mode, u, cx, cy, t6Bank);
+          const mzs = CoreGeometryDB.getTier6Muzzles(mode, u, cx, liveCy68, t6Bank);
           const lx = mzs.left.x - cx;
           const ly = mzs.left.y - cy - 4 * u;
           const rx = mzs.right.x - cx;
           const ry = mzs.right.y - cy - 4 * u;
           pushShot(lx, ly, 0, 0.72, true, 0);
           pushShot(rx, ry, 0, 0.72, true, Math.PI);
-          pushShot(lx - 10 * u, ly + 8 * u, -1.35, 0.34, false, 1.1);
-          pushShot(rx + 10 * u, ry + 8 * u, 1.35, 0.34, false, 2.2);
-        } else if (tier <= 1) {
-          pushShot(0, centerTipOy, 0, 1.0, true, 0);
-        } else if (tier === 2) {
-          pushShot(-wingMuzzleX, flankTipOy, 0, 0.62, true, 0);
-          pushShot(wingMuzzleX, flankTipOy, 0, 0.62, true, Math.PI);
-        } else if (tier === 3) {
-          pushShot(0, centerTipOy, 0, 0.56, true, 0);
-          pushShot(-wingMuzzleX, flankTipOy, 0, 0.44, true, 0.8);
-          pushShot(wingMuzzleX, flankTipOy, 0, 0.44, true, 2.2);
-        } else if (tier === 4) {
-          pushShot(0, centerTipOy, 0, 0.75, true, 0);
-          pushShot(-wingMuzzleX, flankTipOy, -1.15, 0.32, false, 1.0);
-          pushShot(wingMuzzleX, flankTipOy, 1.15, 0.32, false, 2.0);
+          pushShot(lx - 5 * u, ly - 2 * u, -1.35, 0.34, false, 1.1);
+          pushShot(rx + 5 * u, ry - 2 * u, 1.35, 0.34, false, 2.2);
         } else {
-          pushShot(-16 * u, centerTipOy, 0, 0.56, true, 0);
-          pushShot(16 * u, centerTipOy, 0, 0.56, true, Math.PI);
-          pushShot(-wingMuzzleX, flankTipOy, -1.55, 0.26, false, 1.2);
-          pushShot(wingMuzzleX, flankTipOy, 1.55, 0.26, false, 2.4);
+          const t15Bank = (CoreKinematics && CoreKinematics.bodyBank) ? CoreKinematics.bodyBank : 0;
+          const rotPt = (ox, oy, ang) => {
+            const cA = Math.cos(ang), sA = Math.sin(ang);
+            return { x: ox * cA - oy * sA, y: ox * sA + oy * cA };
+          };
+          if (tier <= 1) {
+            const c0 = rotPt(0, centerTipOy, t15Bank);
+            pushShot(c0.x, c0.y, 0, 1.0, true, 0);
+          } else if (tier === 2) {
+            const wL = rotPt(-wingMuzzleX, flankTipOy, t15Bank * 0.55);
+            const wR = rotPt(wingMuzzleX, flankTipOy, t15Bank * 0.55);
+            pushShot(wL.x, wL.y, 0, 0.62, true, 0);
+            pushShot(wR.x, wR.y, 0, 0.62, true, Math.PI);
+          } else if (tier === 3) {
+            const c0 = rotPt(0, centerTipOy, t15Bank);
+            const wL = rotPt(-wingMuzzleX, flankTipOy, t15Bank * 0.55);
+            const wR = rotPt(wingMuzzleX, flankTipOy, t15Bank * 0.55);
+            pushShot(c0.x, c0.y, 0, 0.56, true, 0);
+            pushShot(wL.x, wL.y, 0, 0.44, true, 0.8);
+            pushShot(wR.x, wR.y, 0, 0.44, true, 2.2);
+          } else if (tier === 4) {
+            const c0 = rotPt(0, centerTipOy, t15Bank);
+            const wL = rotPt(-wingMuzzleX, flankTipOy, t15Bank * 0.55);
+            const wR = rotPt(wingMuzzleX, flankTipOy, t15Bank * 0.55);
+            pushShot(c0.x, c0.y, 0, 0.75, true, 0);
+            pushShot(wL.x, wL.y, -1.15, 0.32, false, 1.0);
+            pushShot(wR.x, wR.y, 1.15, 0.32, false, 2.0);
+          } else {
+            const cL = rotPt(-16 * u, centerTipOy, t15Bank);
+            const cR = rotPt(16 * u, centerTipOy, t15Bank);
+            const wL = rotPt(-wingMuzzleX, flankTipOy, t15Bank * 0.55);
+            const wR = rotPt(wingMuzzleX, flankTipOy, t15Bank * 0.55);
+            pushShot(cL.x, cL.y, 0, 0.56, true, 0);
+            pushShot(cR.x, cR.y, 0, 0.56, true, Math.PI);
+            pushShot(wL.x, wL.y, -1.55, 0.26, false, 1.2);
+            pushShot(wR.x, wR.y, 1.55, 0.26, false, 2.4);
+          }
         }
         // === CHANGED (v387): At 0 ammo, stop shots and flash button red (keep pointer tracked if still physically held!) ===
         if ((isTouchMode || isKeyAHeld) && state.coreAmmo <= 0) {
@@ -16091,7 +16135,8 @@
           ctx.scale(emergeScale, emergeScale);
           ctx.globalAlpha = Math.min(1, Math.max(tVis, gunT * 0.25) * 1.22);
         }
-        const bankAngle = (CoreKinematics && CoreKinematics.bodyBank) ? (CoreKinematics.bodyBank * 0.45) : 0;
+        const bankAngle = (CoreKinematics && CoreKinematics.bodyBank) ? (CoreKinematics.bodyBank * 0.55) : 0;
+        const centerDiffBank = (CoreKinematics && CoreKinematics.bodyBank) ? (CoreKinematics.bodyBank * 0.45) : 0;
         ctx.rotate(bankAngle);
 
         // Lower Hemisphere Crisp Unblurred Ammo Track (STRICTLY only while pressing/using gun!)
@@ -16435,24 +16480,32 @@
               ctx.restore();
             });
           }
-        } else if (tier <= 1) {
-          drawMaterialTurret(0, coreCrownY, 1.0, true);
-        } else if (tier === 2) {
-          drawMaterialTurret(-wingMuzzleX, wingMuzzleY, 0.88, false);
-          drawMaterialTurret(wingMuzzleX, wingMuzzleY, 0.88, false);
-        } else if (tier === 3) {
-          drawMaterialTurret(0, coreCrownY, 0.94, true);
-          drawMaterialTurret(-wingMuzzleX, wingMuzzleY, 0.90, false);
-          drawMaterialTurret(wingMuzzleX, wingMuzzleY, 0.90, false);
-        } else if (tier === 4) {
-          drawMaterialTurret(0, coreCrownY, 1.05, true);
-          drawMaterialTurret(-wingMuzzleX, wingMuzzleY, 0.94, false);
-          drawMaterialTurret(wingMuzzleX, wingMuzzleY, 0.94, false);
-        } else {
-          drawMaterialTurret(-15 * u, coreCrownY + 2 * u, 0.92, true);
-          drawMaterialTurret(15 * u, coreCrownY + 2 * u, 0.92, true);
-          drawMaterialTurret(-wingMuzzleX, wingMuzzleY, 0.98, false);
-          drawMaterialTurret(wingMuzzleX, wingMuzzleY, 0.98, false);
+        } else if (tier <= 5) {
+          const drawCenterMount = (mx, my, mScale) => {
+            ctx.save();
+            if (centerDiffBank) ctx.rotate(centerDiffBank);
+            drawMaterialTurret(mx, my, mScale, true);
+            ctx.restore();
+          };
+          if (tier <= 1) {
+            drawCenterMount(0, coreCrownY, 1.0);
+          } else if (tier === 2) {
+            drawMaterialTurret(-wingMuzzleX, wingMuzzleY, 0.88, false);
+            drawMaterialTurret(wingMuzzleX, wingMuzzleY, 0.88, false);
+          } else if (tier === 3) {
+            drawCenterMount(0, coreCrownY, 0.94);
+            drawMaterialTurret(-wingMuzzleX, wingMuzzleY, 0.90, false);
+            drawMaterialTurret(wingMuzzleX, wingMuzzleY, 0.90, false);
+          } else if (tier === 4) {
+            drawCenterMount(0, coreCrownY, 1.05);
+            drawMaterialTurret(-wingMuzzleX, wingMuzzleY, 0.94, false);
+            drawMaterialTurret(wingMuzzleX, wingMuzzleY, 0.94, false);
+          } else {
+            drawCenterMount(-15 * u, coreCrownY + 2 * u, 0.92);
+            drawCenterMount(15 * u, coreCrownY + 2 * u, 0.92);
+            drawMaterialTurret(-wingMuzzleX, wingMuzzleY, 0.98, false);
+            drawMaterialTurret(wingMuzzleX, wingMuzzleY, 0.98, false);
+          }
         }
 
         ctx.restore();
@@ -20329,7 +20382,7 @@
         dynamo: {
           status: 'FARADAY CONTAINMENT BREACH · SHIELDS DEPLETED',
           title: 'FARADAY SHIELDS DEPLETED',
-          emblem: 'assets/core-dynamo-t6-showcase.png?v=arcade433_perfection_pass',
+          emblem: 'assets/core-dynamo-t6-showcase.png?v=arcade434_audit_fixes',
           ctaMain: 'RE-IGNITE CHROME DYNAMO',
           ctaSub: 'FARADAY RAIL-ARC CORE',
           btnPng: 'assets/btn-dynamo-4k.png?v=arcade384',
@@ -20340,7 +20393,7 @@
         helix: {
           status: 'BIO-LATTICE DESYNC · SHIELDS DEPLETED',
           title: 'HELIX SHIELDS DEPLETED',
-          emblem: 'assets/core-helix-t6-showcase.png?v=arcade433_perfection_pass',
+          emblem: 'assets/core-helix-t6-showcase.png?v=arcade434_audit_fixes',
           ctaMain: 'RE-SEQUENCE CHROME HELIX',
           ctaSub: 'PHOTONIC DNA LATTICE',
           btnPng: 'assets/btn-helix-4k.png?v=arcade384',
@@ -20351,7 +20404,7 @@
         meteor: {
           status: 'AEGIS CALDERA CRITICAL · SHIELDS DEPLETED',
           title: 'CALDERA SHIELDS DEPLETED',
-          emblem: 'assets/core-meteor-t6-showcase.png?v=arcade433_perfection_pass',
+          emblem: 'assets/core-meteor-t6-showcase.png?v=arcade434_audit_fixes',
           ctaMain: 'RE-LAUNCH CHROME METEOR',
           ctaSub: 'AEGIS SOLAR CALDERA',
           btnPng: 'assets/btn-meteor-4k.png?v=arcade384',
@@ -20366,11 +20419,11 @@
       const peakCombo = Math.max(state.maxComboReached || 1, state.combo || 1);
       const tierRoman = { 1: 'TIER I', 2: 'TIER II', 3: 'TIER III', 4: 'TIER IV', 5: 'TIER V', 6: 'TIER VI', 7: 'TIER VII', 8: 'TIER VIII', 9: 'TIER IX' }[peakTier] || 'TIER I';
       const emblemSrc = (peakTier >= 9)
-        ? `assets/core-${rKey}-t9-showcase.png?v=arcade433_perfection_pass`
+        ? `assets/core-${rKey}-t9-showcase.png?v=arcade434_audit_fixes`
         : ((peakTier >= 8)
-          ? `assets/core-${rKey}-t8-showcase.png?v=arcade433_perfection_pass`
+          ? `assets/core-${rKey}-t8-showcase.png?v=arcade434_audit_fixes`
           : ((peakTier >= 7)
-            ? `assets/core-${rKey}-t7-showcase.png?v=arcade433_perfection_pass`
+            ? `assets/core-${rKey}-t7-showcase.png?v=arcade434_audit_fixes`
             : cfg.emblem));
       const nodesCaught = state.nodesCaughtTotal || 0;
       const bossesSlain = state.bossesDefeated || 0;
