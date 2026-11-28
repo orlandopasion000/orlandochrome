@@ -142,7 +142,7 @@ async function run() {
       const relVis = await cdp.evalExpr(`window.chromeSynapseGame.getKinematics().weaponVisualT`);
 
       console.log(`[LIVE PROD ${mode.toUpperCase()}]`, JSON.stringify({ ...res, fireVis, relVis }));
-      if (res.dbVer !== 'arcade434_audit_fixes') failures.push(`${mode}: wrong live DB version=${res.dbVer}`);
+      if (res.dbVer !== 'arcade435_approval_gate') failures.push(`${mode}: wrong live DB version=${res.dbVer}`);
       if (res.t119 !== 8 || res.t120 !== 9 || res.t210 !== 9) failures.push(`${mode}: combo 119/120/210 failed (${res.t119}/${res.t120}/${res.t210})`);
       if (!res.t8HandsOk || !res.t9BodyW || !res.t9ShowW || !res.t9GunsW) failures.push(`${mode}: live assets invalid`);
       if (!(res.kinIdle < 0.05 && fireVis > 0.50 && relVis < 0.08)) failures.push(`${mode}: live spring failed idle=${res.kinIdle} fire=${fireVis} rel=${relVis}`);

@@ -122,7 +122,7 @@ async function run() {
     await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html?arcade=helix&tier=3` });
     await waitLoaded(cdp, 'helix');
     report.version = await cdp.evalExpr(`CoreGeometryDB.data ? CoreGeometryDB.data.version : null`);
-    if (report.version !== 'arcade434_audit_fixes') failures.push(`Wrong version: ${report.version}`);
+    if (report.version !== 'arcade435_approval_gate') failures.push(`Wrong version: ${report.version}`);
 
     for (const [m, t] of [['helix', 3], ['meteor', 6], ['dynamo', 9]]) {
       await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html?arcade=${m}&tier=${t}` });
@@ -338,7 +338,7 @@ cols, rows = 4, 3
 sh = Image.new("RGB", (cw * cols, ch * rows + 40), (10, 14, 24))
 dr = ImageDraw.Draw(sh)
 font = ImageFont.load_default()
-dr.text((12, 12), "ORLANDOCHROME arcade434_audit_fixes — STEERING, BANK-LOCKED TURRETS & TIER IX ULTIMATE PROOF", fill=(103, 232, 249), font=font)
+dr.text((12, 12), "ORLANDOCHROME arcade435_approval_gate — STEERING, BANK-LOCKED TURRETS & TIER IX ULTIMATE PROOF", fill=(103, 232, 249), font=font)
 for idx, (lbl, fn) in enumerate(panels):
     r, c = divmod(idx, cols)
     x0, y0 = c * cw, 40 + r * ch

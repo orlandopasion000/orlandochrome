@@ -2775,7 +2775,7 @@
     TIER9_SPECS,
     load() {
       if (typeof fetch !== 'function') return;
-      fetch('assets/core-geometry-db.json?v=arcade434_audit_fixes')
+      fetch('assets/core-geometry-db.json?v=arcade435_approval_gate')
         .then((r) => (r && r.ok ? r.json() : null))
         .then((json) => {
           if (!json || !json.tierMaxTipXRef) return;
@@ -3182,12 +3182,12 @@
   }
 
   LayeredT4Assets.helixGlassShell.onload = () => { LayeredT4Assets.loaded.helixGlassShell = true; };
-  LayeredT4Assets.helixGlassShell.src = 'assets/core-helix-glass-shell.png?v=arcade434_audit_fixes';
+  LayeredT4Assets.helixGlassShell.src = 'assets/core-helix-glass-shell.png?v=arcade435_approval_gate';
 
   LayeredT4Assets.bezelT5.dynamo.onload = () => { LayeredT4Assets.loaded.bezelT5.dynamo = true; };
-  LayeredT4Assets.bezelT5.dynamo.src = 'assets/core-dynamo-bezel-t5.png?v=arcade434_audit_fixes';
+  LayeredT4Assets.bezelT5.dynamo.src = 'assets/core-dynamo-bezel-t5.png?v=arcade435_approval_gate';
   LayeredT4Assets.bezelT5.helix.onload = () => { LayeredT4Assets.loaded.bezelT5.helix = true; };
-  LayeredT4Assets.bezelT5.helix.src = 'assets/core-helix-bezel-t5.png?v=arcade434_audit_fixes';
+  LayeredT4Assets.bezelT5.helix.src = 'assets/core-helix-bezel-t5.png?v=arcade435_approval_gate';
 
   ['dynamo', 'helix', 'meteor'].forEach((m) => {
     LayeredT4Assets.halo[m].onload = () => { LayeredT4Assets.loaded.halo[m] = true; };
@@ -3206,57 +3206,57 @@
     LayeredT4Assets.coreBaseT5[m].onload = () => {
       LayeredT4Assets.loaded.coreBaseT5[m] = true;
     };
-    LayeredT4Assets.coreBaseT5[m].src = `assets/core-${m}-t5.png?v=arcade434_audit_fixes`;
+    LayeredT4Assets.coreBaseT5[m].src = `assets/core-${m}-t5.png?v=arcade435_approval_gate`;
 
     LayeredT4Assets.coreT6Body[m].onload = () => { LayeredT4Assets.loaded.coreT6Body[m] = true; };
-    LayeredT4Assets.coreT6Body[m].src = `assets/core-${m}-t6-body.png?v=arcade434_audit_fixes`;
+    LayeredT4Assets.coreT6Body[m].src = `assets/core-${m}-t6-body.png?v=arcade435_approval_gate`;
 
     LayeredT4Assets.coreT6Guns[m].onload = () => { LayeredT4Assets.loaded.coreT6Guns[m] = true; };
-    LayeredT4Assets.coreT6Guns[m].src = `assets/core-${m}-t6-guns.png?v=arcade434_audit_fixes`;
+    LayeredT4Assets.coreT6Guns[m].src = `assets/core-${m}-t6-guns.png?v=arcade435_approval_gate`;
 
     LayeredT4Assets.coreT6Showcase[m].onload = () => { LayeredT4Assets.loaded.coreT6Showcase[m] = true; };
-    LayeredT4Assets.coreT6Showcase[m].src = `assets/core-${m}-t6-showcase.png?v=arcade434_audit_fixes`;
+    LayeredT4Assets.coreT6Showcase[m].src = `assets/core-${m}-t6-showcase.png?v=arcade435_approval_gate`;
 
     LayeredT4Assets.coreT7Body[m].onload = () => { LayeredT4Assets.loaded.coreT7Body[m] = true; };
-    LayeredT4Assets.coreT7Body[m].src = `assets/core-${m}-t7-body.png?v=arcade434_audit_fixes`;
+    LayeredT4Assets.coreT7Body[m].src = `assets/core-${m}-t7-body.png?v=arcade435_approval_gate`;
 
     LayeredT4Assets.coreT7Guns[m].onload = () => { LayeredT4Assets.loaded.coreT7Guns[m] = true; };
-    LayeredT4Assets.coreT7Guns[m].src = `assets/core-${m}-t7-guns.png?v=arcade434_audit_fixes`;
+    LayeredT4Assets.coreT7Guns[m].src = `assets/core-${m}-t7-guns.png?v=arcade435_approval_gate`;
 
     LayeredT4Assets.coreT7Showcase[m].onload = () => { LayeredT4Assets.loaded.coreT7Showcase[m] = true; };
-    LayeredT4Assets.coreT7Showcase[m].src = `assets/core-${m}-t7-showcase.png?v=arcade434_audit_fixes`;
+    LayeredT4Assets.coreT7Showcase[m].src = `assets/core-${m}-t7-showcase.png?v=arcade435_approval_gate`;
 
     LayeredT4Assets.coreT8Body[m].onload = () => { LayeredT4Assets.loaded.coreT8Body[m] = true; };
-    LayeredT4Assets.coreT8Body[m].src = `assets/core-${m}-t8-body.png?v=arcade434_audit_fixes`;
+    LayeredT4Assets.coreT8Body[m].src = `assets/core-${m}-t8-body.png?v=arcade435_approval_gate`;
 
     LayeredT4Assets.coreT8Guns[m].onload = () => { LayeredT4Assets.loaded.coreT8Guns[m] = true; };
-    LayeredT4Assets.coreT8Guns[m].src = `assets/core-${m}-t8-guns.png?v=arcade434_audit_fixes`;
+    LayeredT4Assets.coreT8Guns[m].src = `assets/core-${m}-t8-guns.png?v=arcade435_approval_gate`;
 
     LayeredT4Assets.coreT8Showcase[m].onload = () => { LayeredT4Assets.loaded.coreT8Showcase[m] = true; };
-    LayeredT4Assets.coreT8Showcase[m].src = `assets/core-${m}-t8-showcase.png?v=arcade434_audit_fixes`;
+    LayeredT4Assets.coreT8Showcase[m].src = `assets/core-${m}-t8-showcase.png?v=arcade435_approval_gate`;
 
     LayeredT4Assets.coreT9Body[m].onload = () => { LayeredT4Assets.loaded.coreT9Body[m] = true; };
-    LayeredT4Assets.coreT9Body[m].src = `assets/core-${m}-t9-body.png?v=arcade434_audit_fixes`;
+    LayeredT4Assets.coreT9Body[m].src = `assets/core-${m}-t9-body.png?v=arcade435_approval_gate`;
 
     LayeredT4Assets.coreT9Guns[m].onload = () => { LayeredT4Assets.loaded.coreT9Guns[m] = true; };
-    LayeredT4Assets.coreT9Guns[m].src = `assets/core-${m}-t9-guns.png?v=arcade434_audit_fixes`;
+    LayeredT4Assets.coreT9Guns[m].src = `assets/core-${m}-t9-guns.png?v=arcade435_approval_gate`;
 
     LayeredT4Assets.coreT9Showcase[m].onload = () => { LayeredT4Assets.loaded.coreT9Showcase[m] = true; };
-    LayeredT4Assets.coreT9Showcase[m].src = `assets/core-${m}-t9-showcase.png?v=arcade434_audit_fixes`;
+    LayeredT4Assets.coreT9Showcase[m].src = `assets/core-${m}-t9-showcase.png?v=arcade435_approval_gate`;
 
     for (let t = 1; t <= 9; t++) {
       const cImg = new Image();
       LayeredT4Assets.coreTierSprites[m][t] = cImg;
       LayeredT4Assets.loaded.coreTierSprites[m][t] = false;
       cImg.onload = () => { LayeredT4Assets.loaded.coreTierSprites[m][t] = true; };
-      cImg.src = `assets/core-${m}-t${t}.png?v=arcade434_audit_fixes`;
+      cImg.src = `assets/core-${m}-t${t}.png?v=arcade435_approval_gate`;
 
       if (t >= 2 && t <= 5) {
         const wImg = new Image();
         LayeredT4Assets.wingRightTiers[m][t] = wImg;
         LayeredT4Assets.loaded.wingRightTiers[m][t] = false;
         wImg.onload = () => { LayeredT4Assets.loaded.wingRightTiers[m][t] = true; };
-        wImg.src = `assets/core-${m}-wing-r-t${t}.png?v=arcade434_audit_fixes`;
+        wImg.src = `assets/core-${m}-wing-r-t${t}.png?v=arcade435_approval_gate`;
       }
     }
   });
@@ -3302,23 +3302,23 @@
       LayeredT4Assets.poweredHazard[m][hk] = img;
       LayeredT4Assets.loaded.poweredHazard[m][hk] = false;
       img.onload = () => { LayeredT4Assets.loaded.poweredHazard[m][hk] = true; };
-      img.src = `assets/hazard-powered-${m}-${hk}.png?v=arcade434_audit_fixes`;
+      img.src = `assets/hazard-powered-${m}-${hk}.png?v=arcade435_approval_gate`;
     });
 
     // v420 Luxury 3D Active Shield Barrier Rings, Heraldic Shield Relics & Upgraded 3D Hazard Cores
     LayeredT4Assets.shieldBarrier[m].onload = () => { LayeredT4Assets.loaded.shieldBarrier[m] = true; };
-    LayeredT4Assets.shieldBarrier[m].src = `assets/shield-barrier-${m}.png?v=arcade434_audit_fixes`;
+    LayeredT4Assets.shieldBarrier[m].src = `assets/shield-barrier-${m}.png?v=arcade435_approval_gate`;
 
     LayeredT4Assets.powerupShield[m].onload = () => { LayeredT4Assets.loaded.powerupShield[m] = true; };
-    LayeredT4Assets.powerupShield[m].src = `assets/powerup-shield-${m}.png?v=arcade434_audit_fixes`;
+    LayeredT4Assets.powerupShield[m].src = `assets/powerup-shield-${m}.png?v=arcade435_approval_gate`;
 
     LayeredT4Assets.hazardCore3D[m].onload = () => { LayeredT4Assets.loaded.hazardCore3D[m] = true; };
-    LayeredT4Assets.hazardCore3D[m].src = `assets/hazard-core-${m}-3d.png?v=arcade434_audit_fixes`;
+    LayeredT4Assets.hazardCore3D[m].src = `assets/hazard-core-${m}-3d.png?v=arcade435_approval_gate`;
   });
 
   ['missiles', 'cluster', 'supercharge', 'chronos', 'singularity', 'catalyst'].forEach((pk) => {
     LayeredT4Assets.powerupRelics[pk].onload = () => { LayeredT4Assets.loaded.powerupRelics[pk] = true; };
-    LayeredT4Assets.powerupRelics[pk].src = `assets/powerup-${pk}-3d.png?v=arcade434_audit_fixes`;
+    LayeredT4Assets.powerupRelics[pk].src = `assets/powerup-${pk}-3d.png?v=arcade435_approval_gate`;
   });
   ['dynamo', 'helix', 'meteor'].forEach((m) => {
     ['missiles', 'cluster', 'supercharge', 'chronos', 'singularity'].forEach((pk) => {
@@ -3326,12 +3326,12 @@
       LayeredT4Assets.powerupRelicsByRealm[m][pk] = rImg;
       LayeredT4Assets.loaded.powerupRelicsByRealm[m][pk] = false;
       rImg.onload = () => { LayeredT4Assets.loaded.powerupRelicsByRealm[m][pk] = true; };
-      rImg.src = `assets/powerup-${m}-${pk}.png?v=arcade434_audit_fixes`;
+      rImg.src = `assets/powerup-${m}-${pk}.png?v=arcade435_approval_gate`;
     });
   });
 
   LayeredT4Assets.hazardSeekerRing.onload = () => { LayeredT4Assets.loaded.hazardSeekerRing = true; };
-  LayeredT4Assets.hazardSeekerRing.src = 'assets/hazard-seeker-ring-3d.png?v=arcade434_audit_fixes';
+  LayeredT4Assets.hazardSeekerRing.src = 'assets/hazard-seeker-ring-3d.png?v=arcade435_approval_gate';
 
   // Preload all 5 Bespoke 3D Sculpted Sovereign Round Boss Sprites (Rounds 1 -> 5+)
   const BOSS_SPRITE_FILES = {
@@ -3400,12 +3400,12 @@
     const dcImg = new Image();
     VfxUltraAssets.t7DynamoCannon = dcImg;
     dcImg.onload = () => { VfxUltraAssets.loaded.t7DynamoCannon = true; };
-    dcImg.src = 'assets/vfx-t7-dynamo-cannon-3d.png?v=arcade434_audit_fixes';
+    dcImg.src = 'assets/vfx-t7-dynamo-cannon-3d.png?v=arcade435_approval_gate';
 
     const mfImg = new Image();
     VfxUltraAssets.meteorFireMissile = mfImg;
     mfImg.onload = () => { VfxUltraAssets.loaded.meteorFireMissile = true; };
-    mfImg.src = 'assets/vfx-meteor-fire-missile.png?v=arcade434_audit_fixes';
+    mfImg.src = 'assets/vfx-meteor-fire-missile.png?v=arcade435_approval_gate';
 
     VfxUltraAssets.dynamoArcs = [0, 1, 2, 3].map((idx) => {
       const aImg = new Image();
@@ -3413,19 +3413,19 @@
         VfxUltraAssets.loaded.dynamoArcsCount += 1;
         if (VfxUltraAssets.loaded.dynamoArcsCount >= 4) VfxUltraAssets.loaded.dynamoArcs = true;
       };
-      aImg.src = `assets/vfx-dynamo-arc-${idx}.png?v=arcade434_audit_fixes`;
+      aImg.src = `assets/vfx-dynamo-arc-${idx}.png?v=arcade435_approval_gate`;
       return aImg;
     });
 
     const dtImg = new Image();
     VfxUltraAssets.dynamoTeslaBolt = dtImg;
     dtImg.onload = () => { VfxUltraAssets.loaded.dynamoTeslaBolt = true; };
-    dtImg.src = 'assets/vfx-dynamo-tesla-bolt.png?v=arcade434_audit_fixes';
+    dtImg.src = 'assets/vfx-dynamo-tesla-bolt.png?v=arcade435_approval_gate';
 
     const dobImg = new Image();
     VfxUltraAssets.dynamoOriginBurst = dobImg;
     dobImg.onload = () => { VfxUltraAssets.loaded.dynamoOriginBurst = true; };
-    dobImg.src = 'assets/vfx-dynamo-origin-burst.png?v=arcade434_audit_fixes';
+    dobImg.src = 'assets/vfx-dynamo-origin-burst.png?v=arcade435_approval_gate';
 
     VfxUltraAssets.meteorBreathFrames = [0, 1, 2, 3].map((idx) => {
       const bImg = new Image();
@@ -3433,19 +3433,19 @@
         VfxUltraAssets.loaded.meteorBreathCount += 1;
         if (VfxUltraAssets.loaded.meteorBreathCount >= 4) VfxUltraAssets.loaded.meteorBreath = true;
       };
-      bImg.src = `assets/vfx-meteor-breath-${idx}.png?v=arcade434_audit_fixes`;
+      bImg.src = `assets/vfx-meteor-breath-${idx}.png?v=arcade435_approval_gate`;
       return bImg;
     });
 
     const mcvImg = new Image();
     VfxUltraAssets.meteorCheekVents = mcvImg;
     mcvImg.onload = () => { VfxUltraAssets.loaded.meteorCheekVents = true; };
-    mcvImg.src = 'assets/vfx-meteor-cheek-vents.png?v=arcade434_audit_fixes';
+    mcvImg.src = 'assets/vfx-meteor-cheek-vents.png?v=arcade435_approval_gate';
 
     const msfImg = new Image();
     VfxUltraAssets.meteorSnoutFg = msfImg;
     msfImg.onload = () => { VfxUltraAssets.loaded.meteorSnoutFg = true; };
-    msfImg.src = 'assets/vfx-meteor-t7-snout-fg.png?v=arcade434_audit_fixes';
+    msfImg.src = 'assets/vfx-meteor-t7-snout-fg.png?v=arcade435_approval_gate';
   })();
 
   // Helper: Identifies any hazard trap or anomaly archetype
@@ -11486,14 +11486,14 @@
       if (role === 'ult' || role === 'joyknob') {
         const cls = role === 'joyknob' ? 'oc-joy-knob-img' : 'oc-ult-mini-core';
         const src = curTier >= 9
-          ? `assets/core-${m}-t9-showcase.png?v=arcade434_audit_fixes`
+          ? `assets/core-${m}-t9-showcase.png?v=arcade435_approval_gate`
           : (curTier >= 8
-          ? `assets/core-${m}-t8-showcase.png?v=arcade434_audit_fixes`
+          ? `assets/core-${m}-t8-showcase.png?v=arcade435_approval_gate`
           : (curTier >= 7
-          ? `assets/core-${m}-t7-showcase.png?v=arcade434_audit_fixes`
+          ? `assets/core-${m}-t7-showcase.png?v=arcade435_approval_gate`
           : (curTier >= 6
-            ? `assets/core-${m}-t6-showcase.png?v=arcade434_audit_fixes`
-            : `assets/core-${m}-t5.png?v=arcade434_audit_fixes`)));
+            ? `assets/core-${m}-t6-showcase.png?v=arcade435_approval_gate`
+            : `assets/core-${m}-t5.png?v=arcade435_approval_gate`)));
         return `<img class="${cls}" src="${src}" alt="" draggable="false" />`;
       }
       if (role === 'pulse') {
@@ -11614,14 +11614,14 @@
       cluster.setAttribute('aria-label', 'Touch Combat & Virtual Joystick Controls');
 
       const knobSrc = curTier >= 9
-        ? `assets/core-${curMode}-t9-showcase.png?v=arcade434_audit_fixes`
+        ? `assets/core-${curMode}-t9-showcase.png?v=arcade435_approval_gate`
         : (curTier >= 8
-          ? `assets/core-${curMode}-t8-showcase.png?v=arcade434_audit_fixes`
+          ? `assets/core-${curMode}-t8-showcase.png?v=arcade435_approval_gate`
           : (curTier >= 7
-            ? `assets/core-${curMode}-t7-showcase.png?v=arcade434_audit_fixes`
+            ? `assets/core-${curMode}-t7-showcase.png?v=arcade435_approval_gate`
             : (curTier >= 6
-              ? `assets/core-${curMode}-t6-showcase.png?v=arcade434_audit_fixes`
-              : `assets/core-${curMode}-t5.png?v=arcade434_audit_fixes`)));
+              ? `assets/core-${curMode}-t6-showcase.png?v=arcade435_approval_gate`
+              : `assets/core-${curMode}-t5.png?v=arcade435_approval_gate`)));
 
       cluster.innerHTML =
         '<div id="ocTouchModePill" role="group" aria-label="Touch Movement Mode">' +
@@ -12022,14 +12022,14 @@
       }
       if (this.joyKnobImgEl) {
         this.joyKnobImgEl.src = curT >= 9
-          ? `assets/core-${curMode}-t9-showcase.png?v=arcade434_audit_fixes`
+          ? `assets/core-${curMode}-t9-showcase.png?v=arcade435_approval_gate`
           : (curT >= 8
-            ? `assets/core-${curMode}-t8-showcase.png?v=arcade434_audit_fixes`
+            ? `assets/core-${curMode}-t8-showcase.png?v=arcade435_approval_gate`
             : (curT >= 7
-              ? `assets/core-${curMode}-t7-showcase.png?v=arcade434_audit_fixes`
+              ? `assets/core-${curMode}-t7-showcase.png?v=arcade435_approval_gate`
               : (curT >= 6
-                ? `assets/core-${curMode}-t6-showcase.png?v=arcade434_audit_fixes`
-                : `assets/core-${curMode}-t5.png?v=arcade434_audit_fixes`)));
+                ? `assets/core-${curMode}-t6-showcase.png?v=arcade435_approval_gate`
+                : `assets/core-${curMode}-t5.png?v=arcade435_approval_gate`)));
       }
       if (this.ultIconEl) this.ultIconEl.innerHTML = this._buildTouchPadArtwork(curMode, 'ult', tierNum);
       if (this.ultCapEl) this.ultCapEl.textContent = ars.ult;
@@ -16760,6 +16760,9 @@
 
           if (mWispsReady) {
             ctx.save();
+            ctx.beginPath();
+            ctx.rect(cX - 440 * u, -60, 880 * u, Math.max(60, (cY + 14 * pxScale) + 60));
+            ctx.clip();
             const sheetH = 460 * u;
             const scrB = (now * 1.18) % sheetH;
             for (let yTile = cY - coneLen - sheetH; yTile < cY + 40; yTile += sheetH) {
@@ -17220,6 +17223,9 @@
 
           if (mWispsReady) {
             ctx.save();
+            ctx.beginPath();
+            ctx.rect(cX - 420 * u, -60, 840 * u, Math.max(60, (cY + 14 * pxScale) + 60));
+            ctx.clip();
             const sheetH = 440 * u;
             const scrB = (now * 1.12) % sheetH;
             for (let yTile = cY - coneLen - sheetH; yTile < cY + 40; yTile += sheetH) {
@@ -19784,6 +19790,15 @@
 
   function closeGame() {
     state.active = false;
+    state.gunDeployT = 0;
+    state.tier6Skill2CastUntil = 0;
+    if (state.playerShots) state.playerShots.length = 0;
+    if (typeof SkillSystem !== 'undefined') SkillSystem.reset();
+    if (typeof CoreKinematics !== 'undefined') CoreKinematics.reset();
+    if (typeof RoundBossEngine !== 'undefined') {
+      RoundBossEngine._t7DragonFlames = [];
+      RoundBossEngine._t7DragonEmbers = [];
+    }
     // === CHANGED (v387): Stop music, release all pointers & held keys, hide controls ===
     RealmMusicEngine.stop();
     TouchFireControls.releaseAllPointers();
@@ -19809,6 +19824,7 @@
     const isCoreArcade = (state.gameType === 'dynamo' || state.gameType === 'realm' || state.gameType === 'helix' || state.gameType === 'meteor');
     const c = Number.isFinite(state.combo) ? state.combo : 0;
     const prevC = Number.isFinite(state.prevEvaluatedCombo) ? state.prevEvaluatedCombo : 0;
+    const prevTierEval = state.coreTier || 1;
 
     if (!isCoreArcade) {
       if (c >= 28) { state.coreTier = 5; state.isOverdrive = true; }
@@ -19821,6 +19837,12 @@
     }
 
     const nextTier = (c >= 120) ? 9 : ((c >= 90) ? 8 : ((c >= 65) ? 7 : ((c >= 35) ? 6 : (c >= 28 ? 5 : (c >= 21 ? 4 : (c >= 14 ? 3 : (c >= 7 ? 2 : 1)))))));
+    if (nextTier < prevTierEval) {
+      state.tier6Skill2CastUntil = 0;
+      if (typeof SkillSystem !== 'undefined' && SkillSystem.activeNova && SkillSystem.activeNova.ultPhase === 'charge') {
+        SkillSystem.activeNova = null;
+      }
+    }
     if (nextTier === 9) {
       const crossedT9 = (prevC < 120 && c >= 120);
       state.tier6HatchLock = true;
@@ -20305,8 +20327,15 @@
     state.tier7HatchLock = false;
     state.tier8HatchLock = false;
     state.tier9HatchLock = false;
+    state.gunDeployT = 0;
+    state.tier6Skill2CastUntil = 0;
     if (typeof Tier6HatchSystem !== 'undefined') Tier6HatchSystem.reset();
     if (typeof SkillSystem !== 'undefined') SkillSystem.reset();
+    if (typeof CoreKinematics !== 'undefined') CoreKinematics.reset();
+    if (typeof RoundBossEngine !== 'undefined') {
+      RoundBossEngine._t7DragonFlames = [];
+      RoundBossEngine._t7DragonEmbers = [];
+    }
     updateHeaderUI();
 
     // === CHANGED (v387): Start realm-specific futuristic music theme for Dynamo / Helix / Meteor ===
@@ -20382,7 +20411,7 @@
         dynamo: {
           status: 'FARADAY CONTAINMENT BREACH · SHIELDS DEPLETED',
           title: 'FARADAY SHIELDS DEPLETED',
-          emblem: 'assets/core-dynamo-t6-showcase.png?v=arcade434_audit_fixes',
+          emblem: 'assets/core-dynamo-t6-showcase.png?v=arcade435_approval_gate',
           ctaMain: 'RE-IGNITE CHROME DYNAMO',
           ctaSub: 'FARADAY RAIL-ARC CORE',
           btnPng: 'assets/btn-dynamo-4k.png?v=arcade384',
@@ -20393,7 +20422,7 @@
         helix: {
           status: 'BIO-LATTICE DESYNC · SHIELDS DEPLETED',
           title: 'HELIX SHIELDS DEPLETED',
-          emblem: 'assets/core-helix-t6-showcase.png?v=arcade434_audit_fixes',
+          emblem: 'assets/core-helix-t6-showcase.png?v=arcade435_approval_gate',
           ctaMain: 'RE-SEQUENCE CHROME HELIX',
           ctaSub: 'PHOTONIC DNA LATTICE',
           btnPng: 'assets/btn-helix-4k.png?v=arcade384',
@@ -20404,7 +20433,7 @@
         meteor: {
           status: 'AEGIS CALDERA CRITICAL · SHIELDS DEPLETED',
           title: 'CALDERA SHIELDS DEPLETED',
-          emblem: 'assets/core-meteor-t6-showcase.png?v=arcade434_audit_fixes',
+          emblem: 'assets/core-meteor-t6-showcase.png?v=arcade435_approval_gate',
           ctaMain: 'RE-LAUNCH CHROME METEOR',
           ctaSub: 'AEGIS SOLAR CALDERA',
           btnPng: 'assets/btn-meteor-4k.png?v=arcade384',
@@ -20419,11 +20448,11 @@
       const peakCombo = Math.max(state.maxComboReached || 1, state.combo || 1);
       const tierRoman = { 1: 'TIER I', 2: 'TIER II', 3: 'TIER III', 4: 'TIER IV', 5: 'TIER V', 6: 'TIER VI', 7: 'TIER VII', 8: 'TIER VIII', 9: 'TIER IX' }[peakTier] || 'TIER I';
       const emblemSrc = (peakTier >= 9)
-        ? `assets/core-${rKey}-t9-showcase.png?v=arcade434_audit_fixes`
+        ? `assets/core-${rKey}-t9-showcase.png?v=arcade435_approval_gate`
         : ((peakTier >= 8)
-          ? `assets/core-${rKey}-t8-showcase.png?v=arcade434_audit_fixes`
+          ? `assets/core-${rKey}-t8-showcase.png?v=arcade435_approval_gate`
           : ((peakTier >= 7)
-            ? `assets/core-${rKey}-t7-showcase.png?v=arcade434_audit_fixes`
+            ? `assets/core-${rKey}-t7-showcase.png?v=arcade435_approval_gate`
             : cfg.emblem));
       const nodesCaught = state.nodesCaughtTotal || 0;
       const bossesSlain = state.bossesDefeated || 0;
