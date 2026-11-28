@@ -1,5 +1,5 @@
 {
-  "version": "v428_tier8_sovereign",
+  "version": "arcade432_tier9_smart_weapons",
   "refCanvasW": 1024,
   "refCanvasH": 576,
   "wingCanvasW": 512,
@@ -14,7 +14,8 @@
     "5": 496,
     "6": 516,
     "7": 524,
-    "8": 532
+    "8": 532,
+    "9": 540
   },
   "models": {
     "dynamo": {
@@ -596,6 +597,101 @@
         }
       ],
       "scaleMult": 1.25
+    }
+  },
+  "tier9Specs": {
+    "meteor": {
+      "name": "METEOR DRAGON",
+      "title": "SUPERNOVA FORGE SOVEREIGN",
+      "width": 1024,
+      "height": 682,
+      "anchorX": 512,
+      "anchorY": 325,
+      "centerMuzzle": {
+        "x": 512,
+        "y": 4
+      },
+      "muzzleL": {
+        "x": 365,
+        "y": 215
+      },
+      "muzzleR": {
+        "x": 659,
+        "y": 215
+      },
+      "auxMuzzles": [
+        {
+          "x": 318,
+          "y": 128
+        },
+        {
+          "x": 706,
+          "y": 128
+        }
+      ],
+      "scaleMult": 1.33
+    },
+    "helix": {
+      "name": "HELIX UNICORN",
+      "title": "CELESTIAL PRISM PARAGON",
+      "width": 1024,
+      "height": 682,
+      "anchorX": 512,
+      "anchorY": 342,
+      "centerMuzzle": {
+        "x": 512,
+        "y": 80
+      },
+      "muzzleL": {
+        "x": 382,
+        "y": 172
+      },
+      "muzzleR": {
+        "x": 642,
+        "y": 172
+      },
+      "auxMuzzles": [
+        {
+          "x": 256,
+          "y": 222
+        },
+        {
+          "x": 768,
+          "y": 222
+        }
+      ],
+      "scaleMult": 1.33
+    },
+    "dynamo": {
+      "name": "DYNAMO PRINCESS",
+      "title": "ASTRAL TEMPEST EMPRESS",
+      "width": 1024,
+      "height": 682,
+      "anchorX": 512,
+      "anchorY": 336,
+      "centerMuzzle": {
+        "x": 512,
+        "y": 101
+      },
+      "muzzleL": {
+        "x": 441,
+        "y": 146
+      },
+      "muzzleR": {
+        "x": 583,
+        "y": 146
+      },
+      "auxMuzzles": [
+        {
+          "x": 366,
+          "y": 205
+        },
+        {
+          "x": 658,
+          "y": 205
+        }
+      ],
+      "scaleMult": 1.35
     }
   }
 }
