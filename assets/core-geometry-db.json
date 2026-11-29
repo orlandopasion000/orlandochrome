@@ -1,5 +1,5 @@
 {
-  "version": "arcade436_dynamo_t10",
+  "version": "arcade437_meteor_t10",
   "refCanvasW": 1024,
   "refCanvasH": 576,
   "wingCanvasW": 512,
@@ -731,6 +731,44 @@
         { "x": 684.7, "y": 284.5 },
         { "x": 697.8, "y": 247.6 },
         { "x": 718.7, "y": 210.0 }
+      ],
+      "scaleMult": 1.38
+    },
+    "meteor": {
+      "name": "METEOR DRAGON",
+      "title": "TECTONIC SOVEREIGN",
+      "width": 1024,
+      "height": 682,
+      "anchorX": 512,
+      "anchorY": 396,
+      "gunPivotY": 246,
+      "stowedMuzzle": {
+        "x": 512,
+        "y": 136
+      },
+      "centerMuzzle": {
+        "x": 512,
+        "y": 29
+      },
+      "muzzleL": {
+        "x": 414,
+        "y": 246
+      },
+      "muzzleR": {
+        "x": 610,
+        "y": 246
+      },
+      "pods": [
+        { "x": 330, "y": 246 },
+        { "x": 294, "y": 271 },
+        { "x": 306, "y": 342 },
+        { "x": 718, "y": 342 },
+        { "x": 730, "y": 271 },
+        { "x": 694, "y": 246 }
+      ],
+      "auxMuzzles": [
+        { "x": 215, "y": 290 },
+        { "x": 809, "y": 290 }
       ],
       "scaleMult": 1.38
     }

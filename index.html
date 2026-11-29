@@ -1178,7 +1178,7 @@
       box-shadow: 0 4px 22px rgba(0, 0, 0, 0.68), 0 0 38px rgba(250, 204, 21, 0.86), 0 0 24px rgba(232, 121, 249, 0.68), inset 0 0 18px rgba(254, 249, 195, 0.48) !important;
     }
 
-    /* 3b. TIER X DYNAMO TEMPEST ARRAY SIGNATURE PAD (66px Sapphire-Gold Prism Pad) */
+    /* 3b. TIER X SIGNATURE PAD (Dynamo Tempest Array Sapphire-Gold OR Meteor World Forge Basalt-Gold) */
     #ocTouchSigBtn {
       width: 66px !important;
       height: 66px !important;
@@ -1186,11 +1186,24 @@
       border: 2px solid rgba(103, 232, 249, 0.84) !important;
       box-shadow: 0 5px 18px rgba(0, 0, 0, 0.50), 0 0 20px rgba(56, 189, 248, 0.34), 0 0 12px rgba(250, 204, 21, 0.28), inset 0 2px 9px rgba(224, 242, 254, 0.32), inset 0 -4px 10px rgba(0, 0, 0, 0.40) !important;
     }
-    #ocTouchSigBtn.is-held {
+    #ocTouchSigBtn.oc-sig-meteor {
+      background: radial-gradient(circle at 35% 28%, rgba(251, 146, 60, 0.34) 0%, rgba(180, 83, 9, 0.28) 56%, rgba(28, 12, 8, 0.44) 100%) !important;
+      border-color: rgba(251, 191, 36, 0.88) !important;
+      box-shadow: 0 5px 18px rgba(0, 0, 0, 0.54), 0 0 22px rgba(249, 115, 22, 0.40), 0 0 12px rgba(250, 204, 21, 0.32), inset 0 2px 9px rgba(254, 240, 138, 0.34), inset 0 -4px 10px rgba(0, 0, 0, 0.44) !important;
+    }
+    #ocTouchSigBtn.is-held,
+    #ocTouchSigBtn.is-active {
       transform: scale(0.92) !important;
       opacity: 1 !important;
       border-color: #fef08a !important;
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.68), 0 0 34px rgba(56, 189, 248, 0.88), 0 0 22px rgba(250, 204, 21, 0.68), inset 0 0 16px rgba(224, 242, 254, 0.48) !important;
+    }
+    #ocTouchSigBtn.oc-sig-meteor.is-held,
+    #ocTouchSigBtn.oc-sig-meteor.is-active {
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.68), 0 0 34px rgba(249, 115, 22, 0.92), 0 0 22px rgba(250, 204, 21, 0.78), inset 0 0 16px rgba(254, 240, 138, 0.52) !important;
+    }
+    #ocTouchSigBtn.is-ready {
+      border-color: #fef08a !important;
     }
     #ocTouchSigBtn .oc-pad-icon {
       width: 38px !important;
@@ -1675,6 +1688,8 @@
     .oc-desk-chip[data-skill="skill2"] { border-color: rgba(34, 211, 238, 0.58) !important; }
     .oc-desk-chip[data-skill="ult"] { border-color: rgba(250, 204, 21, 0.62) !important; }
     .oc-desk-chip[data-skill="sig"] { border-color: rgba(56, 189, 248, 0.78) !important; }
+    .oc-desk-chip[data-skill="sig"].oc-sig-meteor { border-color: rgba(249, 115, 22, 0.84) !important; }
+    .oc-desk-chip[data-skill="sig"].is-ready { border-color: rgba(253, 224, 71, 0.90) !important; }
     .oc-desk-chip.oc-desk-sig-hidden {
       display: none !important;
     }
@@ -3286,7 +3301,7 @@
           <canvas class="oc-realm-btn-fx" aria-hidden="true"></canvas>
           <span class="oc-realm-orb oc-realm-orb-dynamo" aria-hidden="true">
             <span class="oc-realm-orb-ring"></span>
-            <span class="oc-realm-orb-clip"><img src="assets/core-dynamo-t5.png?v=arcade436_dynamo_t10" alt="" class="oc-realm-orb-img" /></span>
+            <span class="oc-realm-orb-clip"><img src="assets/core-dynamo-t5.png?v=arcade437_meteor_t10" alt="" class="oc-realm-orb-img" /></span>
           </span>
           <span class="game-btn-label oc-realm-label">DYNAMO</span>
         </button>
@@ -3295,7 +3310,7 @@
           <canvas class="oc-realm-btn-fx" aria-hidden="true"></canvas>
           <span class="oc-realm-orb oc-realm-orb-helix" aria-hidden="true">
             <span class="oc-realm-orb-ring"></span>
-            <span class="oc-realm-orb-clip"><img src="assets/core-helix-t5.png?v=arcade436_dynamo_t10" alt="" class="oc-realm-orb-img" /></span>
+            <span class="oc-realm-orb-clip"><img src="assets/core-helix-t5.png?v=arcade437_meteor_t10" alt="" class="oc-realm-orb-img" /></span>
           </span>
           <span class="game-btn-label oc-realm-label">HELIX</span>
         </button>
@@ -3304,7 +3319,7 @@
           <canvas class="oc-realm-btn-fx" aria-hidden="true"></canvas>
           <span class="oc-realm-orb oc-realm-orb-meteor" aria-hidden="true">
             <span class="oc-realm-orb-ring"></span>
-            <span class="oc-realm-orb-clip"><img src="assets/core-meteor-t5.png?v=arcade436_dynamo_t10" alt="" class="oc-realm-orb-img" /></span>
+            <span class="oc-realm-orb-clip"><img src="assets/core-meteor-t5.png?v=arcade437_meteor_t10" alt="" class="oc-realm-orb-img" /></span>
           </span>
           <span class="game-btn-label oc-realm-label">METEOR</span>
         </button>
@@ -3758,7 +3773,7 @@
                 <span class="oc-go-emblem-ring"></span>
                 <span class="oc-go-emblem-ring-inner"></span>
                 <span class="oc-go-emblem-clip">
-                  <img id="cgRealmEmblemImg" class="oc-go-emblem-img" src="assets/core-dynamo-t6-showcase.png?v=arcade436_dynamo_t10" alt="" />
+                  <img id="cgRealmEmblemImg" class="oc-go-emblem-img" src="assets/core-dynamo-t6-showcase.png?v=arcade437_meteor_t10" alt="" />
                 </span>
               </div>
 
@@ -3894,7 +3909,7 @@
       </div>
     </div>
   </div>
-  <script src="game.js?v=arcade436_dynamo_t10"></script>
+  <script src="game.js?v=arcade437_meteor_t10"></script>
   <!-- BuildStamp: 2026-11-17T13:55:00.000Z - Quantum Chromatic Monogram v314 -->
 
 </body>

@@ -221,8 +221,8 @@ async function run() {
         s.boss.x = 640; s.boss.y = 140; s.boss.vx = 0; s.boss.maxHp = 2000; s.boss.hp = 2000; s.boss.phase = 'fighting';
         s.boss.nextAttackAt = performance.now() + 999999; s.boss.nextHazardAt = performance.now() + 999999;
 
-        // Unlock at 120x combo and stay Tier IX cleanly above 200x for Helix/Meteor (or 155x for Dynamo before 160x T10 unlock)
-        const probeCombo = '${mode}' === 'dynamo' ? 155 : 205;
+        // Unlock at 120x combo and stay Tier IX cleanly above 200x for Helix (or 155x for Dynamo/Meteor before 160x T10 unlock)
+        const probeCombo = ('${mode}' === 'dynamo' || '${mode}' === 'meteor') ? 155 : 205;
         api.setCombo(119, false);
         const tierBefore120 = api.getState().coreTier;
         api.setCombo(120, false);

@@ -257,8 +257,8 @@ async function main() {
     console.log('[POST EVO STATE]', JSON.stringify({ t10RevealActive: postEvo.t10RevealActive, t10Render: postEvo.t10Render }));
     if (postEvo.t10RevealActive) failures.push('Tier10DynamoReveal did not finish within 2.15s');
 
-    // Helix & Meteor strictly capped at Tier IX + KeyF still gun
-    for (const other of ['helix', 'meteor']) {
+    // Helix strictly capped at Tier IX + KeyF still gun (Meteor now unlocks Tier X)
+    for (const other of ['helix']) {
       await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html?arcade=${other}&tier=9` });
       if (!(await waitForActive(cdp))) throw new Error(`${other} failed to activate`);
       await sleep(450);
