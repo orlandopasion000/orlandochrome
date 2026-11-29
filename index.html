@@ -997,6 +997,14 @@
       right: calc(max(20px, env(safe-area-inset-right, 20px)) + 136px) !important;
       bottom: calc(env(safe-area-inset-bottom, 0px) + 36px) !important;
     }
+    .oc-pad-wrap-sig {
+      right: calc(max(20px, env(safe-area-inset-right, 20px)) + 114px) !important;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 224px) !important;
+    }
+    .oc-pad-wrap-sig.oc-sig-hidden {
+      display: none !important;
+      pointer-events: none !important;
+    }
     #ocTouchControlCluster.left-handed .oc-pad-wrap-gun {
       right: auto !important;
       left: max(20px, env(safe-area-inset-left, 20px)) !important;
@@ -1012,6 +1020,10 @@
     #ocTouchControlCluster.left-handed .oc-pad-wrap-pulse {
       right: auto !important;
       left: calc(max(20px, env(safe-area-inset-left, 20px)) + 136px) !important;
+    }
+    #ocTouchControlCluster.left-handed .oc-pad-wrap-sig {
+      right: auto !important;
+      left: calc(max(20px, env(safe-area-inset-left, 20px)) + 114px) !important;
     }
 
     /* Ornate Winged-Diamond Collector Frame Behind Primary Fire Button */
@@ -1164,6 +1176,26 @@
       opacity: 1 !important;
       border-color: #fef08a !important;
       box-shadow: 0 4px 22px rgba(0, 0, 0, 0.68), 0 0 38px rgba(250, 204, 21, 0.86), 0 0 24px rgba(232, 121, 249, 0.68), inset 0 0 18px rgba(254, 249, 195, 0.48) !important;
+    }
+
+    /* 3b. TIER X DYNAMO TEMPEST ARRAY SIGNATURE PAD (66px Sapphire-Gold Prism Pad) */
+    #ocTouchSigBtn {
+      width: 66px !important;
+      height: 66px !important;
+      background: radial-gradient(circle at 35% 28%, rgba(56, 189, 248, 0.30) 0%, rgba(29, 78, 216, 0.26) 56%, rgba(8, 14, 38, 0.38) 100%) !important;
+      border: 2px solid rgba(103, 232, 249, 0.84) !important;
+      box-shadow: 0 5px 18px rgba(0, 0, 0, 0.50), 0 0 20px rgba(56, 189, 248, 0.34), 0 0 12px rgba(250, 204, 21, 0.28), inset 0 2px 9px rgba(224, 242, 254, 0.32), inset 0 -4px 10px rgba(0, 0, 0, 0.40) !important;
+    }
+    #ocTouchSigBtn.is-held {
+      transform: scale(0.92) !important;
+      opacity: 1 !important;
+      border-color: #fef08a !important;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.68), 0 0 34px rgba(56, 189, 248, 0.88), 0 0 22px rgba(250, 204, 21, 0.68), inset 0 0 16px rgba(224, 242, 254, 0.48) !important;
+    }
+    #ocTouchSigBtn .oc-pad-icon {
+      width: 38px !important;
+      height: 38px !important;
+      margin-top: -1px !important;
     }
 
     /* 4. FLUX PULSE BATTLE-SPELL PAD (58px Collector Spell Orb) */
@@ -1448,6 +1480,10 @@
         width: 52px !important;
         height: 52px !important;
       }
+      #ocTouchSigBtn {
+        width: 58px !important;
+        height: 58px !important;
+      }
       .oc-pad-wrap-gun {
         right: max(14px, env(safe-area-inset-right, 14px)) !important;
         bottom: calc(env(safe-area-inset-bottom, 0px) + 46px) !important;
@@ -1464,6 +1500,10 @@
         right: calc(max(14px, env(safe-area-inset-right, 14px)) + 14px) !important;
         bottom: calc(env(safe-area-inset-bottom, 0px) + 194px) !important;
       }
+      .oc-pad-wrap-sig {
+        right: calc(max(14px, env(safe-area-inset-right, 14px)) + 98px) !important;
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 230px) !important;
+      }
       #ocTouchControlCluster.left-handed .oc-pad-wrap-gun {
         left: max(14px, env(safe-area-inset-left, 14px)) !important;
       }
@@ -1475,6 +1515,9 @@
       }
       #ocTouchControlCluster.left-handed .oc-pad-wrap-ult {
         left: calc(max(14px, env(safe-area-inset-left, 14px)) + 14px) !important;
+      }
+      #ocTouchControlCluster.left-handed .oc-pad-wrap-sig {
+        left: calc(max(14px, env(safe-area-inset-left, 14px)) + 98px) !important;
       }
     }
 
@@ -1538,6 +1581,10 @@
         width: 52px !important;
         height: 52px !important;
       }
+      #ocTouchSigBtn {
+        width: 56px !important;
+        height: 56px !important;
+      }
       .oc-pad-wrap-gun {
         right: max(18px, env(safe-area-inset-right, 18px)) !important;
         bottom: calc(env(safe-area-inset-bottom, 0px) + 28px) !important;
@@ -1554,6 +1601,10 @@
         right: calc(max(18px, env(safe-area-inset-right, 18px)) + 16px) !important;
         bottom: calc(env(safe-area-inset-bottom, 0px) + 168px) !important;
       }
+      .oc-pad-wrap-sig {
+        right: calc(max(18px, env(safe-area-inset-right, 18px)) + 100px) !important;
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 196px) !important;
+      }
       #ocTouchControlCluster.left-handed .oc-pad-wrap-gun {
         left: max(18px, env(safe-area-inset-left, 18px)) !important;
       }
@@ -1565,6 +1616,9 @@
       }
       #ocTouchControlCluster.left-handed .oc-pad-wrap-ult {
         left: calc(max(18px, env(safe-area-inset-left, 18px)) + 16px) !important;
+      }
+      #ocTouchControlCluster.left-handed .oc-pad-wrap-sig {
+        left: calc(max(18px, env(safe-area-inset-left, 18px)) + 100px) !important;
       }
     }
 
@@ -1620,6 +1674,10 @@
     .oc-desk-chip[data-skill="gun"] { border-color: rgba(251, 146, 60, 0.58) !important; }
     .oc-desk-chip[data-skill="skill2"] { border-color: rgba(34, 211, 238, 0.58) !important; }
     .oc-desk-chip[data-skill="ult"] { border-color: rgba(250, 204, 21, 0.62) !important; }
+    .oc-desk-chip[data-skill="sig"] { border-color: rgba(56, 189, 248, 0.78) !important; }
+    .oc-desk-chip.oc-desk-sig-hidden {
+      display: none !important;
+    }
     .oc-desk-chip.is-active {
       transform: scale(0.96) !important;
       border-color: #fde047 !important;
@@ -1639,6 +1697,9 @@
     }
     .oc-desk-chip[data-skill="ult"] .oc-desk-cdbar {
       background: linear-gradient(90deg, #facc15, #f97316) !important;
+    }
+    .oc-desk-chip[data-skill="sig"] .oc-desk-cdbar {
+      background: linear-gradient(90deg, #38bdf8, #fde047) !important;
     }
     .oc-desk-emblem {
       width: 24px !important;
@@ -3225,7 +3286,7 @@
           <canvas class="oc-realm-btn-fx" aria-hidden="true"></canvas>
           <span class="oc-realm-orb oc-realm-orb-dynamo" aria-hidden="true">
             <span class="oc-realm-orb-ring"></span>
-            <span class="oc-realm-orb-clip"><img src="assets/core-dynamo-t5.png?v=arcade435_approval_gate" alt="" class="oc-realm-orb-img" /></span>
+            <span class="oc-realm-orb-clip"><img src="assets/core-dynamo-t5.png?v=arcade436_dynamo_t10" alt="" class="oc-realm-orb-img" /></span>
           </span>
           <span class="game-btn-label oc-realm-label">DYNAMO</span>
         </button>
@@ -3234,7 +3295,7 @@
           <canvas class="oc-realm-btn-fx" aria-hidden="true"></canvas>
           <span class="oc-realm-orb oc-realm-orb-helix" aria-hidden="true">
             <span class="oc-realm-orb-ring"></span>
-            <span class="oc-realm-orb-clip"><img src="assets/core-helix-t5.png?v=arcade435_approval_gate" alt="" class="oc-realm-orb-img" /></span>
+            <span class="oc-realm-orb-clip"><img src="assets/core-helix-t5.png?v=arcade436_dynamo_t10" alt="" class="oc-realm-orb-img" /></span>
           </span>
           <span class="game-btn-label oc-realm-label">HELIX</span>
         </button>
@@ -3243,7 +3304,7 @@
           <canvas class="oc-realm-btn-fx" aria-hidden="true"></canvas>
           <span class="oc-realm-orb oc-realm-orb-meteor" aria-hidden="true">
             <span class="oc-realm-orb-ring"></span>
-            <span class="oc-realm-orb-clip"><img src="assets/core-meteor-t5.png?v=arcade435_approval_gate" alt="" class="oc-realm-orb-img" /></span>
+            <span class="oc-realm-orb-clip"><img src="assets/core-meteor-t5.png?v=arcade436_dynamo_t10" alt="" class="oc-realm-orb-img" /></span>
           </span>
           <span class="game-btn-label oc-realm-label">METEOR</span>
         </button>
@@ -3697,7 +3758,7 @@
                 <span class="oc-go-emblem-ring"></span>
                 <span class="oc-go-emblem-ring-inner"></span>
                 <span class="oc-go-emblem-clip">
-                  <img id="cgRealmEmblemImg" class="oc-go-emblem-img" src="assets/core-dynamo-t6-showcase.png?v=arcade435_approval_gate" alt="" />
+                  <img id="cgRealmEmblemImg" class="oc-go-emblem-img" src="assets/core-dynamo-t6-showcase.png?v=arcade436_dynamo_t10" alt="" />
                 </span>
               </div>
 
@@ -3833,7 +3894,7 @@
       </div>
     </div>
   </div>
-  <script src="game.js?v=arcade435_approval_gate"></script>
+  <script src="game.js?v=arcade436_dynamo_t10"></script>
   <!-- BuildStamp: 2026-11-17T13:55:00.000Z - Quantum Chromatic Monogram v314 -->
 
 </body>

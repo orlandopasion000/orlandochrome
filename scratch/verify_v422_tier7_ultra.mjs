@@ -290,7 +290,7 @@ async function run() {
     }
   }
 
-  // 3. Progression I -> VII -> VIII -> I
+  // 3. Progression I -> VII -> VIII -> IX -> I
   const progCheck = await cdp.evalExpr(`(async () => {
     const api = window.chromeSynapseGame;
     api.setCombo(64, false);
@@ -300,11 +300,15 @@ async function run() {
     document.getElementById('cgTierPill')?.click();
     const tTier8 = api.getState().coreTier;
     document.getElementById('cgTierPill')?.click();
+    const tTier9 = api.getState().coreTier;
+    document.getElementById('cgTierPill')?.click();
+    const afterT9 = api.getState().coreTier;
+    if (afterT9 === 10) document.getElementById('cgTierPill')?.click();
     const tWrapped = api.getState().coreTier;
-    return { tBefore, tAfter, tTier8, tWrapped };
+    return { tBefore, tAfter, tTier8, tTier9, afterT9, tWrapped };
   })()`);
   console.log('[CHECK Progression]', JSON.stringify(progCheck));
-  if (progCheck.tBefore !== 6 || progCheck.tAfter !== 7 || progCheck.tTier8 !== 8 || progCheck.tWrapped !== 1) {
+  if (progCheck.tBefore !== 6 || progCheck.tAfter !== 7 || progCheck.tTier8 !== 8 || progCheck.tTier9 !== 9 || progCheck.tWrapped !== 1) {
     failures.push('Tier progression / wrap failed: ' + JSON.stringify(progCheck));
   }
 

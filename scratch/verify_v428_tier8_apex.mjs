@@ -291,7 +291,7 @@ async function run() {
     }
   }
 
-  // 3. Combo Progression Threshold (89 -> 90 -> T8) and HUD Pill Wrap (T8 -> T1)
+  // 3. Combo Progression Threshold (89 -> 90 -> T8) and HUD Pill Wrap (T8 -> T9 -> T1 on Helix/Meteor, T9 -> T10 -> T1 on Dynamo!)
   const progCheck = await cdp.evalExpr(`(() => {
     const api = window.chromeSynapseGame;
     api.setCombo(89, false);
@@ -299,11 +299,15 @@ async function run() {
     api.addCombo(1, false);
     const t8 = api.getState().coreTier;
     document.getElementById('cgTierPill')?.click();
+    const t9 = api.getState().coreTier;
+    document.getElementById('cgTierPill')?.click();
+    const afterT9 = api.getState().coreTier;
+    if (afterT9 === 10) document.getElementById('cgTierPill')?.click();
     const tWrapped = api.getState().coreTier;
-    return { t7, t8, tWrapped };
+    return { t7, t8, t9, afterT9, tWrapped };
   })()`);
   console.log('[CHECK T8 Progression & Wrap]', JSON.stringify(progCheck));
-  if (progCheck.t7 !== 7 || progCheck.t8 !== 8 || progCheck.tWrapped !== 1) {
+  if (progCheck.t7 !== 7 || progCheck.t8 !== 8 || progCheck.t9 !== 9 || progCheck.tWrapped !== 1) {
     failures.push('Tier VIII progression / wrap failed: ' + JSON.stringify(progCheck));
   }
 

@@ -221,13 +221,14 @@ async function run() {
         s.boss.x = 640; s.boss.y = 140; s.boss.vx = 0; s.boss.maxHp = 2000; s.boss.hp = 2000; s.boss.phase = 'fighting';
         s.boss.nextAttackAt = performance.now() + 999999; s.boss.nextHazardAt = performance.now() + 999999;
 
-        // Unlock at 120x combo and stay Tier IX cleanly above 200x (e.g. 205x)
+        // Unlock at 120x combo and stay Tier IX cleanly above 200x for Helix/Meteor (or 155x for Dynamo before 160x T10 unlock)
+        const probeCombo = '${mode}' === 'dynamo' ? 155 : 205;
         api.setCombo(119, false);
         const tierBefore120 = api.getState().coreTier;
         api.setCombo(120, false);
         const tierAt120 = api.getState().coreTier;
-        api.setCombo(205, false);
-        const tierAt205 = api.getState().coreTier;
+        api.setCombo(probeCombo, false);
+        const tierAtProbe = api.getState().coreTier;
         await sleepMs(120);
         const idleRender = api.getSkillDebugState().t9Render;
         const idleWeaponVis = window.chromeSynapseGame.getKinematics().weaponVisualT;
@@ -266,7 +267,7 @@ async function run() {
         api.setPointerX(0.5);
         await sleepMs(180);
 
-        return { tierBefore120, tierAt120, tierAt205, idleWeaponVis, t8HandsOk, idleRender, leftRender, rightRender, mzsL: mzsL.center, mzsR: mzsR.center };
+        return { tierBefore120, tierAt120, tierAtProbe, probeCombo, idleWeaponVis, t8HandsOk, idleRender, leftRender, rightRender, mzsL: mzsL.center, mzsR: mzsR.center };
       })()`);
 
       // Trigger primary fire (KeyA), verify smooth weaponVisualT deploy -> release retract
@@ -315,7 +316,7 @@ async function run() {
         summary: ultPhases.summary
       }));
 
-      if (playRes.tierBefore120 !== 8 || playRes.tierAt120 !== 9 || playRes.tierAt205 !== 9) failures.push(`${mode}: expected T8->T9 at 120x and stay T9 at 205x`);
+      if (playRes.tierBefore120 !== 8 || playRes.tierAt120 !== 9 || playRes.tierAtProbe !== 9) failures.push(`${mode}: expected T8->T9 at 120x and stay T9 at ${playRes.probeCombo}x (got ${playRes.tierAtProbe})`);
       if (!playRes.t8HandsOk) failures.push(`${mode}: T8 Dynamo hands/pocket check failed`);
       if (!(playRes.idleWeaponVis < 0.05 && fireWeaponVis > 0.50 && relWeaponVis < 0.08)) failures.push(`${mode}: smooth weaponVisualT spring failed: idle=${playRes.idleWeaponVis} fire=${fireWeaponVis} rel=${relWeaponVis}`);
       if (!playRes.idleRender || playRes.idleRender.gunDeployAlpha !== 0) failures.push(`${mode}: idle guns not hidden`);

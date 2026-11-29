@@ -432,6 +432,57 @@
       this._vibrate([40, 18, 80, 18, 125]);
     }
 
+    // === ADDED (v436): Tier X Astral Aegis Empress Ascension & Tempest Array Signature Cues ===
+    playTier10Ascension() {
+      if (this.isMuted) return;
+      this.init();
+      try {
+        const ac = this.ctx;
+        const t0 = ac.currentTime;
+        const root = 261.63;
+        const ratios = [1.0, 1.25, 1.5, 1.875, 2.0, 2.25, 2.5, 3.0, 3.375, 4.0, 4.5, 5.0, 6.0];
+        ratios.forEach((r, idx) => {
+          const nt = t0 + 0.03 + idx * 0.052;
+          const o = ac.createOscillator();
+          const g = ac.createGain();
+          o.type = (idx % 3 === 0) ? 'triangle' : 'sine';
+          o.frequency.setValueAtTime(root * r, nt);
+          g.gain.setValueAtTime(0.001, nt);
+          g.gain.linearRampToValueAtTime(0.16, nt + 0.025);
+          g.gain.exponentialRampToValueAtTime(0.0008, nt + 0.94);
+          o.connect(g);
+          g.connect(ac.destination);
+          o.start(nt);
+          o.stop(nt + 0.98);
+        });
+      } catch (e) {}
+      this._vibrate([45, 18, 90, 20, 140]);
+    }
+
+    playTempestArraySignature() {
+      if (this.isMuted) return;
+      this.init();
+      try {
+        const ac = this.ctx;
+        const t0 = ac.currentTime;
+        [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98].forEach((freq, idx) => {
+          const nt = t0 + idx * 0.055;
+          const o = ac.createOscillator();
+          const g = ac.createGain();
+          o.type = idx % 2 === 0 ? 'sine' : 'triangle';
+          o.frequency.setValueAtTime(freq, nt);
+          g.gain.setValueAtTime(0.001, nt);
+          g.gain.linearRampToValueAtTime(0.14, nt + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0008, nt + 0.62);
+          o.connect(g);
+          g.connect(ac.destination);
+          o.start(nt);
+          o.stop(nt + 0.66);
+        });
+      } catch (e) {}
+      this._vibrate([30, 14, 55, 16, 85]);
+    }
+
     playPhaseSwitch() {
       if (this.isMuted) return;
       this.init();
@@ -2593,9 +2644,9 @@
     wingCanvasH: 576,
     sphereRadiusRef: 168,
     hingeXRef: 148,
-    tipXRef: { 1: 168, 2: 256, 3: 336, 4: 416, 5: 496, 6: 516, 7: 524, 8: 532, 9: 540 },
-    halfTopRef: { 1: 215, 2: 215, 3: 215, 4: 245, 5: 270, 6: 315, 7: 328, 8: 355, 9: 372 },
-    halfBotRef: { 1: 215, 2: 215, 3: 215, 4: 235, 5: 260, 6: 435, 7: 445, 8: 460, 9: 472 }
+    tipXRef: { 1: 168, 2: 256, 3: 336, 4: 416, 5: 496, 6: 516, 7: 524, 8: 532, 9: 540, 10: 546 },
+    halfTopRef: { 1: 215, 2: 215, 3: 215, 4: 245, 5: 270, 6: 315, 7: 328, 8: 355, 9: 372, 10: 378 },
+    halfBotRef: { 1: 215, 2: 215, 3: 215, 4: 235, 5: 260, 6: 435, 7: 445, 8: 460, 9: 472, 10: 478 }
   };
 
   // Verified pixel anchors & shoulder-cannon muzzles measured on 1024x682 Tier VI PNGs
@@ -2767,15 +2818,51 @@
     }
   };
 
+  // === ADDED (v436): Tier X Dynamo Princess — Astral Aegis Empress (Authoritative Measured Coordinates) ===
+  const TIER10_SPECS = {
+    dynamo: {
+      name: 'DYNAMO PRINCESS',
+      title: 'ASTRAL AEGIS EMPRESS',
+      width: 1024,
+      height: 682,
+      anchorX: 512,
+      anchorY: 336,
+      gunPivotY: 236,
+      centerMuzzle: { x: 512, y: 66 },
+      muzzleL: { x: 326, y: 248 },
+      muzzleR: { x: 698, y: 248 },
+      scepterTip: { x: 660, y: 449 },
+      scepterPivot: { x: 588, y: 358 },
+      turbines: [
+        { x: 305.9, y: 209.9 },
+        { x: 326.3, y: 248.0 },
+        { x: 338.8, y: 284.1 },
+        { x: 684.7, y: 284.5 },
+        { x: 697.8, y: 247.6 },
+        { x: 718.7, y: 210.0 }
+      ],
+      auxMuzzles: [
+        { x: 305.9, y: 209.9 },
+        { x: 326.3, y: 248.0 },
+        { x: 338.8, y: 284.1 },
+        { x: 684.7, y: 284.5 },
+        { x: 697.8, y: 247.6 },
+        { x: 718.7, y: 210.0 }
+      ],
+      scaleMult: 1.38
+    }
+  };
+
   const CoreGeometryDB = {
     data: null,
     TIER6_SPECS,
     TIER7_SPECS,
     TIER8_SPECS,
     TIER9_SPECS,
+    TIER10_SPECS,
     load() {
       if (typeof fetch !== 'function') return;
-      fetch('assets/core-geometry-db.json?v=arcade435_approval_gate')
+      fetch('assets/core-geometry-db.json?v=arcade436_dynamo_t10')
         .then((r) => (r && r.ok ? r.json() : null))
         .then((json) => {
           if (!json || !json.tierMaxTipXRef) return;
@@ -2858,9 +2945,9 @@
         .catch(() => {});
     },
     _interpMetric(map, tierVal) {
-      const c = Math.max(1, Math.min(9, Number.isFinite(tierVal) ? tierVal : 1));
+      const c = Math.max(1, Math.min(10, Number.isFinite(tierVal) ? tierVal : 1));
       const lo = Math.floor(c);
-      const hi = Math.min(9, lo + 1);
+      const hi = Math.min(10, lo + 1);
       const frac = c - lo;
       return map[lo] + (map[hi] - map[lo]) * frac;
     },
@@ -2870,7 +2957,7 @@
       const isMobile = isTouchMode || w < 600;
       const baseDrawW = isMobile ? Math.min(w * 0.80, 340) : Math.min(w * 0.64, 780);
       let u = customScale || (baseDrawW / 1376.0);
-      const tCur = Math.max(1, Math.min(9, Number.isFinite(tier) ? tier : 1));
+      const tCur = Math.max(1, Math.min(10, Number.isFinite(tier) ? tier : 1));
       const tipX = this._interpMetric(CORE_GEOMETRY_DB.tipXRef, tCur);
       const halfTopRef = this._interpMetric(CORE_GEOMETRY_DB.halfTopRef, tCur);
       const halfBotRef = this._interpMetric(CORE_GEOMETRY_DB.halfBotRef, tCur);
@@ -3056,6 +3143,60 @@
         layout: lay
       };
     },
+    getTier10DrawLayout(mode, u, viewportW = null) {
+      const mKey = (mode === 'realm') ? 'dynamo' : (mode || 'dynamo');
+      const spec = TIER10_SPECS[mKey] || TIER10_SPECS.dynamo;
+      const effW = viewportW || ((typeof cachedCanvasRect !== 'undefined' && cachedCanvasRect && cachedCanvasRect.width) ? cachedCanvasRect.width : 0);
+      let scale = (68.0 / 150.0) * u * (spec.scaleMult || 1.38);
+      if (effW > 0 && effW < 600) {
+        scale = Math.min(scale, (effW * 0.90) / spec.width);
+      } else if (effW > 0) {
+        scale = Math.min(scale, (effW * 0.72) / spec.width);
+      }
+      return {
+        spec,
+        scale,
+        drawW: spec.width * scale,
+        drawH: spec.height * scale,
+        anchorOffX: spec.anchorX * scale,
+        anchorOffY: spec.anchorY * scale
+      };
+    },
+    getTier10Muzzles(mode, u, cx, cy, bankAngle = 0, scepterKickRad = 0) {
+      const mKey = (mode === 'realm') ? 'dynamo' : (mode || 'dynamo');
+      const lay = this.getTier10DrawLayout(mKey, u);
+      const rot = bankAngle || 0;
+      const cosR = Math.cos(rot);
+      const sinR = Math.sin(rot);
+      const toWorld = (m) => {
+        const lx = (m.x - lay.spec.anchorX) * lay.scale;
+        const ly = (m.y - lay.spec.anchorY) * lay.scale;
+        return {
+          x: cx + lx * cosR - ly * sinR,
+          y: cy + lx * sinR + ly * cosR
+        };
+      };
+      const piv = lay.spec.scepterPivot || { x: 588, y: 358 };
+      const st = lay.spec.scepterTip || { x: 660, y: 449 };
+      const cSk = Math.cos(scepterKickRad || 0);
+      const sSk = Math.sin(scepterKickRad || 0);
+      const rx = st.x - piv.x;
+      const ry = st.y - piv.y;
+      const tipLocal = {
+        x: piv.x + rx * cSk - ry * sSk,
+        y: piv.y + rx * sSk + ry * cSk - (scepterKickRad ? 4 : 0)
+      };
+      const pods = (lay.spec.turbines || []).map(toWorld);
+      return {
+        center: toWorld(lay.spec.centerMuzzle),
+        scepter: toWorld(tipLocal),
+        left: toWorld(lay.spec.muzzleL),
+        right: toWorld(lay.spec.muzzleR),
+        pods,
+        aux: pods,
+        layout: lay
+      };
+    },
     clampCatcherPosition(rawX, rawY, canvasW, canvasH, tier, isTouchMode, isReflexMode, reflexBottomMargin) {
       const m = this.computeCoreMetrics(canvasW, canvasH, tier, isTouchMode, null);
       const minX = m.safePadX;
@@ -3098,6 +3239,13 @@
     coreT9Body: { dynamo: new Image(), helix: new Image(), meteor: new Image() },
     coreT9Guns: { dynamo: new Image(), helix: new Image(), meteor: new Image() },
     coreT9Showcase: { dynamo: new Image(), helix: new Image(), meteor: new Image() },
+    coreT10Body: { dynamo: new Image() },
+    coreT10BodyNoStow: { dynamo: new Image() },
+    coreT10StowedCannon: { dynamo: new Image() },
+    coreT10Scepter: { dynamo: new Image() },
+    coreT10Guns: { dynamo: new Image() },
+    coreT10Prism: { dynamo: new Image() },
+    coreT10Showcase: { dynamo: new Image() },
     wingRightTiers: { dynamo: {}, helix: {}, meteor: {} },
     bezelT5: { dynamo: new Image(), helix: new Image() },
     helixGlassShell: new Image(),
@@ -3143,6 +3291,13 @@
       coreT9Body: { dynamo: false, helix: false, meteor: false },
       coreT9Guns: { dynamo: false, helix: false, meteor: false },
       coreT9Showcase: { dynamo: false, helix: false, meteor: false },
+      coreT10Body: { dynamo: false },
+      coreT10BodyNoStow: { dynamo: false },
+      coreT10StowedCannon: { dynamo: false },
+      coreT10Scepter: { dynamo: false },
+      coreT10Guns: { dynamo: false },
+      coreT10Prism: { dynamo: false },
+      coreT10Showcase: { dynamo: false },
       wingRightTiers: { dynamo: {}, helix: {}, meteor: {} },
       bezelT5: { dynamo: false, helix: false },
       helixGlassShell: false,
@@ -3242,24 +3397,42 @@
     LayeredT4Assets.coreT9Guns[m].src = `assets/core-${m}-t9-guns.png?v=arcade435_approval_gate`;
 
     LayeredT4Assets.coreT9Showcase[m].onload = () => { LayeredT4Assets.loaded.coreT9Showcase[m] = true; };
-    LayeredT4Assets.coreT9Showcase[m].src = `assets/core-${m}-t9-showcase.png?v=arcade435_approval_gate`;
+    LayeredT4Assets.coreT9Showcase[m].src = `assets/core-${m}-t9-showcase.png?v=arcade436_dynamo_t10`;
 
     for (let t = 1; t <= 9; t++) {
       const cImg = new Image();
       LayeredT4Assets.coreTierSprites[m][t] = cImg;
       LayeredT4Assets.loaded.coreTierSprites[m][t] = false;
       cImg.onload = () => { LayeredT4Assets.loaded.coreTierSprites[m][t] = true; };
-      cImg.src = `assets/core-${m}-t${t}.png?v=arcade435_approval_gate`;
+      cImg.src = `assets/core-${m}-t${t}.png?v=arcade436_dynamo_t10`;
 
       if (t >= 2 && t <= 5) {
         const wImg = new Image();
         LayeredT4Assets.wingRightTiers[m][t] = wImg;
         LayeredT4Assets.loaded.wingRightTiers[m][t] = false;
         wImg.onload = () => { LayeredT4Assets.loaded.wingRightTiers[m][t] = true; };
-        wImg.src = `assets/core-${m}-wing-r-t${t}.png?v=arcade435_approval_gate`;
+        wImg.src = `assets/core-${m}-wing-r-t${t}.png?v=arcade436_dynamo_t10`;
       }
     }
   });
+
+  // Preload Tier X Dynamo-exclusive layers (Helix & Meteor remain capped at Tier IX)
+  [
+    ['coreT10Body', 'assets/core-dynamo-t10-body.png?v=arcade436_dynamo_t10'],
+    ['coreT10BodyNoStow', 'assets/core-dynamo-t10-body-nostow.png?v=arcade436_dynamo_t10'],
+    ['coreT10StowedCannon', 'assets/core-dynamo-t10-stowed-cannon.png?v=arcade436_dynamo_t10'],
+    ['coreT10Scepter', 'assets/core-dynamo-t10-scepter.png?v=arcade436_dynamo_t10'],
+    ['coreT10Guns', 'assets/core-dynamo-t10-guns.png?v=arcade436_dynamo_t10'],
+    ['coreT10Prism', 'assets/core-dynamo-t10-prism.png?v=arcade436_dynamo_t10'],
+    ['coreT10Showcase', 'assets/core-dynamo-t10-showcase.png?v=arcade436_dynamo_t10']
+  ].forEach(([slotKey, srcUrl]) => {
+    LayeredT4Assets[slotKey].dynamo.onload = () => { LayeredT4Assets.loaded[slotKey].dynamo = true; };
+    LayeredT4Assets[slotKey].dynamo.src = srcUrl;
+  });
+  LayeredT4Assets.coreTierSprites.dynamo[10] = new Image();
+  LayeredT4Assets.loaded.coreTierSprites.dynamo[10] = false;
+  LayeredT4Assets.coreTierSprites.dynamo[10].onload = () => { LayeredT4Assets.loaded.coreTierSprites.dynamo[10] = true; };
+  LayeredT4Assets.coreTierSprites.dynamo[10].src = 'assets/core-dynamo-t10.png?v=arcade436_dynamo_t10';
 
   LayeredT4Assets.coreBase.dynamo.onload = () => { LayeredT4Assets.loaded.coreBase.dynamo = true; };
   LayeredT4Assets.coreBase.dynamo.src = 'assets/layer-dynamo-nucleus.png?v=arcade374';
@@ -7366,6 +7539,160 @@
     }
   };
 
+  // === ADDED (v436): Tier X Dynamo Princess — Astral Aegis Empress Wind-Stream Showcase Reveal ===
+  // Plays ONLY on Chrome Dynamo Tier IX -> Tier X ascension (160x combo).
+  // Pacing: wind ribbons converge -> 3/4 showcase silhouette emerges (eyes/face lead -> arms/scepter & wing roots -> outer feathers, braids & 4-panel mantle -> cannon raises along gold braces -> brief cinematic sapphire flash -> wind parts smoothly into live Rear Idle!).
+  const Tier10DynamoReveal = {
+    active: false,
+    mode: 'dynamo',
+    startTime: 0,
+    elapsedMs: 0,
+    DURATION_MS: 1850,
+    bannerUntil: 0,
+    _streams: null,
+    isActive() {
+      if (!this.active) return false;
+      const dur = _prefersReducedMotion ? 900 : this.DURATION_MS;
+      if (this.elapsedMs >= dur) {
+        this.active = false;
+        return false;
+      }
+      return true;
+    },
+    start(now = performance.now()) {
+      this.active = true;
+      this.mode = 'dynamo';
+      this.startTime = now;
+      this.elapsedMs = 0;
+      this.bannerUntil = now + 2600;
+      this._streams = [];
+      for (let i = 0; i < 18; i++) {
+        this._streams.push({
+          side: (i % 2 === 0) ? -1 : 1,
+          laneY: (i / 18 - 0.5) * 0.78,
+          phase: i * 0.65,
+          amp: 14 + (i % 4) * 8,
+          col: (i % 3 === 0) ? '#fef08a' : (i % 2 === 0 ? '#67e8f9' : '#bae6fd')
+        });
+      }
+      if (typeof audio !== 'undefined' && audio.playTier10Ascension) audio.playTier10Ascension();
+      state.globalScreenShake = Math.max(state.globalScreenShake || 0, _prefersReducedMotion ? 5 : 18);
+    },
+    tick(dt) {
+      if (!this.active) return;
+      const clamped = Math.max(0, Math.min(50, dt || 16.67));
+      this.elapsedMs += clamped;
+      const dur = _prefersReducedMotion ? 900 : this.DURATION_MS;
+      if (this.elapsedMs >= dur) {
+        this.active = false;
+      }
+    },
+    cancel() {
+      this.active = false;
+      this.elapsedMs = 0;
+      this.bannerUntil = 0;
+    },
+    reset() {
+      this.cancel();
+    },
+    render(ctx, w, h, now) {
+      if (!this.isActive()) return;
+      const dur = _prefersReducedMotion ? 900 : this.DURATION_MS;
+      const t = Math.max(0, Math.min(1, this.elapsedMs / dur));
+      const scImg = LayeredT4Assets.coreT10Showcase && LayeredT4Assets.coreT10Showcase.dynamo;
+      const scReady = Boolean(LayeredT4Assets.loaded.coreT10Showcase && LayeredT4Assets.loaded.coreT10Showcase.dynamo && scImg && scImg.naturalWidth > 0);
+      const motionMult = _prefersReducedMotion ? 0.20 : 1.0;
+
+      // Envelope fades in crisply then parts outward smoothly over the final 28% back into Rear Idle
+      const alphaIn = Math.min(1, t / 0.14);
+      const alphaOut = t > 0.72 ? Math.max(0, 1 - (t - 0.72) / 0.28) : 1.0;
+      const env = alphaIn * alphaOut;
+      if (env <= 0.01) return;
+
+      const cx = w * 0.5;
+      const cy = h * 0.45;
+      const maxSpan = Math.min(w * 0.84, h * 0.90 * 1.50);
+      const showW = Math.min(w * 0.82, maxSpan);
+      const showH = showW * (682 / 1024);
+
+      ctx.save();
+      // Restrained midnight vignette backdrop (keeps arena readable behind wind stream)
+      ctx.fillStyle = `rgba(3, 7, 18, ${0.56 * env})`;
+      ctx.fillRect(0, 0, w, h);
+
+      // Horizontal wind-stream convergence turning outward into parting wind ribbons
+      const partProgress = Math.max(0, (t - 0.66) / 0.34);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.lineCap = 'round';
+      for (let i = 0; i < (this._streams ? this._streams.length : 0); i++) {
+        const s = this._streams[i];
+        const yMid = cy + s.laneY * h * 0.52 + partProgress * s.laneY * 95 * motionMult;
+        const driftX = s.side * (partProgress * w * 0.42);
+        const wave = Math.sin(t * 14 + s.phase) * s.amp * motionMult;
+        ctx.strokeStyle = s.col;
+        ctx.globalAlpha = env * 0.55;
+        ctx.lineWidth = (i % 3 === 0) ? 2.8 : 1.6;
+        ctx.beginPath();
+        ctx.moveTo(cx + s.side * w * 0.48, yMid + wave * 0.5);
+        ctx.quadraticCurveTo(cx + driftX * 0.45, yMid - wave, cx + driftX, yMid);
+        ctx.stroke();
+      }
+
+      // Draw 3/4 Astral Aegis Empress showcase hero reveal: head/crown focus -> wing/brace unfold -> subtle hover
+      if (scReady) {
+        const emergeScale = 0.86 + 0.14 * Math.min(1, t / 0.38) + partProgress * 0.05;
+        const wingStretchX = _prefersReducedMotion ? 1.0 : (0.76 + 0.24 * Math.min(1, Math.max(0, (t - 0.12) / 0.32)));
+        const hoverY = Math.sin(t * Math.PI * 3.0) * 6 * motionMult - Math.min(1, t / 0.35) * 8;
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.save();
+        ctx.translate(cx, cy + hoverY);
+        ctx.scale(emergeScale * wingStretchX, emergeScale);
+        ctx.globalAlpha = env;
+        ctx.drawImage(scImg, -showW * 0.5, -showH * 0.5, showW, showH);
+
+        // Sequential showcase specular sweep along raised cannon + brief cinematic-only sapphire flash around t in [0.46..0.68]
+        if (t >= 0.44 && t <= 0.72) {
+          const sf = Math.sin(((t - 0.44) / 0.28) * Math.PI);
+          ctx.globalCompositeOperation = 'lighter';
+          const muzY = -showH * 0.46;
+          const beamH = showH * 0.56;
+          const lg = ctx.createLinearGradient(-18, 0, 18, 0);
+          lg.addColorStop(0.0, 'rgba(56, 189, 248, 0)');
+          lg.addColorStop(0.42, `rgba(186, 230, 253, ${0.86 * sf})`);
+          lg.addColorStop(0.50, `rgba(255, 255, 255, ${0.98 * sf})`);
+          lg.addColorStop(0.58, `rgba(186, 230, 253, ${0.86 * sf})`);
+          lg.addColorStop(1.0, 'rgba(56, 189, 248, 0)');
+          ctx.fillStyle = lg;
+          ctx.fillRect(-18, muzY - beamH, 36, beamH);
+          const cg = QuantumRenderer._getGlowSprite('cyan');
+          if (cg) {
+            ctx.globalAlpha = 0.85 * sf * env;
+            ctx.drawImage(cg, -36, muzY - 36, 72, 72);
+          }
+        }
+        ctx.restore();
+      }
+
+      // Clean Royal Gold + Cyan Ascension Banner
+      ctx.globalCompositeOperation = 'source-over';
+      const txtAlpha = env * Math.min(1, Math.max(0, (t - 0.14) / 0.18));
+      if (txtAlpha > 0.02) {
+        ctx.globalAlpha = txtAlpha;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const titleY = Math.min(h - 46, cy + showH * 0.44);
+        const fSz = Math.max(15, Math.min(28, Math.round(w * 0.026)));
+        ctx.font = `900 ${fSz}px "Lexend", sans-serif`;
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = 'rgba(2, 6, 23, 0.94)';
+        ctx.strokeText('TIER X · ASTRAL AEGIS EMPRESS', cx, titleY);
+        ctx.fillStyle = '#fef08a';
+        ctx.fillText('TIER X · ASTRAL AEGIS EMPRESS', cx, titleY);
+      }
+      ctx.restore();
+    }
+  };
+
   const QuantumRenderer = {
     drawQuantumAtomic(ctx, cx, cy, now, progress = 0) {
       this.drawDynamoCore(ctx, cx, cy, now, progress);
@@ -7376,6 +7703,7 @@
     _tier7RigCache: {},
     _tier8RigCache: {},
     _tier9RigCache: {},
+    _tier10RigCache: {},
 
     // Pre-bake 3D Sobel Surface-Normal Rim Light Maps + Volumetric Shadow Silhouette ONCE per model (~4ms at 512x341)
     _buildTier63DLayers(spr, mKey) {
@@ -7738,13 +8066,15 @@
       const mKey = (mode === 'realm') ? 'dynamo' : (mode || 'dynamo');
       const showTier = tierOverride || ((typeof state !== 'undefined' && state.active) ? (state.coreTier || 9) : 9);
       const pickShowcase = (t) => {
-        const order = t >= 9
+        const order = (t >= 10 && mKey === 'dynamo')
+          ? ['coreT10Showcase', 'coreT9Showcase', 'coreT8Showcase', 'coreT7Showcase', 'coreT6Showcase']
+          : (t >= 9
           ? ['coreT9Showcase', 'coreT8Showcase', 'coreT7Showcase', 'coreT6Showcase']
           : (t >= 8
             ? ['coreT8Showcase', 'coreT7Showcase', 'coreT6Showcase', 'coreT9Showcase']
             : (t >= 7
               ? ['coreT7Showcase', 'coreT6Showcase', 'coreT8Showcase', 'coreT9Showcase']
-              : ['coreT6Showcase', 'coreT7Showcase', 'coreT8Showcase', 'coreT9Showcase']));
+              : ['coreT6Showcase', 'coreT7Showcase', 'coreT8Showcase', 'coreT9Showcase'])));
         for (let i = 0; i < order.length; i++) {
           const k = order[i];
           const img = LayeredT4Assets[k] && LayeredT4Assets[k][mKey];
@@ -9170,9 +9500,247 @@
       ctx.restore();
     },
 
-    // Master Multi-Layered Chrome Core Renderer (Dynamo, Helix, Meteor — Tiers I through IX)
+    _getTier10DynamoRig() {
+      const noStow = LayeredT4Assets.coreT10BodyNoStow && LayeredT4Assets.coreT10BodyNoStow.dynamo;
+      const bodyFull = LayeredT4Assets.coreT10Body && LayeredT4Assets.coreT10Body.dynamo;
+      const stowed = LayeredT4Assets.coreT10StowedCannon && LayeredT4Assets.coreT10StowedCannon.dynamo;
+      const scep = LayeredT4Assets.coreT10Scepter && LayeredT4Assets.coreT10Scepter.dynamo;
+      const guns = LayeredT4Assets.coreT10Guns && LayeredT4Assets.coreT10Guns.dynamo;
+      const noStowOk = !!(LayeredT4Assets.loaded.coreT10BodyNoStow?.dynamo && noStow && noStow.naturalWidth > 0);
+      const stowedOk = !!(LayeredT4Assets.loaded.coreT10StowedCannon?.dynamo && stowed && stowed.naturalWidth > 0);
+      const scepOk = !!(LayeredT4Assets.loaded.coreT10Scepter?.dynamo && scep && scep.naturalWidth > 0);
+      const gunsOk = !!(LayeredT4Assets.loaded.coreT10Guns?.dynamo && guns && guns.naturalWidth > 0);
+      const bodyOk = noStowOk || !!(LayeredT4Assets.loaded.coreT10Body?.dynamo && bodyFull && bodyFull.naturalWidth > 0);
+      if (!bodyOk) return null;
+
+      const sig = `${noStowOk ? 1 : 0}_${stowedOk ? 1 : 0}_${scepOk ? 1 : 0}_${gunsOk ? 1 : 0}`;
+      const cached = this._tier10RigCache.dynamo;
+      if (cached && cached.layerSig === sig) return cached;
+
+      const spr = noStowOk ? noStow : bodyFull;
+      const W = 1024, H = 682;
+      const scratch = (cached && cached.bodyScratch) || document.createElement('canvas');
+      scratch.width = W; scratch.height = H;
+      const layers3d = (cached && cached.layers3d) || this._buildTier63DLayers(spr, 'dynamo');
+      const rig = {
+        full: spr,
+        body: spr,
+        stowed: stowedOk ? stowed : null,
+        scepter: scepOk ? scep : null,
+        guns: gunsOk ? guns : null,
+        hasNoStowLayer: noStowOk,
+        layerSig: sig,
+        W,
+        H,
+        cfg: { seamL: 388, seamR: 636, seamBotY: 368, gunPivot: { x: 512, y: 236 }, headY: 238, flapAmp: 32, tailAmp: 22 },
+        bodyScratch: scratch,
+        bodyScratchCtx: scratch.getContext('2d'),
+        layers3d
+      };
+      this._tier10RigCache.dynamo = rig;
+      return rig;
+    },
+
+    // Playable Tier X Dynamo Princess (Astral Aegis Empress) Rear-View Articulated Renderer
+    _drawTier10Dynamo(ctx, cx, cy, u, now, isPortalPreview = false) {
+      const rig = this._getTier10DynamoRig();
+      if (!rig || !rig.body) {
+        this._drawTier9Character(ctx, 'dynamo', cx, cy, u, now, isPortalPreview);
+        return;
+      }
+
+      const lay = CoreGeometryDB.getTier10DrawLayout('dynamo', u);
+      const scale = lay.scale;
+      const ancX = lay.spec.anchorX;
+      const ancY = lay.spec.anchorY;
+      const motionMult = _prefersReducedMotion ? 0.25 : 1.0;
+      const t9f = (!isPortalPreview && typeof CoreKinematics !== 'undefined') ? CoreKinematics.t9Feel : null;
+      const bank = isPortalPreview ? (Math.sin(now * 0.0018) * 0.025) : ((CoreKinematics.bodyBank || 0) * 0.46);
+      const pitchCompY = isPortalPreview ? 1.0 : (1.0 - Math.abs(CoreKinematics.pitchAngle || 0) * 0.16);
+      const levY = Math.sin(now * 0.0038) * 3.6 * u * motionMult;
+      const breath = 1.0 + Math.sin(now * 0.0046) * 0.015 * motionMult;
+      const vxNorm = isPortalPreview ? Math.sin(now * 0.0015) * 0.22 : Math.max(-1.0, Math.min(1.0, (CoreKinematics.vx || 0) * 0.052));
+      const bankCompressX = Math.max(0.88, 1.0 - Math.abs(bank) * 0.22);
+      const physKickY = t9f ? (t9f.recoilY || 0) * u : 0;
+
+      // Overhead centerline cannon deploys smoothly ONLY for D Laser or F Tempest Array (stays stowed at idle & on A scepter fire!)
+      const activeNova = (!isPortalPreview && typeof SkillSystem !== 'undefined') ? SkillSystem.activeNova : null;
+      const activeSig = (!isPortalPreview && typeof SkillSystem !== 'undefined') ? SkillSystem.activeSignature : null;
+      const isUltActive = Boolean(activeNova && activeNova.mode === 'dynamo');
+      const ultElapsed = isUltActive ? (Number.isFinite(activeNova.gameElapsedMs) ? activeNova.gameElapsedMs : Math.max(0, now - (activeNova.startAt || now))) : 0;
+      const ultChgMs = (isUltActive && activeNova.chargeMs) || 420;
+      const ultFireEndMs = (isUltActive && activeNova.fireEndMs) || 1920;
+      const ultDurMs = (isUltActive && activeNova.durationMs) || 2420;
+      let ultPhase = 'none';
+      let ultProgress = 0;
+      let ultCannonEnv = 0;
+      if (isUltActive) {
+        if (ultElapsed < ultChgMs) {
+          ultPhase = 'charge';
+          ultProgress = ultElapsed / Math.max(1, ultChgMs);
+          ultCannonEnv = Math.min(1, ultProgress * 1.15);
+        } else if (ultElapsed < ultFireEndMs) {
+          ultPhase = 'fire';
+          ultProgress = (ultElapsed - ultChgMs) / Math.max(1, ultFireEndMs - ultChgMs);
+          ultCannonEnv = 1.0;
+        } else {
+          ultPhase = 'recovery';
+          ultProgress = Math.min(1, (ultElapsed - ultFireEndMs) / Math.max(1, ultDurMs - ultFireEndMs));
+          ultCannonEnv = Math.max(0, 1.0 - ultProgress * 1.15);
+        }
+      }
+      let sigCannonEnv = 0;
+      if (activeSig) {
+        const sEl = Math.max(0, activeSig.gameElapsedMs || 0);
+        const sDur = activeSig.durationMs || 2580;
+        if (sEl < 260) sigCannonEnv = sEl / 260;
+        else if (sEl < sDur - 340) sigCannonEnv = 1.0;
+        else sigCannonEnv = Math.max(0, 1.0 - (sEl - (sDur - 340)) / 340);
+      }
+      const cannonDeployT = isPortalPreview ? 0 : Math.max(ultCannonEnv, sigCannonEnv);
+
+      // Right-hand scepter forward wrist articulation on A gun fire
+      const scepKickUntil = (!isPortalPreview && CoreKinematics) ? (CoreKinematics.t10ScepterKickUntil || 0) : 0;
+      const scepKickT = (!isPortalPreview && scepKickUntil > now) ? Math.max(0, Math.min(1, (scepKickUntil - now) / 115)) : 0;
+      const scepAngleRad = -0.20 * scepKickT;
+
+      const flapFreq = ((isUltActive || activeSig) ? 0.0096 : (0.0052 + Math.min(1, Math.abs(vxNorm)) * 0.0014)) * motionMult;
+      const flapPhase = now * flapFreq;
+      const flapSin = Math.sin(flapPhase);
+      const flapCos = Math.cos(flapPhase);
+      const tailPhase = now * 0.0058 * motionMult;
+
+      if (!isPortalPreview) {
+        this._drawTier9MovementFeel(ctx, 'dynamo', cx, cy, u, now, rig, lay);
+      }
+
+      ctx.save();
+      ctx.translate(cx, cy + levY + physKickY * 0.42);
+      ctx.rotate(bank);
+      ctx.scale(breath * bankCompressX, (2.0 - breath * 0.99) * pitchCompY);
+
+      // Subtle volumetric shadow silhouette
+      if (rig.layers3d && rig.layers3d.shadowSil) {
+        ctx.save();
+        ctx.globalAlpha = 0.48;
+        ctx.drawImage(
+          rig.layers3d.shadowSil,
+          -ancX * scale + (-vxNorm * 12 + 7) * u,
+          -ancY * scale + (14 + flapSin * 3.8) * u,
+          rig.W * scale,
+          rig.H * scale
+        );
+        ctx.restore();
+      }
+
+      // Layer 1 (Back-to-Front): Unfolding Centerline Cannon + Arched Gold Braces behind Crown when D or F is active
+      if (cannonDeployT > 0.015 && rig.guns) {
+        const easeUnfold = 1.0 - Math.pow(1.0 - cannonDeployT, 2.2);
+        const pivY = lay.spec.gunPivotY || 236;
+        const kickBack = (ultPhase === 'fire') ? Math.sin(ultElapsed * 0.04) * 2.5 * u : 0;
+        ctx.save();
+        ctx.globalAlpha *= Math.min(1.0, cannonDeployT * 1.35);
+        ctx.translate(0, (pivY - ancY) * scale + kickBack);
+        ctx.scale(1.0, 0.24 + 0.76 * easeUnfold);
+        ctx.drawImage(rig.guns, -ancX * scale, -pivY * scale, rig.W * scale, rig.H * scale);
+        ctx.restore();
+      }
+
+      // Layer 2: Multi-pivot strip-mesh articulated Rear Body & 3-Layer Feathered Wings
+      this._renderTier9MultiPivotToScratch(rig, 'dynamo', flapPhase, tailPhase, vxNorm, bank, 1.0, ultPhase, ultProgress);
+      ctx.drawImage(rig.bodyScratch, -ancX * scale, -ancY * scale, rig.W * scale, rig.H * scale);
+
+      // Layer 3: Stowed Horizontal Cannon Tubes (100% opaque at idle; smoothly fades out as centerline cannon unfolds so NEVER double-rendered!)
+      if (rig.hasNoStowLayer && rig.stowed && cannonDeployT < 0.985) {
+        ctx.save();
+        ctx.globalAlpha *= (1.0 - cannonDeployT);
+        ctx.drawImage(rig.stowed, -ancX * scale, -ancY * scale, rig.W * scale, rig.H * scale);
+        ctx.restore();
+      }
+
+      // Layer 4: 6 Rotating Wing Turbine Rotors + Synchronized S Missile Pod Opening Flash
+      const podFlashAlpha = (!isPortalPreview && state.tier10PodFlashUntil && state.tier10PodFlashUntil > now)
+        ? Math.max(0, Math.min(1, (state.tier10PodFlashUntil - now) / 360))
+        : 0;
+      const pods = lay.spec.turbines || [];
+      if (pods.length) {
+        ctx.save();
+        const rotAng = now * (0.0075 + cannonDeployT * 0.008) * motionMult;
+        for (let pi = 0; pi < pods.length; pi++) {
+          const p = pods[pi];
+          const wx = (p.x - ancX) * scale;
+          const wy = (p.y - ancY) * scale;
+          const rTurb = (pi === 1 || pi === 4 ? 10.5 : 9.2) * scale;
+          ctx.save();
+          ctx.translate(wx, wy);
+          ctx.rotate(rotAng * (pi < 3 ? 1 : -1) + pi * 0.7);
+          ctx.strokeStyle = 'rgba(224, 242, 254, 0.72)';
+          ctx.lineWidth = Math.max(1.2, 2.0 * scale);
+          for (let b = 0; b < 3; b++) {
+            const ba = b * ((Math.PI * 2) / 3);
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(Math.cos(ba) * rTurb, Math.sin(ba) * rTurb);
+            ctx.stroke();
+          }
+          if (podFlashAlpha > 0.04) {
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.strokeStyle = `rgba(103, 232, 249, ${podFlashAlpha * 0.95})`;
+            ctx.lineWidth = Math.max(1.8, 3.2 * scale);
+            ctx.beginPath();
+            ctx.arc(0, 0, rTurb * (1.2 + 0.5 * (1 - podFlashAlpha)), 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      // Layer 5: Right-Hand Scepter-Carbine (anchored to right hand grip; intact rest idle, forward wrist articulation on A)
+      if (rig.scepter && rig.hasNoStowLayer) {
+        const sPiv = lay.spec.scepterPivot || { x: 588, y: 358 };
+        ctx.save();
+        ctx.translate((sPiv.x - ancX) * scale + 2 * scepKickT * scale, (sPiv.y - ancY) * scale - 4 * scepKickT * scale);
+        ctx.rotate(scepAngleRad);
+        ctx.drawImage(rig.scepter, -sPiv.x * scale, -sPiv.y * scale, rig.W * scale, rig.H * scale);
+        ctx.restore();
+      }
+
+      // Dynamic Sobel 3D rim cross-fade
+      if (rig.layers3d) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const baseRim = 0.14 + (cannonDeployT * 0.14);
+        ctx.globalAlpha = Math.min(0.65, baseRim + Math.max(0, -vxNorm) * 0.30);
+        ctx.drawImage(rig.layers3d.rimLeft, -ancX * scale, -ancY * scale, rig.W * scale, rig.H * scale);
+        ctx.globalAlpha = Math.min(0.65, baseRim + Math.max(0, vxNorm) * 0.30);
+        ctx.drawImage(rig.layers3d.rimRight, -ancX * scale, -ancY * scale, rig.W * scale, rig.H * scale);
+        ctx.restore();
+      }
+
+      if (!isPortalPreview && typeof CoreKinematics !== 'undefined') {
+        CoreKinematics._lastT10RenderState = {
+          mode: 'dynamo',
+          tier: 10,
+          cannonDeployT: Number(cannonDeployT.toFixed(3)),
+          scepterKickT: Number(scepKickT.toFixed(3)),
+          ultPhase,
+          sigActive: Boolean(activeSig),
+          steerVxNorm: Number(vxNorm.toFixed(3)),
+          bank: Number(bank.toFixed(4)),
+          cx: Math.round(cx),
+          cy: Math.round(cy)
+        };
+      }
+
+      ctx.restore();
+    },
+
+    // Master Multi-Layered Chrome Core Renderer (Dynamo T1-X; Helix & Meteor T1-IX)
     _drawLayeredWingedCore(ctx, mode, cx, cy, now, tier = 4, customScale = null, isPortalPreview = false, skipHatchOverride = false) {
-      const tierIdx = Math.min(9, Math.max(1, tier | 0));
+      const mKeyCore = (mode === 'realm') ? 'dynamo' : (mode || 'dynamo');
+      const maxT = (mKeyCore === 'dynamo') ? 10 : 9;
+      const tierIdx = Math.min(maxT, Math.max(1, tier | 0));
       const cTier = isPortalPreview
         ? tierIdx
         : ((CoreKinematics && CoreKinematics.continuousTier !== undefined && Math.abs(CoreKinematics.continuousTier - tierIdx) < 1.2) ? CoreKinematics.continuousTier : tierIdx);
@@ -9185,7 +9753,7 @@
       const u = coreMetrics.u;
       const cySrc = (mode === 'meteor') ? 586.0 : (mode === 'helix' ? 568.0 : 590.0);
 
-      // Delegate to Grand Hatching Choreography OR Playable Tier VI Character when active/unlocked!
+      // Delegate to Grand Hatching Choreography OR Playable Character when active/unlocked!
       if (!skipHatchOverride) {
         if (!isPortalPreview && Tier6HatchSystem.isActive(mode, now)) {
           Tier6HatchSystem.render(ctx, mode, cx, cy, u, now);
@@ -9194,6 +9762,21 @@
             CoreKinematics.drawAegisForcefield(ctx, cx, cy, u, now, activeShieldH.expiresAt - now, mode);
           }
           Tier6HatchSystem.renderBanner(ctx, cx, cy, u, now);
+          return;
+        }
+        if (tierIdx >= 10 && mKeyCore === 'dynamo') {
+          if (!isPortalPreview && typeof Tier10DynamoReveal !== 'undefined' && Tier10DynamoReveal.isActive()) {
+            this._drawTier9Character(ctx, mKeyCore, cx, cy, u, now, false);
+          } else {
+            this._drawTier10Dynamo(ctx, cx, cy, u, now, isPortalPreview);
+          }
+          if (!isPortalPreview) {
+            const activeShield10 = state.getBuff ? state.getBuff('shield', now) : (state.activeBuff?.type === 'shield' ? state.activeBuff : null);
+            if (activeShield10 && activeShield10.expiresAt > now) {
+              CoreKinematics.drawAegisForcefield(ctx, cx, cy, u, now, activeShield10.expiresAt - now, mode);
+            }
+            Tier6HatchSystem.renderBanner(ctx, cx, cy, u, now);
+          }
           return;
         }
         if (tierIdx >= 9) {
@@ -10909,9 +11492,13 @@
     },
     // === CHANGED (v392): Per-Realm Weapon, 2nd-Skill Missile & Ultimate Signatures ===
     realmArsenal: {
-      dynamo: { gun: 'TESLA RAILGUN', skill2: 'ARC SEEKERS',   ult: 'STORM NOVA',   s2Icon: '⚡', ultIcon: '🌩️', s2Count: 4, s2Dmg: 3.0 },
+      dynamo: { gun: 'TESLA RAILGUN', skill2: 'ARC SEEKERS',   ult: 'STORM NOVA',   sig: 'TEMPEST ARRAY', s2Icon: '⚡', ultIcon: '🌩️', s2Count: 4, s2Dmg: 3.0 },
       helix:  { gun: 'HELIX CASTER',  skill2: 'PRISM SWARM',   ult: 'GENESIS NOVA', s2Icon: '💠', ultIcon: '🧬', s2Count: 6, s2Dmg: 2.0 },
       meteor: { gun: 'EMBER CANNON',  skill2: 'SEEKER COMETS', ult: 'CALDERA NOVA', s2Icon: '☄️', ultIcon: '🌋', s2Count: 4, s2Dmg: 3.0 }
+    },
+    signature: {
+      cooldownMs: 34000,
+      durationMs: 2580
     },
     ui: {
       gunBtnSize: 106,
@@ -11172,7 +11759,12 @@
     },
 
     isDesktopKeyGunHeld() {
-      return !this.isTouch && (this.heldKeys.has('KeyA') || this.heldKeys.has('KeyF'));
+      if (this.isTouch) return false;
+      if (this.heldKeys.has('KeyA')) return true;
+      if (this.heldKeys.has('KeyF')) {
+        return !(typeof SkillSystem !== 'undefined' && SkillSystem.isDynamoTier10Active && SkillSystem.isDynamoTier10Active());
+      }
+      return false;
     },
 
     getMovePointerId() {
@@ -11483,17 +12075,33 @@
     _buildTouchPadArtwork(mode, role, tierOverride) {
       const m = (mode === 'helix') ? 'helix' : (mode === 'meteor' ? 'meteor' : 'dynamo');
       const curTier = tierOverride || ((typeof state !== 'undefined' && state.coreTier) || 1);
+      if (role === 'sig') {
+        return (
+          '<svg class="oc-pad-emblem-svg" viewBox="0 0 64 64" aria-hidden="true">' +
+            '<defs><linearGradient id="ocDySigG" x1="0%" y1="0%" x2="0%" y2="100%">' +
+              '<stop offset="0%" stop-color="#ffffff"/>' +
+              '<stop offset="40%" stop-color="#67e8f9"/>' +
+              '<stop offset="100%" stop-color="#2563eb"/>' +
+            '</linearGradient></defs>' +
+            '<polygon points="32,4 46,28 32,60 18,28" fill="url(#ocDySigG)" stroke="#fef08a" stroke-width="1.6" stroke-linejoin="round"/>' +
+            '<polygon points="10,22 18,32 10,46 4,32" fill="#38bdf8" stroke="#fde047" stroke-width="1.1"/>' +
+            '<polygon points="54,22 60,32 54,46 46,32" fill="#38bdf8" stroke="#fde047" stroke-width="1.1"/>' +
+          '</svg>'
+        );
+      }
       if (role === 'ult' || role === 'joyknob') {
         const cls = role === 'joyknob' ? 'oc-joy-knob-img' : 'oc-ult-mini-core';
-        const src = curTier >= 9
-          ? `assets/core-${m}-t9-showcase.png?v=arcade435_approval_gate`
+        const src = (curTier >= 10 && m === 'dynamo')
+          ? `assets/core-dynamo-t10-showcase.png?v=arcade436_dynamo_t10`
+          : (curTier >= 9
+          ? `assets/core-${m}-t9-showcase.png?v=arcade436_dynamo_t10`
           : (curTier >= 8
-          ? `assets/core-${m}-t8-showcase.png?v=arcade435_approval_gate`
+          ? `assets/core-${m}-t8-showcase.png?v=arcade436_dynamo_t10`
           : (curTier >= 7
-          ? `assets/core-${m}-t7-showcase.png?v=arcade435_approval_gate`
+          ? `assets/core-${m}-t7-showcase.png?v=arcade436_dynamo_t10`
           : (curTier >= 6
-            ? `assets/core-${m}-t6-showcase.png?v=arcade435_approval_gate`
-            : `assets/core-${m}-t5.png?v=arcade435_approval_gate`)));
+            ? `assets/core-${m}-t6-showcase.png?v=arcade436_dynamo_t10`
+            : `assets/core-${m}-t5.png?v=arcade436_dynamo_t10`))));
         return `<img class="${cls}" src="${src}" alt="" draggable="false" />`;
       }
       if (role === 'pulse') {
@@ -11613,15 +12221,17 @@
       cluster.setAttribute('data-move-mode', this.moveMode);
       cluster.setAttribute('aria-label', 'Touch Combat & Virtual Joystick Controls');
 
-      const knobSrc = curTier >= 9
-        ? `assets/core-${curMode}-t9-showcase.png?v=arcade435_approval_gate`
+      const knobSrc = (curTier >= 10 && curMode === 'dynamo')
+        ? `assets/core-dynamo-t10-showcase.png?v=arcade436_dynamo_t10`
+        : (curTier >= 9
+        ? `assets/core-${curMode}-t9-showcase.png?v=arcade436_dynamo_t10`
         : (curTier >= 8
-          ? `assets/core-${curMode}-t8-showcase.png?v=arcade435_approval_gate`
+          ? `assets/core-${curMode}-t8-showcase.png?v=arcade436_dynamo_t10`
           : (curTier >= 7
-            ? `assets/core-${curMode}-t7-showcase.png?v=arcade435_approval_gate`
+            ? `assets/core-${curMode}-t7-showcase.png?v=arcade436_dynamo_t10`
             : (curTier >= 6
-              ? `assets/core-${curMode}-t6-showcase.png?v=arcade435_approval_gate`
-              : `assets/core-${curMode}-t5.png?v=arcade435_approval_gate`)));
+              ? `assets/core-${curMode}-t6-showcase.png?v=arcade436_dynamo_t10`
+              : `assets/core-${curMode}-t5.png?v=arcade436_dynamo_t10`))));
 
       cluster.innerHTML =
         '<div id="ocTouchModePill" role="group" aria-label="Touch Movement Mode">' +
@@ -11646,6 +12256,16 @@
             '<span class="oc-pulse-pct" id="ocTouchPulsePct">0%</span>' +
           '</div>' +
           '<span class="oc-pad-caption">PULSE</span>' +
+        '</div>' +
+        '<div class="oc-touch-pad-wrap oc-pad-wrap-sig' + ((curMode === 'dynamo' && curTier >= 10) ? '' : ' oc-sig-hidden') + '" id="ocTouchSigWrap">' +
+          '<div role="button" tabindex="-1" id="ocTouchSigBtn" class="oc-touch-pad" aria-label="Tempest Array">' +
+            this._buildLuxuryFiligreeSvg('ult') +
+            '<span class="oc-pad-icon" id="ocTouchSigIcon">' + this._buildTouchPadArtwork(curMode, 'sig', curTier) + '</span>' +
+            '<span class="oc-fire-sub">SIG</span>' +
+            '<div class="oc-cd-sweep" id="ocTouchSigSweep"></div>' +
+            '<div class="oc-cd-text" id="ocTouchSigCdText"></div>' +
+          '</div>' +
+          '<span class="oc-pad-caption" id="ocTouchSigCap">TEMPEST ARRAY</span>' +
         '</div>' +
         '<div class="oc-touch-pad-wrap oc-pad-wrap-ult">' +
           '<div role="button" tabindex="-1" id="ocTouchUltBtn" class="oc-touch-pad" aria-label="' + ars.ult + '">' +
@@ -11696,11 +12316,17 @@
       this.gunBtn = cluster.querySelector('#ocTouchGunBtn');
       this.skill2Btn = cluster.querySelector('#ocTouchSkill2Btn');
       this.ultBtn = cluster.querySelector('#ocTouchUltBtn');
+      this.sigWrap = cluster.querySelector('#ocTouchSigWrap');
+      this.sigBtn = cluster.querySelector('#ocTouchSigBtn');
       this.ammoEl = cluster.querySelector('#ocTouchFireAmmo');
       this.skill2SweepEl = cluster.querySelector('#ocTouchSkill2Sweep');
       this.skill2CdTextEl = cluster.querySelector('#ocTouchSkill2CdText');
       this.ultSweepEl = cluster.querySelector('#ocTouchUltSweep');
       this.ultCdTextEl = cluster.querySelector('#ocTouchUltCdText');
+      this.sigSweepEl = cluster.querySelector('#ocTouchSigSweep');
+      this.sigCdTextEl = cluster.querySelector('#ocTouchSigCdText');
+      this.sigIconEl = cluster.querySelector('#ocTouchSigIcon');
+      this.sigCapEl = cluster.querySelector('#ocTouchSigCap');
       this.ultIconEl = cluster.querySelector('#ocTouchUltIcon');
       this.ultCapEl = cluster.querySelector('#ocTouchUltCap');
       this.skill2IconEl = cluster.querySelector('#ocTouchSkill2Icon');
@@ -11726,6 +12352,11 @@
       this._bindPadPointerEvents(this.ultBtn, 'ULT', () => {
         SkillSystem.castCalderaNova(performance.now());
       });
+      if (this.sigBtn) {
+        this._bindPadPointerEvents(this.sigBtn, 'SIG', () => {
+          SkillSystem.castTempestArray(performance.now());
+        });
+      }
       this._bindPadPointerEvents(this.pulseBtn, 'PULSE', () => {
         if (typeof window.triggerFluxPulse === 'function') window.triggerFluxPulse(false);
       });
@@ -11779,6 +12410,15 @@
             '<span class="oc-desk-status" id="ocDeskUltStatus">READY</span>' +
           '</div>' +
           '<div class="oc-desk-cdbar" id="ocDeskUltBar"></div>' +
+        '</div>' +
+        '<div class="oc-desk-chip' + ((curMode === 'dynamo' && curTier >= 10) ? '' : ' oc-desk-sig-hidden') + '" data-skill="sig" id="ocDeskSigChip">' +
+          '<span class="oc-desk-keycap">F</span>' +
+          '<span class="oc-desk-emblem" id="ocDeskSigEmb">' + this._buildTouchPadArtwork(curMode, 'sig', curTier) + '</span>' +
+          '<div class="oc-desk-meta">' +
+            '<span class="oc-desk-name" id="ocDeskSigName">TEMPEST ARRAY</span>' +
+            '<span class="oc-desk-status" id="ocDeskSigStatus">READY</span>' +
+          '</div>' +
+          '<div class="oc-desk-cdbar" id="ocDeskSigBar"></div>' +
         '</div>';
 
       host.appendChild(hud);
@@ -11797,6 +12437,11 @@
       this.deskUltName = hud.querySelector('#ocDeskUltName');
       this.deskUltStatus = hud.querySelector('#ocDeskUltStatus');
       this.deskUltBar = hud.querySelector('#ocDeskUltBar');
+      this.deskSigChip = hud.querySelector('#ocDeskSigChip');
+      this.deskSigEmb = hud.querySelector('#ocDeskSigEmb');
+      this.deskSigName = hud.querySelector('#ocDeskSigName');
+      this.deskSigStatus = hud.querySelector('#ocDeskSigStatus');
+      this.deskSigBar = hud.querySelector('#ocDeskSigBar');
 
       // Interactive mouse click/hold on enhanced desktop skill cards
       if (this.deskGunChip) {
@@ -11826,6 +12471,12 @@
         this.deskUltChip.addEventListener('click', (e) => {
           e.stopPropagation();
           if (state.active) SkillSystem.castCalderaNova(performance.now());
+        });
+      }
+      if (this.deskSigChip) {
+        this.deskSigChip.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (state.active) SkillSystem.castTempestArray(performance.now());
         });
       }
 
@@ -11864,6 +12515,12 @@
       this.skill2CdTextEl = null;
       this.ultSweepEl = null;
       this.ultCdTextEl = null;
+      this.sigWrap = null;
+      this.sigBtn = null;
+      this.sigSweepEl = null;
+      this.sigCdTextEl = null;
+      this.sigIconEl = null;
+      this.sigCapEl = null;
       this.ultIconEl = null;
       this.ultCapEl = null;
       this.skill2IconEl = null;
@@ -11898,6 +12555,11 @@
       this.deskUltName = null;
       this.deskUltStatus = null;
       this.deskUltBar = null;
+      this.deskSigChip = null;
+      this.deskSigEmb = null;
+      this.deskSigName = null;
+      this.deskSigStatus = null;
+      this.deskSigBar = null;
       this._cachedDeskHidden = null;
       this._cachedRealmMode = null;
       this._cachedVisualTier = null;
@@ -12021,15 +12683,17 @@
         if (crownEl) crownEl.outerHTML = this._buildGunCrownFrameSvg(curMode);
       }
       if (this.joyKnobImgEl) {
-        this.joyKnobImgEl.src = curT >= 9
-          ? `assets/core-${curMode}-t9-showcase.png?v=arcade435_approval_gate`
+        this.joyKnobImgEl.src = (curT >= 10 && curMode === 'dynamo')
+          ? `assets/core-dynamo-t10-showcase.png?v=arcade436_dynamo_t10`
+          : (curT >= 9
+          ? `assets/core-${curMode}-t9-showcase.png?v=arcade436_dynamo_t10`
           : (curT >= 8
-            ? `assets/core-${curMode}-t8-showcase.png?v=arcade435_approval_gate`
+            ? `assets/core-${curMode}-t8-showcase.png?v=arcade436_dynamo_t10`
             : (curT >= 7
-              ? `assets/core-${curMode}-t7-showcase.png?v=arcade435_approval_gate`
+              ? `assets/core-${curMode}-t7-showcase.png?v=arcade436_dynamo_t10`
               : (curT >= 6
-                ? `assets/core-${curMode}-t6-showcase.png?v=arcade435_approval_gate`
-                : `assets/core-${curMode}-t5.png?v=arcade435_approval_gate`)));
+                ? `assets/core-${curMode}-t6-showcase.png?v=arcade436_dynamo_t10`
+                : `assets/core-${curMode}-t5.png?v=arcade436_dynamo_t10`))));
       }
       if (this.ultIconEl) this.ultIconEl.innerHTML = this._buildTouchPadArtwork(curMode, 'ult', tierNum);
       if (this.ultCapEl) this.ultCapEl.textContent = ars.ult;
@@ -12056,6 +12720,18 @@
       const s2Max = CONFIG.skill2.cooldownMs;
       const uRem = Math.max(0, SkillSystem.ultCdMs || 0);
       const uMax = CONFIG.ult.cooldownMs;
+      const sigVisible = Boolean(typeof SkillSystem !== 'undefined' && SkillSystem.isDynamoTier10Active && SkillSystem.isDynamoTier10Active());
+      const sigRem = Math.max(0, (typeof SkillSystem !== 'undefined' && SkillSystem.signatureCdMs) ? SkillSystem.signatureCdMs : 0);
+      const sigMax = (CONFIG.signature && CONFIG.signature.cooldownMs) || 34000;
+
+      if (this.sigWrap && cache.tSigVis !== sigVisible) {
+        cache.tSigVis = sigVisible;
+        this.sigWrap.classList.toggle('oc-sig-hidden', !sigVisible);
+      }
+      if (this.deskSigChip && cache.dSigVis !== sigVisible) {
+        cache.dSigVis = sigVisible;
+        this.deskSigChip.classList.toggle('oc-desk-sig-hidden', !sigVisible);
+      }
 
       if (this.isTouch) {
         if (this.skill2Btn) {
@@ -12097,6 +12773,27 @@
             if (cache.tUltTxt !== txt) {
               cache.tUltTxt = txt;
               this.ultCdTextEl.textContent = txt;
+            }
+          }
+        }
+        if (this.sigBtn && sigVisible) {
+          const onCd = sigRem > 0;
+          if (cache.tSigOnCd !== onCd) {
+            cache.tSigOnCd = onCd;
+            this.sigBtn.classList.toggle('on-cooldown', onCd);
+          }
+          if (this.sigSweepEl) {
+            const deg = onCd ? Math.round((sigRem / sigMax) * 360) : 0;
+            if (cache.tSigDeg !== deg) {
+              cache.tSigDeg = deg;
+              this.sigSweepEl.style.setProperty('--cd-deg', `${deg}deg`);
+            }
+          }
+          if (this.sigCdTextEl) {
+            const txt = onCd ? String(Math.ceil(sigRem / 1000)) : '';
+            if (cache.tSigTxt !== txt) {
+              cache.tSigTxt = txt;
+              this.sigCdTextEl.textContent = txt;
             }
           }
         }
@@ -12176,6 +12873,25 @@
             }
           }
         }
+        if (this.deskSigChip && sigVisible) {
+          const onCd = sigRem > 0;
+          if (cache.dSigOnCd !== onCd) {
+            cache.dSigOnCd = onCd;
+            this.deskSigChip.classList.toggle('on-cooldown', onCd);
+          }
+          const txt = onCd ? `${Math.ceil(sigRem / 1000)}s` : 'READY';
+          if (this.deskSigStatus && cache.dSigTxt !== txt) {
+            cache.dSigTxt = txt;
+            this.deskSigStatus.textContent = txt;
+          }
+          if (this.deskSigBar) {
+            const pct = onCd ? Math.round((sigRem / sigMax) * 100) : 0;
+            if (cache.dSigPct !== pct) {
+              cache.dSigPct = pct;
+              this.deskSigBar.style.setProperty('--cd-pct', `${pct}%`);
+            }
+          }
+        }
       }
     },
 
@@ -12245,12 +12961,16 @@
   const SkillSystem = {
     skill2CdMs: 0,
     ultCdMs: 0,
+    signatureCdMs: 0,
     pendingVolleys: [],   // Active 0.3s lock-on reticle telegraphs before missile launch
     impactBursts: [],     // === CHANGED (v392): Short radial lightning bursts on Dynamo ARC SEEKER hit ===
     activeNova: null,     // Active Caldera Nova beam + expanding shockwave
+    activeSignature: null,// Active Tier X Dynamo Tempest Array Signature
     _novaSeq: 0,
+    _sigSeq: 0,
     _entityUidSeq: 0,
     lastNovaSummary: null,
+    lastSignatureSummary: null,
     missilePool: Array.from({ length: CONFIG.skill2.poolSize }, () => ({
       active: false, x: 0, y: 0, vx: 0, vy: 0, dmg: 3.0,
       mode: 'dynamo', seed: 0,
@@ -12258,12 +12978,20 @@
       trail: []
     })),
 
+    isDynamoTier10Active() {
+      const isDyn = (state.catcherType === 'dynamo' || state.catcherType === 'realm' || (!state.catcherType && state.gameType === 'dynamo'));
+      const isCore = (state.gameType === 'dynamo' || state.gameType === 'realm');
+      return Boolean(state.active && isCore && isDyn && (state.coreTier || 1) >= 10);
+    },
+
     getTierCombatProfile(tier, mode = 'dynamo') {
-      const t = Math.max(1, Math.min(9, Math.floor(Number(tier) || 1)));
-      const ultPctTable = [0, 0.12, 0.135, 0.15, 0.165, 0.18, 0.20, 0.225, 0.26, 0.36];
-      const pylonDmgTable = [0, 6, 6, 7, 7, 8, 9, 11, 13, 16];
-      const missileMultTable = [0, 0.78, 0.84, 0.90, 0.96, 1.04, 1.12, 1.24, 1.38, 1.56];
-      const modeMult = (mode === 'meteor' && t >= 9) ? (0.38 / 0.36) : 1.0;
+      const mKey = (mode === 'realm') ? 'dynamo' : (mode || 'dynamo');
+      const maxT = (mKey === 'dynamo') ? 10 : 9;
+      const t = Math.max(1, Math.min(maxT, Math.floor(Number(tier) || 1)));
+      const ultPctTable = [0, 0.12, 0.135, 0.15, 0.165, 0.18, 0.20, 0.225, 0.26, 0.36, 0.504];
+      const pylonDmgTable = [0, 6, 6, 7, 7, 8, 9, 11, 13, 16, 20];
+      const missileMultTable = [0, 0.78, 0.84, 0.90, 0.96, 1.04, 1.12, 1.24, 1.38, 1.56, 1.76];
+      const modeMult = (mKey === 'meteor' && t >= 9) ? (0.38 / 0.36) : 1.0;
       return {
         tier: t,
         ultBossMaxHpPct: ultPctTable[t] * modeMult,
@@ -12276,10 +13004,13 @@
     reset() {
       this.skill2CdMs = 0;
       this.ultCdMs = 0;
+      this.signatureCdMs = 0;
       this.pendingVolleys = [];
       this.impactBursts = [];
       this.activeNova = null;
+      this.activeSignature = null;
       this.lastNovaSummary = null;
+      this.lastSignatureSummary = null;
       this._lastFrameDt = 16.67;
       for (let i = 0; i < this.missilePool.length; i++) {
         this.missilePool[i].active = false;
@@ -12403,45 +13134,57 @@
       const scaledMissileDmg = Number((baseDmg * tierProfile.missileMult).toFixed(2));
       const isT6Launch = (curTierNow >= 6);
       let t6Muzzles = null;
+      const isT10DynLaunch = (curTierNow >= 10 && vMode === 'dynamo');
       if (isT6Launch && typeof CoreGeometryDB !== 'undefined') {
         const w = Math.max(320, cachedCanvasRect.width || window.innerWidth || 800);
         const h = Math.max(240, cachedCanvasRect.height || window.innerHeight || 600);
-        const mTier = curTierNow >= 9 ? 9 : (curTierNow >= 8 ? 8 : (curTierNow >= 7 ? 7 : 6));
+        const mTier = isT10DynLaunch ? 10 : (curTierNow >= 9 ? 9 : (curTierNow >= 8 ? 8 : (curTierNow >= 7 ? 7 : 6)));
         const uNow = CoreGeometryDB.computeCoreMetrics(w, h, mTier, w < 600, null).u;
-        const bankMultLaunch = (mTier >= 9) ? ((vMode === 'dynamo') ? 0.50 : (vMode === 'helix' ? 0.44 : 0.36)) : 0.42;
+        const bankMultLaunch = isT10DynLaunch ? 0.46 : ((mTier >= 9) ? ((vMode === 'dynamo') ? 0.50 : (vMode === 'helix' ? 0.44 : 0.36)) : 0.42);
         const bank = (CoreKinematics && CoreKinematics.bodyBank) ? (CoreKinematics.bodyBank * bankMultLaunch) : 0;
-        t6Muzzles = (mTier >= 9)
+        t6Muzzles = isT10DynLaunch
+          ? CoreGeometryDB.getTier10Muzzles('dynamo', uNow, cx, cy, bank, 0)
+          : ((mTier >= 9)
           ? CoreGeometryDB.getTier9Muzzles(vMode, uNow, cx, cy, bank)
           : ((mTier >= 8)
             ? CoreGeometryDB.getTier8Muzzles(vMode, uNow, cx, cy, bank)
             : ((mTier >= 7)
               ? CoreGeometryDB.getTier7Muzzles(vMode, uNow, cx, cy, bank)
-              : CoreGeometryDB.getTier6Muzzles(vMode, uNow, cx, cy, bank)));
+              : CoreGeometryDB.getTier6Muzzles(vMode, uNow, cx, cy, bank))));
+        if (isT10DynLaunch) {
+          state.tier10PodFlashUntil = now + 360;
+        }
       }
-      for (let i = 0; i < n; i++) {
+      const launchCount = isT10DynLaunch ? 6 : n;
+      for (let i = 0; i < launchCount; i++) {
         // Grab free slot from pre-allocated pool
         let slot = null;
         for (let k = 0; k < this.missilePool.length; k++) {
           if (!this.missilePool[k].active) { slot = this.missilePool[k]; break; }
         }
         if (!slot) slot = this.missilePool[i % this.missilePool.length];
-        const fanAngle = -Math.PI * 0.5 + (i - (n - 1) * 0.5) * spreadStep;
+        const fanAngle = -Math.PI * 0.5 + (i - (launchCount - 1) * 0.5) * (isT10DynLaunch ? 0.24 : spreadStep);
         slot.active = true;
         slot.mode = vMode;
         slot.seed = i;
-        if (t6Muzzles) {
+        if (isT10DynLaunch && t6Muzzles && t6Muzzles.pods && t6Muzzles.pods.length >= 6) {
+          const pod = t6Muzzles.pods[i % t6Muzzles.pods.length];
+          slot.x = pod.x;
+          slot.y = pod.y - 6;
+        } else if (t6Muzzles) {
           const muz = (i % 2 === 0) ? t6Muzzles.left : t6Muzzles.right;
           slot.x = muz.x + (Math.floor(i / 2) - 0.5) * 6;
           slot.y = muz.y;
         } else {
-          slot.x = cx + (i - (n - 1) * 0.5) * (n > 4 ? 12 : 16);
+          slot.x = cx + (i - (launchCount - 1) * 0.5) * (launchCount > 4 ? 12 : 16);
           slot.y = cy - 26;
         }
         slot.vx = Math.cos(fanAngle) * (CONFIG.skill2.speed * 0.68);
         slot.vy = Math.sin(fanAngle) * (CONFIG.skill2.speed * 0.68);
         slot.dmg = scaledMissileDmg;
-        slot.targetKind = volley.targets[i].kind;
-        slot.targetRef = volley.targets[i].ref;
+        const tgt = volley.targets[i % Math.max(1, n)] || { kind: 'none', ref: null };
+        slot.targetKind = tgt.kind;
+        slot.targetRef = tgt.ref;
         slot.ageMs = 0;
         slot.maxAgeMs = 3000;
         slot.trail.length = 0;
@@ -12473,13 +13216,15 @@
       state.globalScreenShake = Math.max(state.globalScreenShake || 0, CONFIG.ult.screenShake);
 
       const novaMode = (state.catcherType === 'helix') ? 'helix' : (state.catcherType === 'meteor' ? 'meteor' : 'dynamo');
-      const curTier = Math.max(1, Math.min(9, Math.floor(state.coreTier || 1)));
+      const maxTier = (novaMode === 'dynamo') ? 10 : 9;
+      const curTier = Math.max(1, Math.min(maxTier, Math.floor(state.coreTier || 1)));
+      const isTier10Dynamo = (curTier >= 10 && novaMode === 'dynamo');
       const isTier6Ult = curTier >= 6;
       const novaEmbers = [];
-      const emberCount = isTier6Ult ? 76 : 68;
+      const emberCount = isTier10Dynamo ? 24 : (isTier6Ult ? 76 : 68);
       for (let eIdx = 0; eIdx < emberCount; eIdx++) {
         novaEmbers.push({
-          ox: (Math.random() - 0.5) * 210,
+          ox: (Math.random() - 0.5) * (isTier10Dynamo ? 48 : 210),
           oy: -Math.random() * Math.max(480, cy),
           vx: (Math.random() - 0.5) * 1.4,
           vy: -(9.5 + Math.random() * 14.5),
@@ -12491,13 +13236,15 @@
       }
       const isTier9Ult = curTier >= 9;
       const isMeteorT9 = isTier9Ult && (novaMode === 'meteor');
-      const ultVariant = isTier9Ult
-        ? (novaMode === 'meteor' ? 'meteor_forge_cataclysm' : (novaMode === 'helix' ? 'helix_prism_torrent' : 'dynamo_tempest_laser'))
-        : 'standard';
-      const chargeMs = isTier9Ult ? (isMeteorT9 ? 360 : 340) : (isTier6Ult ? 340 : 180);
+      const ultVariant = isTier10Dynamo
+        ? 'dynamo_t10_rail_laser'
+        : (isTier9Ult
+          ? (novaMode === 'meteor' ? 'meteor_forge_cataclysm' : (novaMode === 'helix' ? 'helix_prism_torrent' : 'dynamo_tempest_laser'))
+          : 'standard');
+      const chargeMs = isTier10Dynamo ? 420 : (isTier9Ult ? (isMeteorT9 ? 360 : 340) : (isTier6Ult ? 340 : 180));
       const ruptureStartMs = isMeteorT9 ? 680 : chargeMs;
-      const fireEndMs = isTier9Ult ? (isMeteorT9 ? 1750 : 1740) : (isTier6Ult ? 1680 : 1420);
-      const durationMs = isTier9Ult ? (isMeteorT9 ? 2250 : 2180) : (isTier6Ult ? 2150 : 1800);
+      const fireEndMs = isTier10Dynamo ? 1920 : (isTier9Ult ? (isMeteorT9 ? 1750 : 1740) : (isTier6Ult ? 1680 : 1420));
+      const durationMs = isTier10Dynamo ? 2420 : (isTier9Ult ? (isMeteorT9 ? 2250 : 2180) : (isTier6Ult ? 2150 : 1800));
       this.activeNova = {
         activationId: ++this._novaSeq,
         x: cx,
@@ -12506,7 +13253,9 @@
         tier: curTier,
         isTier6: isTier6Ult,
         isTier9: isTier9Ult,
+        isTier10: isTier10Dynamo,
         ultVariant,
+        halfLane: isTier10Dynamo ? 24 : (novaMode === 'helix' ? 74 : 70),
         startAt: now,
         gameElapsedMs: 0,
         chargeMs,
@@ -12524,8 +13273,8 @@
         damageApplyCalls: 0,
         tickAccumMs: 0,
         ticksApplied: 0,
-        maxTicks: (isTier9Ult && !isMeteorT9) ? 8 : (isMeteorT9 ? 2 : 1),
-        tickIntervalMs: 175,
+        maxTicks: isTier10Dynamo ? 12 : ((isTier9Ult && !isMeteorT9) ? 8 : (isMeteorT9 ? 2 : 1)),
+        tickIntervalMs: isTier10Dynamo ? 125 : 175,
         _tickPrimed: false,
         impactX: (state.boss && state.boss.phase === 'fighting') ? state.boss.x : cx,
         impactY: (state.boss && state.boss.phase === 'fighting') ? state.boss.y : Math.max(85, h * 0.20),
@@ -12536,9 +13285,10 @@
         totalUniqueHits: 0
       };
 
-      // 1 & 2. TOTAL PURGE of ALL bad nodes, powered hazards, shrapnel, Voidbloom nodes & telegraphs,
-      // hostile boss bullets/beams/shock rings, hazard lasers & EMP shockwaves (1x guarded)
-      const purge = this._purgeAllBadEntities(now, true);
+      // 1 & 2. TOTAL PURGE of ALL bad nodes for standard/T9 Nova; Tier X Dynamo Rail Laser is strictly lane-accurate (0 outside-lane nuke!)
+      const purge = isTier10Dynamo
+        ? { clearedHazards: 0, vbDestroyed: 0, riftsCollapsed: 0 }
+        : this._purgeAllBadEntities(now, true);
 
       // 3. Boss & Pylon Ultimate Strike executes via _applyNovaStrikeIfDue(nv, now) using clamped game time
       audio.playCalderaNova(novaMode);
@@ -12554,6 +13304,342 @@
         vbDestroyed: purge.vbDestroyed,
         riftsCollapsed: purge.riftsCollapsed
       };
+    },
+
+    // === ADDED (v436): TIER X DYNAMO SIGNATURE — TEMPEST ARRAY (KeyF / Touch #ocTouchSigBtn / Desk #ocDeskSigChip) ===
+    castTempestArray(now = performance.now()) {
+      if (!this.isDynamoTier10Active()) return false;
+      if (this.signatureCdMs > 0 || this.activeSignature) {
+        audio.playCooldownReject();
+        TouchFireControls.triggerSkillFeedback('sig', 'shake');
+        return false;
+      }
+      const w = Math.max(320, cachedCanvasRect.width || window.innerWidth || 800);
+      const h = Math.max(240, cachedCanvasRect.height || window.innerHeight || 600);
+      const cx = Math.max(20, Math.min(w - 20, (Number.isFinite(state.catcherX) ? state.catcherX : 0.5) * w));
+      const cy = Math.max(20, Math.min(h - 20, (Number.isFinite(state.catcherY) ? state.catcherY : 0.82) * h));
+      this.signatureCdMs = (CONFIG.signature && CONFIG.signature.cooldownMs) || 34000;
+      state.playerInvulnUntil = Math.max(state.playerInvulnUntil || 0, now + 2600);
+      state.globalScreenShake = Math.max(state.globalScreenShake || 0, _prefersReducedMotion ? 6 : 22);
+
+      const sig = {
+        activationId: ++this._sigSeq,
+        variant: 'dynamo_t10_tempest_array',
+        x: cx,
+        y: cy,
+        startAt: now,
+        gameElapsedMs: 0,
+        durationMs: (CONFIG.signature && CONFIG.signature.durationMs) || 2580,
+        phase: 'deploy',
+        wavesTriggered: [false, false, false],
+        convergenceTriggered: false,
+        waveHitIds: [new Set(), new Set(), new Set()],
+        convergenceHitIds: new Set(),
+        appliedBossDamage: 0,
+        sweepBossDamage: 0,
+        convergenceBossDamage: 0,
+        appliedPylonHits: 0,
+        totalUniqueHits: 0,
+        prismsDeployed: 6
+      };
+      this.activeSignature = sig;
+      if (audio.playTempestArraySignature) audio.playTempestArraySignature();
+      updateHeaderUI();
+      TouchFireControls.syncSkillCooldownUI();
+      return {
+        activated: true,
+        activationId: sig.activationId,
+        variant: sig.variant,
+        cooldownMs: this.signatureCdMs
+      };
+    },
+
+    _tickSignature(clampedDt, ctx, cx, cy, u, dtScale, now, w, h) {
+      if (this.signatureCdMs > 0) {
+        this.signatureCdMs = Math.max(0, this.signatureCdMs - clampedDt);
+        if (this.signatureCdMs === 0) {
+          audio.playSkillReady();
+          TouchFireControls.triggerSkillFeedback('sig', 'ready');
+        }
+      }
+      const sig = this.activeSignature;
+      if (!sig) return;
+      if (state.active && !document.hidden) {
+        sig.gameElapsedMs = (sig.gameElapsedMs || 0) + clampedDt;
+      }
+      const el = sig.gameElapsedMs || 0;
+      const dur = sig.durationMs || 2580;
+
+      const syncSigSummary = () => {
+        this.lastSignatureSummary = {
+          activationId: sig.activationId,
+          variant: sig.variant,
+          phase: sig.phase,
+          appliedBossDamage: sig.appliedBossDamage,
+          sweepBossDamage: sig.sweepBossDamage,
+          convergenceBossDamage: sig.convergenceBossDamage,
+          appliedPylonHits: sig.appliedPylonHits,
+          totalUniqueHits: sig.totalUniqueHits,
+          wavesCompleted: sig.wavesTriggered.filter(Boolean).length,
+          convergenceTriggered: sig.convergenceTriggered,
+          prismsDeployed: 6
+        };
+      };
+
+      if (el >= dur) {
+        sig.phase = 'complete';
+        syncSigSummary();
+        this.activeSignature = null;
+        return;
+      }
+
+      const safeCx = Number.isFinite(cx) ? Math.max(20, Math.min(w - 20, cx)) : w * 0.5;
+      const safeCy = Number.isFinite(cy) ? Math.max(20, Math.min(h - 20, cy)) : h * 0.82;
+      sig.x += (safeCx - sig.x) * Math.min(1, 0.88 * dtScale);
+      sig.y += (safeCy - sig.y) * Math.min(1, 0.88 * dtScale);
+
+      const isMob = w < 600;
+      const u10 = CoreGeometryDB.computeCoreMetrics(w, h, 10, isMob, null).u;
+      const bank = (CoreKinematics && CoreKinematics.bodyBank) ? (CoreKinematics.bodyBank * 0.46) : 0;
+      const mzs = CoreGeometryDB.getTier10Muzzles('dynamo', u10, sig.x, sig.y, bank, 0);
+      const pods = (mzs && mzs.pods && mzs.pods.length >= 6) ? mzs.pods : [
+        { x: sig.x - 90 * u10, y: sig.y - 44 * u10 },
+        { x: sig.x - 78 * u10, y: sig.y - 30 * u10 },
+        { x: sig.x - 68 * u10, y: sig.y - 18 * u10 },
+        { x: sig.x + 68 * u10, y: sig.y - 18 * u10 },
+        { x: sig.x + 78 * u10, y: sig.y - 30 * u10 },
+        { x: sig.x + 90 * u10, y: sig.y - 44 * u10 }
+      ];
+      const cmz = mzs.center || { x: sig.x, y: sig.y - 95 * u10 };
+
+      const formOffsets = [
+        { dx: -Math.min(w * 0.36, 215 * u10), dy: -125 * u10 },
+        { dx: -Math.min(w * 0.25, 148 * u10), dy: -158 * u10 },
+        { dx: -Math.min(w * 0.14, 84 * u10),  dy: -178 * u10 },
+        { dx:  Math.min(w * 0.14, 84 * u10),  dy: -178 * u10 },
+        { dx:  Math.min(w * 0.25, 148 * u10), dy: -158 * u10 },
+        { dx:  Math.min(w * 0.36, 215 * u10), dy: -125 * u10 }
+      ];
+      const diamondX = (state.boss && state.boss.phase === 'fighting') ? state.boss.x : sig.x;
+      const diamondY = (state.boss && state.boss.phase === 'fighting') ? state.boss.y : Math.max(78, sig.y - Math.min(h * 0.44, 295 * u10));
+
+      let deployT = 1.0;
+      if (el < 280) {
+        sig.phase = 'deploy';
+        deployT = 1.0 - Math.pow(1.0 - Math.min(1, el / 280), 3);
+      } else if (el < 1420) {
+        sig.phase = 'sweeps';
+      } else if (el < 2080) {
+        sig.phase = 'convergence';
+      } else {
+        sig.phase = 'return';
+        deployT = Math.max(0, 1.0 - (el - 2080) / Math.max(1, dur - 2080));
+        deployT = deployT * deployT;
+      }
+
+      const prismPos = formOffsets.map((fo, idx) => {
+        const pod = pods[idx];
+        const tx = Math.max(24, Math.min(w - 24, sig.x + fo.dx));
+        const ty = Math.max(54, Math.min(h - 40, sig.y + fo.dy));
+        return {
+          x: pod.x + (tx - pod.x) * deployT,
+          y: pod.y + (ty - pod.y) * deployT
+        };
+      });
+
+      const waveStarts = [360, 720, 1080];
+      const wavePairs = [[0, 5], [1, 4], [2, 3]];
+      for (let wi = 0; wi < 3; wi++) {
+        if (!sig.wavesTriggered[wi] && el >= waveStarts[wi]) {
+          sig.wavesTriggered[wi] = true;
+          const wSet = sig.waveHitIds[wi];
+          for (let pi = state.particles.length - 1; pi >= 0; pi--) {
+            const pt = state.particles[pi];
+            if (!pt || !(isHazardNode(pt.nodeClass) || pt.isShard)) continue;
+            if (!pt._sigUid) pt._sigUid = 'sigpt_' + (++this._entityUidSeq);
+            if (wSet.has(pt._sigUid)) continue;
+            wSet.add(pt._sigUid);
+            sig.totalUniqueHits++;
+            RoundBossEngine._spawnHitSparks(pt.x, pt.y, '#67e8f9', 8);
+            state.score += 320;
+            state.particles.splice(pi, 1);
+            this.onEnemyDestroyed();
+          }
+          if (state.boss && state.boss.phase === 'fighting') {
+            if (state.boss.pylons) {
+              for (let i = 0; i < state.boss.pylons.length; i++) {
+                const pyl = state.boss.pylons[i];
+                if (!pyl || pyl.hp <= 0) continue;
+                const pUid = `pyl_${i}`;
+                if (wSet.has(pUid)) continue;
+                wSet.add(pUid);
+                sig.appliedPylonHits++;
+                RoundBossEngine.damagePylon(pyl, 4, now, pyl.x, pyl.y);
+              }
+            }
+            if (!wSet.has('boss')) {
+              wSet.add('boss');
+              const sweepDmg = Math.max(20, Math.round(state.boss.maxHp * 0.10));
+              sig.sweepBossDamage += sweepDmg;
+              sig.appliedBossDamage += sweepDmg;
+              RoundBossEngine.damageBoss(sweepDmg, now, true, state.boss.x, state.boss.y, true);
+            }
+          }
+          syncSigSummary();
+        }
+      }
+
+      if (!sig.convergenceTriggered && el >= 1460) {
+        sig.convergenceTriggered = true;
+        const cSet = sig.convergenceHitIds;
+        if (state.bossBullets && state.bossBullets.length) state.bossBullets = [];
+        for (let pi = state.particles.length - 1; pi >= 0; pi--) {
+          const pt = state.particles[pi];
+          if (!pt || !(isHazardNode(pt.nodeClass) || pt.isShard)) continue;
+          if (!pt._sigUid) pt._sigUid = 'sigpt_' + (++this._entityUidSeq);
+          if (cSet.has(pt._sigUid)) continue;
+          cSet.add(pt._sigUid);
+          sig.totalUniqueHits++;
+          RoundBossEngine._spawnHitSparks(pt.x, pt.y, '#fef08a', 10);
+          state.score += 360;
+          state.particles.splice(pi, 1);
+          this.onEnemyDestroyed();
+        }
+        if (state.boss && state.boss.phase === 'fighting' && !cSet.has('boss')) {
+          cSet.add('boss');
+          const convDmg = Math.max(40, Math.round(state.boss.maxHp * 0.38));
+          sig.convergenceBossDamage += convDmg;
+          sig.appliedBossDamage += convDmg;
+          RoundBossEngine.damageBoss(convDmg, now, true, state.boss.x, state.boss.y, true);
+        }
+        state.globalScreenShake = Math.max(state.globalScreenShake || 0, _prefersReducedMotion ? 5 : 18);
+        syncSigSummary();
+      }
+
+      ctx.save();
+      const motionMult = _prefersReducedMotion ? 0.20 : 1.0;
+
+      // 1. Thin silver wind lane markers (crisp guide tracks for all 6 prisms)
+      const markerAlpha = (el < 2080 ? Math.min(1, el / 180) : deployT) * 0.78;
+      if (markerAlpha > 0.02) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.strokeStyle = `rgba(226, 232, 240, ${markerAlpha})`;
+        ctx.lineWidth = Math.max(1.5, 2.2 * u10);
+        ctx.setLineDash([12 * u10, 8 * u10]);
+        ctx.lineDashOffset = -el * 0.11 * motionMult;
+        for (let i = 0; i < 6; i++) {
+          ctx.beginPath();
+          ctx.moveTo(prismPos[i].x, prismPos[i].y);
+          ctx.lineTo(diamondX, diamondY);
+          ctx.stroke();
+        }
+        ctx.setLineDash([]);
+        if (!_prefersReducedMotion) {
+          ctx.strokeStyle = `rgba(226, 232, 240, ${markerAlpha * 0.72})`;
+          ctx.lineWidth = Math.max(1.5, 2.4 * u10);
+          for (let s = 0; s < 2; s++) {
+            const ang0 = el * 0.0045 * (s === 0 ? 1 : -1) + s * Math.PI;
+            ctx.beginPath();
+            ctx.ellipse(diamondX, diamondY, 92 * u10, 32 * u10, 0, ang0, ang0 + Math.PI * 0.95);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
+      // 2. Paired Sweep Beams (3 sequential crisp waves)
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.lineCap = 'round';
+      for (let wi = 0; wi < 3; wi++) {
+        const wAge = el - waveStarts[wi];
+        if (wAge >= 0 && wAge <= 400) {
+          const wa = Math.sin((wAge / 400) * Math.PI);
+          const pair = wavePairs[wi];
+          const [iL, iR] = pair;
+          [prismPos[iL], prismPos[iR]].forEach((pp) => {
+            ctx.strokeStyle = `rgba(56, 189, 248, ${0.92 * wa})`;
+            ctx.lineWidth = Math.max(8, 16 * u10);
+            ctx.beginPath();
+            ctx.moveTo(pp.x, pp.y);
+            ctx.lineTo(diamondX, diamondY);
+            ctx.stroke();
+            ctx.strokeStyle = `rgba(255, 255, 255, ${0.98 * wa})`;
+            ctx.lineWidth = Math.max(3.0, 5.4 * u10);
+            ctx.stroke();
+          });
+        }
+      }
+
+      // 3. Diamond Convergence Strike
+      if (el >= 1360 && el <= 2140) {
+        const cProg = (el - 1360) / 780;
+        const ca = cProg < 0.14 ? (cProg / 0.14) : (cProg > 0.74 ? Math.max(0, 1 - (cProg - 0.74) / 0.26) : 1.0);
+        ctx.strokeStyle = `rgba(56, 189, 248, ${0.92 * ca})`;
+        ctx.lineWidth = Math.max(12, 22 * u10);
+        ctx.beginPath();
+        ctx.moveTo(cmz.x, cmz.y);
+        ctx.lineTo(diamondX, diamondY);
+        ctx.stroke();
+        ctx.strokeStyle = `rgba(255, 255, 255, ${0.99 * ca})`;
+        ctx.lineWidth = Math.max(4.0, 7.2 * u10);
+        ctx.stroke();
+        for (let i = 0; i < 6; i++) {
+          ctx.strokeStyle = `rgba(56, 189, 248, ${0.88 * ca})`;
+          ctx.lineWidth = Math.max(5.5, 11 * u10);
+          ctx.beginPath();
+          ctx.moveTo(prismPos[i].x, prismPos[i].y);
+          ctx.lineTo(diamondX, diamondY);
+          ctx.stroke();
+          ctx.strokeStyle = `rgba(255, 255, 255, ${0.96 * ca})`;
+          ctx.lineWidth = Math.max(2.2, 4.0 * u10);
+          ctx.stroke();
+        }
+        const dSize = (32 + 16 * Math.sin(cProg * Math.PI)) * u10;
+        const gSpr = QuantumRenderer._getGlowSprite('cyan');
+        if (gSpr) {
+          ctx.globalAlpha = 0.90 * ca;
+          ctx.drawImage(gSpr, diamondX - dSize * 2.4, diamondY - dSize * 2.4, dSize * 4.8, dSize * 4.8);
+        }
+        ctx.globalAlpha = ca;
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = Math.max(2.4, 3.6 * u10);
+        ctx.beginPath();
+        ctx.moveTo(diamondX, diamondY - dSize * 1.40);
+        ctx.lineTo(diamondX + dSize * 0.86, diamondY);
+        ctx.lineTo(diamondX, diamondY + dSize * 1.40);
+        ctx.lineTo(diamondX - dSize * 0.86, diamondY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 4. 6 Deployed Prisms (core-dynamo-t10-prism.png) returning cleanly to wing mounts
+      const pImg = LayeredT4Assets.coreT10Prism && LayeredT4Assets.coreT10Prism.dynamo;
+      const pReady = Boolean(LayeredT4Assets.loaded.coreT10Prism?.dynamo && pImg && pImg.naturalWidth > 0);
+      const pw = Math.max(28, 42 * u10);
+      const ph = pw * (112 / 60);
+      for (let i = 0; i < 6; i++) {
+        const pp = prismPos[i];
+        const aimAng = Math.atan2(diamondY - pp.y, diamondX - pp.x) + Math.PI * 0.5;
+        ctx.save();
+        ctx.translate(pp.x, pp.y);
+        ctx.rotate(aimAng * deployT);
+        ctx.globalAlpha = Math.max(0.25, Math.min(1, deployT * 1.25));
+        if (pReady) {
+          ctx.drawImage(pImg, -pw * 0.5, -ph * 0.5, pw, ph);
+        } else {
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath();
+          ctx.moveTo(0, -ph * 0.5); ctx.lineTo(pw * 0.45, 0); ctx.lineTo(0, ph * 0.5); ctx.lineTo(-pw * 0.45, 0); ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+      ctx.restore();
     },
 
     // Ultimate damage applicator — T1..T8 single-shot; T9 Meteor 2-event Direct+Rupture; T9 Helix/Dynamo fixed-dt interval ticks
@@ -12579,6 +13665,65 @@
           totalUniqueHits: nv.hitEntityIds.size
         };
       };
+
+      // TIER X DYNAMO: Compressed Sapphire Rail Laser — narrow beam (halfLane=24px), 12 fixed-dt ticks @ 125ms = 1008 dmg (672 DPS), STRICTLY 0 outside lane!
+      if (nv.ultVariant === 'dynamo_t10_rail_laser') {
+        const fireEndMs = nv.fireEndMs || 1920;
+        const maxTicks = nv.maxTicks || 12;
+        const tickIv = nv.tickIntervalMs || 125;
+        if (elapsed >= fireEndMs || (nv.ticksApplied || 0) >= maxTicks) return false;
+        if (!nv._tickPrimed) {
+          nv._tickPrimed = true;
+          nv.tickAccumMs = tickIv;
+        } else {
+          nv.tickAccumMs = (nv.tickAccumMs || 0) + Math.max(0, Math.min(50, stepDt || 0));
+        }
+        const halfLane = nv.halfLane || 24;
+        const beamX = Number.isFinite(nv._beamX) ? nv._beamX : nv.x;
+        let ticked = false;
+        while (nv.tickAccumMs >= tickIv && (nv.ticksApplied || 0) < maxTicks) {
+          nv.tickAccumMs -= tickIv;
+          nv.ticksApplied = (nv.ticksApplied || 0) + 1;
+          ticked = true;
+          for (let i = state.particles.length - 1; i >= 0; i--) {
+            const pt = state.particles[i];
+            if (!pt || !(isHazardNode(pt.nodeClass) || pt.isShard)) continue;
+            if (pt.y <= nv.y + 12 && Math.abs(pt.x - beamX) <= ((pt.headR || 26) + halfLane)) {
+              if (!pt._novaUid) pt._novaUid = 'pt_' + (++this._entityUidSeq);
+              nv.hitEntityIds.add(pt._novaUid);
+              nv.totalUniqueHits = nv.hitEntityIds.size;
+              RoundBossEngine._spawnHitSparks(pt.x, pt.y, '#67e8f9', 8);
+              state.score += 320;
+              state.particles.splice(i, 1);
+              this.onEnemyDestroyed();
+            }
+          }
+          if (state.bossBullets && state.bossBullets.length) {
+            state.bossBullets = state.bossBullets.filter(bb => !(bb && bb.y <= nv.y + 12 && Math.abs(bb.x - beamX) <= (halfLane + 14)));
+          }
+          if (state.boss && state.boss.phase === 'fighting') {
+            if (state.boss.pylons) {
+              for (let i = 0; i < state.boss.pylons.length; i++) {
+                const pyl = state.boss.pylons[i];
+                if (!pyl || pyl.hp <= 0) continue;
+                if (Math.abs(pyl.x - beamX) <= ((pyl.r || 28) + halfLane)) {
+                  nv.appliedPylonHits++;
+                  RoundBossEngine.damagePylon(pyl, 2, now, pyl.x, pyl.y);
+                }
+              }
+            }
+            if (Math.abs(state.boss.x - beamX) <= ((state.boss.hitR || 46) + halfLane)) {
+              const tickDmg = Math.max(10, Math.round(state.boss.maxHp * 0.042));
+              nv.bossHitApplied = true;
+              nv.damageApplyCalls = (nv.damageApplyCalls || 0) + 1;
+              nv.appliedBossDamage += tickDmg;
+              RoundBossEngine.damageBoss(tickDmg, now, true, state.boss.x, state.boss.y, true);
+            }
+          }
+        }
+        if (ticked) syncSummary();
+        return ticked;
+      }
 
       // TIER IX METEOR: Direct White-Hot Magma Slug Hit + Expanding Molten Rupture Hit (max 1x each per activation)
       if ((nv.tier || 1) >= 9 && nv.mode === 'meteor') {
@@ -12766,27 +13911,24 @@
     },
 
     _getLiveTargetPos(m) {
-      if (m.targetKind === 'hazard' && m.targetRef && state.particles.includes(m.targetRef)) {
+      if (m.targetKind === 'hazard' && m.targetRef && state.particles.includes(m.targetRef) && Number.isFinite(m.targetRef.x) && Number.isFinite(m.targetRef.y)) {
         return { x: m.targetRef.x, y: m.targetRef.y };
       }
-      if (m.targetKind === 'voidbloom' && m.targetRef && m.targetRef.active) {
+      if (m.targetKind === 'voidbloom' && m.targetRef && m.targetRef.active && Number.isFinite(m.targetRef.x) && Number.isFinite(m.targetRef.y)) {
         return { x: m.targetRef.x, y: m.targetRef.y };
       }
-      if (m.targetKind === 'pylon' && m.targetRef && m.targetRef.hp > 0 && state.boss && state.boss.phase === 'fighting') {
+      if (m.targetKind === 'pylon' && m.targetRef && m.targetRef.hp > 0 && state.boss && state.boss.phase === 'fighting' && Number.isFinite(m.targetRef.x) && Number.isFinite(m.targetRef.y)) {
         return { x: m.targetRef.x, y: m.targetRef.y };
       }
-      if (m.targetKind === 'boss' && state.boss && state.boss.phase === 'fighting') {
+      if (m.targetKind === 'boss' && state.boss && state.boss.phase === 'fighting' && Number.isFinite(state.boss.x) && Number.isFinite(state.boss.y)) {
         return { x: state.boss.x, y: state.boss.y };
       }
       // Target was already destroyed: auto-reacquire next highest priority live target!
       const re = this._acquireTargets(m.x, m.y, 1)[0];
-      if (re && re.kind !== 'none') {
+      if (re && re.kind !== 'none' && re.ref && Number.isFinite(re.ref.x) && Number.isFinite(re.ref.y)) {
         m.targetKind = re.kind;
         m.targetRef = re.ref;
-        if (re.kind === 'hazard') return { x: re.ref.x, y: re.ref.y };
-        if (re.kind === 'voidbloom') return { x: re.ref.x, y: re.ref.y };
-        if (re.kind === 'pylon') return { x: re.ref.x, y: re.ref.y };
-        if (re.kind === 'boss') return { x: re.ref.x, y: re.ref.y };
+        return { x: re.ref.x, y: re.ref.y };
       }
       return null;
     },
@@ -13335,8 +14477,10 @@
           this.activeNova = null;
         } else {
           try {
-            // Continuously vaporize ANY bad node, Voidbloom, rift telegraph, or boss projectile during Nova (1x guarded)!
-            this._purgeAllBadEntities(now, false);
+            if (nv.ultVariant !== 'dynamo_t10_rail_laser') {
+              // Continuously vaporize ANY bad node, Voidbloom, rift telegraph, or boss projectile during Nova (1x guarded)!
+              this._purgeAllBadEntities(now, false);
+            }
 
             // Live steering follow: smoothly snaps Ultimate origin directly with steered weapon muzzles!
             const safeCx = Number.isFinite(cx) ? Math.max(20, Math.min(w - 20, cx)) : w * 0.5;
@@ -13357,13 +14501,80 @@
               const fireElapsed = Math.max(0, elapsed - chargeMs);
               const fireSpan = Math.max(1, durMs - chargeMs);
               const p = Math.max(0, Math.min(1, fireElapsed / fireSpan));
-              // Fast ignition ramp -> sustained furnace -> smooth wing & chamber recovery fade
               const rampIn = Math.min(1, p / 0.08);
               const fadeOut = (elapsed < fireEndMs) ? 1.0 : Math.pow(Math.max(0, 1 - (elapsed - fireEndMs) / Math.max(1, durMs - fireEndMs)), 1.25);
               const alphaEnv = Math.max(0, Math.min(1, rampIn * fadeOut));
               const mKey = nv.mode || 'meteor';
               const isMob = w < 640;
               const scaleK = isMob ? 0.80 : 1.0;
+
+              if (nv.ultVariant === 'dynamo_t10_rail_laser') {
+                // TIER X DYNAMO: Compressed Sapphire Rail Laser (narrow beam halfLane=24px, crisp cyan-white core, brief orange ignition flare, 0 full-screen clutter!)
+                const u10 = CoreGeometryDB.computeCoreMetrics(w, h, 10, w < 600, null).u;
+                const motionMult10 = _prefersReducedMotion ? 0.25 : 1.0;
+                const levY10 = Math.sin(now * 0.0038) * 3.6 * u10 * motionMult10;
+                const recY10 = (CoreKinematics && CoreKinematics.t9Feel) ? (CoreKinematics.t9Feel.recoilY || 0) * u10 * 0.42 : 0;
+                const bank10 = (CoreKinematics && CoreKinematics.bodyBank) ? (CoreKinematics.bodyBank * 0.46) : 0;
+                const t10Muz = CoreGeometryDB.getTier10Muzzles('dynamo', u10, nv.x, nv.y + levY10 + recY10, bank10, 0);
+                const cmz = t10Muz.center || { x: nv.x, y: nv.y - 95 * u10 };
+                nv._beamX = cmz.x;
+                const halfLane = nv.halfLane || 24;
+                const lLeft = cmz.x - halfLane;
+                const lRight = cmz.x + halfLane;
+
+                ctx.save();
+                ctx.globalCompositeOperation = 'lighter';
+                const laserG = ctx.createLinearGradient(lLeft, 0, lRight, 0);
+                laserG.addColorStop(0.0, 'rgba(14, 165, 233, 0)');
+                laserG.addColorStop(0.18, `rgba(56, 189, 248, ${0.52 * alphaEnv})`);
+                laserG.addColorStop(0.38, `rgba(186, 230, 253, ${0.92 * alphaEnv})`);
+                laserG.addColorStop(0.50, `rgba(255, 255, 255, ${1.0 * alphaEnv})`);
+                laserG.addColorStop(0.62, `rgba(186, 230, 253, ${0.92 * alphaEnv})`);
+                laserG.addColorStop(0.82, `rgba(56, 189, 248, ${0.52 * alphaEnv})`);
+                laserG.addColorStop(1.0, 'rgba(14, 165, 233, 0)');
+                ctx.fillStyle = laserG;
+                ctx.fillRect(lLeft, 0, halfLane * 2, Math.max(20, cmz.y + 4));
+
+                // Fine spiraling cyan-white wind ribbons hugging the compressed rail beam
+                if (!_prefersReducedMotion) {
+                  for (let wr = 0; wr < 2; wr++) {
+                    ctx.strokeStyle = wr === 0 ? `rgba(224, 242, 254, ${0.84 * alphaEnv})` : `rgba(56, 189, 248, ${0.72 * alphaEnv})`;
+                    ctx.lineWidth = 1.8;
+                    ctx.beginPath();
+                    for (let wy = cmz.y; wy >= 0; wy -= 22) {
+                      const ang = wy * 0.038 + elapsed * 0.025 + wr * Math.PI;
+                      const wx = cmz.x + Math.sin(ang) * (halfLane * 0.85);
+                      if (wy === cmz.y) ctx.moveTo(wx, wy); else ctx.lineTo(wx, wy);
+                    }
+                    ctx.stroke();
+                  }
+                }
+
+                // Small orange muzzle ignition flare at aperture during initial fire window (0..280ms of fire phase)
+                if (fireElapsed < 280) {
+                  const igFade = Math.max(0, 1 - fireElapsed / 280) * alphaEnv;
+                  const ignSpr = QuantumRenderer._getGlowSprite('amber');
+                  if (ignSpr) {
+                    ctx.globalAlpha = 0.82 * igFade;
+                    ctx.drawImage(ignSpr, cmz.x - 16 * u10, cmz.y - 14 * u10, 32 * u10, 28 * u10);
+                  }
+                  ctx.globalAlpha = 1.0;
+                  ctx.fillStyle = `rgba(251, 146, 60, ${0.96 * igFade})`;
+                  ctx.beginPath();
+                  ctx.ellipse(cmz.x, cmz.y - 2 * u10, 6 * u10, 11 * u10, 0, 0, Math.PI * 2);
+                  ctx.fill();
+                }
+
+                // Target impact glint at boss / upper corridor
+                if (state.boss && state.boss.phase === 'fighting' && Math.abs(state.boss.x - cmz.x) <= ((state.boss.hitR || 46) + halfLane)) {
+                  const impSpr = QuantumRenderer._getGlowSprite('cyan');
+                  if (impSpr) {
+                    ctx.globalAlpha = 0.85 * alphaEnv;
+                    ctx.drawImage(impSpr, cmz.x - 30 * u10, state.boss.y - 30 * u10, 60 * u10, 60 * u10);
+                  }
+                }
+                ctx.restore();
+              } else {
 
               const palMap = {
                 meteor: {
@@ -13904,12 +15115,14 @@
 
             ctx.restore();
             }
+            }
           } catch (novaErr) {
             try { ctx.restore(); } catch (_) {}
             this.activeNova = null;
           }
         }
       }
+      this._tickSignature(clampedDt, ctx, cx, cy, u, dtScale, now, w, h);
     },
 
     // Dedicated Ultimate Charge Telegraph (0..340ms):
@@ -13921,19 +15134,51 @@
       const pc = Math.max(0, Math.min(1, elapsed / chgMs));
       const mKey = nv.mode || 'dynamo';
       const isMob = w < 600;
-      const ultTier = (nv.tier || state.coreTier || 9) >= 9 ? 9 : ((nv.tier || 1) >= 8 ? 8 : ((nv.tier || 1) >= 7 ? 7 : 6));
+      const isT10 = (nv.ultVariant === 'dynamo_t10_rail_laser');
+      const ultTier = isT10 ? 10 : ((nv.tier || state.coreTier || 9) >= 9 ? 9 : ((nv.tier || 1) >= 8 ? 8 : ((nv.tier || 1) >= 7 ? 7 : 6)));
       const u = CoreGeometryDB.computeCoreMetrics(w, h, ultTier, isMob, null).u;
-      const t9BankMult = (ultTier >= 9) ? ((mKey === 'dynamo') ? 0.50 : (mKey === 'helix' ? 0.44 : 0.36)) : 0.44;
+      const t9BankMult = isT10 ? 0.46 : ((ultTier >= 9) ? ((mKey === 'dynamo') ? 0.50 : (mKey === 'helix' ? 0.44 : 0.36)) : 0.44);
       const bank = (CoreKinematics && CoreKinematics.bodyBank) ? (CoreKinematics.bodyBank * t9BankMult) : 0;
-      const mzs = (ultTier >= 9)
+      const mzs = isT10
+        ? CoreGeometryDB.getTier10Muzzles('dynamo', u, nv.x, nv.y, bank, 0)
+        : ((ultTier >= 9)
         ? CoreGeometryDB.getTier9Muzzles(mKey, u, nv.x, nv.y, bank)
         : ((ultTier >= 8)
           ? CoreGeometryDB.getTier8Muzzles(mKey, u, nv.x, nv.y, bank)
           : ((ultTier >= 7)
             ? CoreGeometryDB.getTier7Muzzles(mKey, u, nv.x, nv.y, bank)
-            : CoreGeometryDB.getTier6Muzzles(mKey, u, nv.x, nv.y, bank)));
+            : CoreGeometryDB.getTier6Muzzles(mKey, u, nv.x, nv.y, bank))));
 
       const cMuz = mzs.center || { x: nv.x, y: nv.y - 82 * u };
+      if (isT10) {
+        nv._beamX = cMuz.x;
+        // Tier X Dynamo Compressed Rail Laser Charge: thin turbine wind lines + restrained vertical aim cue + small orange ignition spark
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.lineCap = 'round';
+        (mzs.pods || []).forEach((pod, idx) => {
+          ctx.strokeStyle = `rgba(186, 230, 253, ${0.76 * pc})`;
+          ctx.lineWidth = Math.max(1.2, 1.8 * u);
+          ctx.beginPath();
+          ctx.moveTo(pod.x, pod.y);
+          ctx.quadraticCurveTo((pod.x + cMuz.x) * 0.5, pod.y - 24 * u * (1 - pc), cMuz.x, cMuz.y + 8 * u);
+          ctx.stroke();
+        });
+        ctx.strokeStyle = `rgba(224, 242, 254, ${0.52 * pc})`;
+        ctx.setLineDash([10 * u, 8 * u]);
+        ctx.lineWidth = Math.max(1.2, 1.9 * u);
+        ctx.beginPath();
+        ctx.moveTo(cMuz.x, cMuz.y);
+        ctx.lineTo(cMuz.x, Math.max(12, nv.y - h * 0.78));
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = `rgba(251, 146, 60, ${0.88 * pc})`;
+        ctx.beginPath();
+        ctx.arc(cMuz.x, cMuz.y, Math.max(3, 6.5 * pc * u), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        return;
+      }
       const coreSpr = QuantumRenderer._getGlowSprite(mKey === 'meteor' ? 'gold' : (mKey === 'helix' ? 'cyan' : 'violet'));
 
       ctx.save();
@@ -15826,12 +17071,17 @@
       const wingMuzzleX = (tier === 2) ? (58 * u) : (tier === 3 ? (84 * u) : (tier === 4 ? (108 * u) : (126 * u)));
       const wingMuzzleY = -58 * u;
 
-      const bankMultMode = (mode === 'dynamo') ? 0.50 : (mode === 'helix' ? 0.44 : 0.36);
+      const isT10Dynamo = (tier >= 10 && mode === 'dynamo');
+      const bankMultMode = isT10Dynamo ? 0.46 : ((mode === 'dynamo') ? 0.50 : (mode === 'helix' ? 0.44 : 0.36));
       const t7Bank = (CoreKinematics && CoreKinematics.bodyBank) ? (CoreKinematics.bodyBank * ((tier >= 9) ? bankMultMode : 0.44)) : 0;
       const motionMultW = _prefersReducedMotion ? 0.25 : 1.0;
-      const liveCy9 = cy + Math.sin(now * 0.0040) * 3.8 * u * motionMultW + ((CoreKinematics && CoreKinematics.t9Feel) ? (CoreKinematics.t9Feel.recoilY || 0) * u * 0.42 : 0);
+      const liveCy9 = cy + Math.sin(now * (isT10Dynamo ? 0.0038 : 0.0040)) * (isT10Dynamo ? 3.6 : 3.8) * u * motionMultW + ((CoreKinematics && CoreKinematics.t9Feel) ? (CoreKinematics.t9Feel.recoilY || 0) * u * 0.42 : 0);
       const liveCy68 = cy + Math.sin(now * 0.0044) * 3.2 * u * motionMultW;
-      const mzs9W = (tier >= 9 && typeof CoreGeometryDB !== 'undefined')
+      const scepKickActive = (CoreKinematics && CoreKinematics.t10ScepterKickUntil > now) ? Math.max(0, Math.min(1, (CoreKinematics.t10ScepterKickUntil - now) / 115)) : 0;
+      const mzs10W = (isT10Dynamo && typeof CoreGeometryDB !== 'undefined')
+        ? CoreGeometryDB.getTier10Muzzles('dynamo', u, cx, liveCy9, t7Bank, -0.20 * scepKickActive)
+        : null;
+      const mzs9W = (!isT10Dynamo && tier >= 9 && typeof CoreGeometryDB !== 'undefined')
         ? CoreGeometryDB.getTier9Muzzles(mode, u, cx, liveCy9, t7Bank)
         : null;
       const mzs8W = (tier === 8 && typeof CoreGeometryDB !== 'undefined')
@@ -15874,7 +17124,19 @@
         const centerTipOy = coreCrownY - 14 * u;
         const flankTipOy = wingMuzzleY - 12 * u;
 
-        if (tier >= 9 && mzs9W) {
+        if (tier >= 10 && mzs10W && mode === 'dynamo') {
+          if (CoreKinematics) CoreKinematics.t10ScepterKickUntil = now + 115;
+          const sMz = mzs10W.scepter || { x: cx + 48 * u, y: cy + 36 * u };
+          const sx10 = sMz.x - cx;
+          const sy10 = sMz.y - cy;
+          // Quick crisp sapphire bolts spawned strictly at the visible right-hand scepter tip (overhead cannon remains stowed)
+          pushShot(sx10, sy10 - 6 * u, 0.25, 4.8, true, 0, {
+            vy: -28.5, isTier10Scepter: true, t10Kind: 'scepter_sapphire_bolt', pierce: 3, hitRadius: 26
+          });
+          pushShot(sx10 - 8 * u, sy10 - 2 * u, -0.45, 3.0, false, 1.1, {
+            vy: -27.5, isTier10Scepter: true, t10Kind: 'scepter_sapphire_bolt', pierce: 2, hitRadius: 20
+          });
+        } else if (tier >= 9 && mzs9W) {
           const cmx = mzs9W.center.x - cx;
           const cmy = mzs9W.center.y - cy;
           const lx9 = mzs9W.left.x - cx;
@@ -16411,7 +17673,23 @@
         };
 
         // Mount Configuration Adaptable to Tiers I through IX:
-        if (tier >= 9 && typeof CoreGeometryDB !== 'undefined') {
+        if (tier >= 10 && mode === 'dynamo' && mzs10W && typeof CoreGeometryDB !== 'undefined') {
+          if (mfActive) {
+            const sMzL = mzs10W.scepter ? { x: mzs10W.scepter.x - cx, y: mzs10W.scepter.y - cy } : { x: 48 * u, y: 36 * u };
+            ctx.save();
+            ctx.translate(sMzL.x, sMzL.y);
+            ctx.fillStyle = lowAmmo ? '#f43f5e' : '#67e8f9';
+            ctx.globalAlpha = 0.96 * mfT;
+            ctx.beginPath();
+            ctx.arc(0, 0, 9 * u, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(0, 0, 4.2 * u, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        } else if (tier >= 9 && typeof CoreGeometryDB !== 'undefined') {
           if (mfActive) {
             const mzs9L = CoreGeometryDB.getTier9Muzzles(mode, u, 0, 0, 0);
             const flashCol = lowAmmo ? '#f43f5e' : (mode === 'meteor' ? '#fde047' : (mode === 'helix' ? '#a5f3fc' : '#67e8f9'));
@@ -16511,8 +17789,8 @@
         ctx.restore();
       }
 
-      // ─── TIER IX CELESTIAL APEX STRONGEST-YET ULTIMATE WEAPON SUPER-BEAMS ───
-      if (tier >= 9 && mzs9W && wantsFire && hasAmmo) {
+      // ─── TIER IX CELESTIAL APEX STRONGEST-YET ULTIMATE WEAPON SUPER-BEAMS (Tier X Dynamo keeps overhead cannon stowed during A!) ───
+      if (tier >= 9 && !(tier >= 10 && mode === 'dynamo') && mzs9W && wantsFire && hasAmmo) {
         const mfActive9 = Boolean(state.muzzleFlashUntil && now < state.muzzleFlashUntil);
         const mfT9 = mfActive9 ? Math.max(0, (state.muzzleFlashUntil - now) / 65) : 0.62;
         const cX = mzs9W.center.x;
@@ -18121,6 +19399,30 @@
         ctx.translate(s.x, s.y);
         ctx.rotate(bAng);
 
+        if (s.isTier10Scepter) {
+          // TIER X DYNAMO SCEPTER-CARBINE: quick sapphire bolt with crisp white lance core
+          const sGlow = QuantumRenderer._getGlowSprite('cyan');
+          if (sGlow) ctx.drawImage(sGlow, -26, -34, 52, 68);
+          const sg = ctx.createLinearGradient(0, -34, 0, 28);
+          sg.addColorStop(0.0, '#ffffff');
+          sg.addColorStop(0.32, '#67e8f9');
+          sg.addColorStop(0.74, '#2563eb');
+          sg.addColorStop(1.0, 'rgba(37, 99, 235, 0)');
+          ctx.fillStyle = sg;
+          ctx.beginPath();
+          ctx.moveTo(0, -34);
+          ctx.lineTo(7.5, -2);
+          ctx.lineTo(3.5, 28);
+          ctx.lineTo(-3.5, 28);
+          ctx.lineTo(-7.5, -2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(-1.8, -30, 3.6, 40);
+          ctx.restore();
+          continue;
+        }
+
         if (s.isTier9) {
           if (s.t9Kind === 'astral_singularity_beam') {
             // ASTRAL TEMPEST EMPRESS: razor-sharp cyan-white laser lance + narrow spiraling wind ribbons + brief subtle warm orange rear flare
@@ -19555,6 +20857,7 @@
     tier7HatchLock: false,
     tier8HatchLock: false,
     tier9HatchLock: false,
+    tier10HatchLock: false,
     targetMultiple: 7, // Chosen multiple for Reflex Numbers Blitz (1 to 9)
     isChoosingMultiple: false, // True until player chooses 1-9
     floatingTexts: [],
@@ -19807,6 +21110,7 @@
     if (typeof OverlayRealmFX !== 'undefined') OverlayRealmFX.stop();
     document.body.classList.remove('arcade-active');
     if (typeof Tier6HatchSystem !== 'undefined') Tier6HatchSystem.reset();
+    if (typeof Tier10DynamoReveal !== 'undefined') Tier10DynamoReveal.reset();
     clearInterval(state.mathTimer);
     if (animFrameId) {
       cancelAnimationFrame(animFrameId);
@@ -19836,14 +21140,42 @@
       return;
     }
 
-    const nextTier = (c >= 120) ? 9 : ((c >= 90) ? 8 : ((c >= 65) ? 7 : ((c >= 35) ? 6 : (c >= 28 ? 5 : (c >= 21 ? 4 : (c >= 14 ? 3 : (c >= 7 ? 2 : 1)))))));
+    const mMode = (state.catcherType === 'helix') ? 'helix' : (state.catcherType === 'meteor' ? 'meteor' : 'dynamo');
+    const isDynamoMode = (mMode === 'dynamo');
+    const nextTier = (isDynamoMode && c >= 160)
+      ? 10
+      : ((c >= 120) ? 9 : ((c >= 90) ? 8 : ((c >= 65) ? 7 : ((c >= 35) ? 6 : (c >= 28 ? 5 : (c >= 21 ? 4 : (c >= 14 ? 3 : (c >= 7 ? 2 : 1))))))));
     if (nextTier < prevTierEval) {
       state.tier6Skill2CastUntil = 0;
       if (typeof SkillSystem !== 'undefined' && SkillSystem.activeNova && SkillSystem.activeNova.ultPhase === 'charge') {
         SkillSystem.activeNova = null;
       }
+      if (nextTier < 10 && typeof Tier10DynamoReveal !== 'undefined') {
+        Tier10DynamoReveal.cancel();
+      }
     }
-    if (nextTier === 9) {
+    if (nextTier === 10) {
+      const crossedT10 = (prevC < 160 && c >= 160);
+      state.tier6HatchLock = true;
+      state.tier7HatchLock = true;
+      state.tier8HatchLock = true;
+      state.tier9HatchLock = true;
+      if (allowHatch && !state.tier10HatchLock && (crossedT10 || (state.coreTier || 1) < 10)) {
+        state.tier10HatchLock = true;
+        state.coreTier = 10;
+        state.isOverdrive = true;
+        if (typeof CoreKinematics !== 'undefined') CoreKinematics.continuousTier = 10;
+        if (typeof Tier10DynamoReveal !== 'undefined') {
+          Tier10DynamoReveal.start(now);
+        }
+      } else {
+        state.tier10HatchLock = true;
+        state.coreTier = 10;
+        state.isOverdrive = true;
+        if (!allowHatch && typeof CoreKinematics !== 'undefined') CoreKinematics.continuousTier = 10;
+      }
+    } else if (nextTier === 9) {
+      if (!isDynamoMode || c < 160) state.tier10HatchLock = false;
       const crossedT9 = (prevC < 120 && c >= 120);
       state.tier6HatchLock = true;
       state.tier7HatchLock = true;
@@ -19952,14 +21284,18 @@
     let nextTitle = '';
     let nextSub = '';
     if (state.gameType === 'dynamo' || state.gameType === 'realm') {
-      nextTitle = state.coreTier >= 9
+      nextTitle = state.coreTier >= 10
+        ? 'CHROME DYNAMO · ASTRAL AEGIS EMPRESS'
+        : (state.coreTier >= 9
         ? 'CHROME DYNAMO · ASTRAL TEMPEST EMPRESS'
         : (state.coreTier >= 8
         ? 'CHROME DYNAMO · ROYAL SAPPHIRE SOVEREIGN'
         : (state.coreTier >= 7
         ? 'CHROME DYNAMO · CELESTIAL EMPRESS'
-        : (state.coreTier >= 6 ? 'CHROME DYNAMO · DYNAMO PRINCESS' : (state.coreTier === 5 ? 'CHROME DYNAMO · SERAPHIC ARCHON' : 'CHROME DYNAMO'))));
-      nextSub = state.coreTier >= 9
+        : (state.coreTier >= 6 ? 'CHROME DYNAMO · DYNAMO PRINCESS' : (state.coreTier === 5 ? 'CHROME DYNAMO · SERAPHIC ARCHON' : 'CHROME DYNAMO')))));
+      nextSub = state.coreTier >= 10
+        ? `👑 Tier X Final Evolution · Astral Aegis Empress · Round ${state.currentRound || 1}`
+        : (state.coreTier >= 9
         ? `✨ Tier IX Celestial Apex · Sovereign Hyper-Arc Matrix Empress · Round ${state.currentRound || 1}`
         : (state.coreTier >= 8
         ? `💎 Tier VIII Apex Singularity · Royal Sapphire 6-Pod Cannon Sovereign · Round ${state.currentRound || 1}`
@@ -19969,7 +21305,7 @@
           ? `👑 Tier VI Mythic Ascension · Crystal Twin-Cannon Maiden · Round ${state.currentRound || 1}`
           : (state.coreTier === 5
             ? `⭐ Tier V Supreme Ascendant · Faraday Rail-Arc Core · Round ${state.currentRound || 1}`
-            : `Faraday Singularity Core · Plasma Orbs · Offense Cannon [F] · Round ${state.currentRound || 1}`))));
+            : `Faraday Singularity Core · Plasma Orbs · Offense Cannon [F] · Round ${state.currentRound || 1}`)))));
     } else if (state.gameType === 'helix') {
       nextTitle = state.coreTier >= 9
         ? 'CHROME HELIX · CELESTIAL PRISM PARAGON'
@@ -20073,8 +21409,8 @@
     // Advanced HUD: Tier, Pulse & Phase
     if (dom.tierVal && c.tierRaw !== state.coreTier) {
       c.tierRaw = state.coreTier;
-      const tierMap = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V', 6: 'VI', 7: 'VII', 8: 'VIII', 9: 'IX' };
-      const colorMap = { 1: '#00f0ff', 2: '#38bdf8', 3: '#c084fc', 4: '#fef08a', 5: '#f43f5e', 6: '#f472b6', 7: '#fde047', 8: '#a5f3fc', 9: '#fef08a' };
+      const tierMap = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V', 6: 'VI', 7: 'VII', 8: 'VIII', 9: 'IX', 10: 'X' };
+      const colorMap = { 1: '#00f0ff', 2: '#38bdf8', 3: '#c084fc', 4: '#fef08a', 5: '#f43f5e', 6: '#f472b6', 7: '#fde047', 8: '#a5f3fc', 9: '#fef08a', 10: '#67e8f9' };
       dom.tierVal.textContent = tierMap[state.coreTier] || 'I';
       dom.tierVal.style.color = colorMap[state.coreTier] || '#00f0ff';
       if (!c.tierTitleSet) {
@@ -20082,7 +21418,7 @@
         const tierPillEl = document.getElementById('cgTierPill');
         if (tierPillEl) {
           tierPillEl.style.cursor = 'pointer';
-          tierPillEl.title = `Core Evolution Tier: Tier I (0-6x), Tier II (7-13x), Tier III (14-20x), Tier IV (21-27x), Tier V (28-34x), Tier VI (35-64x), Tier VII (65-89x), Tier VIII (90-119x), Tier IX (120x+ Celestial Apex — Click to Cycle Tier I→IX!)`;
+          tierPillEl.title = `Core Evolution Tier: Tier I (0-6x), Tier II (7-13x), Tier III (14-20x), Tier IV (21-27x), Tier V (28-34x), Tier VI (35-64x), Tier VII (65-89x), Tier VIII (90-119x), Tier IX (120-159x), Tier X (Dynamo 160x+ Astral Aegis Empress — Click to Cycle!)`;
         }
       }
     }
@@ -20327,9 +21663,11 @@
     state.tier7HatchLock = false;
     state.tier8HatchLock = false;
     state.tier9HatchLock = false;
+    state.tier10HatchLock = false;
     state.gunDeployT = 0;
     state.tier6Skill2CastUntil = 0;
     if (typeof Tier6HatchSystem !== 'undefined') Tier6HatchSystem.reset();
+    if (typeof Tier10DynamoReveal !== 'undefined') Tier10DynamoReveal.reset();
     if (typeof SkillSystem !== 'undefined') SkillSystem.reset();
     if (typeof CoreKinematics !== 'undefined') CoreKinematics.reset();
     if (typeof RoundBossEngine !== 'undefined') {
@@ -20364,11 +21702,13 @@
   function handleGameOver(title, desc) {
     state.active = false;
     if (typeof Tier6HatchSystem !== 'undefined') Tier6HatchSystem.reset();
+    if (typeof Tier10DynamoReveal !== 'undefined') Tier10DynamoReveal.reset();
     if (typeof SkillSystem !== 'undefined') SkillSystem.reset();
     state.tier6HatchLock = false;
     state.tier7HatchLock = false;
     state.tier8HatchLock = false;
     state.tier9HatchLock = false;
+    state.tier10HatchLock = false;
     // === CHANGED (v387): Stop music, release all pointers & held keys, hide controls on Game Over ===
     RealmMusicEngine.stop();
     TouchFireControls.releaseAllPointers();
@@ -20711,6 +22051,7 @@
     state.tier7HatchLock = false;
     state.tier8HatchLock = false;
     state.tier9HatchLock = false;
+    state.tier10HatchLock = false;
     state.prevEvaluatedCombo = state.combo || 1;
     state.consecutivePerfects = 0;
     state.pulseMeter = 0; // 0 to 100
@@ -20722,6 +22063,7 @@
     state.currentWave = 1;
     CoreKinematics.reset();
     if (typeof Tier6HatchSystem !== 'undefined') Tier6HatchSystem.reset();
+    if (typeof Tier10DynamoReveal !== 'undefined') Tier10DynamoReveal.reset();
     MeteorVFXEngine.init();
 
     // Set designated catcher type per game mode
@@ -22858,8 +24200,12 @@
 
             if (state.coreTier > 1) {
               state.coreTier--;
-              const tierFloorCombo = { 1: 0, 2: 7, 3: 14, 4: 21, 5: 28, 6: 50, 7: 65, 8: 90, 9: 120 };
+              const tierFloorCombo = { 1: 0, 2: 7, 3: 14, 4: 21, 5: 28, 6: 50, 7: 65, 8: 90, 9: 120, 10: 160 };
               state.combo = tierFloorCombo[state.coreTier] || 0;
+              if (state.coreTier < 10) {
+                state.tier10HatchLock = false;
+                if (typeof Tier10DynamoReveal !== 'undefined') Tier10DynamoReveal.cancel();
+              }
               if (state.coreTier < 9) state.tier9HatchLock = false;
               if (state.coreTier < 8) state.tier8HatchLock = false;
               if (state.coreTier < 7) state.tier7HatchLock = false;
@@ -22874,6 +24220,8 @@
               state.tier7HatchLock = false;
               state.tier8HatchLock = false;
               state.tier9HatchLock = false;
+              state.tier10HatchLock = false;
+              if (typeof Tier10DynamoReveal !== 'undefined') Tier10DynamoReveal.cancel();
             }
             state.reflexLives--;
             state.consecutivePerfects = 0;
@@ -23097,8 +24445,12 @@
 
           if (state.coreTier > 1) {
             state.coreTier--;
-            const tierFloorCombo = { 1: 0, 2: 7, 3: 14, 4: 21, 5: 28, 6: 50, 7: 65, 8: 90, 9: 120 };
+            const tierFloorCombo = { 1: 0, 2: 7, 3: 14, 4: 21, 5: 28, 6: 50, 7: 65, 8: 90, 9: 120, 10: 160 };
             state.combo = tierFloorCombo[state.coreTier] || 0;
+            if (state.coreTier < 10) {
+              state.tier10HatchLock = false;
+              if (typeof Tier10DynamoReveal !== 'undefined') Tier10DynamoReveal.cancel();
+            }
             if (state.coreTier < 9) state.tier9HatchLock = false;
             if (state.coreTier < 8) state.tier8HatchLock = false;
             if (state.coreTier < 7) state.tier7HatchLock = false;
@@ -23112,7 +24464,9 @@
             state.tier7HatchLock = false;
             state.tier8HatchLock = false;
             state.tier9HatchLock = false;
+            state.tier10HatchLock = false;
             if (typeof Tier6HatchSystem !== 'undefined') Tier6HatchSystem.cancel();
+            if (typeof Tier10DynamoReveal !== 'undefined') Tier10DynamoReveal.cancel();
           }
           state.prevEvaluatedCombo = state.combo;
           state.isOverdrive = (state.coreTier >= 4);
@@ -23352,6 +24706,14 @@
           }
         }
       }
+
+      if (typeof Tier10DynamoReveal !== 'undefined' && Tier10DynamoReveal.isActive()) {
+        const revDt = (typeof SkillSystem !== 'undefined' && Number.isFinite(SkillSystem._lastFrameDt))
+          ? SkillSystem._lastFrameDt
+          : Math.min(50, Math.max(4, (dtScale || 1) * 16.667));
+        Tier10DynamoReveal.tick(revDt);
+        Tier10DynamoReveal.render(ctx, w, h, now);
+      }
     }
 
       // Render Floating Texts (Strictly for Reflex Numbers Blitz; zero playfield text in core arcade modes)
@@ -23573,13 +24935,19 @@
     window.triggerFluxPulse = (force = false) => triggerFluxPulse(force);
     if (window.ReflexArcade) window.ReflexArcade.triggerPulse = (force = false) => triggerFluxPulse(force);
 
-    // Cycle Tier (I -> II -> III -> IV -> V -> VI -> VII -> VIII -> IX -> I) on clicking the TIER pill or pressing 'T'
+    // Cycle Tier (Dynamo: I..X -> I; Helix & Meteor: I..IX -> I) on clicking the TIER pill or pressing 'T'
     function cycleCoreTier() {
       if (!state.active) return;
+      const mMode = (state.catcherType === 'helix') ? 'helix' : (state.catcherType === 'meteor' ? 'meteor' : 'dynamo');
+      const maxT = (mMode === 'dynamo') ? 10 : 9;
       const curT = state.coreTier || 1;
-      const nextTierCombo = { 1: 7, 2: 14, 3: 21, 4: 28, 5: 35, 6: 65, 7: 90, 8: 120, 9: 0 };
-      const nextT = (curT >= 9) ? 1 : (curT + 1);
+      const nextTierCombo = { 1: 7, 2: 14, 3: 21, 4: 28, 5: 35, 6: 65, 7: 90, 8: 120, 9: (maxT >= 10 ? 160 : 0), 10: 0 };
+      const nextT = (curT >= maxT) ? 1 : (curT + 1);
       state.combo = (nextTierCombo[curT] !== undefined) ? nextTierCombo[curT] : 0;
+      if (nextT < 10) {
+        state.tier10HatchLock = false;
+        if (typeof Tier10DynamoReveal !== 'undefined') Tier10DynamoReveal.cancel();
+      }
       if (nextT < 9) state.tier9HatchLock = false;
       if (nextT < 8) state.tier8HatchLock = false;
       if (nextT < 7) state.tier7HatchLock = false;
@@ -23623,6 +24991,13 @@
         triggerFluxPulse();
       } else if (e.key === 't' || e.key === 'T') {
         cycleCoreTier();
+      } else if (!TouchFireControls.isTouch && (e.code === 'KeyF' || e.key === 'f' || e.key === 'F') && typeof SkillSystem !== 'undefined' && SkillSystem.isDynamoTier10Active && SkillSystem.isDynamoTier10Active()) {
+        // [F] on Tier X Dynamo = TEMPEST ARRAY SIGNATURE (replaces legacy KeyF gun alias strictly for Dynamo Tier X!)
+        e.preventDefault();
+        if (!e.repeat) {
+          TouchFireControls.heldKeys.add('KeyF');
+          SkillSystem.castTempestArray(performance.now());
+        }
       } else if (!TouchFireControls.isTouch && (e.code === 'KeyA' || e.key === 'a' || e.key === 'A' || e.code === 'KeyF' || e.key === 'f' || e.key === 'F')) {
         // [A] or [F] = EMBER CANNON: steady continuous hold fire (manual only, stops immediately on keyup)
         e.preventDefault();
@@ -24014,12 +25389,19 @@
     setPointerX: (nx) => { targetCatcherX = Math.max(0.04, Math.min(0.96, nx)); },
     setPointerY: (ny) => { targetCatcherY = Math.max(0.06, Math.min(0.94, ny)); },
     setTier: (t, allowHatch = true) => {
-      const nextCombo = { 1: 0, 2: 7, 3: 14, 4: 21, 5: 28, 6: 50, 7: 65, 8: 90, 9: 120 };
-      state.combo = (nextCombo[t] !== undefined) ? nextCombo[t] : 120;
-      if ((Number(t) || 1) < 9) state.tier9HatchLock = false;
-      if ((Number(t) || 1) < 8) state.tier8HatchLock = false;
-      if ((Number(t) || 1) < 7) state.tier7HatchLock = false;
-      if ((Number(t) || 1) < 6) state.tier6HatchLock = false;
+      const mMode = (state.catcherType === 'helix') ? 'helix' : (state.catcherType === 'meteor' ? 'meteor' : 'dynamo');
+      const maxT = (mMode === 'dynamo') ? 10 : 9;
+      const clT = Math.max(1, Math.min(maxT, Number(t) || 1));
+      const nextCombo = { 1: 0, 2: 7, 3: 14, 4: 21, 5: 28, 6: 50, 7: 65, 8: 90, 9: 120, 10: 160 };
+      state.combo = (nextCombo[clT] !== undefined) ? nextCombo[clT] : 120;
+      if (clT < 10) {
+        state.tier10HatchLock = false;
+        if (typeof Tier10DynamoReveal !== 'undefined') Tier10DynamoReveal.cancel();
+      }
+      if (clT < 9) state.tier9HatchLock = false;
+      if (clT < 8) state.tier8HatchLock = false;
+      if (clT < 7) state.tier7HatchLock = false;
+      if (clT < 6) state.tier6HatchLock = false;
       evaluateCoreTierFromCombo(performance.now(), allowHatch);
       if (state.coreTier < 6) {
         CoreKinematics.continuousTier = state.coreTier;
@@ -24049,12 +25431,14 @@
     }),
     getSkillDebugState: () => ({
       ultCdMs: (typeof SkillSystem !== 'undefined') ? SkillSystem.ultCdMs : 0,
+      signatureCdMs: (typeof SkillSystem !== 'undefined') ? SkillSystem.signatureCdMs : 0,
       skill2CdMs: (typeof SkillSystem !== 'undefined') ? SkillSystem.skill2CdMs : 0,
       activeNova: (typeof SkillSystem !== 'undefined' && SkillSystem.activeNova) ? {
         activationId: SkillSystem.activeNova.activationId,
         mode: SkillSystem.activeNova.mode,
         tier: SkillSystem.activeNova.tier,
         ultVariant: SkillSystem.activeNova.ultVariant || 'standard',
+        halfLane: SkillSystem.activeNova.halfLane || 70,
         gameElapsedMs: Math.round(SkillSystem.activeNova.gameElapsedMs || 0),
         x: Math.round(SkillSystem.activeNova.x),
         y: Math.round(SkillSystem.activeNova.y),
@@ -24069,8 +25453,54 @@
         totalUniqueHits: SkillSystem.activeNova.hitEntityIds ? SkillSystem.activeNova.hitEntityIds.size : 0
       } : null,
       lastNovaSummary: (typeof SkillSystem !== 'undefined') ? SkillSystem.lastNovaSummary : null,
-      t9Render: (typeof CoreKinematics !== 'undefined') ? CoreKinematics._lastT9RenderState : null
-    })
+      activeSignature: (typeof SkillSystem !== 'undefined' && SkillSystem.activeSignature) ? {
+        activationId: SkillSystem.activeSignature.activationId,
+        variant: SkillSystem.activeSignature.variant,
+        phase: SkillSystem.activeSignature.phase,
+        gameElapsedMs: Math.round(SkillSystem.activeSignature.gameElapsedMs || 0),
+        appliedBossDamage: SkillSystem.activeSignature.appliedBossDamage,
+        sweepBossDamage: SkillSystem.activeSignature.sweepBossDamage,
+        convergenceBossDamage: SkillSystem.activeSignature.convergenceBossDamage,
+        wavesCompleted: SkillSystem.activeSignature.wavesTriggered.filter(Boolean).length,
+        convergenceTriggered: SkillSystem.activeSignature.convergenceTriggered,
+        prismsDeployed: 6
+      } : null,
+      lastSignatureSummary: (typeof SkillSystem !== 'undefined') ? SkillSystem.lastSignatureSummary : null,
+      t9Render: (typeof CoreKinematics !== 'undefined') ? CoreKinematics._lastT9RenderState : null,
+      t10Render: (typeof CoreKinematics !== 'undefined') ? CoreKinematics._lastT10RenderState : null,
+      t10RevealActive: (typeof Tier10DynamoReveal !== 'undefined') ? Tier10DynamoReveal.isActive() : false,
+      activeMissiles: (typeof SkillSystem !== 'undefined' && SkillSystem.missilePool)
+        ? SkillSystem.missilePool.filter(m => m.active).map(m => ({ x: Math.round(m.x), y: Math.round(m.y), mode: m.mode }))
+        : []
+    }),
+    testT10FpsParity: (stepMs) => {
+      if (typeof SkillSystem === 'undefined') return 0;
+      const prevBoss = state.boss;
+      const prevNova = SkillSystem.activeNova;
+      const prevCd = SkillSystem.ultCdMs;
+      state.boss = {
+        phase: 'fighting', round: 3, bossId: 3, x: 640, y: 180, targetY: 180,
+        drawW: 242, movePhase: 0, recoilY: 0, hitR: 48, hp: 2000, maxHp: 2000, pylons: []
+      };
+      SkillSystem.ultCdMs = 0;
+      SkillSystem.castCalderaNova(1000);
+      const nv = SkillSystem.activeNova;
+      nv.x = 640; nv._beamX = 640;
+      let t = 0;
+      while (t < 2450) {
+        nv.gameElapsedMs = t;
+        SkillSystem._applyNovaStrikeIfDue(nv, 1000 + t, stepMs);
+        t += stepMs;
+      }
+      const dealt = 2000 - state.boss.hp;
+      SkillSystem.activeNova = prevNova;
+      SkillSystem.ultCdMs = prevCd;
+      state.boss = prevBoss;
+      return dealt;
+    },
+    skipTier10Reveal: () => {
+      if (typeof Tier10DynamoReveal !== 'undefined') Tier10DynamoReveal.cancel();
+    }
   };
   window.openChromeGame = openGame;
 
@@ -24102,9 +25532,9 @@
           openGame(arc);
           const t = parseInt(p.get('tier') || '0', 10);
           const cParam = parseInt(p.get('combo') || '0', 10);
-          if (cParam >= 1 || (t >= 1 && t <= 9)) {
+          if (cParam >= 1 || (t >= 1 && t <= 10)) {
             setTimeout(() => {
-              const nextCombo = { 1: 0, 2: 7, 3: 14, 4: 21, 5: 28, 6: 50, 7: 65, 8: 90, 9: 120 };
+              const nextCombo = { 1: 0, 2: 7, 3: 14, 4: 21, 5: 28, 6: 50, 7: 65, 8: 90, 9: 120, 10: 160 };
               const targetC = (cParam >= 1) ? cParam : ((nextCombo[t] !== undefined) ? nextCombo[t] : 120);
               state.combo = targetC;
               state.prevEvaluatedCombo = targetC;

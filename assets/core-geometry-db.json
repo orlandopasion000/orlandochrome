@@ -1,5 +1,5 @@
 {
-  "version": "arcade435_approval_gate",
+  "version": "arcade436_dynamo_t10",
   "refCanvasW": 1024,
   "refCanvasH": 576,
   "wingCanvasW": 512,
@@ -15,7 +15,8 @@
     "6": 516,
     "7": 524,
     "8": 532,
-    "9": 540
+    "9": 540,
+    "10": 546
   },
   "models": {
     "dynamo": {
@@ -692,6 +693,46 @@
         }
       ],
       "scaleMult": 1.35
+    }
+  },
+  "tier10Specs": {
+    "dynamo": {
+      "name": "DYNAMO PRINCESS",
+      "title": "ASTRAL AEGIS EMPRESS",
+      "width": 1024,
+      "height": 682,
+      "anchorX": 512,
+      "anchorY": 336,
+      "gunPivotY": 236,
+      "centerMuzzle": {
+        "x": 512,
+        "y": 66
+      },
+      "muzzleL": {
+        "x": 326,
+        "y": 248
+      },
+      "muzzleR": {
+        "x": 698,
+        "y": 248
+      },
+      "scepterTip": {
+        "x": 660,
+        "y": 449
+      },
+      "scepterPivot": {
+        "x": 588,
+        "y": 358
+      },
+      "turbines": [
+        { "x": 305.9, "y": 209.9 },
+        { "x": 326.3, "y": 248.0 },
+        { "x": 338.8, "y": 284.1 },
+        { "x": 684.7, "y": 284.5 },
+        { "x": 697.8, "y": 247.6 },
+        { "x": 718.7, "y": 210.0 }
+      ],
+      "scaleMult": 1.38
     }
   }
 }

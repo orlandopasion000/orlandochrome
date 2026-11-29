@@ -174,7 +174,13 @@ async function main() {
     async function loadMode(mode, tier) {
       const url = `http://127.0.0.1:${port}/index.html?arcade=${mode}&tier=${tier}&test_ammo=250`;
       await cdp.send('Page.navigate', { url });
-      await sleep(1100);
+      for (let w = 0; w < 50; w++) {
+        try {
+          if (await cdp.eval(`Boolean(window.chromeSynapseGame && window.chromeSynapseGame.getState().active)`)) break;
+        } catch (_) {}
+        await sleep(100);
+      }
+      await sleep(350);
       await cdp.eval(`(() => {
         if (!window._v406Hooked) {
           window._v406Hooked = true;
