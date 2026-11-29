@@ -244,20 +244,17 @@ async function main() {
     const postEvo = await cdp.evalExpr(`window.chromeSynapseGame.getSkillDebugState()`);
     if (postEvo.t10RevealActive) failures.push('Meteor T10 reveal did not finish within 2.15s');
 
-    // Helix strictly capped at Tier IX + Dynamo keeps Tier X @ 160x
+    // Helix now unlocks Tier X + Dynamo keeps Tier X @ 160x
     await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html?arcade=helix&tier=9` });
     await waitForActive(cdp);
     await sleep(400);
     const helixCheck = await cdp.evalExpr(`(() => {
       const api = window.chromeSynapseGame; const st = api.getState();
-      api.setCombo(340, true);
-      const t340 = st.coreTier;
-      const rev = api.getSkillDebugState().t10RevealActive;
-      const sigVis = !document.getElementById('ocDeskSigChip')?.classList.contains('oc-desk-sig-hidden');
-      return { t340, rev, sigVis };
+      api.setCombo(160, false);
+      return { tier: st.coreTier, sig: document.getElementById('ocDeskSigName')?.textContent };
     })()`);
-    console.log('[HELIX CAP CHECK]', JSON.stringify(helixCheck));
-    if (helixCheck.t340 !== 9 || helixCheck.rev || helixCheck.sigVis) failures.push('Helix exceeded Tier IX cap: ' + JSON.stringify(helixCheck));
+    console.log('[HELIX T10 PARITY]', JSON.stringify(helixCheck));
+    if (helixCheck.tier !== 10 || helixCheck.sig !== 'OCEAN PRISM') failures.push('Helix T10 broken: ' + JSON.stringify(helixCheck));
 
     await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html?arcade=dynamo&tier=9` });
     await waitForActive(cdp);

@@ -257,7 +257,7 @@ async function main() {
     console.log('[POST EVO STATE]', JSON.stringify({ t10RevealActive: postEvo.t10RevealActive, t10Render: postEvo.t10Render }));
     if (postEvo.t10RevealActive) failures.push('Tier10DynamoReveal did not finish within 2.15s');
 
-    // Helix strictly capped at Tier IX + KeyF still gun (Meteor now unlocks Tier X)
+    // Helix now unlocks Tier X @ 160x too (clean parity check)
     for (const other of ['helix']) {
       await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html?arcade=${other}&tier=9` });
       if (!(await waitForActive(cdp))) throw new Error(`${other} failed to activate`);
@@ -275,9 +275,9 @@ async function main() {
         api.setTier(9, false);
         return { t340, rev, sigVis, wrapped };
       })()`);
-      console.log(`[CAP CHECK ${other}]`, JSON.stringify(otherCheck));
-      if (otherCheck.t340 !== 9 || otherCheck.rev || otherCheck.sigVis || otherCheck.wrapped !== 1) {
-        failures.push(`${other} exceeded T9 cap or exposed T10 signature: ${JSON.stringify(otherCheck)}`);
+      console.log(`[T10 PARITY CHECK ${other}]`, JSON.stringify(otherCheck));
+      if (otherCheck.t340 !== 10 || !otherCheck.rev || !otherCheck.sigVis || otherCheck.wrapped !== 1) {
+        failures.push(`${other} Tier X parity or wrap failed: ${JSON.stringify(otherCheck)}`);
       }
     }
 
