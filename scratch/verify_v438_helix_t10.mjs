@@ -135,6 +135,7 @@ async function spawnTestBoss(cdp, dx = 0, hp = 2000, hitR = 48) {
       subtitle: 'ROUND 3 BOSS', x: bx, y: 170, targetY: 170, drawW: 242, movePhase: 0, recoilY: 0,
       dashState: { telegraphEnd: performance.now() + 60000, startX: bx, endX: bx },
       nextAttackAt: performance.now() + 60000,
+      nextHazardAt: performance.now() + 60000,
       hitR: ${hitR}, hp: ${hp}, maxHp: ${hp}, pylons: [], flashUntil: 0, hitFlashUntil: 0,
       enterAt: performance.now() - 2000
     };
@@ -373,7 +374,7 @@ async function main() {
           if (!SkillSystem.activeNova) break;
           await sleepMs(45);
         }
-        return ${t} === 9 ? Math.round(2000 * 0.24) : Math.round(2000 - st.boss.hp);
+        return ${t} === 9 ? Math.round(2000 * 0.28) : Math.round(2000 - st.boss.hp);
       })()`);
       t9Bench.push({ tier: t, dealt });
     }
@@ -529,9 +530,9 @@ async function main() {
       fps120: window.chromeSynapseGame.testT10FpsParity(8.3333)
     })`);
     console.log('[D LANCE MEASUREMENTS]', JSON.stringify({ dCenter, dInnerL, dInnerR, dOutL, dOutR, dFps }));
-    if (dCenter.dealt !== 1008 || dCenter.dealt <= maxT9Single || dInnerL.dealt !== 1008 || dInnerR.dealt !== 1008 ||
+    if (dCenter.dealt !== 1104 || dCenter.dealt <= maxT9Single || dInnerL.dealt !== 1104 || dInnerR.dealt !== 1104 ||
         dOutL.dealt !== 0 || dOutR.dealt !== 0 || !dCenter.fringeAlive ||
-        dFps.fps30 !== 1008 || dFps.fps60 !== 1008 || dFps.fps120 !== 1008) {
+        dFps.fps30 !== 1104 || dFps.fps60 !== 1104 || dFps.fps120 !== 1104) {
       failures.push('Helix T10 D Lance check failed: ' + JSON.stringify({ dCenter, dInnerL, dInnerR, dOutL, dOutR, dFps, maxT9Single }));
     }
 
@@ -600,10 +601,10 @@ async function main() {
       fps120: window.chromeSynapseGame.testT10SignatureFpsParity(8.3333)
     })`);
     console.log('[F OCEAN PRISM]', JSON.stringify({ fCenter, fWaveOnly, fFps }));
-    if (fCenter.dealt !== 1400 || fCenter.summary?.waveBossDamage !== 480 || fCenter.summary?.pressureLineBossDamage !== 920 ||
+    if (fCenter.dealt !== 1520 || fCenter.summary?.waveBossDamage !== 520 || fCenter.summary?.pressureLineBossDamage !== 1000 ||
         fCenter.summary?.activationId !== 1 || fCenter.dealt <= dCenter.dealt || fCenter.ultCdMs !== 0 || fCenter.sigCdMs <= 25000 ||
-        fWaveOnly.dealt !== 480 || fWaveOnly.summary?.pressureLineBossDamage !== 0 ||
-        fFps.fps30.dealt !== 1400 || fFps.fps60.dealt !== 1400 || fFps.fps120.dealt !== 1400 ||
+        fWaveOnly.dealt !== 520 || fWaveOnly.summary?.pressureLineBossDamage !== 0 ||
+        fFps.fps30.dealt !== 1520 || fFps.fps60.dealt !== 1520 || fFps.fps120.dealt !== 1520 ||
         Math.abs(fFps.fps30.convAt - fFps.fps60.convAt) > 20 || Math.abs(fFps.fps60.convAt - fFps.fps120.convAt) > 20) {
       failures.push('Helix T10 F Ocean Prism check failed: ' + JSON.stringify({ fCenter, fWaveOnly, fFps }));
     }

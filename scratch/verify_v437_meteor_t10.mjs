@@ -292,7 +292,7 @@ async function main() {
           await sleepMs(45);
         }
         const sum = SkillSystem.lastNovaSummary || {};
-        return ${t} === 9 ? Math.round(2000 * 0.24) : (2000 - st.boss.hp);
+        return ${t} === 9 ? Math.round(2000 * 0.28) : (2000 - st.boss.hp);
       })()`);
       t1to9SingleHits.push({ tier: t, singleHit: dmg });
     }
@@ -422,7 +422,7 @@ async function main() {
     })()`);
     console.log('[METEOR T10 D DIRECT HIT]', JSON.stringify(t10DDirect));
     const maxT9Single = Math.max(...t1to9SingleHits.map(r => r.singleHit));
-    if (t10DDirect.dealt !== 1020 || t10DDirect.summary.directBossDamage !== 760 || t10DDirect.summary.ruptureBossDamage !== 260 || t10DDirect.summary.directBossDamage <= maxT9Single || !t10DDirect.outHazAlive || t10DDirect.idleCannonDeployT !== 0) {
+    if (t10DDirect.dealt !== 1120 || t10DDirect.summary.directBossDamage !== 820 || t10DDirect.summary.ruptureBossDamage !== 300 || t10DDirect.summary.directBossDamage <= maxT9Single || !t10DDirect.outHazAlive || t10DDirect.idleCannonDeployT !== 0) {
       failures.push('Meteor T10 D direct hit failed: ' + JSON.stringify({ t10DDirect, maxT9Single }));
     }
 
@@ -461,8 +461,8 @@ async function main() {
     const edgeCase = await runHitCase('DIRECT_EDGE', 48 + 18);
     const rupOnlyCase = await runHitCase('RUPTURE_ONLY', 48 + 55);
     const missCase = await runHitCase('MISS', 260);
-    if (edgeCase.dealt !== 1020 || edgeCase.sum.directBossDamage !== 760) failures.push('Meteor D direct-edge failed: ' + JSON.stringify(edgeCase));
-    if (rupOnlyCase.dealt !== 260 || rupOnlyCase.sum.directBossDamage !== 0 || rupOnlyCase.sum.ruptureBossDamage !== 260) failures.push('Meteor D rupture-only failed: ' + JSON.stringify(rupOnlyCase));
+    if (edgeCase.dealt !== 1120 || edgeCase.sum.directBossDamage !== 820) failures.push('Meteor D direct-edge failed: ' + JSON.stringify(edgeCase));
+    if (rupOnlyCase.dealt !== 300 || rupOnlyCase.sum.directBossDamage !== 0 || rupOnlyCase.sum.ruptureBossDamage !== 300) failures.push('Meteor D rupture-only failed: ' + JSON.stringify(rupOnlyCase));
     if (missCase.dealt !== 0 || missCase.sum.directBossDamage !== 0 || missCase.sum.ruptureBossDamage !== 0 || !missCase.outHazAlive) failures.push('Meteor D complete-miss failed: ' + JSON.stringify(missCase));
 
     const fpsRes = await cdp.evalExpr(`({
@@ -471,7 +471,7 @@ async function main() {
       fps120: window.chromeSynapseGame.testT10FpsParity(8.3333)
     })`);
     console.log('[METEOR T10 D FPS PARITY 30/60/120]', JSON.stringify(fpsRes));
-    if (fpsRes.fps30 !== 1020 || fpsRes.fps60 !== 1020 || fpsRes.fps120 !== 1020) {
+    if (fpsRes.fps30 !== 1120 || fpsRes.fps60 !== 1120 || fpsRes.fps120 !== 1120) {
       failures.push('Meteor D FPS parity mismatch: ' + JSON.stringify(fpsRes));
     }
 
@@ -513,7 +513,7 @@ async function main() {
       };
     })()`);
     console.log('[METEOR T10 F WORLD FORGE]', JSON.stringify(wfRes));
-    if (wfRes.dealt !== 1380 || wfRes.dealt <= t10DDirect.dealt || Math.max(...wfRes.summary.rowBossDamages, wfRes.summary.faultBossDamage) >= t10DDirect.summary.directBossDamage || wfRes.ultCdMs !== 0 || wfRes.signatureCdMs <= 25000 || wfRes.summary.activationId !== 1 || wfRes.idleCannonDeployT !== 0) {
+    if (wfRes.dealt !== 1500 || wfRes.dealt <= t10DDirect.dealt || Math.max(...wfRes.summary.rowBossDamages, wfRes.summary.faultBossDamage) >= t10DDirect.summary.directBossDamage || wfRes.ultCdMs !== 0 || wfRes.signatureCdMs <= 25000 || wfRes.summary.activationId !== 1 || wfRes.idleCannonDeployT !== 0) {
       failures.push('Meteor F World Forge failed balance/dedup checks: ' + JSON.stringify(wfRes));
     }
 
@@ -537,7 +537,7 @@ async function main() {
       return { dealt: 2000 - st.boss.hp, sum: SkillSystem.lastSignatureSummary };
     })()`);
     console.log('[METEOR T10 F OFF-FAULT ROW 3]', JSON.stringify(wfOffFault));
-    if (wfOffFault.dealt !== 520 || wfOffFault.sum.faultBossDamage !== 0 || wfOffFault.sum.rowBossDamages[2] !== 520) {
+    if (wfOffFault.dealt !== 560 || wfOffFault.sum.faultBossDamage !== 0 || wfOffFault.sum.rowBossDamages[2] !== 560) {
       failures.push('Meteor F off-fault row-3 isolation failed: ' + JSON.stringify(wfOffFault));
     }
 

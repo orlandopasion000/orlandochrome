@@ -411,12 +411,14 @@ async function main() {
       const api = window.chromeSynapseGame;
       const st = api.getState();
       st.lastSpawnTime = performance.now() + 999999; st.roundBanner = null; st.coreAmmo = 400;
+      if (typeof VoidbloomEngine !== 'undefined') { VoidbloomEngine.reset(); VoidbloomEngine.nextSpawnInMs = 999999; }
       api.setPointerX(0.5); api.setPointerY(0.74);
       st.particles = [{ x: 180, y: 200, vx: 0, vy: 0.05, nodeClass: 'volatile', headR: 22 }];
       st.boss = {
         phase: 'fighting', round: 3, bossId: 3, kind: 'singularity', name: 'MAGNETAR VORTEX',
         x: 640, y: 180, targetY: 180, drawW: 242, movePhase: 0, recoilY: 0,
         dashState: { telegraphEnd: performance.now() + 60000, startX: 640, endX: 640 },
+        nextAttackAt: performance.now() + 60000, nextHazardAt: performance.now() + 60000,
         hitR: 48, hp: 2000, maxHp: 2000, pylons: [], flashUntil: 0, hitFlashUntil: 0, enterAt: performance.now() - 2000
       };
     })()`);
@@ -438,7 +440,7 @@ async function main() {
       return { dealt, outHazAlive, summary: dbg.lastNovaSummary, idleCannonDeployT: dbg.t10Render ? dbg.t10Render.cannonDeployT : -1 };
     })()`);
     console.log('[T10 D INSIDE + OUTSIDE HAZ]', JSON.stringify(t10DInside));
-    if (t10DInside.dealt !== 1008 || !t10DInside.outHazAlive || t10DInside.idleCannonDeployT !== 0) {
+    if (t10DInside.dealt !== 1104 || !t10DInside.outHazAlive || t10DInside.idleCannonDeployT !== 0) {
       failures.push('T10 D inside/outside hazard/recovery failed: ' + JSON.stringify(t10DInside));
     }
 
@@ -489,7 +491,7 @@ async function main() {
     await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'd', code: 'KeyD' });
     const edgeDmg = await cdp.evalExpr(`2000 - window.chromeSynapseGame.getState().boss.hp`);
     console.log('[T10 D EDGE GRAZING DMG]', edgeDmg);
-    if (edgeDmg !== 1008) failures.push(`T10 D edge grazing dealt ${edgeDmg} (expected 1008)`);
+    if (edgeDmg !== 1104) failures.push(`T10 D edge grazing dealt ${edgeDmg} (expected 1104)`);
 
     // 30 / 60 / 120 FPS fixed-dt parity test on Tier X Dynamo Rail Laser
     const fpsRes = await cdp.evalExpr(`({
@@ -498,7 +500,7 @@ async function main() {
       fps120: window.chromeSynapseGame.testT10FpsParity(8.3333)
     })`);
     console.log('[T10 D FPS PARITY 30/60/120]', JSON.stringify(fpsRes));
-    if (fpsRes.fps30 !== 1008 || fpsRes.fps60 !== 1008 || fpsRes.fps120 !== 1008) {
+    if (fpsRes.fps30 !== 1104 || fpsRes.fps60 !== 1104 || fpsRes.fps120 !== 1104) {
       failures.push('T10 D FPS parity mismatch: ' + JSON.stringify(fpsRes));
     }
 
@@ -541,7 +543,7 @@ async function main() {
       };
     })()`);
     console.log('[T10 F SIGNATURE RESULT]', JSON.stringify(sigRes));
-    if (sigRes.dealt !== 1360 || sigRes.dealt <= t10DInside.dealt || sigRes.ultCdMs !== 0 || sigRes.signatureCdMs <= 25000 || sigRes.activeSignature !== null || sigRes.summary.activationId !== 1 || sigRes.idleCannonDeployT !== 0) {
+    if (sigRes.dealt !== 1480 || sigRes.dealt <= t10DInside.dealt || sigRes.ultCdMs !== 0 || sigRes.signatureCdMs <= 25000 || sigRes.activeSignature !== null || sigRes.summary.activationId !== 1 || sigRes.idleCannonDeployT !== 0) {
       failures.push('T10 F Signature failed balance/cooldown/dedup checks: ' + JSON.stringify(sigRes));
     }
 

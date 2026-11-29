@@ -253,7 +253,7 @@ async function main() {
       if (releaseSt.gunDeployT > 0.02) failures.push(`Meteor T${tier} gun failed to retract on release (${releaseSt.gunDeployT})`);
     }
 
-    // 2. Verify sticky toggle disabled ([E], right click, #cgOffensePill) and [F] works as HOLD
+    // 2. Verify sticky toggle disabled ([E], right click, #cgOffensePill), [F] is Tier-X-only no-op at T4, and [A] works as HOLD
     await loadMode('dynamo', 4);
     await cdp.key('keyDown', 'KeyE', 'e', 69);
     await sleep(60);
@@ -264,12 +264,18 @@ async function main() {
     if (stickyCheck !== false) failures.push('offenseMode should remain false after [E] and pill click');
 
     await cdp.key('keyDown', 'KeyF', 'f', 70);
-    const holdF = await waitForGunState(true);
+    await sleep(120);
+    const keyFAtT4 = await cdp.eval(`window.chromeSynapseGame.getState().gunDeployT || 0`);
     await cdp.key('keyUp', 'KeyF', 'f', 70);
-    const relF = await waitForGunState(false);
-    console.log(`[CHECK KeyF Hold] hold=${JSON.stringify(holdF)} release=${JSON.stringify(relF)}`);
-    if (holdF.gunDeployT < 0.95 || holdF.shots <= 0) failures.push('KeyF did not hold-fire');
-    if (relF.gunDeployT > 0.02 || relF.offenseMode !== false) failures.push('KeyF stuck active after keyUp');
+    if (keyFAtT4 > 0.02) failures.push('KeyF should NOT fire gun at Tier 4');
+
+    await cdp.key('keyDown', 'KeyA', 'a', 65);
+    const holdA = await waitForGunState(true);
+    await cdp.key('keyUp', 'KeyA', 'a', 65);
+    const relA = await waitForGunState(false);
+    console.log(`[CHECK KeyA Hold] hold=${JSON.stringify(holdA)} release=${JSON.stringify(relA)}`);
+    if (holdA.gunDeployT < 0.95 || holdA.shots <= 0) failures.push('KeyA did not hold-fire');
+    if (relA.gunDeployT > 0.02 || relA.offenseMode !== false) failures.push('KeyA stuck active after keyUp');
 
     // 3. Tier VI All 3 Modes: Idle vs Firing [A] vs Grand 3D Ultimate [D] + CPU Timing
     for (const mode of ['meteor', 'helix', 'dynamo']) {
