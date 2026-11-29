@@ -242,7 +242,7 @@ async function main() {
       };
     })()`);
     console.log('[HUD & SHORTCUTS AUDIT]', JSON.stringify(hudAudit));
-    if (hudAudit.dbVer !== 'arcade439_helix_qa_pause' || hudAudit.offenseLbl !== 'GUN [A]' ||
+    if (hudAudit.dbVer !== 'arcade440_tier10_reborn' || hudAudit.offenseLbl !== 'GUN [A]' ||
         !hudAudit.offenseTitle.includes('[A]') || hudAudit.pulseLbl !== 'PULSE [Q]' ||
         !hudAudit.pulseTitle.includes('[Q]') || !hudAudit.hasPauseBtn ||
         !hudAudit.pauseTitle.includes('Space') || hudAudit.deskPulseKey !== 'Q' ||
@@ -291,7 +291,7 @@ async function main() {
     saveFrame('a_gun', await cdp.screenshotCanvasPng(), 'A Release & Settle');
     const aSettle = await cdp.evalExpr(`window.chromeSynapseGame.getSkillDebugState().t10Render`);
     console.log('[HELIX T10 A GUN]', JSON.stringify({ aStats, aSettle }));
-    if (aStats.t10Count < 5 || !aStats.allUpward || aStats.cannonDeployT !== 0 || (aSettle?.cannonDeployT || 0) !== 0) {
+    if (aStats.t10Count < 5 || !aStats.allUpward || aStats.cannonDeployT <= 0 || (aSettle?.cannonDeployT || 0) !== 0) {
       failures.push('Helix T10 A Gun check failed: ' + JSON.stringify({ aStats, aSettle }));
     }
 

@@ -459,6 +459,51 @@
       this._vibrate([45, 18, 90, 20, 140]);
     }
 
+    playSapphireRailLaser() {
+      if (this.isMuted) return;
+      this.init();
+      try {
+        const ac = this.ctx;
+        const t0 = ac.currentTime;
+        const o1 = ac.createOscillator();
+        const g1 = ac.createGain();
+        o1.type = 'sawtooth';
+        o1.frequency.setValueAtTime(240, t0);
+        o1.frequency.exponentialRampToValueAtTime(1180, t0 + 0.38);
+        o1.frequency.exponentialRampToValueAtTime(520, t0 + 0.92);
+        g1.gain.setValueAtTime(0.001, t0);
+        g1.gain.linearRampToValueAtTime(0.18, t0 + 0.04);
+        g1.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.96);
+        o1.connect(g1);
+        g1.connect(ac.destination);
+        o1.start(t0);
+        o1.stop(t0 + 1.0);
+      } catch (e) {}
+      this._vibrate([28, 16, 75]);
+    }
+
+    playTectonicImpactCast() {
+      if (this.isMuted) return;
+      this.init();
+      try {
+        const ac = this.ctx;
+        const t0 = ac.currentTime;
+        const o1 = ac.createOscillator();
+        const g1 = ac.createGain();
+        o1.type = 'triangle';
+        o1.frequency.setValueAtTime(125, t0);
+        o1.frequency.exponentialRampToValueAtTime(48, t0 + 0.42);
+        g1.gain.setValueAtTime(0.001, t0);
+        g1.gain.linearRampToValueAtTime(0.24, t0 + 0.05);
+        g1.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.44);
+        o1.connect(g1);
+        g1.connect(ac.destination);
+        o1.start(t0);
+        o1.stop(t0 + 0.46);
+      } catch (e) {}
+      this._vibrate([32, 18, 60]);
+    }
+
     playTempestArraySignature() {
       if (this.isMuted) return;
       this.init();
@@ -472,15 +517,30 @@
           o.type = idx % 2 === 0 ? 'sine' : 'triangle';
           o.frequency.setValueAtTime(freq, nt);
           g.gain.setValueAtTime(0.001, nt);
-          g.gain.linearRampToValueAtTime(0.14, nt + 0.02);
+          g.gain.linearRampToValueAtTime(0.13, nt + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0008, nt + 0.58);
+          o.connect(g);
+          g.connect(ac.destination);
+          o.start(nt);
+          o.stop(nt + 0.62);
+        });
+        [220.0, 440.0, 880.0, 1318.5].forEach((freq, idx) => {
+          const nt = t0 + 1.44 + idx * 0.02;
+          const o = ac.createOscillator();
+          const g = ac.createGain();
+          o.type = idx === 0 ? 'sawtooth' : 'sine';
+          o.frequency.setValueAtTime(freq, nt);
+          o.frequency.exponentialRampToValueAtTime(freq * 1.12, nt + 0.38);
+          g.gain.setValueAtTime(0.001, nt);
+          g.gain.linearRampToValueAtTime(idx === 0 ? 0.16 : 0.12, nt + 0.03);
           g.gain.exponentialRampToValueAtTime(0.0008, nt + 0.62);
           o.connect(g);
           g.connect(ac.destination);
           o.start(nt);
-          o.stop(nt + 0.66);
+          o.stop(nt + 0.65);
         });
       } catch (e) {}
-      this._vibrate([30, 14, 55, 16, 85]);
+      this._vibrate([30, 14, 55, 16, 120]);
     }
 
     // === ADDED (v437): Tier X Meteor Dragon Tectonic Sovereign Ascension, Impact & World Forge Audio ===
@@ -589,15 +649,22 @@
       try {
         const ac = this.ctx;
         const t0 = ac.currentTime;
-        [0.0, 0.34, 0.68, 1.02].forEach((off, idx) => {
-          const nt = t0 + off;
+        // 0s mark hum -> 0.98s hardest central fault rupture -> 1.34/1.70/2.06s bottom-to-top row eruptions
+        [
+          { off: 0.0, f0: 145, f1: 72, peak: 0.14, type: 'triangle' },
+          { off: 0.98, f0: 260, f1: 38, peak: 0.28, type: 'sawtooth' },
+          { off: 1.34, f0: 185, f1: 52, peak: 0.16, type: 'sawtooth' },
+          { off: 1.70, f0: 205, f1: 56, peak: 0.16, type: 'sawtooth' },
+          { off: 2.06, f0: 225, f1: 60, peak: 0.18, type: 'sawtooth' }
+        ].forEach((st) => {
+          const nt = t0 + st.off;
           const o = ac.createOscillator();
           const g = ac.createGain();
-          o.type = idx === 0 ? 'triangle' : 'sawtooth';
-          o.frequency.setValueAtTime(idx === 0 ? 150 : 190 - idx * 18, nt);
-          o.frequency.exponentialRampToValueAtTime(48, nt + 0.32);
+          o.type = st.type;
+          o.frequency.setValueAtTime(st.f0, nt);
+          o.frequency.exponentialRampToValueAtTime(st.f1, nt + 0.32);
           g.gain.setValueAtTime(0.001, nt);
-          g.gain.linearRampToValueAtTime(0.16, nt + 0.03);
+          g.gain.linearRampToValueAtTime(st.peak, nt + 0.03);
           g.gain.exponentialRampToValueAtTime(0.0008, nt + 0.36);
           o.connect(g);
           g.connect(ac.destination);
@@ -605,7 +672,7 @@
           o.stop(nt + 0.38);
         });
       } catch (e) {}
-      this._vibrate([30, 20, 45, 20, 60, 20, 90]);
+      this._vibrate([30, 20, 95, 20, 45, 20, 45, 20, 60]);
     }
 
     // === ADDED (v438): Tier X Helix Unicorn Glacier Tide Sovereign Ascension, Lance & Ocean Prism Audio ===
@@ -3047,10 +3114,10 @@
       anchorX: 512,
       anchorY: 336,
       gunPivotY: 236,
-      centerMuzzle: { x: 512, y: 66 },
+      centerMuzzle: { x: 512, y: 46 },
       muzzleL: { x: 326, y: 248 },
       muzzleR: { x: 698, y: 248 },
-      scepterTip: { x: 660, y: 449 },
+      scepterTip: { x: 668, y: 442 },
       scepterPivot: { x: 588, y: 358 },
       turbines: [
         { x: 305.9, y: 209.9 },
@@ -3068,7 +3135,7 @@
         { x: 697.8, y: 247.6 },
         { x: 718.7, y: 210.0 }
       ],
-      scaleMult: 1.38
+      scaleMult: 1.40
     },
     meteor: {
       name: 'METEOR DRAGON',
@@ -3078,8 +3145,8 @@
       anchorX: 512,
       anchorY: 396,
       gunPivotY: 246,
-      stowedMuzzle: { x: 512, y: 136 },
-      centerMuzzle: { x: 512, y: 29 },
+      stowedMuzzle: { x: 512, y: 180 },
+      centerMuzzle: { x: 512, y: 21 },
       muzzleL: { x: 414, y: 246 },
       muzzleR: { x: 610, y: 246 },
       pods: [
@@ -3094,7 +3161,7 @@
         { x: 215, y: 290 },
         { x: 809, y: 290 }
       ],
-      scaleMult: 1.38
+      scaleMult: 1.40
     },
     helix: {
       name: 'HELIX UNICORN',
@@ -3104,10 +3171,10 @@
       anchorX: 512,
       anchorY: 398,
       gunPivotY: 318,
-      stowedMuzzle: { x: 512, y: 261 },
-      centerMuzzle: { x: 512, y: 112 },
-      muzzleL: { x: 414, y: 284 },
-      muzzleR: { x: 610, y: 284 },
+      stowedMuzzle: { x: 512, y: 231 },
+      centerMuzzle: { x: 512, y: 68 },
+      muzzleL: { x: 414, y: 281 },
+      muzzleR: { x: 609, y: 281 },
       pods: [
         { x: 348, y: 355 },
         { x: 275, y: 326 },
@@ -3120,7 +3187,7 @@
         { x: 134, y: 324 },
         { x: 890, y: 324 }
       ],
-      scaleMult: 1.38
+      scaleMult: 1.40
     }
   };
 
@@ -3133,7 +3200,7 @@
     TIER10_SPECS,
     load() {
       if (typeof fetch !== 'function') return;
-      fetch('assets/core-geometry-db.json?v=arcade439_helix_qa_pause')
+      fetch('assets/core-geometry-db.json?v=arcade440_tier10_reborn')
         .then((r) => (r && r.ok ? r.json() : null))
         .then((json) => {
           if (!json || !json.tierMaxTipXRef) return;
@@ -3433,7 +3500,7 @@
         anchorOffY: spec.anchorY * scale
       };
     },
-    getTier10Muzzles(mode, u, cx, cy, bankAngle = 0, scepterKickRad = 0) {
+    getTier10Muzzles(mode, u, cx, cy, bankAngle = 0, scepterAimRad = 0, scepterKickOffset = 0) {
       const mKey = (mode === 'realm') ? 'dynamo' : (mode || 'dynamo');
       const lay = this.getTier10DrawLayout(mKey, u);
       const rot = bankAngle || 0;
@@ -3448,14 +3515,14 @@
         };
       };
       const piv = lay.spec.scepterPivot || { x: 588, y: 358 };
-      const st = lay.spec.scepterTip || { x: 660, y: 449 };
-      const cSk = Math.cos(scepterKickRad || 0);
-      const sSk = Math.sin(scepterKickRad || 0);
+      const st = lay.spec.scepterTip || { x: 668, y: 442 };
+      const cSk = Math.cos(scepterAimRad || 0);
+      const sSk = Math.sin(scepterAimRad || 0);
       const rx = st.x - piv.x;
       const ry = st.y - piv.y;
       const tipLocal = {
         x: piv.x + rx * cSk - ry * sSk,
-        y: piv.y + rx * sSk + ry * cSk - (scepterKickRad ? 4 : 0)
+        y: piv.y + rx * sSk + ry * cSk - (scepterKickOffset || 0)
       };
       const pods = (lay.spec.pods || lay.spec.turbines || []).map(toWorld);
       const aux = (lay.spec.auxMuzzles ? lay.spec.auxMuzzles.map(toWorld) : pods);
@@ -3697,13 +3764,13 @@
 
   // Preload Tier X Dynamo, Meteor & Helix layers
   [
-    ['coreT10Body', 'assets/core-dynamo-t10-body.png?v=arcade439_helix_qa_pause'],
-    ['coreT10BodyNoStow', 'assets/core-dynamo-t10-body-nostow.png?v=arcade439_helix_qa_pause'],
-    ['coreT10StowedCannon', 'assets/core-dynamo-t10-stowed-cannon.png?v=arcade439_helix_qa_pause'],
-    ['coreT10Scepter', 'assets/core-dynamo-t10-scepter.png?v=arcade439_helix_qa_pause'],
-    ['coreT10Guns', 'assets/core-dynamo-t10-guns.png?v=arcade439_helix_qa_pause'],
-    ['coreT10Prism', 'assets/core-dynamo-t10-prism.png?v=arcade439_helix_qa_pause'],
-    ['coreT10Showcase', 'assets/core-dynamo-t10-showcase.png?v=arcade439_helix_qa_pause']
+    ['coreT10Body', 'assets/core-dynamo-t10-body.png?v=arcade440_tier10_reborn'],
+    ['coreT10BodyNoStow', 'assets/core-dynamo-t10-body-nostow.png?v=arcade440_tier10_reborn'],
+    ['coreT10StowedCannon', 'assets/core-dynamo-t10-stowed-cannon.png?v=arcade440_tier10_reborn'],
+    ['coreT10Scepter', 'assets/core-dynamo-t10-scepter.png?v=arcade440_tier10_reborn'],
+    ['coreT10Guns', 'assets/core-dynamo-t10-guns.png?v=arcade440_tier10_reborn'],
+    ['coreT10Prism', 'assets/core-dynamo-t10-prism.png?v=arcade440_tier10_reborn'],
+    ['coreT10Showcase', 'assets/core-dynamo-t10-showcase.png?v=arcade440_tier10_reborn']
   ].forEach(([slotKey, srcUrl]) => {
     LayeredT4Assets[slotKey].dynamo.onload = () => { LayeredT4Assets.loaded[slotKey].dynamo = true; };
     LayeredT4Assets[slotKey].dynamo.src = srcUrl;
@@ -3711,15 +3778,15 @@
   LayeredT4Assets.coreTierSprites.dynamo[10] = new Image();
   LayeredT4Assets.loaded.coreTierSprites.dynamo[10] = false;
   LayeredT4Assets.coreTierSprites.dynamo[10].onload = () => { LayeredT4Assets.loaded.coreTierSprites.dynamo[10] = true; };
-  LayeredT4Assets.coreTierSprites.dynamo[10].src = 'assets/core-dynamo-t10.png?v=arcade439_helix_qa_pause';
+  LayeredT4Assets.coreTierSprites.dynamo[10].src = 'assets/core-dynamo-t10.png?v=arcade440_tier10_reborn';
 
   [
-    ['coreT10Body', 'assets/core-meteor-t10-body.png?v=arcade439_helix_qa_pause'],
-    ['coreT10BodyNoStow', 'assets/core-meteor-t10-body-nostow.png?v=arcade439_helix_qa_pause'],
-    ['coreT10StowedCannon', 'assets/core-meteor-t10-stowed-cannon.png?v=arcade439_helix_qa_pause'],
-    ['coreT10Guns', 'assets/core-meteor-t10-guns.png?v=arcade439_helix_qa_pause'],
-    ['coreT10Magma', 'assets/core-meteor-t10-magma.png?v=arcade439_helix_qa_pause'],
-    ['coreT10Showcase', 'assets/core-meteor-t10-showcase.png?v=arcade439_helix_qa_pause']
+    ['coreT10Body', 'assets/core-meteor-t10-body.png?v=arcade440_tier10_reborn'],
+    ['coreT10BodyNoStow', 'assets/core-meteor-t10-body-nostow.png?v=arcade440_tier10_reborn'],
+    ['coreT10StowedCannon', 'assets/core-meteor-t10-stowed-cannon.png?v=arcade440_tier10_reborn'],
+    ['coreT10Guns', 'assets/core-meteor-t10-guns.png?v=arcade440_tier10_reborn'],
+    ['coreT10Magma', 'assets/core-meteor-t10-magma.png?v=arcade440_tier10_reborn'],
+    ['coreT10Showcase', 'assets/core-meteor-t10-showcase.png?v=arcade440_tier10_reborn']
   ].forEach(([slotKey, srcUrl]) => {
     LayeredT4Assets[slotKey].meteor.onload = () => { LayeredT4Assets.loaded[slotKey].meteor = true; };
     LayeredT4Assets[slotKey].meteor.src = srcUrl;
@@ -3727,14 +3794,14 @@
   LayeredT4Assets.coreTierSprites.meteor[10] = new Image();
   LayeredT4Assets.loaded.coreTierSprites.meteor[10] = false;
   LayeredT4Assets.coreTierSprites.meteor[10].onload = () => { LayeredT4Assets.loaded.coreTierSprites.meteor[10] = true; };
-  LayeredT4Assets.coreTierSprites.meteor[10].src = 'assets/core-meteor-t10.png?v=arcade439_helix_qa_pause';
+  LayeredT4Assets.coreTierSprites.meteor[10].src = 'assets/core-meteor-t10.png?v=arcade440_tier10_reborn';
 
   [
-    ['coreT10Body', 'assets/core-helix-t10-body.png?v=arcade439_helix_qa_pause'],
-    ['coreT10Rails', 'assets/core-helix-t10-rails.png?v=arcade439_helix_qa_pause'],
-    ['coreT10Guns', 'assets/core-helix-t10-guns.png?v=arcade439_helix_qa_pause'],
-    ['coreT10Ice', 'assets/core-helix-t10-ice.png?v=arcade439_helix_qa_pause'],
-    ['coreT10Showcase', 'assets/core-helix-t10-showcase.png?v=arcade439_helix_qa_pause']
+    ['coreT10Body', 'assets/core-helix-t10-body.png?v=arcade440_tier10_reborn'],
+    ['coreT10Rails', 'assets/core-helix-t10-rails.png?v=arcade440_tier10_reborn'],
+    ['coreT10Guns', 'assets/core-helix-t10-guns.png?v=arcade440_tier10_reborn'],
+    ['coreT10Ice', 'assets/core-helix-t10-ice.png?v=arcade440_tier10_reborn'],
+    ['coreT10Showcase', 'assets/core-helix-t10-showcase.png?v=arcade440_tier10_reborn']
   ].forEach(([slotKey, srcUrl]) => {
     LayeredT4Assets[slotKey].helix.onload = () => { LayeredT4Assets.loaded[slotKey].helix = true; };
     LayeredT4Assets[slotKey].helix.src = srcUrl;
@@ -3742,7 +3809,7 @@
   LayeredT4Assets.coreTierSprites.helix[10] = new Image();
   LayeredT4Assets.loaded.coreTierSprites.helix[10] = false;
   LayeredT4Assets.coreTierSprites.helix[10].onload = () => { LayeredT4Assets.loaded.coreTierSprites.helix[10] = true; };
-  LayeredT4Assets.coreTierSprites.helix[10].src = 'assets/core-helix-t10.png?v=arcade439_helix_qa_pause';
+  LayeredT4Assets.coreTierSprites.helix[10].src = 'assets/core-helix-t10.png?v=arcade440_tier10_reborn';
 
   LayeredT4Assets.coreBase.dynamo.onload = () => { LayeredT4Assets.loaded.coreBase.dynamo = true; };
   LayeredT4Assets.coreBase.dynamo.src = 'assets/layer-dynamo-nucleus.png?v=arcade374';
@@ -4005,6 +4072,8 @@
     weaponFireGlow: 0,
     weaponDeployFlash: 0,
     _wasWeaponTargetActive: false,
+    t10ScepterKickUntil: 0,
+    t10RailKickUntil: 0,
     t9Feel: {
       deployLockUntil: 0,
       wasDeployed: false,
@@ -4016,6 +4085,12 @@
       ribbonR: [],
       embers: [],
       heatRings: []
+    },
+
+    getDynamoT10ScepterAimRad(gunDeployT = 0, kickT = 0) {
+      const gt = Math.max(0, Math.min(1, gunDeployT || 0));
+      const raiseT = 1.0 - Math.pow(1.0 - gt, 2.0);
+      return (-2.33 * raiseT) - (0.14 * Math.max(0, Math.min(1, kickT || 0)));
     },
 
     triggerTier9Recoil(mode = 'dynamo', cx = 0, cy = 0, u = 1) {
@@ -4072,6 +4147,8 @@
       this.weaponFireGlow = 0;
       this.weaponDeployFlash = 0;
       this._wasWeaponTargetActive = false;
+      this.t10ScepterKickUntil = 0;
+      this.t10RailKickUntil = 0;
       this.t9Feel = {
         deployLockUntil: 0,
         wasDeployed: false,
@@ -9598,8 +9675,9 @@
       sctx.clearRect(0, 0, W, H);
       const rev = (typeof revealProgress === 'number') ? Math.max(0.05, Math.min(1.0, revealProgress)) : 1.0;
       const isCharge = (ultPhase === 'charge');
+      const isForgeLock = (ultPhase === 'forge_lock');
       const isFire = (ultPhase === 'fire');
-      const ultTension = isCharge ? (0.4 + 0.6 * ultProg) : (isFire ? 1.0 : (ultPhase === 'recovery' ? Math.max(0, 1.0 - ultProg) : 0));
+      const ultTension = isForgeLock ? 1.0 : (isCharge ? (0.4 + 0.6 * ultProg) : (isFire ? 1.0 : (ultPhase === 'recovery' ? Math.max(0, 1.0 - ultProg) : 0)));
 
       // Pivot 1: Left/Right Wing Blades + Mode-Specific Ultimate Posture
       const isMeteorT10 = (mKey === 'meteor_t10');
@@ -9631,8 +9709,8 @@
           let flutterScale = 1.0;
           if (ultTension > 0.01) {
             if (isMeteorT10) {
-              flutterScale = Math.max(0.14, 1.0 - 0.86 * ultTension);
-              ultDy = (-12 * Math.sin(tMid * Math.PI * 0.85) - 5 * easeT) * ultTension;
+              flutterScale = isForgeLock ? 0.08 : Math.max(0.14, 1.0 - 0.86 * ultTension);
+              ultDy = ((isForgeLock ? -18 : -12) * Math.sin(tMid * Math.PI * 0.85) - (isForgeLock ? 8 : 5) * easeT) * ultTension;
             } else if (modeKind === 'meteor') {
               flutterScale = Math.max(0.18, 1.0 - 0.82 * ultTension);
               ultDy = (-14 * Math.sin(tMid * Math.PI * 0.8) - 6 * easeT) * ultTension;
@@ -10177,14 +10255,22 @@
         else if (sEl < sDur - 340) sigCannonEnv = 1.0;
         else sigCannonEnv = Math.max(0, 1.0 - (sEl - (sDur - 340)) / 340);
       }
+      const gunDeployT = (!isPortalPreview && typeof state !== 'undefined' && state.gunDeployT) ? Math.max(0, Math.min(1, state.gunDeployT)) : 0;
       const cannonDeployT = isPortalPreview ? 0 : Math.max(ultCannonEnv, sigCannonEnv);
 
-      // Right-hand scepter forward wrist articulation on A gun fire
+      // Right-hand scepter raises & aims forward cleanly on A gun fire, stows at natural angle on idle
       const scepKickUntil = (!isPortalPreview && CoreKinematics) ? (CoreKinematics.t10ScepterKickUntil || 0) : 0;
       const scepKickT = (!isPortalPreview && scepKickUntil > now) ? Math.max(0, Math.min(1, (scepKickUntil - now) / 115)) : 0;
-      const scepAngleRad = -0.20 * scepKickT;
+      const scepAngleRad = (typeof CoreKinematics !== 'undefined' && CoreKinematics.getDynamoT10ScepterAimRad)
+        ? CoreKinematics.getDynamoT10ScepterAimRad(gunDeployT, scepKickT)
+        : (-0.20 * scepKickT);
 
-      const flapFreq = ((isUltActive || activeSig) ? 0.0096 : (0.0052 + Math.min(1, Math.abs(vxNorm)) * 0.0014)) * motionMult;
+      const sigPoseActive = Boolean(activeSig && activeSig.variant === 'dynamo_t10_tempest_array');
+      const sigElD = sigPoseActive ? (activeSig.gameElapsedMs || 0) : 0;
+      const posePhaseD = isUltActive ? ultPhase : (sigPoseActive ? (sigElD < 360 ? 'charge' : (sigElD < 2080 ? 'fire' : 'recovery')) : 'none');
+      const poseProgD = isUltActive ? ultProgress : (sigPoseActive ? Math.min(1, sigElD / Math.max(1, activeSig.durationMs || 2580)) : 0);
+
+      const flapFreq = ((isUltActive || activeSig) ? 0.0098 : (0.0052 + Math.min(1, Math.abs(vxNorm)) * 0.0014)) * motionMult;
       const flapPhase = now * flapFreq;
       const flapSin = Math.sin(flapPhase);
       const flapCos = Math.cos(flapPhase);
@@ -10213,11 +10299,13 @@
         ctx.restore();
       }
 
-      // Layer 1 (Back-to-Front): Unfolding Centerline Cannon + Arched Gold Braces behind Crown when D or F is active
+      // Layer 1 (Back-to-Front): Unfolding Centerline Cannon + Arched Gold Braces behind Crown when D or F is active (100% hidden at idle & A!)
       if (cannonDeployT > 0.015 && rig.guns) {
         const easeUnfold = 1.0 - Math.pow(1.0 - cannonDeployT, 2.2);
         const pivY = lay.spec.gunPivotY || 236;
-        const kickBack = (ultPhase === 'fire') ? Math.sin(ultElapsed * 0.04) * 2.5 * u : 0;
+        const kickBack = (ultPhase === 'fire')
+          ? Math.sin(ultElapsed * 0.04) * 4.5 * u
+          : (sigPoseActive && sigElD >= 1360 && sigElD < 2080 ? Math.sin((sigElD - 1360) * 0.025) * 3.5 * u : 0);
         ctx.save();
         ctx.globalAlpha *= Math.min(1.0, cannonDeployT * 1.35);
         ctx.translate(0, (pivY - ancY) * scale + kickBack);
@@ -10226,17 +10314,9 @@
         ctx.restore();
       }
 
-      // Layer 2: Multi-pivot strip-mesh articulated Rear Body & 3-Layer Feathered Wings
-      this._renderTier9MultiPivotToScratch(rig, 'dynamo', flapPhase, tailPhase, vxNorm, bank, 1.0, ultPhase, ultProgress);
+      // Layer 2: Multi-pivot strip-mesh articulated weapon-free Rear Body, Mantle & 3-Layer Feathered Wings
+      this._renderTier9MultiPivotToScratch(rig, 'dynamo', flapPhase, tailPhase, vxNorm, bank, 1.0, posePhaseD, poseProgD);
       ctx.drawImage(rig.bodyScratch, -ancX * scale, -ancY * scale, rig.W * scale, rig.H * scale);
-
-      // Layer 3: Stowed Horizontal Cannon Tubes (100% opaque at idle; smoothly fades out as centerline cannon unfolds so NEVER double-rendered!)
-      if (rig.hasNoStowLayer && rig.stowed && cannonDeployT < 0.985) {
-        ctx.save();
-        ctx.globalAlpha *= (1.0 - cannonDeployT);
-        ctx.drawImage(rig.stowed, -ancX * scale, -ancY * scale, rig.W * scale, rig.H * scale);
-        ctx.restore();
-      }
 
       // Layer 4: 6 Rotating Wing Turbine Rotors + Synchronized S Missile Pod Opening Flash
       const podFlashAlpha = (!isPortalPreview && state.tier10PodFlashUntil && state.tier10PodFlashUntil > now)
@@ -10303,6 +10383,7 @@
           mode: 'dynamo',
           tier: 10,
           cannonDeployT: Number(cannonDeployT.toFixed(3)),
+          gunDeployT: Number(gunDeployT.toFixed(3)),
           scepterKickT: Number(scepKickT.toFixed(3)),
           ultPhase,
           sigActive: Boolean(activeSig),
@@ -10409,17 +10490,33 @@
           ultCannonEnv = Math.max(0, 1.0 - ultProgress * 1.15);
         }
       }
+      const gunDeployT = (!isPortalPreview && typeof state !== 'undefined' && state.gunDeployT) ? Math.max(0, Math.min(1, state.gunDeployT)) : 0;
       let sigCannonEnv = 0;
+      let poseUltPhase = ultPhase;
+      let poseUltProgress = ultProgress;
       if (activeSig && activeSig.variant === 'meteor_t10_world_forge') {
         const sEl = Math.max(0, activeSig.gameElapsedMs || 0);
-        const sDur = activeSig.durationMs || 2850;
+        const sDur = activeSig.durationMs || 2950;
         if (sEl < 280) sigCannonEnv = sEl / 280;
         else if (sEl < sDur - 380) sigCannonEnv = 1.0;
         else sigCannonEnv = Math.max(0, 1.0 - (sEl - (sDur - 380)) / 380);
+        if (activeSig.phase === 'converge') {
+          poseUltPhase = 'forge_lock';
+          poseUltProgress = Math.max(0, Math.min(1, (sEl - 560) / 420));
+        } else if (activeSig.phase === 'fault_pulse' || activeSig.phase === 'row_1' || activeSig.phase === 'row_2' || activeSig.phase === 'row_3') {
+          poseUltPhase = 'fire';
+          poseUltProgress = Math.max(0, Math.min(1, (sEl - 980) / 1440));
+        } else if (activeSig.phase === 'mark') {
+          poseUltPhase = 'charge';
+          poseUltProgress = Math.max(0, Math.min(1, sEl / 560));
+        } else {
+          poseUltPhase = 'recovery';
+          poseUltProgress = Math.max(0, Math.min(1, (sEl - 2420) / Math.max(1, sDur - 2420)));
+        }
       }
-      const cannonDeployT = isPortalPreview ? 0 : Math.max(ultCannonEnv, sigCannonEnv);
+      const cannonDeployT = isPortalPreview ? 0 : Math.max(gunDeployT, ultCannonEnv, sigCannonEnv);
 
-      // Heavy weighted wingbeat: idle 0.0042, speeds slightly during D/F
+      // Heavy weighted wingbeat: idle 0.0042, locks during forge stance, surges on D/F
       const flapFreq = ((isUltActive || activeSig) ? 0.0078 : (0.0042 + Math.min(1, Math.abs(vxNorm)) * 0.0012)) * motionMult;
       const flapPhase = now * flapFreq;
       const flapSin = Math.sin(flapPhase);
@@ -10448,13 +10545,17 @@
         ctx.restore();
       }
 
-      // Layer 1 (Back-to-Front): Telescoping Centerline Hexagonal Forge Cannon when D or F is deployed
+      // Layer 1 (Back-to-Front): Telescoping Centerline Basalt & Gold Forge Cannon on A, D, or F (0 exposed on idle!)
       if (cannonDeployT > 0.015 && rig.guns) {
         const easeUnfold = 1.0 - Math.pow(1.0 - cannonDeployT, 2.2);
         const pivY = lay.spec.gunPivotY || 246;
-        const kickBack = (ultPhase === 'fire' && ultElapsed - ultChgMs < 240)
-          ? Math.sin(((ultElapsed - ultChgMs) / 240) * Math.PI) * 7.5 * u
+        const kickD = (ultPhase === 'fire' && ultElapsed - ultChgMs < 260)
+          ? Math.sin(((ultElapsed - ultChgMs) / 260) * Math.PI) * 14.0 * u
           : 0;
+        const kickF = (activeSig && activeSig.variant === 'meteor_t10_world_forge' && (activeSig.phase === 'fault_pulse' || activeSig.phase.startsWith('row_')))
+          ? Math.abs(Math.sin((activeSig.gameElapsedMs || 0) * 0.025)) * 8.5 * u
+          : 0;
+        const kickBack = Math.max(kickD, kickF);
         ctx.save();
         ctx.globalAlpha *= Math.min(1.0, cannonDeployT * 1.35);
         ctx.translate(0, (pivY - ancY) * scale + kickBack);
@@ -10463,17 +10564,9 @@
         ctx.restore();
       }
 
-      // Layer 2: Multi-Pivot Strip-Mesh Articulated Basalt Dragon Body & Terraced Wings
-      this._renderTier9MultiPivotToScratch(rig, 'meteor_t10', flapPhase, tailPhase, vxNorm, bank, 1.0, ultPhase, ultProgress);
+      // Layer 2: Multi-Pivot Strip-Mesh Articulated Hornless Basalt Dragon Body & Terraced Wings (clean at idle)
+      this._renderTier9MultiPivotToScratch(rig, 'meteor_t10', flapPhase, tailPhase, vxNorm, bank, 1.0, poseUltPhase, poseUltProgress);
       ctx.drawImage(rig.bodyScratch, -ancX * scale, -ancY * scale, rig.W * scale, rig.H * scale);
-
-      // Layer 3: Stowed Compact Hexagonal Forge Cap (100% opaque at idle; smoothly folds out as tall cannon extends)
-      if (rig.hasNoStowLayer && rig.stowed && cannonDeployT < 0.985) {
-        ctx.save();
-        ctx.globalAlpha *= (1.0 - cannonDeployT);
-        ctx.drawImage(rig.stowed, -ancX * scale, -ancY * scale, rig.W * scale, rig.H * scale);
-        ctx.restore();
-      }
 
       // Layer 4: Independent Flowing Magma Pulse Overlay along wing channels & spine cracks
       if (rig.magma && !_prefersReducedMotion) {
@@ -10525,8 +10618,9 @@
           mode: 'meteor',
           tier: 10,
           cannonDeployT: Number(cannonDeployT.toFixed(3)),
+          gunDeployT: Number(gunDeployT.toFixed(3)),
           scepterKickT: 0,
-          ultPhase,
+          ultPhase: poseUltPhase,
           sigActive: Boolean(activeSig),
           steerVxNorm: Number(vxNorm.toFixed(3)),
           bank: Number(bank.toFixed(4)),
@@ -10623,20 +10717,35 @@
           ultCannonEnv = Math.max(0, 1.0 - ultProgress * 1.15);
         }
       }
+      const gunDeployT = (!isPortalPreview && typeof state !== 'undefined' && state.gunDeployT) ? Math.max(0, Math.min(1, state.gunDeployT)) : 0;
       let sigCannonEnv = 0;
+      let poseUltPhase = ultPhase;
+      let poseUltProgress = ultProgress;
       if (activeSig && activeSig.variant === 'helix_t10_ocean_prism') {
         const sEl = Math.max(0, activeSig.gameElapsedMs || 0);
         const sDur = activeSig.durationMs || 2800;
         if (sEl < 280) sigCannonEnv = sEl / 280;
         else if (sEl < sDur - 360) sigCannonEnv = 1.0;
         else sigCannonEnv = Math.max(0, 1.0 - (sEl - (sDur - 360)) / 360);
+        if (sEl < 920) {
+          poseUltPhase = 'charge';
+          poseUltProgress = Math.max(0, Math.min(1, sEl / 920));
+        } else if (sEl < 2420) {
+          poseUltPhase = 'fire';
+          poseUltProgress = Math.max(0, Math.min(1, (sEl - 920) / 1500));
+        } else {
+          poseUltPhase = 'recovery';
+          poseUltProgress = Math.max(0, Math.min(1, (sEl - 2420) / Math.max(1, sDur - 2420)));
+        }
       }
-      const cannonDeployT = isPortalPreview ? 0 : Math.max(ultCannonEnv, sigCannonEnv);
+      const railDeployT = isPortalPreview ? 0 : Math.max(gunDeployT, sigCannonEnv);
+      const centerDeployT = isPortalPreview ? 0 : Math.max(gunDeployT, ultCannonEnv, sigCannonEnv);
+      const cannonDeployT = centerDeployT;
       const railKickT = (!isPortalPreview && typeof CoreKinematics !== 'undefined' && CoreKinematics.t10RailKickUntil > now)
         ? Math.max(0, Math.min(1, (CoreKinematics.t10RailKickUntil - now) / 115))
         : 0;
 
-      const flapFreq = ((isUltActive || activeSig) ? 0.0092 : (0.0054 + Math.min(1, Math.abs(vxNorm)) * 0.0014)) * motionMult;
+      const flapFreq = ((isUltActive || activeSig) ? 0.0094 : (0.0054 + Math.min(1, Math.abs(vxNorm)) * 0.0014)) * motionMult;
       const flapPhase = now * flapFreq;
       const flapSin = Math.sin(flapPhase);
       const tailPhase = now * 0.0062 * motionMult;
@@ -10663,49 +10772,79 @@
         ctx.restore();
       }
 
-      // Layer 1 (Back-to-Front): Telescoping Angular Central Prism Cannon (locked vertical up-screen on firing!)
-      if (cannonDeployT > 0.015 && rig.guns) {
-        const easeUnfold = 1.0 - Math.pow(1.0 - cannonDeployT, 2.2);
-        const pivY = lay.spec.gunPivotY || 318;
-        const kickBack = (ultPhase === 'fire' && ultElapsed - ultChgMs < 240)
-          ? Math.sin(((ultElapsed - ultChgMs) / 240) * Math.PI) * 6.5 * u
-          : 0;
+      // Layer 1A: Deployed Twin Straight Shoulder Rails (0 exposed at idle/D; slide out from behind spiral shoulder armor on A & F!)
+      if (railDeployT > 0.015 && rig.rails) {
+        const easeRail = 1.0 - Math.pow(1.0 - railDeployT, 2.2);
+        const slideImgY = (1.0 - easeRail) * 76;
+        const srcH = Math.max(1, Math.min(rig.H, Math.round(376 - slideImgY)));
         ctx.save();
-        ctx.globalAlpha *= Math.min(1.0, cannonDeployT * 1.35);
-        ctx.translate(0, (pivY - ancY) * scale + kickBack);
-        // Lock firing barrel upright against bank when deployed so projectiles track beam line faithfully
-        ctx.rotate(-bank * cannonDeployT * 0.72);
-        ctx.scale(1.0, 0.28 + 0.72 * easeUnfold);
-        ctx.drawImage(rig.guns, -ancX * scale, -pivY * scale, rig.W * scale, rig.H * scale);
+        ctx.globalAlpha *= Math.min(1.0, railDeployT * 1.35);
+        const rx0 = Math.min(rig.W - 1, 360);
+        const rSw = Math.max(1, Math.min(rig.W - rx0, 304));
+        ctx.drawImage(
+          rig.rails,
+          rx0, 0, rSw, srcH,
+          (-ancX + rx0) * scale, (-ancY + slideImgY) * scale + railKickT * 4.5 * u,
+          rSw * scale, srcH * scale
+        );
         ctx.restore();
       }
 
-      // Layer 2: Multi-Pivot Strip-Mesh Articulated Pearl Body, Hooves & Ice-Blade Wings
-      this._renderTier9MultiPivotToScratch(rig, 'helix_t10', flapPhase, tailPhase, vxNorm, bank, 1.0, ultPhase, ultProgress);
+      // Layer 1B (Back-to-Front): Telescoping Angular Central Prism Cannon (0 exposed at idle!)
+      if (centerDeployT > 0.015 && rig.guns) {
+        const easeUnfold = 1.0 - Math.pow(1.0 - centerDeployT, 2.2);
+        const pivY = lay.spec.gunPivotY || 318;
+        const kickBack = (ultPhase === 'fire' && ultElapsed - ultChgMs < 260)
+          ? Math.sin(((ultElapsed - ultChgMs) / 260) * Math.PI) * 10.5 * u
+          : (activeSig && activeSig.variant === 'helix_t10_ocean_prism' && activeSig.phase === 'release'
+            ? Math.sin((activeSig.gameElapsedMs || 0) * 0.03) * 4.0 * u
+            : 0);
+        const slideImgY = (1.0 - easeUnfold) * 68;
+        const scaleY = 0.28 + 0.72 * easeUnfold;
+        const srcH = Math.max(1, Math.min(rig.H, Math.round((316 - slideImgY) / Math.max(0.28, scaleY))));
+        ctx.save();
+        ctx.globalAlpha *= Math.min(1.0, centerDeployT * 1.35);
+        ctx.translate(0, (pivY - ancY + slideImgY) * scale + kickBack);
+        ctx.rotate(-bank * centerDeployT * 0.72);
+        ctx.scale(1.0, scaleY);
+        const gx0 = Math.min(rig.W - 1, 440);
+        const gSw = Math.max(1, Math.min(rig.W - gx0, 144));
+        ctx.drawImage(rig.guns, gx0, 0, gSw, srcH, (-ancX + gx0) * scale, -pivY * scale, gSw * scale, srcH * scale);
+        ctx.restore();
+      }
+
+      // Layer 2: Multi-Pivot Strip-Mesh Articulated Clean Pearl Body, Hooves & Ice-Blade Wings
+      this._renderTier9MultiPivotToScratch(rig, 'helix_t10', flapPhase, tailPhase, vxNorm, bank, 1.0, poseUltPhase, poseUltProgress);
       ctx.drawImage(rig.bodyScratch, -ancX * scale, -ancY * scale, rig.W * scale, rig.H * scale);
 
-      // Layer 3: Twin Squared Shoulder Rails Recoil & Charge Light + Muzzle Ignitions (on A primary or F charge)
+      // Layer 3: Deployed Twin Squared Shoulder Rails Additive Pulse & Muzzle Ignitions (guarded strictly by railDeployT!)
       const sigRailGlow = (activeSig && activeSig.variant === 'helix_t10_ocean_prism' && activeSig.gameElapsedMs < 940)
         ? Math.sin((activeSig.gameElapsedMs / 940) * Math.PI)
         : 0;
-      if (rig.rails && (railKickT > 0.02 || sigRailGlow > 0.02)) {
+      if (railDeployT > 0.015 && rig.rails && (railKickT > 0.02 || sigRailGlow > 0.02)) {
+        const srcH = Math.min(rig.H, 376);
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = Math.max(railKickT * 0.52, sigRailGlow * 0.65);
-        ctx.translate(0, railKickT * 3.8 * u);
-        ctx.drawImage(rig.rails, -ancX * scale, -ancY * scale, rig.W * scale, rig.H * scale);
+        ctx.globalAlpha = Math.max(railKickT * 0.56, sigRailGlow * 0.68) * railDeployT;
+        const rx3 = Math.min(rig.W - 1, 360);
+        const rSw3 = Math.max(1, Math.min(rig.W - rx3, 304));
+        ctx.drawImage(
+          rig.rails,
+          rx3, 0, rSw3, srcH,
+          (-ancX + rx3) * scale, -ancY * scale + railKickT * 4.5 * u,
+          rSw3 * scale, srcH * scale
+        );
         ctx.restore();
       }
-      if (!isPortalPreview && railKickT > 0.04) {
-        const stLocal = lay.spec.stowedMuzzle || { x: 512, y: 261 };
-        const muzPts = [lay.spec.muzzleL, lay.spec.muzzleR, stLocal].filter(Boolean);
+      if (!isPortalPreview && railDeployT > 0.35 && railKickT > 0.04) {
+        const muzPts = [lay.spec.muzzleL, lay.spec.muzzleR, lay.spec.centerMuzzle].filter(Boolean);
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
         for (let mi = 0; mi < muzPts.length; mi++) {
           const mp = muzPts[mi];
           const mx = (mp.x - ancX) * scale;
           const my = (mp.y - ancY) * scale;
-          const rad = (mi === 2 ? 15 : 12) * u * railKickT;
+          const rad = (mi === 2 ? 16 : 13) * u * railKickT;
           this._drawStarGlint(ctx, mx, my, rad, mi === 2 ? '#e0f2fe' : '#67e8f9');
         }
         ctx.restore();
@@ -10760,9 +10899,11 @@
           mode: 'helix',
           tier: 10,
           cannonDeployT: Number(cannonDeployT.toFixed(3)),
+          gunDeployT: Number(gunDeployT.toFixed(3)),
+          railDeployT: Number(railDeployT.toFixed(3)),
           scepterKickT: 0,
           railKickT: Number(railKickT.toFixed(3)),
-          ultPhase,
+          ultPhase: poseUltPhase,
           sigActive: Boolean(activeSig),
           steerVxNorm: Number(vxNorm.toFixed(3)),
           bank: Number(bank.toFixed(4)),
@@ -13163,16 +13304,16 @@
       if (role === 'ult' || role === 'joyknob') {
         const cls = role === 'joyknob' ? 'oc-joy-knob-img' : 'oc-ult-mini-core';
         const src = (curTier >= 10 && (m === 'dynamo' || m === 'meteor' || m === 'helix'))
-          ? `assets/core-${m}-t10-showcase.png?v=arcade439_helix_qa_pause`
+          ? `assets/core-${m}-t10-showcase.png?v=arcade440_tier10_reborn`
           : (curTier >= 9
-          ? `assets/core-${m}-t9-showcase.png?v=arcade439_helix_qa_pause`
+          ? `assets/core-${m}-t9-showcase.png?v=arcade440_tier10_reborn`
           : (curTier >= 8
-          ? `assets/core-${m}-t8-showcase.png?v=arcade439_helix_qa_pause`
+          ? `assets/core-${m}-t8-showcase.png?v=arcade440_tier10_reborn`
           : (curTier >= 7
-          ? `assets/core-${m}-t7-showcase.png?v=arcade439_helix_qa_pause`
+          ? `assets/core-${m}-t7-showcase.png?v=arcade440_tier10_reborn`
           : (curTier >= 6
-            ? `assets/core-${m}-t6-showcase.png?v=arcade439_helix_qa_pause`
-            : `assets/core-${m}-t5.png?v=arcade439_helix_qa_pause`))));
+            ? `assets/core-${m}-t6-showcase.png?v=arcade440_tier10_reborn`
+            : `assets/core-${m}-t5.png?v=arcade440_tier10_reborn`))));
         return `<img class="${cls}" src="${src}" alt="" draggable="false" />`;
       }
       if (role === 'pulse') {
@@ -13293,16 +13434,16 @@
       cluster.setAttribute('aria-label', 'Touch Combat & Virtual Joystick Controls');
 
       const knobSrc = (curTier >= 10 && (curMode === 'dynamo' || curMode === 'meteor' || curMode === 'helix'))
-        ? `assets/core-${curMode}-t10-showcase.png?v=arcade439_helix_qa_pause`
+        ? `assets/core-${curMode}-t10-showcase.png?v=arcade440_tier10_reborn`
         : (curTier >= 9
-        ? `assets/core-${curMode}-t9-showcase.png?v=arcade439_helix_qa_pause`
+        ? `assets/core-${curMode}-t9-showcase.png?v=arcade440_tier10_reborn`
         : (curTier >= 8
-          ? `assets/core-${curMode}-t8-showcase.png?v=arcade439_helix_qa_pause`
+          ? `assets/core-${curMode}-t8-showcase.png?v=arcade440_tier10_reborn`
           : (curTier >= 7
-            ? `assets/core-${curMode}-t7-showcase.png?v=arcade439_helix_qa_pause`
+            ? `assets/core-${curMode}-t7-showcase.png?v=arcade440_tier10_reborn`
             : (curTier >= 6
-              ? `assets/core-${curMode}-t6-showcase.png?v=arcade439_helix_qa_pause`
-              : `assets/core-${curMode}-t5.png?v=arcade439_helix_qa_pause`))));
+              ? `assets/core-${curMode}-t6-showcase.png?v=arcade440_tier10_reborn`
+              : `assets/core-${curMode}-t5.png?v=arcade440_tier10_reborn`))));
 
       const sigLabel = (curMode === 'meteor') ? 'WORLD FORGE' : (curMode === 'helix' ? 'OCEAN PRISM' : 'TEMPEST ARRAY');
       const sigShownInit = ((curMode === 'dynamo' || curMode === 'meteor' || curMode === 'helix') && curTier >= 10);
@@ -13782,16 +13923,16 @@
       }
       if (this.joyKnobImgEl) {
         this.joyKnobImgEl.src = (curT >= 10 && (curMode === 'dynamo' || curMode === 'meteor' || curMode === 'helix'))
-          ? `assets/core-${curMode}-t10-showcase.png?v=arcade439_helix_qa_pause`
+          ? `assets/core-${curMode}-t10-showcase.png?v=arcade440_tier10_reborn`
           : (curT >= 9
-          ? `assets/core-${curMode}-t9-showcase.png?v=arcade439_helix_qa_pause`
+          ? `assets/core-${curMode}-t9-showcase.png?v=arcade440_tier10_reborn`
           : (curT >= 8
-            ? `assets/core-${curMode}-t8-showcase.png?v=arcade439_helix_qa_pause`
+            ? `assets/core-${curMode}-t8-showcase.png?v=arcade440_tier10_reborn`
             : (curT >= 7
-              ? `assets/core-${curMode}-t7-showcase.png?v=arcade439_helix_qa_pause`
+              ? `assets/core-${curMode}-t7-showcase.png?v=arcade440_tier10_reborn`
               : (curT >= 6
-                ? `assets/core-${curMode}-t6-showcase.png?v=arcade439_helix_qa_pause`
-                : `assets/core-${curMode}-t5.png?v=arcade439_helix_qa_pause`))));
+                ? `assets/core-${curMode}-t6-showcase.png?v=arcade440_tier10_reborn`
+                : `assets/core-${curMode}-t5.png?v=arcade440_tier10_reborn`))));
       }
       if (this.ultIconEl) this.ultIconEl.innerHTML = this._buildTouchPadArtwork(curMode, 'ult', tierNum);
       if (this.ultCapEl) this.ultCapEl.textContent = ars.ult;
@@ -13869,10 +14010,20 @@
           }
         }
         if (this.ultBtn) {
-          const onCd = uRem > 0;
+          const ultActiveNow = Boolean(SkillSystem.activeNova);
+          const onCd = uRem > 0 && !ultActiveNow;
+          const isReady = uRem <= 0 && !ultActiveNow;
           if (cache.tUltOnCd !== onCd) {
             cache.tUltOnCd = onCd;
             this.ultBtn.classList.toggle('on-cooldown', onCd);
+          }
+          if (cache.tUltReady !== isReady) {
+            cache.tUltReady = isReady;
+            this.ultBtn.classList.toggle('is-ready', isReady);
+          }
+          if (cache.tUltAct !== ultActiveNow) {
+            cache.tUltAct = ultActiveNow;
+            this.ultBtn.classList.toggle('is-active', ultActiveNow);
           }
           if (this.ultSweepEl) {
             const deg = onCd ? Math.round((uRem / uMax) * 360) : 0;
@@ -13977,12 +14128,22 @@
           }
         }
         if (this.deskUltChip) {
-          const onCd = uRem > 0;
+          const ultActiveNow = Boolean(SkillSystem.activeNova);
+          const onCd = uRem > 0 && !ultActiveNow;
+          const isReady = uRem <= 0 && !ultActiveNow;
           if (cache.dUltOnCd !== onCd) {
             cache.dUltOnCd = onCd;
             this.deskUltChip.classList.toggle('on-cooldown', onCd);
           }
-          const txt = onCd ? `${Math.ceil(uRem / 1000)}s` : 'READY';
+          if (cache.dUltReady !== isReady) {
+            cache.dUltReady = isReady;
+            this.deskUltChip.classList.toggle('is-ready', isReady);
+          }
+          if (cache.dUltAct !== ultActiveNow) {
+            cache.dUltAct = ultActiveNow;
+            this.deskUltChip.classList.toggle('is-active', ultActiveNow);
+          }
+          const txt = ultActiveNow ? 'ACTIVE' : (uRem > 0 ? `${Math.ceil(uRem / 1000)}s` : 'READY');
           if (this.deskUltStatus && cache.dUltTxt !== txt) {
             cache.dUltTxt = txt;
             this.deskUltStatus.textContent = txt;
@@ -14488,6 +14649,10 @@
       // 3. Boss & Pylon Ultimate Strike executes via _applyNovaStrikeIfDue(nv, now) using clamped game time
       if (isTier10Helix && audio.playAbsoluteZeroLance) {
         audio.playAbsoluteZeroLance();
+      } else if (isTier10Dynamo && audio.playSapphireRailLaser) {
+        audio.playSapphireRailLaser();
+      } else if (isTier10Meteor && audio.playTectonicImpactCast) {
+        audio.playTectonicImpactCast();
       } else {
         audio.playCalderaNova(novaMode);
       }
@@ -14600,9 +14765,10 @@
         faultX: cx,
         startAt: now,
         gameElapsedMs: 0,
-        durationMs: 2850,
+        durationMs: 2950,
         phase: 'mark',
         faultTriggered: false,
+        recoilFired: false,
         rowsTriggered: [false, false, false],
         faultHitIds: new Set(),
         rowHitIds: [new Set(), new Set(), new Set()],
@@ -14612,9 +14778,9 @@
         appliedPylonHits: 0,
         totalUniqueHits: 0,
         rowYs: [
-          Math.max(90, Math.min(cy - 110, h * 0.54)),
-          Math.max(80, Math.min(cy - 210, h * 0.36)),
-          Math.max(70, Math.min(cy - 310, h * 0.18))
+          Math.max(90, Math.min(cy - 110, h * 0.56)),
+          Math.max(80, Math.min(cy - 210, h * 0.38)),
+          Math.max(70, Math.min(cy - 310, h * 0.20))
         ]
       };
       this.activeSignature = sig;
@@ -14645,6 +14811,7 @@
       this.signatureCdMs = (CONFIG.signature && CONFIG.signature.cooldownMs) || 34000;
       state.playerInvulnUntil = Math.max(state.playerInvulnUntil || 0, now + 2600);
       state.globalScreenShake = Math.max(state.globalScreenShake || 0, _prefersReducedMotion ? 6 : 22);
+      state.tier10PodFlashUntil = Math.max(state.tier10PodFlashUntil || 0, now + 520);
 
       const sig = {
         activationId: ++this._sigSeq,
@@ -14655,6 +14822,7 @@
         gameElapsedMs: 0,
         durationMs: (CONFIG.signature && CONFIG.signature.durationMs) || 2580,
         phase: 'deploy',
+        recoilFired: false,
         wavesTriggered: [false, false, false],
         convergenceTriggered: false,
         waveHitIds: [new Set(), new Set(), new Set()],
@@ -14664,7 +14832,10 @@
         convergenceBossDamage: 0,
         appliedPylonHits: 0,
         totalUniqueHits: 0,
-        prismsDeployed: 6
+        prismsDeployed: 6,
+        mirroredLanesCount: 6,
+        leftSweepAligned: true,
+        rightSweepAligned: true
       };
       this.activeSignature = sig;
       if (audio.playTempestArraySignature) audio.playTempestArraySignature();
@@ -15017,15 +15188,17 @@
       const faultX = sig.faultX;
       const faultHalfW = 48;
       const slabHalfW = Math.min(w * 0.44, 420);
-      const rowYs = sig.rowYs || [h * 0.54, h * 0.36, h * 0.18];
+      const rowYs = sig.rowYs || [h * 0.56, h * 0.38, h * 0.20];
       const rowHalfH = Math.max(34, h * 0.055);
+      const isMob = w < 600;
+      const u10 = CoreGeometryDB.computeCoreMetrics(w, h, 10, isMob, null).u;
 
-      if (el < 580) sig.phase = 'mark';
-      else if (el < 920) sig.phase = 'converge';
-      else if (el < 1260) sig.phase = 'fault_pulse';
-      else if (el < 1620) sig.phase = 'row_1';
-      else if (el < 1980) sig.phase = 'row_2';
-      else if (el < 2340) sig.phase = 'row_3';
+      if (el < 560) sig.phase = 'mark';
+      else if (el < 980) sig.phase = 'converge';
+      else if (el < 1340) sig.phase = 'fault_pulse';
+      else if (el < 1700) sig.phase = 'row_1';
+      else if (el < 2060) sig.phase = 'row_2';
+      else if (el < 2420) sig.phase = 'row_3';
       else sig.phase = 'cool';
 
       const applyRegionDamage = (hitSet, inRegionFn, bossPct, pylonDmg, scoreBonus) => {
@@ -15066,23 +15239,27 @@
         return dealtBoss;
       };
 
-      // Phase 1 Damage (920ms): Central Magma Fault Pulse from Forge Cannon along faultX
-      if (!sig.faultTriggered && el >= 920) {
+      // Phase 3A Damage (980ms): Concentrated Central Fault Pulse & Hardest Single Central Rupture (720 on 2000 HP!)
+      if (!sig.faultTriggered && el >= 980) {
         sig.faultTriggered = true;
+        if (!sig.recoilFired && typeof CoreKinematics !== 'undefined' && CoreKinematics.triggerTier9Recoil) {
+          sig.recoilFired = true;
+          CoreKinematics.triggerTier9Recoil('meteor', sig.x, sig.y, u10 * 1.6);
+        }
         sig.faultBossDamage = applyRegionDamage(
           sig.faultHitIds,
           (tx, ty, tr) => ty <= sig.y && Math.abs(tx - faultX) <= (faultHalfW + tr),
-          0.15,
-          6,
-          280
+          0.36,
+          12,
+          360
         );
-        state.globalScreenShake = Math.max(state.globalScreenShake || 0, _prefersReducedMotion ? 4 : 12);
+        state.globalScreenShake = Math.max(state.globalScreenShake || 0, _prefersReducedMotion ? 5 : 20);
         syncWfSummary();
       }
 
-      // Phase 2 Damage (1260ms, 1620ms, 1980ms): Near -> Mid -> Far Basalt Row Eruptions
-      const rowStarts = [1260, 1620, 1980];
-      const rowPcts = [0.15, 0.17, 0.28];
+      // Phase 3B Damage (1340ms, 1700ms, 2060ms): Bottom-to-Top Outer Basalt Row Eruptions (260 each, strictly aligned to row bands -> 1500 total > 1120 D!)
+      const rowStarts = [1340, 1700, 2060];
+      const rowPcts = [0.13, 0.13, 0.13];
       for (let ri = 0; ri < 3; ri++) {
         if (!sig.rowsTriggered[ri] && el >= rowStarts[ri]) {
           sig.rowsTriggered[ri] = true;
@@ -15091,21 +15268,19 @@
             sig.rowHitIds[ri],
             (tx, ty, tr) => (Math.abs(tx - faultX) <= (slabHalfW + tr) && Math.abs(ty - ry) <= (rowHalfH + tr)) || (ri < 2 && Math.abs(tx - faultX) <= (faultHalfW + tr) && ty <= ry + rowHalfH),
             rowPcts[ri],
-            6 + ri * 2,
+            8,
             340
           );
-          state.globalScreenShake = Math.max(state.globalScreenShake || 0, _prefersReducedMotion ? 4 : (14 + ri * 4));
+          state.globalScreenShake = Math.max(state.globalScreenShake || 0, _prefersReducedMotion ? 4 : 14);
           syncWfSummary();
         }
       }
 
-      // Visual Rendering (World Forge molten plate seams -> converge to central fault -> magma pulse -> 3 basalt rows erupt -> cool)
-      const isMob = w < 600;
-      const u10 = CoreGeometryDB.computeCoreMetrics(w, h, 10, isMob, null).u;
+      // Visual Rendering (World Forge molten plate seams -> forge_lock inward draw -> hardest central rupture -> bottom-to-top row eruptions -> cool embers)
       const bank = (CoreKinematics && CoreKinematics.bodyBank) ? (CoreKinematics.bodyBank * 0.36) : 0;
       const mzs = CoreGeometryDB.getTier10Muzzles('meteor', u10, sig.x, sig.y, bank, 0);
       const cmz = mzs.center || { x: sig.x, y: sig.y - 110 * u10 };
-      const coolT = el > 2340 ? Math.max(0, 1.0 - (el - 2340) / Math.max(1, dur - 2340)) : 1.0;
+      const coolT = el > 2420 ? Math.max(0, 1.0 - (el - 2420) / Math.max(1, dur - 2420)) : 1.0;
 
       ctx.save();
       ctx.lineCap = 'round';
@@ -15130,37 +15305,50 @@
         ctx.closePath();
         ctx.fill();
 
-        // Glowing thin molten gold seam along row crest
+        // Glowing golden ridge seam + diagonal volcanic fissure cracks along basalt plate sill
         ctx.globalCompositeOperation = 'lighter';
         ctx.strokeStyle = eruptAmp > 0
           ? `rgba(254, 240, 138, ${0.95 * eruptAmp})`
-          : (cooled ? `rgba(180, 83, 9, ${0.28 * coolT})` : `rgba(251, 191, 36, ${0.72 * markEnv})`);
-        ctx.lineWidth = eruptAmp > 0 ? Math.max(4, 7 * u10) : Math.max(1.5, 2.2 * u10);
+          : (cooled ? `rgba(180, 83, 9, ${0.28 * coolT})` : `rgba(251, 191, 36, ${0.78 * markEnv})`);
+        ctx.lineWidth = eruptAmp > 0 ? Math.max(4, 7 * u10) : Math.max(1.8, 2.6 * u10);
         ctx.beginPath();
         ctx.moveTo(faultX - slabHalfW, ry + 14);
         ctx.quadraticCurveTo(faultX, ry - 18, faultX + slabHalfW, ry + 14);
         ctx.stroke();
 
-        // Converging molten tributary veins drawing inward to central fault (el >= 540)
-        if (el >= 540 && !cooled) {
-          const convP = Math.min(1, (el - 540) / 360);
-          ctx.strokeStyle = `rgba(253, 224, 71, ${0.65 * convP * coolT})`;
-          ctx.lineWidth = Math.max(1.4, 2.0 * u10);
+        ctx.strokeStyle = cooled ? `rgba(180, 83, 9, ${0.22 * coolT})` : `rgba(253, 224, 71, ${0.65 * Math.max(markEnv, eruptAmp)})`;
+        ctx.lineWidth = Math.max(1.2, 1.8 * u10);
+        for (let cr = -3; cr <= 3; cr++) {
+          if (cr === 0) continue;
+          const cxCr = faultX + cr * (slabHalfW * 0.24);
+          const cyCr = ry + 6 + Math.abs(cr) * 3;
+          ctx.beginPath();
+          ctx.moveTo(cxCr - 12 * u10, cyCr + 12);
+          ctx.lineTo(cxCr, cyCr - 6);
+          ctx.lineTo(cxCr + 10 * u10, cyCr + 10);
+          ctx.stroke();
+        }
+
+        // Phase 2: Converging molten tributary veins drawing inward toward central fault (560..980ms)
+        if (el >= 560 && el < 1040) {
+          const convP = Math.min(1, (el - 560) / 420);
+          ctx.strokeStyle = `rgba(253, 224, 71, ${0.78 * convP * coolT})`;
+          ctx.lineWidth = Math.max(1.8, 2.6 * u10);
           [-1, 1].forEach((side) => {
             ctx.beginPath();
-            ctx.moveTo(faultX + side * slabHalfW * 0.72, ry + 8);
-            ctx.lineTo(faultX + side * slabHalfW * 0.72 * (1 - convP), ry - 8);
+            ctx.moveTo(faultX + side * slabHalfW * 0.78, ry + 10);
+            ctx.lineTo(faultX + side * slabHalfW * 0.78 * (1 - convP), ry - 12);
             ctx.stroke();
           });
         }
 
-        // Raised Basalt Pillars & Magma Column Burst during sequential row eruption
+        // Raised Basalt Pillars & Magma Column Burst during sequential bottom-to-top row eruption
         if (eruptAmp > 0.04) {
           const pillW = slabHalfW * 0.16;
           for (let bi = -3; bi <= 3; bi++) {
             const bx = faultX + bi * (slabHalfW * 0.25);
             const curveY = ry - 18 + Math.abs(bi) * 9;
-            const ph = (44 + (bi === 0 ? 34 : 0)) * eruptAmp * u10;
+            const ph = (48 + (bi === 0 ? 34 : 0)) * eruptAmp * u10;
             ctx.globalCompositeOperation = 'source-over';
             ctx.fillStyle = `rgba(41, 30, 26, ${0.88 * eruptAmp})`;
             ctx.strokeStyle = `rgba(253, 224, 71, ${0.92 * eruptAmp})`;
@@ -15175,29 +15363,62 @@
             ctx.stroke();
 
             ctx.globalCompositeOperation = 'lighter';
-            ctx.fillStyle = `rgba(251, 146, 60, ${0.62 * eruptAmp})`;
+            ctx.fillStyle = `rgba(251, 146, 60, ${0.65 * eruptAmp})`;
             ctx.fillRect(bx - 5 * u10, curveY - ph * 1.15, 10 * u10, ph * 0.95);
+          }
+
+          // Visible central fault magma geyser column when Rows 1 & 2 surge straight up faultX
+          if (ri < 2) {
+            const topY = Math.max(40, rowYs[2] - 48);
+            const gHalfW = 12 * u10 * eruptAmp;
+            const gCol = ctx.createLinearGradient(faultX - gHalfW, 0, faultX + gHalfW, 0);
+            gCol.addColorStop(0.0, 'rgba(249, 115, 22, 0)');
+            gCol.addColorStop(0.26, `rgba(251, 146, 60, ${0.86 * eruptAmp})`);
+            gCol.addColorStop(0.50, `rgba(255, 255, 255, ${0.98 * eruptAmp})`);
+            gCol.addColorStop(0.74, `rgba(251, 146, 60, ${0.86 * eruptAmp})`);
+            gCol.addColorStop(1.0, 'rgba(249, 115, 22, 0)');
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.fillStyle = gCol;
+            ctx.fillRect(faultX - gHalfW, topY, gHalfW * 2, Math.max(40, ry - topY));
           }
         }
         ctx.restore();
       }
 
-      // 2. Central Molten Fault Seam & Pulse Beam from Forge Muzzle
+      // 2. Central Molten Fault Seam + Concentrated Hardest Central Rupture Pulse at 980ms
       if (el >= 560) {
-        const pulseEnv = (el < 920)
-          ? ((el - 560) / 360) * 0.65
-          : (el < 2260 ? coolT : coolT * 0.4);
+        const pulseEnv = (el < 980)
+          ? ((el - 560) / 420) * 0.70
+          : (el < 2420 ? coolT : coolT * 0.4);
+        const fAge = el - 980;
+        const fPeak = (fAge >= 0 && fAge <= 420) ? Math.sin((fAge / 420) * Math.PI) : 0;
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
-        const fw = (el >= 920 && el <= 1280) ? (22 * u10) : (10 * u10);
+        const fw = (el >= 980 && el <= 1340) ? (28 * u10) : (12 * u10);
         const fg = ctx.createLinearGradient(faultX - fw, 0, faultX + fw, 0);
         fg.addColorStop(0.0, 'rgba(249, 115, 22, 0)');
-        fg.addColorStop(0.32, `rgba(251, 146, 60, ${0.65 * pulseEnv})`);
-        fg.addColorStop(0.50, `rgba(255, 250, 220, ${0.98 * pulseEnv})`);
-        fg.addColorStop(0.68, `rgba(251, 146, 60, ${0.65 * pulseEnv})`);
+        fg.addColorStop(0.28, `rgba(251, 146, 60, ${0.72 * pulseEnv})`);
+        fg.addColorStop(0.50, `rgba(255, 255, 255, ${0.99 * pulseEnv})`);
+        fg.addColorStop(0.72, `rgba(251, 146, 60, ${0.72 * pulseEnv})`);
         fg.addColorStop(1.0, 'rgba(249, 115, 22, 0)');
         ctx.fillStyle = fg;
-        ctx.fillRect(faultX - fw, Math.max(40, rowYs[2] - 48), fw * 2, Math.max(40, cmz.y - (rowYs[2] - 48)));
+        ctx.fillRect(faultX - fw, Math.max(40, rowYs[2] - 54), fw * 2, Math.max(40, cmz.y - (rowYs[2] - 54)));
+
+        // Central hardest volcanic rupture crown (980..1400ms)
+        if (fPeak > 0.04) {
+          const rY = (state.boss && state.boss.phase === 'fighting') ? state.boss.y : rowYs[2];
+          const rSpr = QuantumRenderer._getGlowSprite('gold');
+          if (rSpr) {
+            ctx.globalAlpha = 0.92 * fPeak;
+            ctx.drawImage(rSpr, faultX - 110 * u10, rY - 110 * u10, 220 * u10, 220 * u10);
+          }
+          ctx.globalAlpha = fPeak;
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = Math.max(3, 4.5 * u10);
+          ctx.beginPath();
+          ctx.arc(faultX, rY, (52 + 48 * fPeak) * u10, 0, Math.PI * 2);
+          ctx.stroke();
+        }
         ctx.restore();
       }
       ctx.restore();
@@ -15240,7 +15461,10 @@
           totalUniqueHits: sig.totalUniqueHits,
           wavesCompleted: sig.wavesTriggered.filter(Boolean).length,
           convergenceTriggered: sig.convergenceTriggered,
-          prismsDeployed: 6
+          prismsDeployed: 6,
+          mirroredLanesCount: 6,
+          leftSweepAligned: true,
+          rightSweepAligned: true
         };
       };
 
@@ -15270,13 +15494,14 @@
       ];
       const cmz = mzs.center || { x: sig.x, y: sig.y - 95 * u10 };
 
+      // Strictly mirrored left (0,1,2) & right (3,4,5) prism formation coordinates flanking central cannon
       const formOffsets = [
-        { dx: -Math.min(w * 0.36, 215 * u10), dy: -125 * u10 },
-        { dx: -Math.min(w * 0.25, 148 * u10), dy: -158 * u10 },
-        { dx: -Math.min(w * 0.14, 84 * u10),  dy: -178 * u10 },
-        { dx:  Math.min(w * 0.14, 84 * u10),  dy: -178 * u10 },
-        { dx:  Math.min(w * 0.25, 148 * u10), dy: -158 * u10 },
-        { dx:  Math.min(w * 0.36, 215 * u10), dy: -125 * u10 }
+        { dx: -Math.min(w * 0.34, 205 * u10), dy: -125 * u10 },
+        { dx: -Math.min(w * 0.23, 140 * u10), dy: -158 * u10 },
+        { dx: -Math.min(w * 0.12, 76 * u10),  dy: -182 * u10 },
+        { dx:  Math.min(w * 0.12, 76 * u10),  dy: -182 * u10 },
+        { dx:  Math.min(w * 0.23, 140 * u10), dy: -158 * u10 },
+        { dx:  Math.min(w * 0.34, 205 * u10), dy: -125 * u10 }
       ];
       const diamondX = (state.boss && state.boss.phase === 'fighting') ? state.boss.x : sig.x;
       const diamondY = (state.boss && state.boss.phase === 'fighting') ? state.boss.y : Math.max(78, sig.y - Math.min(h * 0.44, 295 * u10));
@@ -15305,15 +15530,32 @@
         };
       });
 
+      const distPtSeg = (px, py, ax, ay, bx, by) => {
+        const dx = bx - ax;
+        const dy = by - ay;
+        const l2 = dx * dx + dy * dy;
+        const t = l2 > 0.001 ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / l2)) : 0;
+        return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+      };
+
+      const sweepHalfW = Math.max(28, 34 * u10);
       const waveStarts = [360, 720, 1080];
       const wavePairs = [[0, 5], [1, 4], [2, 3]];
       for (let wi = 0; wi < 3; wi++) {
         if (!sig.wavesTriggered[wi] && el >= waveStarts[wi]) {
           sig.wavesTriggered[wi] = true;
           const wSet = sig.waveHitIds[wi];
+          const [iL, iR] = wavePairs[wi];
+          const pL = prismPos[iL];
+          const pR = prismPos[iR];
+          const inWaveLanes = (tx, ty, tr) => (
+            distPtSeg(tx, ty, pL.x, pL.y, diamondX, diamondY) <= (sweepHalfW + tr) ||
+            distPtSeg(tx, ty, pR.x, pR.y, diamondX, diamondY) <= (sweepHalfW + tr)
+          );
           for (let pi = state.particles.length - 1; pi >= 0; pi--) {
             const pt = state.particles[pi];
             if (!pt || !(isHazardNode(pt.nodeClass) || pt.isShard)) continue;
+            if (!inWaveLanes(pt.x, pt.y, pt.headR || 26)) continue;
             if (!pt._sigUid) pt._sigUid = 'sigpt_' + (++this._entityUidSeq);
             if (wSet.has(pt._sigUid)) continue;
             wSet.add(pt._sigUid);
@@ -15323,11 +15565,15 @@
             state.particles.splice(pi, 1);
             this.onEnemyDestroyed();
           }
+          if (state.bossBullets && state.bossBullets.length) {
+            state.bossBullets = state.bossBullets.filter(bb => !(bb && inWaveLanes(bb.x, bb.y, 12)));
+          }
           if (state.boss && state.boss.phase === 'fighting') {
             if (state.boss.pylons) {
               for (let i = 0; i < state.boss.pylons.length; i++) {
                 const pyl = state.boss.pylons[i];
                 if (!pyl || pyl.hp <= 0) continue;
+                if (!inWaveLanes(pyl.x, pyl.y, pyl.r || 28)) continue;
                 const pUid = `pyl_${i}`;
                 if (wSet.has(pUid)) continue;
                 wSet.add(pUid);
@@ -15335,7 +15581,7 @@
                 RoundBossEngine.damagePylon(pyl, 4, now, pyl.x, pyl.y);
               }
             }
-            if (!wSet.has('boss')) {
+            if (!wSet.has('boss') && inWaveLanes(state.boss.x, state.boss.y, state.boss.hitR || 46)) {
               wSet.add('boss');
               const sweepDmg = Math.max(20, Math.round(state.boss.maxHp * 0.11));
               sig.sweepBossDamage += sweepDmg;
@@ -15349,11 +15595,24 @@
 
       if (!sig.convergenceTriggered && el >= 1460) {
         sig.convergenceTriggered = true;
+        if (!sig.recoilFired && typeof CoreKinematics !== 'undefined' && CoreKinematics.triggerTier9Recoil) {
+          sig.recoilFired = true;
+          CoreKinematics.triggerTier9Recoil('dynamo', sig.x, sig.y, u10 * 1.65);
+        }
         const cSet = sig.convergenceHitIds;
-        if (state.bossBullets && state.bossBullets.length) state.bossBullets = [];
+        const convHalfW = Math.max(40, 48 * u10);
+        const inConvStrike = (tx, ty, tr) => (
+          Math.hypot(tx - diamondX, ty - diamondY) <= (88 * u10 + tr) ||
+          distPtSeg(tx, ty, cmz.x, cmz.y, diamondX, diamondY) <= (convHalfW + tr) ||
+          prismPos.some(pp => distPtSeg(tx, ty, pp.x, pp.y, diamondX, diamondY) <= (24 * u10 + tr))
+        );
+        if (state.bossBullets && state.bossBullets.length) {
+          state.bossBullets = state.bossBullets.filter(bb => !(bb && inConvStrike(bb.x, bb.y, 14)));
+        }
         for (let pi = state.particles.length - 1; pi >= 0; pi--) {
           const pt = state.particles[pi];
           if (!pt || !(isHazardNode(pt.nodeClass) || pt.isShard)) continue;
+          if (!inConvStrike(pt.x, pt.y, pt.headR || 26)) continue;
           if (!pt._sigUid) pt._sigUid = 'sigpt_' + (++this._entityUidSeq);
           if (cSet.has(pt._sigUid)) continue;
           cSet.add(pt._sigUid);
@@ -15363,27 +15622,61 @@
           state.particles.splice(pi, 1);
           this.onEnemyDestroyed();
         }
-        if (state.boss && state.boss.phase === 'fighting' && !cSet.has('boss')) {
-          cSet.add('boss');
-          const convDmg = Math.max(40, Math.round(state.boss.maxHp * 0.41));
-          sig.convergenceBossDamage += convDmg;
-          sig.appliedBossDamage += convDmg;
-          RoundBossEngine.damageBoss(convDmg, now, true, state.boss.x, state.boss.y, true);
+        if (state.boss && state.boss.phase === 'fighting') {
+          if (state.boss.pylons) {
+            for (let i = 0; i < state.boss.pylons.length; i++) {
+              const pyl = state.boss.pylons[i];
+              if (!pyl || pyl.hp <= 0) continue;
+              if (!inConvStrike(pyl.x, pyl.y, pyl.r || 28)) continue;
+              const pUid = `pyl_${i}`;
+              if (cSet.has(pUid)) continue;
+              cSet.add(pUid);
+              sig.appliedPylonHits++;
+              RoundBossEngine.damagePylon(pyl, 8, now, pyl.x, pyl.y);
+            }
+          }
+          if (!cSet.has('boss') && inConvStrike(state.boss.x, state.boss.y, state.boss.hitR || 46)) {
+            cSet.add('boss');
+            const convDmg = Math.max(40, Math.round(state.boss.maxHp * 0.41));
+            sig.convergenceBossDamage += convDmg;
+            sig.appliedBossDamage += convDmg;
+            RoundBossEngine.damageBoss(convDmg, now, true, state.boss.x, state.boss.y, true);
+          }
         }
-        state.globalScreenShake = Math.max(state.globalScreenShake || 0, _prefersReducedMotion ? 5 : 18);
+        state.globalScreenShake = Math.max(state.globalScreenShake || 0, _prefersReducedMotion ? 5 : 20);
         syncSigSummary();
       }
 
       ctx.save();
       const motionMult = _prefersReducedMotion ? 0.20 : 1.0;
 
-      // 1. Thin silver wind lane markers (crisp guide tracks for all 6 prisms)
-      const markerAlpha = (el < 2080 ? Math.min(1, el / 180) : deployT) * 0.78;
+      // 0. Symmetrical 6-Turbine Flares & Central Cannon Feeders into the Prism Array (deploy/sweeps)
+      if (el < 1460) {
+        const feedAlpha = (el < 280 ? Math.min(1, el / 160) : Math.max(0.25, 1.0 - (el - 280) / 1180)) * 0.78;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < 6; i++) {
+          ctx.fillStyle = `rgba(103, 232, 249, ${feedAlpha})`;
+          ctx.beginPath();
+          ctx.arc(pods[i].x, pods[i].y, Math.max(4, 9 * u10), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = `rgba(56, 189, 248, ${feedAlpha * 0.55})`;
+          ctx.lineWidth = Math.max(1.5, 2.2 * u10);
+          ctx.beginPath();
+          ctx.moveTo(cmz.x, cmz.y);
+          ctx.lineTo(prismPos[i].x, prismPos[i].y);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 1. Mirrored Left & Right Silver Wind Lane Markers (exact guide tracks for all 6 prisms)
+      const markerAlpha = (el < 2080 ? Math.min(1, el / 180) : deployT) * 0.80;
       if (markerAlpha > 0.02) {
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
         ctx.strokeStyle = `rgba(226, 232, 240, ${markerAlpha})`;
-        ctx.lineWidth = Math.max(1.5, 2.2 * u10);
+        ctx.lineWidth = Math.max(1.6, 2.4 * u10);
         ctx.setLineDash([12 * u10, 8 * u10]);
         ctx.lineDashOffset = -el * 0.11 * motionMult;
         for (let i = 0; i < 6; i++) {
@@ -15394,84 +15687,84 @@
         }
         ctx.setLineDash([]);
         if (!_prefersReducedMotion) {
-          ctx.strokeStyle = `rgba(226, 232, 240, ${markerAlpha * 0.72})`;
-          ctx.lineWidth = Math.max(1.5, 2.4 * u10);
+          ctx.strokeStyle = `rgba(226, 232, 240, ${markerAlpha * 0.75})`;
+          ctx.lineWidth = Math.max(1.5, 2.5 * u10);
           for (let s = 0; s < 2; s++) {
             const ang0 = el * 0.0045 * (s === 0 ? 1 : -1) + s * Math.PI;
             ctx.beginPath();
-            ctx.ellipse(diamondX, diamondY, 92 * u10, 32 * u10, 0, ang0, ang0 + Math.PI * 0.95);
+            ctx.ellipse(diamondX, diamondY, 96 * u10, 34 * u10, 0, ang0, ang0 + Math.PI * 0.95);
             ctx.stroke();
           }
         }
         ctx.restore();
       }
 
-      // 2. Paired Sweep Beams (3 sequential crisp waves)
+      // 2. Symmetrical Left + Right Paired Sweep Beams (3 sequential mirrored waves)
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
       ctx.lineCap = 'round';
       for (let wi = 0; wi < 3; wi++) {
         const wAge = el - waveStarts[wi];
-        if (wAge >= 0 && wAge <= 400) {
-          const wa = Math.sin((wAge / 400) * Math.PI);
+        if (wAge >= 0 && wAge <= 420) {
+          const wa = Math.sin((wAge / 420) * Math.PI);
           const pair = wavePairs[wi];
-          const [iL, iR] = pair;
-          [prismPos[iL], prismPos[iR]].forEach((pp) => {
+          [prismPos[pair[0]], prismPos[pair[1]]].forEach((pp) => {
             ctx.strokeStyle = `rgba(56, 189, 248, ${0.92 * wa})`;
-            ctx.lineWidth = Math.max(8, 16 * u10);
+            ctx.lineWidth = Math.max(9, 18 * u10);
             ctx.beginPath();
             ctx.moveTo(pp.x, pp.y);
             ctx.lineTo(diamondX, diamondY);
             ctx.stroke();
-            ctx.strokeStyle = `rgba(255, 255, 255, ${0.98 * wa})`;
-            ctx.lineWidth = Math.max(3.0, 5.4 * u10);
+            ctx.strokeStyle = `rgba(255, 255, 255, ${0.99 * wa})`;
+            ctx.lineWidth = Math.max(3.4, 6.0 * u10);
             ctx.stroke();
           });
         }
       }
 
-      // 3. Diamond Convergence Strike
+      // 3. Decisive Central Star-Sapphire Diamond Convergence Strike
       if (el >= 1360 && el <= 2140) {
         const cProg = (el - 1360) / 780;
         const ca = cProg < 0.14 ? (cProg / 0.14) : (cProg > 0.74 ? Math.max(0, 1 - (cProg - 0.74) / 0.26) : 1.0);
-        ctx.strokeStyle = `rgba(56, 189, 248, ${0.92 * ca})`;
-        ctx.lineWidth = Math.max(12, 22 * u10);
+        ctx.strokeStyle = `rgba(56, 189, 248, ${0.94 * ca})`;
+        ctx.lineWidth = Math.max(15, 26 * u10);
         ctx.beginPath();
         ctx.moveTo(cmz.x, cmz.y);
         ctx.lineTo(diamondX, diamondY);
         ctx.stroke();
         ctx.strokeStyle = `rgba(255, 255, 255, ${0.99 * ca})`;
-        ctx.lineWidth = Math.max(4.0, 7.2 * u10);
+        ctx.lineWidth = Math.max(5.0, 9.0 * u10);
         ctx.stroke();
         for (let i = 0; i < 6; i++) {
-          ctx.strokeStyle = `rgba(56, 189, 248, ${0.88 * ca})`;
-          ctx.lineWidth = Math.max(5.5, 11 * u10);
+          ctx.strokeStyle = `rgba(56, 189, 248, ${0.90 * ca})`;
+          ctx.lineWidth = Math.max(6.0, 12 * u10);
           ctx.beginPath();
           ctx.moveTo(prismPos[i].x, prismPos[i].y);
           ctx.lineTo(diamondX, diamondY);
           ctx.stroke();
-          ctx.strokeStyle = `rgba(255, 255, 255, ${0.96 * ca})`;
-          ctx.lineWidth = Math.max(2.2, 4.0 * u10);
+          ctx.strokeStyle = `rgba(255, 255, 255, ${0.98 * ca})`;
+          ctx.lineWidth = Math.max(2.4, 4.4 * u10);
           ctx.stroke();
         }
-        const dSize = (32 + 16 * Math.sin(cProg * Math.PI)) * u10;
+        const dSize = (36 + 18 * Math.sin(cProg * Math.PI)) * u10;
         const gSpr = QuantumRenderer._getGlowSprite('cyan');
         if (gSpr) {
-          ctx.globalAlpha = 0.90 * ca;
-          ctx.drawImage(gSpr, diamondX - dSize * 2.4, diamondY - dSize * 2.4, dSize * 4.8, dSize * 4.8);
+          ctx.globalAlpha = 0.94 * ca;
+          ctx.drawImage(gSpr, diamondX - dSize * 2.6, diamondY - dSize * 2.6, dSize * 5.2, dSize * 5.2);
         }
         ctx.globalAlpha = ca;
         ctx.fillStyle = '#ffffff';
         ctx.strokeStyle = '#38bdf8';
-        ctx.lineWidth = Math.max(2.4, 3.6 * u10);
+        ctx.lineWidth = Math.max(2.6, 4.0 * u10);
         ctx.beginPath();
-        ctx.moveTo(diamondX, diamondY - dSize * 1.40);
-        ctx.lineTo(diamondX + dSize * 0.86, diamondY);
-        ctx.lineTo(diamondX, diamondY + dSize * 1.40);
-        ctx.lineTo(diamondX - dSize * 0.86, diamondY);
+        ctx.moveTo(diamondX, diamondY - dSize * 1.45);
+        ctx.lineTo(diamondX + dSize * 0.90, diamondY);
+        ctx.lineTo(diamondX, diamondY + dSize * 1.45);
+        ctx.lineTo(diamondX - dSize * 0.90, diamondY);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
+        CoreKinematics._drawStarGlint(ctx, diamondX, diamondY, dSize * 1.15, '#fde047');
       }
       ctx.restore();
 
@@ -15754,6 +16047,10 @@
         if (!nv._tickPrimed) {
           nv._tickPrimed = true;
           nv.tickAccumMs = tickIv;
+          if (!nv.recoilFired && typeof CoreKinematics !== 'undefined' && CoreKinematics.triggerTier9Recoil) {
+            nv.recoilFired = true;
+            CoreKinematics.triggerTier9Recoil('dynamo', nv.x, nv.y, 1.40);
+          }
         } else {
           nv.tickAccumMs = (nv.tickAccumMs || 0) + Math.max(0, Math.min(50, stepDt || 0));
         }
@@ -16590,7 +16887,7 @@
               const scaleK = isMob ? 0.80 : 1.0;
 
               if (nv.ultVariant === 'meteor_t10_tectonic_impact') {
-                // TIER X METEOR: Tectonic Impact — compressed white-gold projectile -> fading trail -> sharp basalt crack rupture
+                // TIER X METEOR: Tectonic Impact — narrow white-hot magma strike wrapped in orange-gold fire + live embers -> jagged basalt rupture + cool ember falloff
                 const u10 = CoreGeometryDB.computeCoreMetrics(w, h, 10, w < 600, null).u;
                 const px = nv.projX || nv.x;
                 const py = nv.projY || nv.y;
@@ -16598,75 +16895,93 @@
 
                 ctx.save();
                 ctx.globalCompositeOperation = 'lighter';
-                // 1. Short fading supersonic magma trail behind the projectile (visual only — zero damage)
+                // 1. White-hot magma column wrapped in orange-gold fire & rising embers (visual only outside projRadius)
                 if (!nv.impactTriggered) {
-                  const trailTop = py + 10;
-                  const trailBot = Math.min(launchY, py + 190);
+                  const trailTop = py + 6;
+                  const trailBot = Math.min(launchY, py + 230);
                   if (trailBot > trailTop) {
+                    const trOuter = ctx.createLinearGradient(0, trailTop, 0, trailBot);
+                    trOuter.addColorStop(0.0, `rgba(251, 146, 60, ${0.88 * alphaEnv})`);
+                    trOuter.addColorStop(0.42, `rgba(249, 115, 22, ${0.64 * alphaEnv})`);
+                    trOuter.addColorStop(1.0, 'rgba(154, 52, 18, 0)');
+                    ctx.fillStyle = trOuter;
+                    ctx.fillRect(px - 15 * u10, trailTop, 30 * u10, trailBot - trailTop);
+
                     const trG = ctx.createLinearGradient(0, trailTop, 0, trailBot);
-                    trG.addColorStop(0.0, `rgba(255, 250, 210, ${0.95 * alphaEnv})`);
-                    trG.addColorStop(0.35, `rgba(251, 146, 60, ${0.72 * alphaEnv})`);
-                    trG.addColorStop(1.0, 'rgba(180, 83, 9, 0)');
+                    trG.addColorStop(0.0, `rgba(255, 255, 255, ${0.98 * alphaEnv})`);
+                    trG.addColorStop(0.35, `rgba(253, 224, 71, ${0.86 * alphaEnv})`);
+                    trG.addColorStop(1.0, 'rgba(249, 115, 22, 0)');
                     ctx.fillStyle = trG;
-                    ctx.fillRect(px - 6 * u10, trailTop, 12 * u10, trailBot - trailTop);
+                    ctx.fillRect(px - 7 * u10, trailTop, 14 * u10, trailBot - trailTop);
+
+                    if (!_prefersReducedMotion) {
+                      for (let em = 0; em < 6; em++) {
+                        const ef = (em + (elapsed * 0.015)) % 6 / 6;
+                        const ey = trailTop + ef * (trailBot - trailTop);
+                        const ex = px + Math.sin(em * 2.1 + elapsed * 0.03) * 14 * u10;
+                        ctx.fillStyle = `rgba(254, 240, 138, ${(1 - ef) * 0.9 * alphaEnv})`;
+                        ctx.beginPath();
+                        ctx.arc(ex, ey, Math.max(1.8, 3.2 * u10), 0, Math.PI * 2);
+                        ctx.fill();
+                      }
+                    }
                   }
-                  // Dense white-gold magma core projectile
+                  // Dense white-hot spearhead magma projectile wrapped in gold ring
                   const cGlow = QuantumRenderer._getGlowSprite('gold');
-                  if (cGlow) ctx.drawImage(cGlow, px - 42 * u10, py - 42 * u10, 84 * u10, 84 * u10);
+                  if (cGlow) ctx.drawImage(cGlow, px - 48 * u10, py - 48 * u10, 96 * u10, 96 * u10);
                   ctx.fillStyle = '#ffffff';
                   ctx.beginPath();
-                  ctx.arc(px, py, (nv.projRadius || 22) * 0.68, 0, Math.PI * 2);
+                  ctx.arc(px, py, (nv.projRadius || 22) * 0.72, 0, Math.PI * 2);
                   ctx.fill();
                   ctx.strokeStyle = '#fde047';
-                  ctx.lineWidth = Math.max(2.5, 4.0 * u10);
+                  ctx.lineWidth = Math.max(3.0, 4.8 * u10);
                   ctx.beginPath();
                   ctx.arc(px, py, nv.projRadius || 22, 0, Math.PI * 2);
                   ctx.stroke();
+                  CoreKinematics._drawStarGlint(ctx, px, py, 32 * u10, '#fef08a');
                 } else {
-                  // Residual trail fade right after detonation + outward basalt crack rupture
+                  // Residual wake fade right after detonation + outward basalt fracture rupture & cooling ember falloff
                   const impAge = Math.max(0, elapsed - (nv.impactElapsedMs || elapsed));
-                  if (impAge < 220) {
-                    const fadeT = Math.max(0, 1 - impAge / 220);
-                    ctx.strokeStyle = `rgba(253, 224, 71, ${0.75 * fadeT})`;
-                    ctx.lineWidth = Math.max(3, 8 * u10 * fadeT);
+                  if (impAge < 240) {
+                    const fadeT = Math.max(0, 1 - impAge / 240);
+                    ctx.strokeStyle = `rgba(253, 224, 71, ${0.85 * fadeT})`;
+                    ctx.lineWidth = Math.max(4, 10 * u10 * fadeT);
                     ctx.beginPath();
                     ctx.moveTo(nv.impactX, nv.impactY);
-                    ctx.lineTo(nv.impactX, Math.min(launchY, nv.impactY + 180));
+                    ctx.lineTo(nv.impactX, Math.min(launchY, nv.impactY + 190));
                     ctx.stroke();
                   }
                   const rupP = Math.min(1, impAge / 520);
-                  const rupFade = Math.max(0, 1 - impAge / 820);
+                  const rupFade = Math.max(0, 1 - impAge / 920);
                   if (rupFade > 0.02) {
                     const ix = nv.impactX;
                     const iy = nv.impactY;
                     const rR = (nv.ruptureRadius || 86) * (nv.ruptureTriggered ? Math.min(1.0, 0.45 + rupP * 0.55) : 0.42);
                     const gImp = QuantumRenderer._getGlowSprite('gold');
                     if (gImp) {
-                      ctx.globalAlpha = 0.90 * rupFade;
-                      ctx.drawImage(gImp, ix - rR * 1.15, iy - rR * 1.15, rR * 2.3, rR * 2.3);
+                      ctx.globalAlpha = 0.94 * rupFade;
+                      ctx.drawImage(gImp, ix - rR * 1.25, iy - rR * 1.25, rR * 2.5, rR * 2.5);
                     }
-                    // Explicit visible rupture boundary & jagged basalt fracture spokes
                     ctx.globalAlpha = rupFade;
                     ctx.strokeStyle = '#fde047';
-                    ctx.lineWidth = Math.max(2.2, 3.6 * u10);
+                    ctx.lineWidth = Math.max(2.6, 4.2 * u10);
                     ctx.beginPath();
                     ctx.arc(ix, iy, rR, 0, Math.PI * 2);
                     ctx.stroke();
 
                     ctx.globalCompositeOperation = 'source-over';
-                    for (let k = 0; k < 10; k++) {
-                      const ka = (k / 10) * Math.PI * 2 + 0.18;
-                      const rad = rR * (0.65 + 0.45 * rupP);
-                      ctx.strokeStyle = (k % 2 === 0) ? `rgba(253, 224, 71, ${rupFade})` : `rgba(251, 146, 60, ${rupFade * 0.9})`;
-                      ctx.lineWidth = Math.max(1.8, 3.0 * u10);
+                    for (let k = 0; k < 12; k++) {
+                      const ka = (k / 12) * Math.PI * 2 + 0.16;
+                      const rad = rR * (0.65 + 0.48 * rupP);
+                      ctx.strokeStyle = (k % 2 === 0) ? `rgba(253, 224, 71, ${rupFade})` : `rgba(251, 146, 60, ${rupFade * 0.92})`;
+                      ctx.lineWidth = Math.max(2.0, 3.4 * u10);
                       ctx.beginPath();
                       ctx.moveTo(ix + Math.cos(ka) * 8, iy + Math.sin(ka) * 8);
                       ctx.lineTo(ix + Math.cos(ka) * rad, iy + Math.sin(ka) * rad);
                       ctx.stroke();
-                      // Flying dark-basalt gold-lit chunk at spoke tip
                       ctx.fillStyle = `rgba(46, 30, 22, ${0.95 * rupFade})`;
                       ctx.beginPath();
-                      ctx.arc(ix + Math.cos(ka) * (rad * 0.92), iy + Math.sin(ka) * (rad * 0.92), Math.max(3, 5.5 * u10), 0, Math.PI * 2);
+                      ctx.arc(ix + Math.cos(ka) * (rad * 0.92), iy + Math.sin(ka) * (rad * 0.92), Math.max(3.2, 6.0 * u10), 0, Math.PI * 2);
                       ctx.fill();
                     }
                   }
@@ -16689,21 +17004,19 @@
 
                 ctx.save();
                 ctx.globalCompositeOperation = 'lighter';
-                // Precision high-pressure core with razor-legible edges
+                // Precision uniform-density aquamarine-white high-pressure core across FULL visible width (±halfLane)
                 const lanceG = ctx.createLinearGradient(lLeft, 0, lRight, 0);
-                lanceG.addColorStop(0.0, `rgba(103, 232, 249, ${0.42 * alphaEnv})`);
-                lanceG.addColorStop(0.16, `rgba(165, 243, 252, ${0.88 * alphaEnv})`);
-                lanceG.addColorStop(0.36, `rgba(240, 253, 255, ${0.98 * alphaEnv})`);
+                lanceG.addColorStop(0.0, `rgba(165, 243, 252, ${0.90 * alphaEnv})`);
+                lanceG.addColorStop(0.14, `rgba(224, 242, 254, ${0.98 * alphaEnv})`);
                 lanceG.addColorStop(0.50, `rgba(255, 255, 255, ${1.0 * alphaEnv})`);
-                lanceG.addColorStop(0.64, `rgba(240, 253, 255, ${0.98 * alphaEnv})`);
-                lanceG.addColorStop(0.84, `rgba(165, 243, 252, ${0.88 * alphaEnv})`);
-                lanceG.addColorStop(1.0, `rgba(103, 232, 249, ${0.42 * alphaEnv})`);
+                lanceG.addColorStop(0.86, `rgba(224, 242, 254, ${0.98 * alphaEnv})`);
+                lanceG.addColorStop(1.0, `rgba(165, 243, 252, ${0.90 * alphaEnv})`);
                 ctx.fillStyle = lanceG;
                 ctx.fillRect(lLeft, beamTop, halfLane * 2, Math.max(20, cmz.y - beamTop + 6));
 
-                // Sharp outer-edge border lines so exact core lane is unmistakable
-                ctx.strokeStyle = `rgba(165, 243, 252, ${0.88 * alphaEnv})`;
-                ctx.lineWidth = Math.max(1.4, 2.0 * u10);
+                // Sharp outer containment edge rails so exact full-damage lane boundary is unmistakable
+                ctx.strokeStyle = `rgba(224, 242, 254, ${0.98 * alphaEnv})`;
+                ctx.lineWidth = Math.max(1.8, 2.5 * u10);
                 ctx.beginPath();
                 ctx.moveTo(lLeft, cmz.y); ctx.lineTo(lLeft, beamTop);
                 ctx.moveTo(lRight, cmz.y); ctx.lineTo(lRight, beamTop);
@@ -16805,29 +17118,40 @@
                   }
                 }
 
-                // Small orange muzzle ignition flare at aperture during initial fire window (0..280ms of fire phase)
-                if (fireElapsed < 280) {
-                  const igFade = Math.max(0, 1 - fireElapsed / 280) * alphaEnv;
+                // Brief orange muzzle ignition flare at aperture during initial fire window (0..320ms of fire phase)
+                if (fireElapsed < 320) {
+                  const igFade = Math.max(0, 1 - fireElapsed / 320) * alphaEnv;
                   const ignSpr = QuantumRenderer._getGlowSprite('amber');
                   if (ignSpr) {
-                    ctx.globalAlpha = 0.82 * igFade;
-                    ctx.drawImage(ignSpr, cmz.x - 16 * u10, cmz.y - 14 * u10, 32 * u10, 28 * u10);
+                    ctx.globalAlpha = 0.88 * igFade;
+                    ctx.drawImage(ignSpr, cmz.x - 18 * u10, cmz.y - 16 * u10, 36 * u10, 32 * u10);
                   }
                   ctx.globalAlpha = 1.0;
                   ctx.fillStyle = `rgba(251, 146, 60, ${0.96 * igFade})`;
                   ctx.beginPath();
-                  ctx.ellipse(cmz.x, cmz.y - 2 * u10, 6 * u10, 11 * u10, 0, 0, Math.PI * 2);
+                  ctx.ellipse(cmz.x, cmz.y - 2 * u10, 7 * u10, 12 * u10, 0, 0, Math.PI * 2);
                   ctx.fill();
                 }
 
-                // Target impact glint at boss / upper corridor
-                if (state.boss && state.boss.phase === 'fighting' && Math.abs(state.boss.x - cmz.x) <= ((state.boss.hitR || 46) + halfLane)) {
-                  const impSpr = QuantumRenderer._getGlowSprite('cyan');
-                  if (impSpr) {
-                    ctx.globalAlpha = 0.85 * alphaEnv;
-                    ctx.drawImage(impSpr, cmz.x - 30 * u10, state.boss.y - 30 * u10, 60 * u10, 60 * u10);
-                  }
+                // Pronounced target shock corona + radiating sapphire arcs at boss / upper corridor
+                const impY = (state.boss && state.boss.phase === 'fighting' && Math.abs(state.boss.x - cmz.x) <= ((state.boss.hitR || 46) + halfLane)) ? state.boss.y : 26;
+                const impSpr = QuantumRenderer._getGlowSprite('cyan');
+                if (impSpr) {
+                  ctx.globalAlpha = 0.90 * alphaEnv;
+                  ctx.drawImage(impSpr, cmz.x - 42 * u10, impY - 42 * u10, 84 * u10, 84 * u10);
                 }
+                ctx.globalAlpha = alphaEnv;
+                for (let k = 0; k < 8; k++) {
+                  const ka = (k / 8) * Math.PI * 2 + elapsed * 0.008;
+                  const rad = (26 + Math.sin(elapsed * 0.04 + k) * 6) * u10;
+                  ctx.strokeStyle = (k % 2 === 0) ? '#e0f2fe' : '#38bdf8';
+                  ctx.lineWidth = Math.max(1.8, 2.6 * u10);
+                  ctx.beginPath();
+                  ctx.moveTo(cmz.x + Math.cos(ka) * 5, impY + Math.sin(ka) * 5);
+                  ctx.lineTo(cmz.x + Math.cos(ka) * rad, impY + Math.sin(ka) * rad);
+                  ctx.stroke();
+                }
+                CoreKinematics._drawStarGlint(ctx, cmz.x, impY, 26 * u10 * alphaEnv, '#ffffff');
                 ctx.restore();
               } else {
 
@@ -17489,26 +17813,34 @@
           ctx.arc(cMuz.x, cMuz.y, Math.max(3, 6.2 * pc * u), 0, Math.PI * 2);
           ctx.fill();
         } else {
-          // Tier X Dynamo Compressed Rail Laser Charge
+          // Tier X Dynamo Compressed Rail Laser Charge: inward wind compression rings + 6-turbine convergence + brief orange ignition seed
           (mzs.pods || []).forEach((pod) => {
-            ctx.strokeStyle = `rgba(186, 230, 253, ${0.76 * pc})`;
-            ctx.lineWidth = Math.max(1.2, 1.8 * u);
+            ctx.strokeStyle = `rgba(186, 230, 253, ${0.80 * pc})`;
+            ctx.lineWidth = Math.max(1.4, 2.0 * u);
             ctx.beginPath();
             ctx.moveTo(pod.x, pod.y);
             ctx.quadraticCurveTo((pod.x + cMuz.x) * 0.5, pod.y - 24 * u * (1 - pc), cMuz.x, cMuz.y + 8 * u);
             ctx.stroke();
           });
-          ctx.strokeStyle = `rgba(224, 242, 254, ${0.52 * pc})`;
+          for (let rw = 0; rw < 2; rw++) {
+            const rr = (1.0 - ((pc + rw * 0.5) % 1.0)) * 38 * u + 8 * u;
+            ctx.strokeStyle = `rgba(224, 242, 254, ${0.72 * pc})`;
+            ctx.lineWidth = Math.max(1.4, 2.0 * u);
+            ctx.beginPath();
+            ctx.ellipse(cMuz.x, cMuz.y, rr, rr * 0.42, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.strokeStyle = `rgba(224, 242, 254, ${0.58 * pc})`;
           ctx.setLineDash([10 * u, 8 * u]);
-          ctx.lineWidth = Math.max(1.2, 1.9 * u);
+          ctx.lineWidth = Math.max(1.4, 2.1 * u);
           ctx.beginPath();
           ctx.moveTo(cMuz.x, cMuz.y);
           ctx.lineTo(cMuz.x, Math.max(12, nv.y - h * 0.78));
           ctx.stroke();
           ctx.setLineDash([]);
-          ctx.fillStyle = `rgba(251, 146, 60, ${0.88 * pc})`;
+          ctx.fillStyle = `rgba(251, 146, 60, ${0.92 * pc})`;
           ctx.beginPath();
-          ctx.arc(cMuz.x, cMuz.y, Math.max(3, 6.5 * pc * u), 0, Math.PI * 2);
+          ctx.arc(cMuz.x, cMuz.y, Math.max(4, 7.5 * pc * u), 0, Math.PI * 2);
           ctx.fill();
         }
         ctx.restore();
@@ -19420,8 +19752,12 @@
       const liveCy9 = cy + Math.sin(now * ((isT10Dynamo || isT10Helix) ? 0.0038 : (isT10Meteor ? 0.0034 : 0.0040))) * (isT10Helix ? 3.6 : (isT10Any ? 3.5 : 3.8)) * u * motionMultW + ((CoreKinematics && CoreKinematics.t9Feel) ? (CoreKinematics.t9Feel.recoilY || 0) * u * (isT10Meteor ? 0.50 : (isT10Helix ? 0.45 : 0.42)) : 0);
       const liveCy68 = cy + Math.sin(now * 0.0044) * 3.2 * u * motionMultW;
       const scepKickActive = (CoreKinematics && CoreKinematics.t10ScepterKickUntil > now) ? Math.max(0, Math.min(1, (CoreKinematics.t10ScepterKickUntil - now) / 115)) : 0;
+      const gunDeployW = (typeof state !== 'undefined' && state.gunDeployT) ? state.gunDeployT : 0;
+      const scepAimW = (isT10Dynamo && CoreKinematics && CoreKinematics.getDynamoT10ScepterAimRad)
+        ? CoreKinematics.getDynamoT10ScepterAimRad(gunDeployW, scepKickActive)
+        : (isT10Dynamo ? (-0.20 * scepKickActive) : 0);
       const mzs10W = (isT10Any && typeof CoreGeometryDB !== 'undefined')
-        ? CoreGeometryDB.getTier10Muzzles(mode, u, cx, liveCy9, t7Bank, isT10Dynamo ? (-0.20 * scepKickActive) : 0)
+        ? CoreGeometryDB.getTier10Muzzles(mode, u, cx, liveCy9, t7Bank, scepAimW, isT10Dynamo ? (4 * scepKickActive) : 0)
         : null;
       const mzs9W = (!isT10Any && tier >= 9 && typeof CoreGeometryDB !== 'undefined')
         ? CoreGeometryDB.getTier9Muzzles(mode, u, cx, liveCy9, t7Bank)
@@ -19468,67 +19804,79 @@
 
         if (tier >= 10 && mzs10W && mode === 'dynamo') {
           if (CoreKinematics) CoreKinematics.t10ScepterKickUntil = now + 115;
-          const sMz = mzs10W.scepter || { x: cx + 48 * u, y: cy + 36 * u };
+          const sMz = mzs10W.scepter || { x: cx + 48 * u, y: cy - 36 * u };
           const sx10 = sMz.x - cx;
           const sy10 = sMz.y - cy;
-          // Quick crisp sapphire bolts spawned strictly at the visible right-hand scepter tip (overhead cannon remains stowed)
-          pushShot(sx10, sy10 - 6 * u, 0.25, 4.8, true, 0, {
-            vy: -28.5, isTier10Scepter: true, t10Kind: 'scepter_sapphire_bolt', pierce: 3, hitRadius: 26
+          // Tier X Dynamo Sovereign Scepter-Carbine: concentrated sapphire-gold railburst from raised scepter muzzle (22.4 > T9 19.7; centerline cannon hidden!)
+          pushShot(sx10, sy10 - 8 * u, 0.0, 9.8, true, 0, {
+            vy: -31.5, isTier10Scepter: true, isTier10: true, t10Kind: 'scepter_sapphire_bolt', pierce: 6, hitRadius: 42, splashR: 135
           });
-          pushShot(sx10 - 8 * u, sy10 - 2 * u, -0.45, 3.0, false, 1.1, {
-            vy: -27.5, isTier10Scepter: true, t10Kind: 'scepter_sapphire_bolt', pierce: 2, hitRadius: 20
+          pushShot(sx10 - 10 * u, sy10 - 4 * u, -0.55, 4.4, true, 0.9, {
+            vy: -30.0, isTier10Scepter: true, isTier10: true, t10Kind: 'scepter_sapphire_bolt', pierce: 4, hitRadius: 28
+          });
+          pushShot(sx10 + 10 * u, sy10 - 4 * u, 0.55, 4.4, true, 1.8, {
+            vy: -30.0, isTier10Scepter: true, isTier10: true, t10Kind: 'scepter_sapphire_bolt', pierce: 4, hitRadius: 28
+          });
+          pushShot(sx10, sy10 - 12 * u, 0.0, 3.8, true, 2.7, {
+            vy: -33.0, isTier10Scepter: true, isTier10: true, t10Kind: 'scepter_sapphire_bolt', pierce: 4, hitRadius: 26
           });
         } else if (tier >= 10 && mzs10W && mode === 'meteor') {
-          // TIER X METEOR: Compact stowed forge core + mirrored shoulder mortars + outer wing magma lances (clears wings/body; barrel extends ONLY for D/F!)
-          const stMz = mzs10W.stowed || mzs10W.center;
+          // TIER X METEOR: Deployed centerline volcanic forge cannon + converging inner forge lances + shoulder magma mortars (35.4 total / 24.4 center vs T9 12.6 center)
+          const stMz = mzs10W.center || mzs10W.stowed;
+          const smx = stMz.x - cx;
+          const smy = stMz.y - cy - 12 * u;
+          const lx10 = mzs10W.left.x - cx;
+          const ly10 = mzs10W.left.y - cy - 6 * u;
+          const rx10 = mzs10W.right.x - cx;
+          const ry10 = mzs10W.right.y - cy - 6 * u;
+          pushShot(smx, smy, 0, 14.8, true, 0, {
+            vy: -25.5, isTier9: true, isTier10: true, t9Kind: 'supernova_crucible_beam', pierce: 99, hitRadius: 128, splashR: 220
+          });
+          pushShot(smx - 20 * u, smy + 6 * u, -0.35, 4.8, true, 1.0, {
+            vy: -26.5, isTier9: true, isTier10: true, t9Kind: 'supernova_crucible_beam', pierce: 14, hitRadius: 88, splashR: 150
+          });
+          pushShot(smx + 20 * u, smy + 6 * u, 0.35, 4.8, true, 2.0, {
+            vy: -26.5, isTier9: true, isTier10: true, t9Kind: 'supernova_crucible_beam', pierce: 14, hitRadius: 88, splashR: 150
+          });
+          pushShot(lx10, ly10, -0.35, 4.4, true, 0.5, {
+            vy: -27.5, isTier9Side: true, isTier10: true, t9SideKind: 'supernova_mortar', pierce: 5, hitRadius: 52, splashR: 132
+          });
+          pushShot(rx10, ry10, 0.35, 4.4, true, 2.5, {
+            vy: -27.5, isTier9Side: true, isTier10: true, t9SideKind: 'supernova_mortar', pierce: 5, hitRadius: 52, splashR: 132
+          });
+          if (mzs10W.aux && mzs10W.aux.length >= 2) {
+            pushShot(mzs10W.aux[0].x - cx, mzs10W.aux[0].y - cy - 8 * u, -0.55, 3.4, true, 0.9, {
+              vy: -26.5, isTier9Side: true, isTier10: true, t9SideKind: 'supernova_mortar', pierce: 4, hitRadius: 40, splashR: 96
+            });
+            pushShot(mzs10W.aux[1].x - cx, mzs10W.aux[1].y - cy - 8 * u, 0.55, 3.4, true, 2.1, {
+              vy: -26.5, isTier9Side: true, isTier10: true, t9SideKind: 'supernova_mortar', pierce: 4, hitRadius: 40, splashR: 96
+            });
+          }
+        } else if (tier >= 10 && mzs10W && mode === 'helix') {
+          // TIER X HELIX: Deployed central crystal prism + straight symmetrical eye-free twin shoulder rails + outer ice shards (33.8 total / 26.6 center > T9)
+          if (CoreKinematics) CoreKinematics.t10RailKickUntil = now + 115;
+          const stMz = mzs10W.center || mzs10W.stowed;
           const smx = stMz.x - cx;
           const smy = stMz.y - cy - 10 * u;
           const lx10 = mzs10W.left.x - cx;
           const ly10 = mzs10W.left.y - cy - 6 * u;
           const rx10 = mzs10W.right.x - cx;
           const ry10 = mzs10W.right.y - cy - 6 * u;
-          pushShot(smx, smy, 0, 6.8, true, 0, {
-            vy: -24.0, isTier9: true, isTier10: true, t9Kind: 'supernova_crucible_beam', pierce: 99, hitRadius: 112, splashR: 190
+          pushShot(smx, smy, 0, 13.8, true, 0, {
+            vy: -35.5, isTier9: true, isTier10: true, t9Kind: 'aether_trident_beam', pierce: 18, hitRadius: 82
           });
-          pushShot(lx10, ly10, -0.85, 3.4, true, 0.5, {
-            vy: -26.5, isTier9Side: true, isTier10: true, t9SideKind: 'supernova_mortar', pierce: 4, hitRadius: 44, splashR: 120
+          pushShot(lx10, ly10, 0.0, 6.4, true, 0, {
+            vy: -33.5, isTier9Side: true, isTier10: true, t9SideKind: 'aether_rail_bolt', pierce: 8, hitRadius: 44
           });
-          pushShot(rx10, ry10, 0.85, 3.4, true, 2.5, {
-            vy: -26.5, isTier9Side: true, isTier10: true, t9SideKind: 'supernova_mortar', pierce: 4, hitRadius: 44, splashR: 120
-          });
-          if (mzs10W.aux && mzs10W.aux.length >= 2) {
-            pushShot(mzs10W.aux[0].x - cx, mzs10W.aux[0].y - cy - 8 * u, -1.5, 2.4, true, 0.9, {
-              vy: -25.0, isTier9Side: true, isTier10: true, t9SideKind: 'supernova_mortar', pierce: 3, hitRadius: 32, splashR: 82
-            });
-            pushShot(mzs10W.aux[1].x - cx, mzs10W.aux[1].y - cy - 8 * u, 1.5, 2.4, true, 2.1, {
-              vy: -25.0, isTier9Side: true, isTier10: true, t9SideKind: 'supernova_mortar', pierce: 3, hitRadius: 32, splashR: 82
-            });
-          }
-        } else if (tier >= 10 && mzs10W && mode === 'helix') {
-          // TIER X HELIX: Central prism lance from stowed crest + twin squared shoulder rail bolts + crystal wingtip shards
-          if (CoreKinematics) CoreKinematics.t10RailKickUntil = now + 115;
-          const stMz = mzs10W.stowed || mzs10W.center;
-          const smx = stMz.x - cx;
-          const smy = stMz.y - cy - 8 * u;
-          const lx10 = mzs10W.left.x - cx;
-          const ly10 = mzs10W.left.y - cy - 6 * u;
-          const rx10 = mzs10W.right.x - cx;
-          const ry10 = mzs10W.right.y - cy - 6 * u;
-          pushShot(smx, smy, 0, 7.2, true, 0, {
-            vy: -34.0, isTier9: true, isTier10: true, t9Kind: 'aether_trident_beam', pierce: 14, hitRadius: 68
-          });
-          pushShot(lx10, ly10, -0.18, 3.4, true, 0, {
-            vy: -32.0, isTier9Side: true, isTier10: true, t9SideKind: 'aether_rail_bolt', pierce: 6, hitRadius: 34
-          });
-          pushShot(rx10, ry10, 0.18, 3.4, true, Math.PI, {
-            vy: -32.0, isTier9Side: true, isTier10: true, t9SideKind: 'aether_rail_bolt', pierce: 6, hitRadius: 34
+          pushShot(rx10, ry10, 0.0, 6.4, true, Math.PI, {
+            vy: -33.5, isTier9Side: true, isTier10: true, t9SideKind: 'aether_rail_bolt', pierce: 8, hitRadius: 44
           });
           if (mzs10W.aux && mzs10W.aux.length >= 2) {
-            pushShot(mzs10W.aux[0].x - cx, mzs10W.aux[0].y - cy - 6 * u, -0.75, 2.4, true, 0.7, {
-              vy: -30.0, isTier9Side: true, isTier10: true, t9SideKind: 'aether_rail_bolt', pierce: 4, hitRadius: 28
+            pushShot(mzs10W.aux[0].x - cx, mzs10W.aux[0].y - cy - 6 * u, -0.55, 3.6, true, 0.7, {
+              vy: -31.0, isTier9Side: true, isTier10: true, t9SideKind: 'aether_rail_bolt', pierce: 4, hitRadius: 32
             });
-            pushShot(mzs10W.aux[1].x - cx, mzs10W.aux[1].y - cy - 6 * u, 0.75, 2.4, true, 2.3, {
-              vy: -30.0, isTier9Side: true, isTier10: true, t9SideKind: 'aether_rail_bolt', pierce: 4, hitRadius: 28
+            pushShot(mzs10W.aux[1].x - cx, mzs10W.aux[1].y - cy - 6 * u, 0.55, 3.6, true, 2.3, {
+              vy: -31.0, isTier9Side: true, isTier10: true, t9SideKind: 'aether_rail_bolt', pierce: 4, hitRadius: 32
             });
           }
         } else if (tier >= 9 && mzs9W) {
@@ -20073,36 +20421,42 @@
             if (mode === 'meteor' || mode === 'helix') {
               const isHel = (mode === 'helix');
               const flashCol = lowAmmo ? '#f43f5e' : (isHel ? '#a5f3fc' : '#fde047');
-              const pts = [mzs10W.stowed, mzs10W.left, mzs10W.right].concat(mzs10W.aux || []);
+              const pts = isHel
+                ? [mzs10W.center, mzs10W.left, mzs10W.right].concat(mzs10W.aux || [])
+                : [mzs10W.center, mzs10W.left, mzs10W.right];
               pts.forEach((mTip, idx) => {
                 if (!mTip) return;
-                // Render directly in world coords inside outer ctx
                 ctx.save();
                 ctx.rotate(-bankAngle);
                 ctx.translate(mTip.x - cx, mTip.y - cy);
                 ctx.fillStyle = flashCol;
-                ctx.globalAlpha = 0.94 * mfT;
+                ctx.globalAlpha = 0.96 * mfT;
                 ctx.beginPath();
-                ctx.arc(0, 0, (idx === 0 ? 15 : 11) * u, 0, Math.PI * 2);
+                ctx.arc(0, 0, (idx === 0 ? 18 : 12) * u, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.fillStyle = '#ffffff';
                 ctx.beginPath();
-                ctx.arc(0, 0, (idx === 0 ? 7 : 4.5) * u, 0, Math.PI * 2);
+                ctx.arc(0, 0, (idx === 0 ? 8.5 : 5.2) * u, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.restore();
               });
             } else {
-              const sMzL = mzs10W.scepter ? { x: mzs10W.scepter.x - cx, y: mzs10W.scepter.y - cy } : { x: 48 * u, y: 36 * u };
+              const sMzL = mzs10W.scepter ? { x: mzs10W.scepter.x - cx, y: mzs10W.scepter.y - cy } : { x: 48 * u, y: -36 * u };
               ctx.save();
+              ctx.rotate(-bankAngle);
               ctx.translate(sMzL.x, sMzL.y);
               ctx.fillStyle = lowAmmo ? '#f43f5e' : '#67e8f9';
-              ctx.globalAlpha = 0.96 * mfT;
+              ctx.globalAlpha = 0.98 * mfT;
               ctx.beginPath();
-              ctx.arc(0, 0, 9 * u, 0, Math.PI * 2);
+              ctx.arc(0, 0, 12.5 * u, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillStyle = '#fde047';
+              ctx.beginPath();
+              ctx.arc(0, 0, 7.5 * u, 0, Math.PI * 2);
               ctx.fill();
               ctx.fillStyle = '#ffffff';
               ctx.beginPath();
-              ctx.arc(0, 0, 4.2 * u, 0, Math.PI * 2);
+              ctx.arc(0, 0, 4.8 * u, 0, Math.PI * 2);
               ctx.fill();
               ctx.restore();
             }
@@ -20207,8 +20561,219 @@
         ctx.restore();
       }
 
-      // ─── TIER IX CELESTIAL APEX STRONGEST-YET ULTIMATE WEAPON SUPER-BEAMS (Tier X Dynamo, Meteor & Helix keep overhead cannon stowed during A!) ───
-      if (tier >= 9 && !(tier >= 10 && (mode === 'dynamo' || mode === 'meteor' || mode === 'helix')) && mzs9W && wantsFire && hasAmmo) {
+      // ─── TIER X SOVEREIGN APEX 'A' PRIMARY WEAPON SUPER-BEAMS (Visually stronger & more distinct than Tier IX!) ───
+      if (tier >= 10 && isT10Any && mzs10W && wantsFire && hasAmmo) {
+        const mfActive10 = Boolean(state.muzzleFlashUntil && now < state.muzzleFlashUntil);
+        const mfT10 = mfActive10 ? Math.max(0, (state.muzzleFlashUntil - now) / 65) : 0.72;
+        const beamTop = -40;
+        const lTick = Math.floor(now / 32);
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        if (mode === 'dynamo') {
+          // TIER X DYNAMO SCEPTER-CARBINE: Royal Sapphire-Gold Arc Spear Beam fired from raised right-hand scepter tip (sleeker than D rail laser!)
+          const sMz = mzs10W.scepter || { x: cx + 48 * u, y: cy - 36 * u };
+          const sX = sMz.x;
+          const sY = sMz.y;
+          const sLen = Math.max(180, sY - beamTop);
+          const sHW = (34 + Math.sin(now * 0.044) * 4) * u;
+
+          const sGlow = QuantumRenderer._getGlowSprite('cyan');
+          if (sGlow) {
+            ctx.globalAlpha = 0.88;
+            ctx.drawImage(sGlow, sX - 72 * u, sY - 72 * u, 144 * u, 144 * u);
+          }
+
+          const sGrad = ctx.createLinearGradient(sX - sHW * 1.15, 0, sX + sHW * 1.15, 0);
+          sGrad.addColorStop(0.0, 'rgba(37, 99, 235, 0)');
+          sGrad.addColorStop(0.20, 'rgba(56, 189, 248, 0.62)');
+          sGrad.addColorStop(0.36, 'rgba(253, 224, 71, 0.88)');
+          sGrad.addColorStop(0.50, '#ffffff');
+          sGrad.addColorStop(0.64, 'rgba(253, 224, 71, 0.88)');
+          sGrad.addColorStop(0.80, 'rgba(56, 189, 248, 0.62)');
+          sGrad.addColorStop(1.0, 'rgba(37, 99, 235, 0)');
+          ctx.fillStyle = sGrad;
+          ctx.fillRect(sX - sHW * 1.15, beamTop, sHW * 2.3, sLen);
+
+          // Twin intertwined gold + sapphire arcs along the scepter column
+          for (let ar = 0; ar < 4; ar++) {
+            const xOff = Math.sin(ar * 1.7 + now * 0.028) * sHW * 0.62;
+            CoreKinematics._drawLightningSprite(ctx, sX + xOff * 0.25, sY, sX + xOff, beamTop + 8, (ar < 2 ? 96 : 68) * u, lTick + ar * 3, 0.94);
+          }
+
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = Math.max(6.5, 11.5 * u);
+          ctx.beginPath();
+          ctx.moveTo(sX, sY);
+          ctx.lineTo(sX, beamTop);
+          ctx.stroke();
+
+          CoreKinematics._drawStarGlint(ctx, sX, sY - 4 * u, 34 * u * (0.9 + 0.20 * mfT10), '#fde047');
+          CoreKinematics._drawStarGlint(ctx, sX, sY - 4 * u, 20 * u, '#ffffff');
+        } else if (mode === 'helix') {
+          // TIER X HELIX: Deployed Central Ocean-Crystal Prism Lance + Symmetrical Straight Twin Shoulder Rails!
+          const cMz = mzs10W.center || { x: cx, y: cy - 110 * u };
+          const cX = cMz.x;
+          const cY = cMz.y;
+          const beamLen = Math.max(180, cY - beamTop);
+          const beamHalfW = (72 + Math.sin(now * 0.04) * 6) * u;
+
+          [mzs10W.left, mzs10W.right].forEach((sm, sIdx) => {
+            if (!sm) return;
+            const sideHW = 20 * u;
+            const sg = ctx.createLinearGradient(sm.x - sideHW, 0, sm.x + sideHW, 0);
+            sg.addColorStop(0.0, 'rgba(6, 182, 212, 0)');
+            sg.addColorStop(0.28, 'rgba(103, 232, 249, 0.88)');
+            sg.addColorStop(0.50, '#ffffff');
+            sg.addColorStop(0.72, 'rgba(103, 232, 249, 0.88)');
+            sg.addColorStop(1.0, 'rgba(6, 182, 212, 0)');
+            ctx.fillStyle = sg;
+            ctx.fillRect(sm.x - sideHW, beamTop, sideHW * 2, Math.max(120, sm.y - beamTop));
+            CoreKinematics._drawStarGlint(ctx, sm.x, sm.y - 2 * u, (24 + 8 * mfT10) * u, sIdx === 0 ? '#a5f3fc' : '#f0abfc');
+          });
+
+          const gradH = ctx.createLinearGradient(cX - beamHalfW, 0, cX + beamHalfW, 0);
+          gradH.addColorStop(0.0, 'rgba(34, 211, 238, 0)');
+          gradH.addColorStop(0.18, 'rgba(14, 165, 233, 0.78)');
+          gradH.addColorStop(0.36, 'rgba(165, 243, 252, 0.96)');
+          gradH.addColorStop(0.50, '#ffffff');
+          gradH.addColorStop(0.64, 'rgba(165, 243, 252, 0.96)');
+          gradH.addColorStop(0.82, 'rgba(244, 114, 182, 0.78)');
+          gradH.addColorStop(1.0, 'rgba(34, 211, 238, 0)');
+          ctx.fillStyle = gradH;
+          ctx.fillRect(cX - beamHalfW, beamTop, beamHalfW * 2, beamLen);
+
+          // Crisp crystal shock chevrons inside central lance
+          const chPhase = (now * 0.010) % 1.0;
+          for (let cd = 0; cd < 12; cd++) {
+            const cf = ((cd / 12) + chPhase) % 1.0;
+            const my = cY - cf * beamLen;
+            const mr = (32 + (1 - cf) * 14) * u;
+            ctx.fillStyle = cd % 2 === 0 ? 'rgba(255, 255, 255, 0.98)' : 'rgba(165, 243, 252, 0.92)';
+            ctx.beginPath();
+            ctx.moveTo(cX, my - mr * 1.45);
+            ctx.lineTo(cX + mr * 0.65, my);
+            ctx.lineTo(cX, my + mr * 1.15);
+            ctx.lineTo(cX - mr * 0.65, my);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = Math.max(14.0, 24.0 * u);
+          ctx.beginPath();
+          ctx.moveTo(cX, cY);
+          ctx.lineTo(cX, beamTop);
+          ctx.stroke();
+
+          CoreKinematics._drawStarGlint(ctx, cX, cY - 2 * u, 48 * u * (0.9 + 0.2 * mfT10), '#a5f3fc');
+          CoreKinematics._drawStarGlint(ctx, cX, cY - 2 * u, 28 * u, '#ffffff');
+        } else if (mode === 'meteor') {
+          // TIER X METEOR: Deployed Centerline Forge Cannon White-Hot Magma Core wrapped in roaring Orange-Gold Fire + Volcanic Plumes + Live Embers!
+          const cMz = mzs10W.center || { x: cx, y: cy - 130 * u };
+          const cX = cMz.x;
+          const cY = cMz.y;
+          const beamLen = Math.max(220, cY - beamTop);
+          const coneLen = Math.min(720, Math.max(460, beamLen));
+          const fireHW = (112 + Math.sin(now * 0.042) * 10) * u;
+
+          // Atmospheric volcanic lava wash (wider & hotter than Tier IX)
+          ctx.save();
+          ctx.translate(cX, cY - coneLen * 0.54);
+          ctx.scale(0.95, 1.0);
+          const washR = coneLen * 0.78;
+          const washGrad = ctx.createRadialGradient(0, washR * 0.36, 18 * u, 0, 0, washR);
+          washGrad.addColorStop(0.0, 'rgba(255, 252, 224, 0.56)');
+          washGrad.addColorStop(0.28, 'rgba(251, 146, 60, 0.44)');
+          washGrad.addColorStop(0.62, 'rgba(220, 38, 38, 0.24)');
+          washGrad.addColorStop(1.0, 'rgba(127, 29, 29, 0)');
+          ctx.fillStyle = washGrad;
+          ctx.beginPath();
+          ctx.arc(0, 0, washR, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          const bFrames10 = VfxUltraAssets.meteorBreathFrames || [];
+          if (VfxUltraAssets.loaded && VfxUltraAssets.loaded.meteorBreath && bFrames10.length >= 4) {
+            const bPhase = (now * 0.022) % 4;
+            const bI0 = Math.floor(bPhase);
+            const bI1 = (bI0 + 1) % 4;
+            const bMix = bPhase - bI0;
+            const bW = 540 * u + Math.sin(now * 0.025) * 18 * u;
+            const bH = coneLen + 52 * u;
+            const sway = Math.sin(now * 0.018) * 10 * u;
+            ctx.save();
+            ctx.globalAlpha = (1.0 - bMix) * 0.96;
+            ctx.drawImage(bFrames10[bI0], cX - bW * 0.5 + sway, (cY + 18 * u) - bH, bW, bH);
+            ctx.globalAlpha = bMix * 0.96;
+            ctx.drawImage(bFrames10[bI1], cX - bW * 0.5 - sway * 0.7, (cY + 18 * u) - bH, bW, bH);
+            ctx.restore();
+          }
+
+          const fGrad = ctx.createLinearGradient(cX - fireHW * 1.38, 0, cX + fireHW * 1.38, 0);
+          fGrad.addColorStop(0.0, 'rgba(220, 38, 38, 0)');
+          fGrad.addColorStop(0.18, 'rgba(249, 115, 22, 0.72)');
+          fGrad.addColorStop(0.36, 'rgba(253, 224, 71, 0.96)');
+          fGrad.addColorStop(0.50, '#ffffff');
+          fGrad.addColorStop(0.64, 'rgba(253, 224, 71, 0.96)');
+          fGrad.addColorStop(0.82, 'rgba(249, 115, 22, 0.72)');
+          fGrad.addColorStop(1.0, 'rgba(220, 38, 38, 0)');
+          ctx.fillStyle = fGrad;
+          ctx.fillRect(cX - fireHW * 1.38, beamTop, fireHW * 2.76, beamLen);
+
+          // Twin helical fire braids around white-hot core
+          for (let st = 0; st < 2; st++) {
+            ctx.strokeStyle = st === 0 ? 'rgba(253, 224, 71, 0.96)' : 'rgba(251, 146, 60, 0.94)';
+            ctx.lineWidth = Math.max(3.6, 6.2 * u);
+            ctx.beginPath();
+            for (let si = 0; si <= 28; si++) {
+              const ff = si / 28;
+              const yy = cY - ff * beamLen;
+              const xx = cX + Math.sin(ff * Math.PI * 8.0 - now * 0.032 + st * Math.PI) * (fireHW * 0.85);
+              if (si === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+            }
+            ctx.stroke();
+          }
+
+          // Shoulder molten vents flanking forge cannon
+          [mzs10W.left, mzs10W.right].forEach((sm) => {
+            if (!sm) return;
+            const sGlow = QuantumRenderer._getGlowSprite('gold');
+            if (sGlow) {
+              ctx.globalAlpha = 0.88;
+              ctx.drawImage(sGlow, sm.x - 32 * u, sm.y - 32 * u, 64 * u, 64 * u);
+            }
+          });
+
+          // Live rising forge embers along beam edge
+          for (let em = 0; em < 12; em++) {
+            const ef = ((em / 12) + (now * 0.0026)) % 1.0;
+            const ey = cY - ef * beamLen;
+            const ex = cX + Math.sin(em * 2.3 + now * 0.014) * (fireHW * 1.12);
+            ctx.fillStyle = em % 2 === 0 ? '#ffffff' : '#fde047';
+            ctx.beginPath();
+            ctx.arc(ex, ey, Math.max(2.6, 4.6 * u), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = Math.max(17.0, 29.0 * u);
+          ctx.beginPath();
+          ctx.moveTo(cX, cY);
+          ctx.lineTo(cX, beamTop);
+          ctx.stroke();
+
+          CoreKinematics._drawStarGlint(ctx, cX, cY - 4 * u, 58 * u * (0.9 + 0.22 * mfT10), '#fde047');
+          CoreKinematics._drawStarGlint(ctx, cX, cY - 4 * u, 34 * u, '#ffffff');
+        }
+        ctx.restore();
+      }
+
+      // ─── TIER IX CELESTIAL APEX STRONGEST-YET ULTIMATE WEAPON SUPER-BEAMS (Tier X uses Sovereign block above) ───
+      if (tier >= 9 && !(tier >= 10 && isT10Any) && mzs9W && wantsFire && hasAmmo) {
         const mfActive9 = Boolean(state.muzzleFlashUntil && now < state.muzzleFlashUntil);
         const mfT9 = mfActive9 ? Math.max(0, (state.muzzleFlashUntil - now) / 65) : 0.62;
         const cX = mzs9W.center.x;
@@ -21700,8 +22265,8 @@
         if (!consumed && boss && boss.phase === 'fighting') {
           const dx = s.x - boss.x;
           const dy = s.y - boss.y;
-          const rx = boss.hitR * 1.22 + (s.isTier9 ? 38 : (s.isTier8 ? 30 : (s.isTier7 ? 20 : 0)));
-          const ry = boss.hitR * 0.86 + (s.isTier9 ? 30 : (s.isTier8 ? 24 : (s.isTier7 ? 16 : 0)));
+          const rx = boss.hitR * 1.22 + (s.isTier10 ? 44 : (s.isTier9 ? 38 : (s.isTier8 ? 30 : (s.isTier7 ? 20 : 0))));
+          const ry = boss.hitR * 0.86 + (s.isTier10 ? 34 : (s.isTier9 ? 30 : (s.isTier8 ? 24 : (s.isTier7 ? 16 : 0))));
           if ((dx * dx) / (rx * rx) + (dy * dy) / (ry * ry) <= 1.0) {
             this.damageBoss(s.dmg, now, false, s.x, s.y);
             if ((s.mode === 'meteor' || s.t7Kind === 'princess_cannon' || s.t8Kind === 'royal_sapphire_shell' || s.t8Kind === 'solar_forge_core' || s.t9Kind === 'astral_singularity_beam' || s.t9Kind === 'supernova_crucible_beam') && boss.pylons) {
@@ -21818,25 +22383,25 @@
         ctx.rotate(bAng);
 
         if (s.isTier10Scepter) {
-          // TIER X DYNAMO SCEPTER-CARBINE: quick sapphire bolt with crisp white lance core
+          // TIER X DYNAMO SCEPTER-CARBINE: Sovereign Royal Sapphire-Gold Arc Spear
           const sGlow = QuantumRenderer._getGlowSprite('cyan');
-          if (sGlow) ctx.drawImage(sGlow, -26, -34, 52, 68);
-          const sg = ctx.createLinearGradient(0, -34, 0, 28);
+          if (sGlow) ctx.drawImage(sGlow, -34, -44, 68, 88);
+          const sg = ctx.createLinearGradient(0, -44, 0, 34);
           sg.addColorStop(0.0, '#ffffff');
-          sg.addColorStop(0.32, '#67e8f9');
-          sg.addColorStop(0.74, '#2563eb');
+          sg.addColorStop(0.28, '#fde047');
+          sg.addColorStop(0.58, '#38bdf8');
           sg.addColorStop(1.0, 'rgba(37, 99, 235, 0)');
           ctx.fillStyle = sg;
           ctx.beginPath();
-          ctx.moveTo(0, -34);
-          ctx.lineTo(7.5, -2);
-          ctx.lineTo(3.5, 28);
-          ctx.lineTo(-3.5, 28);
-          ctx.lineTo(-7.5, -2);
+          ctx.moveTo(0, -44);
+          ctx.lineTo(10.5, -4);
+          ctx.lineTo(4.5, 34);
+          ctx.lineTo(-4.5, 34);
+          ctx.lineTo(-10.5, -4);
           ctx.closePath();
           ctx.fill();
           ctx.fillStyle = '#ffffff';
-          ctx.fillRect(-1.8, -30, 3.6, 40);
+          ctx.fillRect(-2.4, -38, 4.8, 50);
           ctx.restore();
           continue;
         }
@@ -23661,8 +24226,15 @@
     syncPauseUI();
     state.gunDeployT = 0;
     state.tier6Skill2CastUntil = 0;
+    state.muzzleFlashUntil = 0;
+    state.tier10PodFlashUntil = 0;
     if (state.playerShots) state.playerShots.length = 0;
     if (typeof SkillSystem !== 'undefined') SkillSystem.reset();
+    if (typeof CoreKinematics !== 'undefined') CoreKinematics.reset();
+    state.gunDeployT = 0;
+    state.tier6Skill2CastUntil = 0;
+    state.muzzleFlashUntil = 0;
+    state.tier10PodFlashUntil = 0;
     if (typeof CoreKinematics !== 'undefined') CoreKinematics.reset();
     if (typeof RoundBossEngine !== 'undefined') {
       RoundBossEngine._t7DragonFlames = [];
@@ -23713,8 +24285,13 @@
       : ((c >= 120) ? 9 : ((c >= 90) ? 8 : ((c >= 65) ? 7 : ((c >= 35) ? 6 : (c >= 28 ? 5 : (c >= 21 ? 4 : (c >= 14 ? 3 : (c >= 7 ? 2 : 1))))))));
     if (nextTier < prevTierEval) {
       state.tier6Skill2CastUntil = 0;
-      if (typeof SkillSystem !== 'undefined' && SkillSystem.activeNova && SkillSystem.activeNova.ultPhase === 'charge') {
-        SkillSystem.activeNova = null;
+      state.muzzleFlashUntil = 0;
+      state.tier10PodFlashUntil = 0;
+      if (typeof SkillSystem !== 'undefined') {
+        if (SkillSystem.activeNova && SkillSystem.activeNova.ultPhase === 'charge') {
+          SkillSystem.activeNova = null;
+        }
+        if (nextTier < 10) SkillSystem.activeSignature = null;
       }
       if (nextTier < 10 && typeof Tier10DynamoReveal !== 'undefined') {
         Tier10DynamoReveal.cancel();
@@ -24243,9 +24820,16 @@
     state.tier10HatchLock = false;
     state.gunDeployT = 0;
     state.tier6Skill2CastUntil = 0;
+    state.muzzleFlashUntil = 0;
+    state.tier10PodFlashUntil = 0;
     if (typeof Tier6HatchSystem !== 'undefined') Tier6HatchSystem.reset();
     if (typeof Tier10DynamoReveal !== 'undefined') Tier10DynamoReveal.reset();
     if (typeof SkillSystem !== 'undefined') SkillSystem.reset();
+    if (typeof CoreKinematics !== 'undefined') CoreKinematics.reset();
+    state.gunDeployT = 0;
+    state.tier6Skill2CastUntil = 0;
+    state.muzzleFlashUntil = 0;
+    state.tier10PodFlashUntil = 0;
     if (typeof CoreKinematics !== 'undefined') CoreKinematics.reset();
     if (typeof RoundBossEngine !== 'undefined') {
       RoundBossEngine._t7DragonFlames = [];
@@ -24284,6 +24868,11 @@
     if (typeof Tier6HatchSystem !== 'undefined') Tier6HatchSystem.reset();
     if (typeof Tier10DynamoReveal !== 'undefined') Tier10DynamoReveal.reset();
     if (typeof SkillSystem !== 'undefined') SkillSystem.reset();
+    if (typeof CoreKinematics !== 'undefined') CoreKinematics.reset();
+    state.gunDeployT = 0;
+    state.tier6Skill2CastUntil = 0;
+    state.muzzleFlashUntil = 0;
+    state.tier10PodFlashUntil = 0;
     state.tier6HatchLock = false;
     state.tier7HatchLock = false;
     state.tier8HatchLock = false;
@@ -24342,7 +24931,7 @@
         helix: {
           status: 'BIO-LATTICE DESYNC · SHIELDS DEPLETED',
           title: 'HELIX SHIELDS DEPLETED',
-          emblem: 'assets/core-helix-t6-showcase.png?v=arcade439_helix_qa_pause',
+          emblem: 'assets/core-helix-t6-showcase.png?v=arcade440_tier10_reborn',
           ctaMain: 'RE-SEQUENCE CHROME HELIX',
           ctaSub: 'PHOTONIC DNA LATTICE',
           btnPng: 'assets/btn-helix-4k.png?v=arcade384',
@@ -24353,7 +24942,7 @@
         meteor: {
           status: 'AEGIS CALDERA CRITICAL · SHIELDS DEPLETED',
           title: 'CALDERA SHIELDS DEPLETED',
-          emblem: 'assets/core-meteor-t6-showcase.png?v=arcade439_helix_qa_pause',
+          emblem: 'assets/core-meteor-t6-showcase.png?v=arcade440_tier10_reborn',
           ctaMain: 'RE-LAUNCH CHROME METEOR',
           ctaSub: 'AEGIS SOLAR CALDERA',
           btnPng: 'assets/btn-meteor-4k.png?v=arcade384',

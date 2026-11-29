@@ -439,8 +439,8 @@ async function main() {
     })()`);
     await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'a', code: 'KeyA', windowsVirtualKeyCode: 65 });
     console.log('[HELIX T10 A PRIMARY]', JSON.stringify(aBankState));
-    if (!aBankState || aBankState.t10Shots < 3 || aBankState.cannonDeployT !== 0) {
-      failures.push('A primary fire or stowed barrel rule failed: ' + JSON.stringify(aBankState));
+    if (!aBankState || aBankState.t10Shots < 3 || aBankState.cannonDeployT <= 0) {
+      failures.push('A primary fire or deployed barrel rule failed: ' + JSON.stringify(aBankState));
     }
 
     // Fire S 6-Pod Crystal Swarm

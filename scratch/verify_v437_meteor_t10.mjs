@@ -358,7 +358,7 @@ async function main() {
     })()`);
     await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'a', code: 'KeyA' });
     console.log('[METEOR T10 A GUN]', JSON.stringify(aGunCheck));
-    if (aGunCheck.t10Shots < 3 || aGunCheck.cannonDeployT !== 0) {
+    if (aGunCheck.t10Shots < 3 || aGunCheck.cannonDeployT <= 0) {
       failures.push('Meteor T10 A gun failed: ' + JSON.stringify(aGunCheck));
     }
 
@@ -537,7 +537,7 @@ async function main() {
       return { dealt: 2000 - st.boss.hp, sum: SkillSystem.lastSignatureSummary };
     })()`);
     console.log('[METEOR T10 F OFF-FAULT ROW 3]', JSON.stringify(wfOffFault));
-    if (wfOffFault.dealt !== 560 || wfOffFault.sum.faultBossDamage !== 0 || wfOffFault.sum.rowBossDamages[2] !== 560) {
+    if (wfOffFault.dealt !== 260 || wfOffFault.sum.faultBossDamage !== 0 || wfOffFault.sum.rowBossDamages[2] !== 260) {
       failures.push('Meteor F off-fault row-3 isolation failed: ' + JSON.stringify(wfOffFault));
     }
 

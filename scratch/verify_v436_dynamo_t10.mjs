@@ -372,7 +372,7 @@ async function main() {
     })()`);
     await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'a', code: 'KeyA' });
     console.log('[T10 A SCEPTER CHECK]', JSON.stringify(aGunCheck));
-    if (aGunCheck.shotCount < 1 || aGunCheck.anyT9Beam || aGunCheck.cannonDeployT !== 0 || aGunCheck.firstShotX <= 640) {
+    if (aGunCheck.shotCount < 1 || aGunCheck.anyT9Beam || aGunCheck.cannonDeployT !== 0 || aGunCheck.firstShotX <= 624) {
       failures.push('T10 A gun failed scepter/stowed-cannon rule: ' + JSON.stringify(aGunCheck));
     }
 
