@@ -360,20 +360,23 @@ async function main() {
       const api = window.chromeSynapseGame;
       const st = api.getState();
       const dbg = api.getSkillDebugState();
-      const scepterShots = st.playerShots.filter(s => s.isTier10Scepter && s.t10Kind === 'scepter_sapphire_bolt');
-      const anyT9Beam = st.playerShots.some(s => s.isTier9);
+      const centerShots = st.playerShots.filter(s => s.t9Kind === 'astral_singularity_beam');
+      const leftShots = st.playerShots.filter(s => s.isTier9Side && s.x < 610);
+      const rightShots = st.playerShots.filter(s => s.isTier9Side && s.x > 670);
       return {
-        shotCount: scepterShots.length,
-        anyT9Beam,
+        shotCount: st.playerShots.length,
+        centerCount: centerShots.length,
+        leftCount: leftShots.length,
+        rightCount: rightShots.length,
         cannonDeployT: dbg.t10Render ? dbg.t10Render.cannonDeployT : -1,
         scepterKickT: dbg.t10Render ? dbg.t10Render.scepterKickT : -1,
-        firstShotX: scepterShots[0] ? Math.round(scepterShots[0].x) : 0
+        centerX: centerShots[0] ? Math.round(centerShots[0].x) : 0
       };
     })()`);
     await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'a', code: 'KeyA' });
-    console.log('[T10 A SCEPTER CHECK]', JSON.stringify(aGunCheck));
-    if (aGunCheck.shotCount < 1 || aGunCheck.anyT9Beam || aGunCheck.cannonDeployT !== 0 || aGunCheck.firstShotX <= 624) {
-      failures.push('T10 A gun failed scepter/stowed-cannon rule: ' + JSON.stringify(aGunCheck));
+    console.log('[T10 A BALANCED TRI-CANNON CHECK]', JSON.stringify(aGunCheck));
+    if (aGunCheck.centerCount < 1 || aGunCheck.leftCount < 1 || aGunCheck.rightCount < 1 || aGunCheck.cannonDeployT <= 0 || Math.abs(aGunCheck.centerX - 640) > 24) {
+      failures.push('T10 A gun failed balanced Middle+Left+Right rail rule: ' + JSON.stringify(aGunCheck));
     }
 
     // S Missiles from 6 wing pods (valid speed field on targets + verify 6 finite coordinates across left & right pods)

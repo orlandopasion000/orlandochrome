@@ -416,6 +416,7 @@ async function run() {
       const maxSingleStepOk = (eAfterJump - eBefore) <= 50.1;
 
       // Combo loss & Tier 8 sprite preservation
+      SkillSystem.reset();
       api.setCombo(90, false);
       const tier8Check = api.getState().coreTier;
       const t8BodyLoaded = Boolean(LayeredT4Assets.loaded.coreT8Body.helix && LayeredT4Assets.coreT8Body.helix.naturalWidth > 0);

@@ -261,7 +261,7 @@ async function main() {
         return { dbVer, t10Render: dbg.t10Render, ultReady, sigReady, sigCd: dbg.signatureCdMs, ultCd: dbg.ultCdMs };
       })()`);
       await cap(`${mode.toUpperCase()} Tier X Clean Idle`);
-      if (idleCheck.dbVer !== 'arcade440_tier10_reborn') failures.push(`${mode} DB version mismatch: ${idleCheck.dbVer}`);
+      if (idleCheck.dbVer !== 'arcade441_sovereign_overhaul') failures.push(`${mode} DB version mismatch: ${idleCheck.dbVer}`);
       if (!idleCheck.t10Render || idleCheck.t10Render.cannonDeployT !== 0 || idleCheck.t10Render.gunDeployT !== 0) {
         failures.push(`${mode} idle weapon leak: ${JSON.stringify(idleCheck.t10Render)}`);
       }
@@ -319,7 +319,7 @@ async function main() {
         const api = window.chromeSynapseGame; const st = api.getState();
         SkillSystem.reset();
         api.setPointerX(0.5); api.setPointerY(0.76);
-        st.particles.length = 0; st.boss.hp = 2000; st.boss.maxHp = 2000; st.boss.x = 640; st.boss.y = 150;
+        st.particles.length = 0; st.playerShots.length = 0; st.boss.hp = 2000; st.boss.maxHp = 2000; st.boss.x = 640; st.boss.y = 150;
         st.particles.push({ x: 640, y: 310, vx: 0, vy: 0, headR: 18, nodeClass: 'malware', _id: 'inLane' });
         st.particles.push({ x: 220, y: 310, vx: 0, vy: 0, headR: 18, nodeClass: 'malware', _id: 'offLane' });
       })()`);
@@ -364,7 +364,7 @@ async function main() {
         const api = window.chromeSynapseGame; const st = api.getState();
         SkillSystem.reset();
         api.setPointerX(0.5); api.setPointerY(0.76);
-        st.particles.length = 0; st.boss.hp = 2000; st.boss.maxHp = 2000; st.boss.x = 640; st.boss.y = 150;
+        st.particles.length = 0; st.playerShots.length = 0; st.boss.hp = 2000; st.boss.maxHp = 2000; st.boss.x = 640; st.boss.y = 150;
       })()`);
       await sleep(80);
       await cdp.key('keyDown', 'KeyF', 'f', 70);
