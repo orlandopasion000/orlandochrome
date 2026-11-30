@@ -368,18 +368,53 @@ async function run() {
         failures.push(`${mode} good power-up check failed: ${JSON.stringify(pw)}`);
       }
       const [b1, b2, b3, b4, b5, b6] = demoAndScaleRes.bossHps;
-      if (!(b3 >= 300 && b4 > b3 && b5 > b4 && b6 > b5)) {
-        failures.push(`${mode} Round 3+ boss HP scaling invalid: ${JSON.stringify(demoAndScaleRes.bossHps)}`);
+      if (!(b1 >= 90 && b2 > b1 && b3 >= 650 && b4 > b3 && b5 > b4 && b6 > b5)) {
+        failures.push(`${mode} Round 1+ boss HP scaling invalid: ${JSON.stringify(demoAndScaleRes.bossHps)}`);
       }
       const [v1, v3, v5] = demoAndScaleRes.volHps;
       const [p1, p3, p5] = demoAndScaleRes.powHps;
-      if (!(v3 > v1 && v5 > v3 && p3 >= 15 && p5 > p3 && p3 > v3)) {
-        failures.push(`${mode} Round 3+ bad-node HP scaling invalid: ${JSON.stringify({ vol: demoAndScaleRes.volHps, pow: demoAndScaleRes.powHps })}`);
+      if (!(v1 >= 5 && v3 >= 13 && v5 > v3 && p1 >= 12 && p3 >= 34 && p5 > p3 && p3 > v3)) {
+        failures.push(`${mode} Round 1+ bad-node HP scaling invalid: ${JSON.stringify({ vol: demoAndScaleRes.volHps, pow: demoAndScaleRes.powHps })}`);
+      }
+
+      // 5. Mode-specific Transparent Pause Menu + Node Legends check
+      await cdp.key('keyDown', 'Space', ' ', 32);
+      await sleep(70);
+      await cdp.key('keyUp', 'Space', ' ', 32);
+      await sleep(250);
+      const pauseMenuRes = await cdp.evalExpr(`(() => {
+        const ov = document.getElementById('cgPauseOverlay');
+        const card = ov?.querySelector('.cg-pause-card');
+        const badge = document.getElementById('cgPauseModeBadge')?.textContent || '';
+        const goodCvs = Array.from(document.querySelectorAll('#cgPauseGoodLegend canvas'));
+        const badImgs = Array.from(document.querySelectorAll('#cgPauseBadLegend img'));
+        const badLoaded = badImgs.every(im => im.complete && im.naturalWidth > 0);
+        const ovBg = ov ? getComputedStyle(ov).backgroundColor : '';
+        const cardBg = card ? getComputedStyle(card).backgroundImage : '';
+        return {
+          visible: ov?.classList.contains('is-visible'),
+          dataMode: ov?.getAttribute('data-mode'),
+          badgeHasMode: badge.toUpperCase().includes('${mode}'.toUpperCase()),
+          goodCount: goodCvs.length,
+          badCount: badImgs.length,
+          badLoaded,
+          ovBg,
+          cardBg
+        };
+      })()`);
+      const { data: shotB64 } = await cdp.send('Page.captureScreenshot', { format: 'png' });
+      fs.writeFileSync(`C:/Users/Orlando/.gemini/antigravity/brain/15adc93a-4633-48b3-91ab-72d7cbd3f039/v455_pause_${mode}.png`, Buffer.from(shotB64, 'base64'));
+      await cdp.key('keyDown', 'Space', ' ', 32);
+      await sleep(70);
+      await cdp.key('keyUp', 'Space', ' ', 32);
+      await sleep(120);
+      if (!pauseMenuRes.visible || pauseMenuRes.dataMode !== mode || !pauseMenuRes.badgeHasMode || pauseMenuRes.goodCount !== 7 || pauseMenuRes.badCount !== 7 || !pauseMenuRes.badLoaded) {
+        failures.push(`${mode} pause menu legend check failed: ${JSON.stringify(pauseMenuRes)}`);
       }
 
       summary.modes[mode] = {
         boundariesOk: boundaryRes.mismatches.length === 0 && boundaryRes.tipOk,
-        c40, c160, c200, c500, c700, afterT10Return, abilitiesRes, demoAndScaleRes
+        c40, c160, c200, c500, c700, afterT10Return, abilitiesRes, demoAndScaleRes, pauseMenuRes
       };
     }
 

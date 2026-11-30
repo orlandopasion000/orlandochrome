@@ -3978,18 +3978,18 @@
     return nodeClass === 'volatile' || nodeClass === 'seeker' || nodeClass === 'phantom' || nodeClass === 'fragmentation' || nodeClass === 'vortex' || nodeClass === 'gravity_well' || nodeClass === 'pulsar_mine' || nodeClass === 'emp_glitch' || nodeClass === 'emp_detonator' || nodeClass === 'tachyon_fracture' || nodeClass === 'phase_stalker' || nodeClass === 'plasma_flare' || nodeClass === 'hyper_comet' || nodeClass === 'corruptor_laser' || nodeClass === 'broken_arc';
   }
 
-  // Round-scaled HP for regular ('volatile') vs powered-up bad nodes (noticeably tougher in Round 3+)
+  // Round-scaled HP for regular ('volatile') vs powered-up bad nodes (scales steeply from Round 1+)
   function getHazardBaseShotHp(nodeClass, roundNum = 1) {
     const r = Math.max(1, roundNum | 0);
     const isRegular = (nodeClass === 'volatile');
     if (isRegular) {
-      if (r <= 1) return 3;
-      if (r === 2) return 4;
-      return 5 + (r - 3) * 2.5;
+      if (r <= 1) return 5;
+      if (r === 2) return 8;
+      return 13 + (r - 3) * 6;
     }
-    if (r <= 1) return 7;
-    if (r === 2) return 10;
-    return 15 + (r - 3) * 7;
+    if (r <= 1) return 12;
+    if (r === 2) return 20;
+    return 34 + (r - 3) * 15;
   }
 
   function getRealmShieldMeta(mode) {
@@ -20074,7 +20074,7 @@
       bossId: 1,
       quota: 48,
       minDurationSec: 45,
-      baseHp: 50,
+      baseHp: 90,
       drawW: 266,
       hitR: 74,
       pylonCount: 0,
@@ -20086,7 +20086,7 @@
       bossId: 2,
       quota: 60,
       minDurationSec: 55,
-      baseHp: 95,
+      baseHp: 220,
       drawW: 248,
       hitR: 76,
       pylonCount: 0,
@@ -20098,7 +20098,7 @@
       bossId: 3,
       quota: 72,
       minDurationSec: 65,
-      baseHp: 320,
+      baseHp: 650,
       drawW: 242,
       hitR: 80,
       pylonCount: 2,
@@ -20110,7 +20110,7 @@
       bossId: 4,
       quota: 84,
       minDurationSec: 75,
-      baseHp: 580,
+      baseHp: 1250,
       drawW: 274,
       hitR: 78,
       pylonCount: 2,
@@ -20122,7 +20122,7 @@
       bossId: 5,
       quota: 96,
       minDurationSec: 85,
-      baseHp: 920,
+      baseHp: 2100,
       drawW: 316,
       hitR: 86,
       pylonCount: 3,
@@ -20143,7 +20143,7 @@
         bossId: base.bossId,
         quota: base.quota + extraRounds * 12,
         minDurationSec: base.minDurationSec + Math.min(35, extraRounds * 8),
-        maxHp: base.baseHp + extraRounds * 380 + extraRounds * Math.max(0, extraRounds - 1) * 65,
+        maxHp: base.baseHp + extraRounds * 950 + extraRounds * Math.max(0, extraRounds - 1) * 180,
         drawW: base.drawW,
         hitR: base.hitR,
         pylonCount: base.pylonCount,
@@ -20352,7 +20352,7 @@
 
       // Round 3 starts with 2 Orbiting Shield Pylons immediately!
       if (spec.bossId === 3 && spec.pylonCount > 0) {
-        this._spawnPylons(boss, spec.pylonCount, 24 + Math.max(0, spec.round - 3) * 14);
+        this._spawnPylons(boss, spec.pylonCount, 45 + Math.max(0, spec.round - 3) * 28);
       }
 
       state.boss = boss;
@@ -25204,9 +25204,114 @@
   }
 
   // --- Game Modal Launch & Lifecycle for all 6 Games ---
+  function _renderPauseNodeLegend(mode) {
+    const m = (mode === 'helix') ? 'helix' : (mode === 'meteor' ? 'meteor' : 'dynamo');
+    const ov = dom.pauseOverlay;
+    if (!ov) return;
+    ov.setAttribute('data-mode', m);
+
+    const MODE_META = {
+      dynamo: {
+        badge: '⚡ CHROME DYNAMO · FARADAY SINGULARITY',
+        passive: 'Arc Resonance: Catching nodes magnetizes the nearest good node toward you.',
+        keyA: 'Tesla Railgun / Hand Lasers (Hold / Click)',
+        keyS: 'Arc Seekers (Homing Missiles)',
+        keyD: 'Storm Nova / Astral Tempest Ultimate',
+        keyF: 'Tempest Array (Tier IX & X Signature)',
+        keyQ: 'Faraday Flux Pulse (Screen Clear + 15 Boss DMG)',
+        shieldName: 'Faraday Aegis Shield'
+      },
+      helix: {
+        badge: '🧬 CHROME HELIX · CELESTIAL UNICORN',
+        passive: 'Chiral Stabilization: Perfect catches slow other falling good nodes by 18% for 1.4s.',
+        keyA: 'Helix Spires / Prism Cannons (Hold / Click)',
+        keyS: 'Bio-Torpedo Swarm (Homing Missiles)',
+        keyD: 'Genesis Tide / Prism Torrent Ultimate',
+        keyF: 'Ocean Prism Convergence (Tier IX & X Signature)',
+        keyQ: 'Prism Flux Pulse (Screen Clear + 15 Boss DMG)',
+        shieldName: 'Prism Aegis Shield'
+      },
+      meteor: {
+        badge: '☄️ CHROME METEOR · SOLAR CALDERA DRAGON',
+        passive: 'Kinetic Slingshot: Dashing swiftly into molten nodes grants +120 pts & +6% Flux Pulse.',
+        keyA: 'Solar Mass-Driver / Inferno Breath (Hold / Click)',
+        keyS: 'Magma Salvo (Homing Missiles)',
+        keyD: 'Caldera Cataclysm / Tectonic Impact Ultimate',
+        keyF: 'World Forge Eruption (Tier IX & X Signature)',
+        keyQ: 'Solar Flux Pulse (Screen Clear + 15 Boss DMG)',
+        shieldName: 'Caldera Bulwark Shield'
+      }
+    };
+    const meta = MODE_META[m];
+    const badgeEl = document.getElementById('cgPauseModeBadge');
+    const guideEl = document.getElementById('cgPauseGuideBanner');
+    const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+    if (badgeEl) badgeEl.textContent = `${meta.badge} · ROUND ${state.currentRound || 1} · TIER ${state.coreTier || 1}`;
+    setTxt('cgPauseKeyA', meta.keyA);
+    setTxt('cgPauseKeyS', meta.keyS);
+    setTxt('cgPauseKeyD', meta.keyD);
+    setTxt('cgPauseKeyF', meta.keyF);
+    setTxt('cgPauseKeyQ', meta.keyQ);
+
+    if (guideEl) {
+      guideEl.innerHTML =
+        `<strong>How to Play:</strong> Move with Mouse/Touch to catch glowing Good Nodes (+Combo &amp; Gun Ammo) and dodge or shoot Bad Nodes. ` +
+        `Missing a Good Node or hitting an unshielded Bad Node costs 1 Shield &amp; drops 1 Tier.<br>` +
+        `<strong>Evolution:</strong> II 40× · III 80× · IV 120× · V 160× (Egg) · VI 200× (Hatch) · VII 300× · VIII 400× · IX 500× · X 700×.<br>` +
+        `<strong>${m.toUpperCase()} Trait:</strong> ${meta.passive}`;
+    }
+
+    const goodGrid = document.getElementById('cgPauseGoodLegend');
+    const badGrid = document.getElementById('cgPauseBadLegend');
+    if (!goodGrid || !badGrid) return;
+
+    const GOOD_ITEMS = [
+      { cls: 'cluster', name: '2× Cluster', desc: 'Duplicates nearby good nodes & doubles catch points for 5s.' },
+      { cls: 'supercharge', name: 'Hyper Surge', desc: '8× points & +50% [Q] Flux Pulse charge for 5s.' },
+      { cls: 'chronos', name: 'Chronos Stasis', desc: 'Slows falling hazards & enemy bullets for 4.5s.' },
+      { cls: 'singularity', name: 'Graviton Vacuum', desc: 'Pulls nearby good nodes straight to you for 3.5s.' },
+      { cls: 'catalyst', name: 'Ascension Catalyst', desc: 'Restores +1 Shield (up to 3) & boosts early Tiers (up to V).' },
+      { cls: 'shield', name: meta.shieldName, desc: 'Blocks bad nodes & EMP shockwaves for 5s.' },
+      { cls: 'missiles', name: 'Allied Missiles', desc: 'Launches homing missiles that destroy hazards & catch good nodes.' }
+    ];
+    goodGrid.innerHTML = GOOD_ITEMS.map((it) =>
+      `<div class="cg-pause-legend-item good"><canvas class="cg-pause-legend-icon" width="44" height="44" data-good-cls="${it.cls}"></canvas><div class="cg-pause-legend-txt"><b>${it.name}</b>${it.desc}</div></div>`
+    ).join('');
+
+    // Render live mode-matched Good Power-Up icons onto each mini canvas
+    const now = performance.now();
+    const canvases = goodGrid.querySelectorAll('canvas[data-good-cls]');
+    for (let i = 0; i < canvases.length; i++) {
+      const cv = canvases[i];
+      const c2 = cv.getContext('2d');
+      if (!c2) continue;
+      const cls = cv.getAttribute('data-good-cls');
+      const pt = { type: m, nodeClass: cls, x: 22, y: 22, headR: 13, animPhase: 0.7, tumbleDir: 1, alpha: 1, spine: [] };
+      c2.clearRect(0, 0, 44, 44);
+      if (m === 'helix') QuantumRenderer.drawTier3HelixParticle(c2, pt, now);
+      else if (m === 'meteor') QuantumRenderer.drawTier3MeteorParticle(c2, pt, now);
+      else QuantumRenderer.drawTier3DynamoParticle(c2, pt, now);
+    }
+
+    const vTag = 'arcade452_sovereign_final';
+    const BAD_ITEMS = [
+      { img: `assets/hazard-core-${m}-3d.png?v=${vTag}`, name: 'Standard Bad Node', desc: 'Costs 1 Shield & drops 1 Tier on hit — dodge or shoot down.' },
+      { img: `assets/hazard-powered-${m}-hyper_comet.png?v=${vTag}`, name: 'Hyper-Comet', desc: 'Charges at the top, then dives straight down at supersonic speed.' },
+      { img: `assets/hazard-powered-${m}-corruptor_laser.png?v=${vTag}`, name: 'Corruptor Overlord', desc: 'Locks onto nearby good nodes and turns them into bad nodes.' },
+      { img: `assets/hazard-powered-${m}-gravity_well.png?v=${vTag}`, name: 'Singularity Well', desc: 'Pulls your core and nearby good nodes off course with gravity.' },
+      { img: `assets/hazard-powered-${m}-emp_detonator.png?v=${vTag}`, name: 'EMP Shock-Mine', desc: 'Pulses an electric ring that drains [Q] Pulse & slows movement.' },
+      { img: `assets/hazard-powered-${m}-phase_stalker.png?v=${vTag}`, name: 'Blink Stalker', desc: 'Opens a wormhole and teleports to ambush a new lane.' },
+      { img: `assets/voidbloom-3d.png?v=${vTag}`, name: 'Voidbloom', desc: 'Grows bigger & tougher over time — shoot it down before impact!' }
+    ];
+    badGrid.innerHTML = BAD_ITEMS.map((it) =>
+      `<div class="cg-pause-legend-item bad"><img class="cg-pause-legend-icon" src="${it.img}" alt="${it.name}"><div class="cg-pause-legend-txt"><b>${it.name}</b>${it.desc}</div></div>`
+    ).join('');
+  }
+
   function syncPauseUI() {
     const isP = Boolean(state.active && state.paused);
     if (dom.pauseOverlay) {
+      if (isP) _renderPauseNodeLegend(state.catcherType || state.gameType);
       dom.pauseOverlay.classList.toggle('is-visible', isP);
     }
     if (dom.btnPause) {

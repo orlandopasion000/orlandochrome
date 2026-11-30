@@ -98,7 +98,7 @@ async function run() {
     for (const mode of ['dynamo', 'helix', 'meteor']) {
       await cdp.send('Page.navigate', { url: `${PROD_URL}?arcade=${mode}&tier=8&cb=${Date.now()}` });
       for (let i = 0; i < 60; i++) {
-        const ok = await cdp.evalExpr(`Boolean(window.chromeSynapseGame && window.chromeSynapseGame.getState().active && LayeredT4Assets.coreT9Body['${mode}']?.complete && LayeredT4Assets.coreT8Body['${mode}']?.complete)`);
+        const ok = await cdp.evalExpr(`Boolean(window.chromeSynapseGame && window.chromeSynapseGame.getState().active && LayeredT4Assets.coreT9Body['${mode}']?.complete && LayeredT4Assets.coreT9Showcase['${mode}']?.complete && LayeredT4Assets.coreT8Body['${mode}']?.complete)`);
         if (ok) break;
         await sleep(150);
       }
