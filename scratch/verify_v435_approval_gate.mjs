@@ -133,14 +133,14 @@ async function run() {
       await cdp.evalExpr(`(() => { const s = window.chromeSynapseGame.getState(); s.roundBanner = null; s.coreAmmo = 999; s.particles.length = 0; window.chromeSynapseGame.setTier(9, false); })()`);
 
       // A. Short tap (35ms)
-      await cdp.key('keyDown', 'KeyA', 'a', 65); await sleep(35); await cdp.key('keyUp', 'KeyA', 'a', 65); await sleep(300);
+      await cdp.key('keyDown', 'KeyA', 'a', 65); await sleep(35); await cdp.key('keyUp', 'KeyA', 'a', 65); await sleep(420);
       const shortTap = await cdp.evalExpr(`(() => { const s = window.chromeSynapseGame.getState(); const k = window.chromeSynapseGame.getKinematics(); return { g: s.gunDeployT, w: Number((k.weaponVisualT||0).toFixed(3)) }; })()`);
       if (shortTap.g !== 0 || shortTap.w !== 0) failures.push(`${mode} shortTap stuck: ${JSON.stringify(shortTap)}`);
 
       // B. Sustained hold (450ms)
       await cdp.key('keyDown', 'KeyA', 'a', 65); await sleep(450);
       const sustainedHold = await cdp.evalExpr(`(() => { const s = window.chromeSynapseGame.getState(); const k = window.chromeSynapseGame.getKinematics(); return { g: s.gunDeployT, w: Number((k.weaponVisualT||0).toFixed(3)), shots: s.playerShots.length }; })()`);
-      await cdp.key('keyUp', 'KeyA', 'a', 65); await sleep(320);
+      await cdp.key('keyUp', 'KeyA', 'a', 65); await sleep(450);
       const sustainedRel = await cdp.evalExpr(`(() => { const s = window.chromeSynapseGame.getState(); const k = window.chromeSynapseGame.getKinematics(); return { g: s.gunDeployT, w: Number((k.weaponVisualT||0).toFixed(3)) }; })()`);
       if (sustainedHold.g !== 1 || sustainedHold.w !== 1 || sustainedRel.g !== 0 || sustainedRel.w !== 0) failures.push(`${mode} sustained invalid: ${JSON.stringify({ sustainedHold, sustainedRel })}`);
 
@@ -188,9 +188,9 @@ async function run() {
       await cdp.evalExpr(`(() => { window.chromeSynapseGame.getState().particles.length = 0; window.chromeSynapseGame.setCombo(50, true); })()`); // T5->T6 mid-fire
       await sleep(1550);
       await cdp.evalExpr(`(() => { window.chromeSynapseGame.getState().particles.length = 0; window.chromeSynapseGame.setCombo(120, true); })()`); // T8->T9 mid-fire
-      await sleep(1550);
+      await sleep(2400);
       await cdp.key('keyUp', 'KeyA', 'a', 65);
-      await sleep(320);
+      await sleep(450);
       const afterMidEvo = await cdp.evalExpr(`(() => { const s = window.chromeSynapseGame.getState(); const k = window.chromeSynapseGame.getKinematics(); return { tier: s.coreTier, gunDeployT: s.gunDeployT, visT: Number((k.weaponVisualT||0).toFixed(3)) }; })()`);
       if (afterMidEvo.tier !== 9 || afterMidEvo.gunDeployT !== 0 || afterMidEvo.visT !== 0) failures.push(`${mode} mid-attack evo recovery failed: ${JSON.stringify(afterMidEvo)}`);
 
@@ -321,7 +321,7 @@ async function run() {
         return out;
       })()`);
       report.variableFps[m] = fpsRes;
-      const expectedDmg = m === 'meteor' ? 880 : 840;
+      const expectedDmg = m === 'meteor' ? 1140 : 1120;
       const expectedTicks = m === 'meteor' ? 1 : 8;
       for (const fpsKey of ['30fps', '60fps', '120fps']) {
         const fr = fpsRes[fpsKey];

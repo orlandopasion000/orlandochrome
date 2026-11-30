@@ -1,0 +1,1790 @@
+{
+  "helix": {
+    "T1": {
+      "hudTier": "TIER I",
+      "hudMatches": true,
+      "idleSymmetry": {
+        "iou": 0.298,
+        "meanRgbDiffOnSilhouette": 59.32
+      },
+      "idleBboxes": [
+        [
+          154,
+          564,
+          805,
+          923
+        ],
+        [
+          152,
+          565,
+          807,
+          922
+        ],
+        [
+          154,
+          564,
+          806,
+          923
+        ],
+        [
+          153,
+          563,
+          805,
+          922
+        ]
+      ],
+      "idleStepMads": [
+        0.66,
+        0.648,
+        0.647
+      ],
+      "strayGlowIdle": {
+        "brightPx": 74,
+        "clusterBlocks4x4": 4,
+        "hasExtendedGlow": true,
+        "maxLum": 163
+      },
+      "strayGlowRecovered": {
+        "brightPx": 14486,
+        "clusterBlocks4x4": 1004,
+        "hasExtendedGlow": true,
+        "maxLum": 255
+      },
+      "deployVisT": 0,
+      "muzzleVisT": 1,
+      "retractVisT": 0.737,
+      "recoveredVisT": 0,
+      "deployShotsCount": 1,
+      "muzzleShotsCount": 1,
+      "maxShotMuzzleDx": 0,
+      "maxShotMuzzleDy": 133,
+      "primaryImpactTargetsLeft": 2,
+      "primaryImpactScoreDelta": 250,
+      "s2Missiles": 6,
+      "s2TargetsLeft": 0,
+      "ultVariant": "standard",
+      "ultHits": 3,
+      "ultTargetsLeft": 0
+    },
+    "T2": {
+      "hudTier": "TIER II",
+      "hudMatches": true,
+      "idleSymmetry": {
+        "iou": 0.355,
+        "meanRgbDiffOnSilhouette": 69.24
+      },
+      "idleBboxes": [
+        [
+          153,
+          485,
+          807,
+          939
+        ],
+        [
+          154,
+          564,
+          805,
+          922
+        ],
+        [
+          152,
+          563,
+          806,
+          923
+        ],
+        [
+          154,
+          564,
+          807,
+          922
+        ]
+      ],
+      "idleStepMads": [
+        1.096,
+        0.652,
+        0.839
+      ],
+      "strayGlowIdle": {
+        "brightPx": 940,
+        "clusterBlocks4x4": 78,
+        "hasExtendedGlow": true,
+        "maxLum": 119
+      },
+      "strayGlowRecovered": {
+        "brightPx": 7295,
+        "clusterBlocks4x4": 508,
+        "hasExtendedGlow": true,
+        "maxLum": 255
+      },
+      "deployVisT": 0.238,
+      "muzzleVisT": 1,
+      "retractVisT": 1,
+      "recoveredVisT": 0,
+      "deployShotsCount": 2,
+      "muzzleShotsCount": 2,
+      "maxShotMuzzleDx": 1,
+      "maxShotMuzzleDy": 133.2,
+      "primaryImpactTargetsLeft": 1,
+      "primaryImpactScoreDelta": 500,
+      "s2Missiles": 6,
+      "s2TargetsLeft": 0,
+      "ultVariant": "standard",
+      "ultHits": 3,
+      "ultTargetsLeft": 0
+    },
+    "T3": {
+      "hudTier": "TIER III",
+      "hudMatches": true,
+      "idleSymmetry": {
+        "iou": 0.476,
+        "meanRgbDiffOnSilhouette": 83.83
+      },
+      "idleBboxes": [
+        [
+          154,
+          564,
+          805,
+          922
+        ],
+        [
+          152,
+          563,
+          806,
+          923
+        ],
+        [
+          154,
+          564,
+          807,
+          922
+        ],
+        [
+          154,
+          565,
+          805,
+          923
+        ]
+      ],
+      "idleStepMads": [
+        0.948,
+        1.085,
+        1.04
+      ],
+      "strayGlowIdle": {
+        "brightPx": 1792,
+        "clusterBlocks4x4": 133,
+        "hasExtendedGlow": true,
+        "maxLum": 186
+      },
+      "strayGlowRecovered": {
+        "brightPx": 10776,
+        "clusterBlocks4x4": 694,
+        "hasExtendedGlow": true,
+        "maxLum": 255
+      },
+      "deployVisT": 0.298,
+      "muzzleVisT": 1,
+      "retractVisT": 1,
+      "recoveredVisT": 0,
+      "deployShotsCount": 3,
+      "muzzleShotsCount": 3,
+      "maxShotMuzzleDx": 1.4,
+      "maxShotMuzzleDy": 114,
+      "primaryImpactTargetsLeft": 2,
+      "primaryImpactScoreDelta": 250,
+      "s2Missiles": 6,
+      "s2TargetsLeft": 0,
+      "ultVariant": "standard",
+      "ultHits": 3,
+      "ultTargetsLeft": 0
+    },
+    "T4": {
+      "hudTier": "TIER IV",
+      "hudMatches": true,
+      "idleSymmetry": {
+        "iou": 0.555,
+        "meanRgbDiffOnSilhouette": 93.46
+      },
+      "idleBboxes": [
+        [
+          153,
+          564,
+          807,
+          923
+        ],
+        [
+          154,
+          565,
+          805,
+          922
+        ],
+        [
+          152,
+          565,
+          806,
+          924
+        ],
+        [
+          154,
+          564,
+          806,
+          922
+        ]
+      ],
+      "idleStepMads": [
+        1.958,
+        2.404,
+        2.251
+      ],
+      "strayGlowIdle": {
+        "brightPx": 79,
+        "clusterBlocks4x4": 6,
+        "hasExtendedGlow": true,
+        "maxLum": 130
+      },
+      "strayGlowRecovered": {
+        "brightPx": 14366,
+        "clusterBlocks4x4": 999,
+        "hasExtendedGlow": true,
+        "maxLum": 255
+      },
+      "deployVisT": 0.238,
+      "muzzleVisT": 1,
+      "retractVisT": 1,
+      "recoveredVisT": 0,
+      "deployShotsCount": 3,
+      "muzzleShotsCount": 3,
+      "maxShotMuzzleDx": 2.8,
+      "maxShotMuzzleDy": 75.5,
+      "primaryImpactTargetsLeft": 2,
+      "primaryImpactScoreDelta": 250,
+      "s2Missiles": 6,
+      "s2TargetsLeft": 0,
+      "ultVariant": "standard",
+      "ultHits": 3,
+      "ultTargetsLeft": 0
+    },
+    "T5": {
+      "hudTier": "TIER V",
+      "hudMatches": true,
+      "idleSymmetry": {
+        "iou": 0.577,
+        "meanRgbDiffOnSilhouette": 94.31
+      },
+      "idleBboxes": [
+        [
+          154,
+          565,
+          808,
+          922
+        ],
+        [
+          152,
+          564,
+          809,
+          923
+        ],
+        [
+          155,
+          564,
+          806,
+          922
+        ],
+        [
+          153,
+          564,
+          805,
+          924
+        ]
+      ],
+      "idleStepMads": [
+        1.514,
+        4.35,
+        1.091
+      ],
+      "strayGlowIdle": {
+        "brightPx": 43,
+        "clusterBlocks4x4": 4,
+        "hasExtendedGlow": true,
+        "maxLum": 45
+      },
+      "strayGlowRecovered": {
+        "brightPx": 14753,
+        "clusterBlocks4x4": 1018,
+        "hasExtendedGlow": true,
+        "maxLum": 255
+      },
+      "deployVisT": 0,
+      "muzzleVisT": 1,
+      "retractVisT": 1,
+      "recoveredVisT": 0,
+      "deployShotsCount": 4,
+      "muzzleShotsCount": 4,
+      "maxShotMuzzleDx": 2.5,
+      "maxShotMuzzleDy": 56.4,
+      "primaryImpactTargetsLeft": 2,
+      "primaryImpactScoreDelta": 250,
+      "s2Missiles": 6,
+      "s2TargetsLeft": 0,
+      "ultVariant": "standard",
+      "ultHits": 3,
+      "ultTargetsLeft": 0
+    },
+    "T6": {
+      "hudTier": "TIER VI",
+      "hudMatches": true,
+      "idleSymmetry": {
+        "iou": 0.36,
+        "meanRgbDiffOnSilhouette": 126.98
+      },
+      "idleBboxes": [
+        [
+          153,
+          564,
+          807,
+          939
+        ],
+        [
+          154,
+          563,
+          805,
+          939
+        ],
+        [
+          152,
+          564,
+          806,
+          939
+        ],
+        [
+          154,
+          565,
+          807,
+          939
+        ]
+      ],
+      "idleStepMads": [
+        5.453,
+        4.711,
+        5.203
+      ],
+      "strayGlowIdle": {
+        "brightPx": 81,
+        "clusterBlocks4x4": 6,
+        "hasExtendedGlow": true,
+        "maxLum": 180
+      },
+      "strayGlowRecovered": {
+        "brightPx": 2185,
+        "clusterBlocks4x4": 140,
+        "hasExtendedGlow": true,
+        "maxLum": 251
+      },
+      "deployVisT": 0.238,
+      "muzzleVisT": 1,
+      "retractVisT": 0.912,
+      "recoveredVisT": 0,
+      "deployShotsCount": 4,
+      "muzzleShotsCount": 4,
+      "maxShotMuzzleDx": 8.6,
+      "maxShotMuzzleDy": 96.6,
+      "primaryImpactTargetsLeft": 1,
+      "primaryImpactScoreDelta": 500,
+      "s2Missiles": 6,
+      "s2TargetsLeft": 0,
+      "ultVariant": "standard",
+      "ultHits": 3,
+      "ultTargetsLeft": 0
+    },
+    "T7": {
+      "hudTier": "TIER VII",
+      "hudMatches": true,
+      "idleSymmetry": {
+        "iou": 0.437,
+        "meanRgbDiffOnSilhouette": 121.56
+      },
+      "idleBboxes": [
+        [
+          154,
+          564,
+          837,
+          939
+        ],
+        [
+          153,
+          565,
+          845,
+          939
+        ],
+        [
+          155,
+          565,
+          837,
+          939
+        ],
+        [
+          152,
+          564,
+          842,
+          939
+        ]
+      ],
+      "idleStepMads": [
+        8.51,
+        10.992,
+        12.227
+      ],
+      "strayGlowIdle": {
+        "brightPx": 91,
+        "clusterBlocks4x4": 8,
+        "hasExtendedGlow": true,
+        "maxLum": 145
+      },
+      "strayGlowRecovered": {
+        "brightPx": 81,
+        "clusterBlocks4x4": 8,
+        "hasExtendedGlow": true,
+        "maxLum": 125
+      },
+      "deployVisT": 0.238,
+      "muzzleVisT": 1,
+      "retractVisT": 1,
+      "recoveredVisT": 0,
+      "deployShotsCount": 3,
+      "muzzleShotsCount": 9,
+      "maxShotMuzzleDx": 30.5,
+      "maxShotMuzzleDy": 396.6,
+      "primaryImpactTargetsLeft": 0,
+      "primaryImpactScoreDelta": 750,
+      "s2Missiles": 6,
+      "s2TargetsLeft": 0,
+      "ultVariant": "standard",
+      "ultHits": 3,
+      "ultTargetsLeft": 0
+    },
+    "T8": {
+      "hudTier": "TIER VIII",
+      "hudMatches": true,
+      "idleSymmetry": {
+        "iou": 0.444,
+        "meanRgbDiffOnSilhouette": 113.57
+      },
+      "idleBboxes": [
+        [
+          154,
+          565,
+          868,
+          924
+        ],
+        [
+          153,
+          564,
+          876,
+          922
+        ],
+        [
+          154,
+          563,
+          874,
+          923
+        ],
+        [
+          154,
+          564,
+          870,
+          923
+        ]
+      ],
+      "idleStepMads": [
+        13.798,
+        13.699,
+        10.922
+      ],
+      "strayGlowIdle": {
+        "brightPx": 85,
+        "clusterBlocks4x4": 8,
+        "hasExtendedGlow": true,
+        "maxLum": 136
+      },
+      "strayGlowRecovered": {
+        "brightPx": 6390,
+        "clusterBlocks4x4": 416,
+        "hasExtendedGlow": true,
+        "maxLum": 255
+      },
+      "deployVisT": 0.239,
+      "muzzleVisT": 1,
+      "retractVisT": 0.825,
+      "recoveredVisT": 0,
+      "deployShotsCount": 3,
+      "muzzleShotsCount": 8,
+      "maxShotMuzzleDx": 39.6,
+      "maxShotMuzzleDy": 395.3,
+      "primaryImpactTargetsLeft": 0,
+      "primaryImpactScoreDelta": 890,
+      "s2Missiles": 6,
+      "s2TargetsLeft": 0,
+      "ultVariant": "standard",
+      "ultHits": 3,
+      "ultTargetsLeft": 0
+    },
+    "T9": {
+      "hudTier": "TIER IX",
+      "hudMatches": true,
+      "idleSymmetry": {
+        "iou": 0.536,
+        "meanRgbDiffOnSilhouette": 104.5
+      },
+      "idleBboxes": [
+        [
+          154,
+          563,
+          895,
+          923
+        ],
+        [
+          154,
+          564,
+          906,
+          922
+        ],
+        [
+          153,
+          565,
+          895,
+          924
+        ],
+        [
+          154,
+          564,
+          904,
+          922
+        ]
+      ],
+      "idleStepMads": [
+        17.96,
+        18.991,
+        18.519
+      ],
+      "strayGlowIdle": {
+        "brightPx": 45,
+        "clusterBlocks4x4": 4,
+        "hasExtendedGlow": true,
+        "maxLum": 47
+      },
+      "strayGlowRecovered": {
+        "brightPx": 1861,
+        "clusterBlocks4x4": 126,
+        "hasExtendedGlow": true,
+        "maxLum": 255
+      },
+      "deployVisT": 0,
+      "muzzleVisT": 1,
+      "retractVisT": 0.737,
+      "recoveredVisT": 0,
+      "deployShotsCount": 5,
+      "muzzleShotsCount": 20,
+      "maxShotMuzzleDx": 90.7,
+      "maxShotMuzzleDy": 448.3,
+      "primaryImpactTargetsLeft": 0,
+      "primaryImpactScoreDelta": 1000,
+      "s2Missiles": 6,
+      "s2TargetsLeft": 0,
+      "ultVariant": "helix_prism_torrent",
+      "ultHits": 3,
+      "ultTargetsLeft": 0
+    }
+  },
+  "meteor": {
+    "T1": {
+      "hudTier": "TIER I",
+      "hudMatches": true,
+      "idleSymmetry": {
+        "iou": 0.285,
+        "meanRgbDiffOnSilhouette": 63.26
+      },
+      "idleBboxes": [
+        [
+          152,
+          564,
+          807,
+          922
+        ],
+        [
+          154,
+          564,
+          806,
+          924
+        ],
+        [
+          153,
+          565,
+          805,
+          922
+        ],
+        [
+          153,
+          565,
+          807,
+          923
+        ]
+      ],
+      "idleStepMads": [
+        1.757,
+        1.709,
+        1.707
+      ],
+      "strayGlowIdle": {
+        "brightPx": 47,
+        "clusterBlocks4x4": 4,
+        "hasExtendedGlow": true,
+        "maxLum": 58
+      },
+      "strayGlowRecovered": {
+        "brightPx": 33010,
+        "clusterBlocks4x4": 2222,
+        "hasExtendedGlow": true,
+        "maxLum": 239
+      },
+      "deployVisT": 0,
+      "muzzleVisT": 1,
+      "retractVisT": 0.824,
+      "recoveredVisT": 0,
+      "deployShotsCount": 1,
+      "muzzleShotsCount": 1,
+      "maxShotMuzzleDx": 0,
+      "maxShotMuzzleDy": 123.2,
+      "primaryImpactTargetsLeft": 2,
+      "primaryImpactScoreDelta": 250,
+      "s2Missiles": 4,
+      "s2TargetsLeft": 0,
+      "ultVariant": "standard",
+      "ultHits": 3,
+      "ultTargetsLeft": 0
+    },
+    "T2": {
+      "hudTier": "TIER II",
+      "hudMatches": true,
+      "idleSymmetry": {
+        "iou": 0.385,
+        "meanRgbDiffOnSilhouette": 66.72
+      },
+      "idleBboxes": [
+        [
+          154,
+          564,
+          805,
+          922
+        ],
+        [
+          152,
+          565,
+          807,
+          923
+        ],
+        [
+          154,
+          564,
+          805,
+          922
+        ],
+        [
+          152,
+          563,
+          806,
+          923
+        ]
+      ],
+      "idleStepMads": [
+        2.011,
+        2.076,
+        1.897
+      ],
+      "strayGlowIdle": {
+        "brightPx": 81,
+        "clusterBlocks4x4": 6,
+        "hasExtendedGlow": true,
+        "maxLum": 185
+      },
+      "strayGlowRecovered": {
+        "brightPx": 33019,
+        "clusterBlocks4x4": 2229,
+        "hasExtendedGlow": true,
+        "maxLum": 241
+      },
+      "deployVisT": 0,
+      "muzzleVisT": 1,
+      "retractVisT": 0.781,
+      "recoveredVisT": 0,
+      "deployShotsCount": 2,
+      "muzzleShotsCount": 2,
+      "maxShotMuzzleDx": 1,
+      "maxShotMuzzleDy": 87.8,
+      "primaryImpactTargetsLeft": 2,
+      "primaryImpactScoreDelta": 250,
+      "s2Missiles": 4,
+      "s2TargetsLeft": 0,
+      "ultVariant": "standard",
+      "ultHits": 3,
+      "ultTargetsLeft": 0
+    },
+    "T3": {
+      "hudTier": "TIER III",
+      "hudMatches": true,
+      "idleSymmetry": {
+        "iou": 0.467,
+        "meanRgbDiffOnSilhouette": 70.85
+      },
+      "idleBboxes": [
+        [
+          154,
+          565,
+          807,
+          924
+        ],
+        [
+          154,
+          564,
+          805,
+          922
+        ],
+        [
+          152,
+          564,
+          807,
+          924
+        ],
+        [
+          154,
+          565,
+          806,
+          922
+        ]
+      ],
+      "idleStepMads": [
+        2.232,
+        2.308,
+        2.008
+      ],
+      "strayGlowIdle": {
+        "brightPx": 314,
+        "clusterBlocks4x4": 23,
+        "hasExtendedGlow": true,
+        "maxLum": 159
+      },
+      "strayGlowRecovered": {
+        "brightPx": 114,
+        "clusterBlocks4x4": 10,
+        "hasExtendedGlow": true,
+        "maxLum": 230
+      },
+      "deployVisT": 0.239,
+      "muzzleVisT": 1,
+      "retractVisT": 1,
+      "recoveredVisT": 0,
+      "deployShotsCount": 3,
+      "muzzleShotsCount": 3,
+      "maxShotMuzzleDx": 1.4,
+      "maxShotMuzzleDy": 105.6,
+      "primaryImpactTargetsLeft": 3,
+      "primaryImpactScoreDelta": 0,
+      "s2Missiles": 4,
+      "s2TargetsLeft": 0,
+      "ultVariant": "standard",
+      "ultHits": 3,
+      "ultTargetsLeft": 0
+    },
+    "T4": {
+      "hudTier": "TIER IV",
+      "hudMatches": true,
+      "idleSymmetry": {
+        "iou": 0.531,
+        "meanRgbDiffOnSilhouette": 72.4
+      },
+      "idleBboxes": [
+        [
+          153,
+          563,
+          805,
+          922
+        ],
+        [
+          154,
+          564,
+          807,
+          923
+        ],
+        [
+          154,
+          565,
+          805,
+          922
+        ],
+        [
+          152,
+          565,
+          807,
+          923
+        ]
+      ],
+      "idleStepMads": [
+        3.083,
+        2.713,
+        2.895
+      ],
+      "strayGlowIdle": {
+        "brightPx": 93,
+        "clusterBlocks4x4": 8,
+        "hasExtendedGlow": true,
+        "maxLum": 154
+      },
+      "strayGlowRecovered": {
+        "brightPx": 32881,
+        "clusterBlocks4x4": 2225,
+        "hasExtendedGlow": true,
+        "maxLum": 242
+      },
+      "deployVisT": 0,
+      "muzzleVisT": 1,
+      "retractVisT": 1,
+      "recoveredVisT": 0,
+      "deployShotsCount": 3,
+      "muzzleShotsCount": 3,
+      "maxShotMuzzleDx": 2.8,
+      "maxShotMuzzleDy": 70.2,
+      "primaryImpactTargetsLeft": 2,
+      "primaryImpactScoreDelta": 250,
+      "s2Missiles": 4,
+      "s2TargetsLeft": 0,
+      "ultVariant": "standard",
+      "ultHits": 3,
+      "ultTargetsLeft": 0
+    },
+    "T5": {
+      "hudTier": "TIER V",
+      "hudMatches": true,
+      "idleSymmetry": {
+        "iou": 0.491,
+        "meanRgbDiffOnSilhouette": 69.58
+      },
+      "idleBboxes": [
+        [
+          135,
+          441,
+          976,
+          939
+        ],
+        [
+          153,
+          565,
+          810,
+          923
+        ],
+        [
+          154,
+          564,
+          809,
+          922
+        ],
+        [
+          154,
+          563,
+          805,
+          923
+        ]
+      ],
+      "idleStepMads": [
+        5.582,
+        3.489,
+        4.357
+      ],
+      "strayGlowIdle": {
+        "brightPx": 6425,
+        "clusterBlocks4x4": 457,
+        "hasExtendedGlow": true,
+        "maxLum": 174
+      },
+      "strayGlowRecovered": {
+        "brightPx": 32938,
+        "clusterBlocks4x4": 2215,
+        "hasExtendedGlow": true,
+        "maxLum": 240
+      },
+      "deployVisT": 0.119,
+      "muzzleVisT": 1,
+      "retractVisT": 1,
+      "recoveredVisT": 0,
+      "deployShotsCount": 4,
+      "muzzleShotsCount": 4,
+      "maxShotMuzzleDx": 8.7,
+      "maxShotMuzzleDy": 123.4,
+      "primaryImpactTargetsLeft": 2,
+      "primaryImpactScoreDelta": 250,
+      "s2Missiles": 4,
+      "s2TargetsLeft": 0,
+      "ultVariant": "standard",
+      "ultHits": 3,
+      "ultTargetsLeft": 0
+    },
+    "T6": {
+      "hudTier": "TIER VI",
+      "hudMatches": true,
+      "idleSymmetry": {
+        "iou": 0.308,
+        "meanRgbDiffOnSilhouette": 85.13
+      },
+      "idleBboxes": [
+        [
+          153,
+          564,
+          807,
+          938
+        ],
+        [
+          154,
+          563,
+          805,
+          939
+        ],
+        [
+          152,
+          564,
+          806,
+          939
+        ],
+        [
+          154,
+          565,
+          807,
+          938
+        ]
+      ],
+      "idleStepMads": [
+        5.915,
+        5.624,
+        4.904
+      ],
+      "strayGlowIdle": {
+        "brightPx": 81,
+        "clusterBlocks4x4": 6,
+        "hasExtendedGlow": true,
+        "maxLum": 186
+      },
+      "strayGlowRecovered": {
+        "brightPx": 74,
+        "clusterBlocks4x4": 4,
+        "hasExtendedGlow": true,
+        "maxLum": 163
+      },
+      "deployVisT": 0.298,
+      "muzzleVisT": 1,
+      "retractVisT": 0.825,
+      "recoveredVisT": 0,
+      "deployShotsCount": 4,
+      "muzzleShotsCount": 4,
+      "maxShotMuzzleDx": 11.2,
+      "maxShotMuzzleDy": 124.7,
+      "primaryImpactTargetsLeft": 1,
+      "primaryImpactScoreDelta": 500,
+      "s2Missiles": 4,
+      "s2TargetsLeft": 0,
+      "ultVariant": "standard",
+      "ultHits": 3,
+      "ultTargetsLeft": 0
+    },
+    "T7": {
+      "hudTier": "TIER VII",
+      "hudMatches": true,
+      "idleSymmetry": {
+        "iou": 0.392,
+        "meanRgbDiffOnSilhouette": 77.67
+      },
+      "idleBboxes": [
+        [
+          152,
+          564,
+          850,
+          939
+        ],
+        [
+          154,
+          565,
+          845,
+          939
+        ],
+        [
+          153,
+          564,
+          845,
+          939
+        ],
+        [
+          154,
+          563,
+          850,
+          939
+        ]
+      ],
+      "idleStepMads": [
+        12.455,
+        10.553,
+        8.874
+      ],
+      "strayGlowIdle": {
+        "brightPx": 134,
+        "clusterBlocks4x4": 10,
+        "hasExtendedGlow": true,
+        "maxLum": 184
+      },
+      "strayGlowRecovered": {
+        "brightPx": 117,
+        "clusterBlocks4x4": 8,
+        "hasExtendedGlow": true,
+        "maxLum": 185
+      },
+      "deployVisT": 0.298,
+      "muzzleVisT": 1,
+      "retractVisT": 0.824,
+      "recoveredVisT": 0,
+      "deployShotsCount": 5,
+      "muzzleShotsCount": 18,
+      "maxShotMuzzleDx": 45.8,
+      "maxShotMuzzleDy": 460.8,
+      "primaryImpactTargetsLeft": 0,
+      "primaryImpactScoreDelta": 750,
+      "s2Missiles": 4,
+      "s2TargetsLeft": 0,
+      "ultVariant": "standard",
+      "ultHits": 3,
+      "ultTargetsLeft": 0
+    },
+    "T8": {
+      "hudTier": "TIER VIII",
+      "hudMatches": true,
+      "idleSymmetry": {
+        "iou": 0.443,
+        "meanRgbDiffOnSilhouette": 78.16
+      },
+      "idleBboxes": [
+        [
+          153,
+          563,
+          877,
+          939
+        ],
+        [
+          154,
+          564,
+          870,
+          939
+        ],
+        [
+          152,
+          565,
+          880,
+          939
+        ],
+        [
+          154,
+          565,
+          870,
+          939
+        ]
+      ],
+      "idleStepMads": [
+        10.259,
+        12.817,
+        12.433
+      ],
+      "strayGlowIdle": {
+        "brightPx": 45,
+        "clusterBlocks4x4": 4,
+        "hasExtendedGlow": true,
+        "maxLum": 46
+      },
+      "strayGlowRecovered": {
+        "brightPx": 15502,
+        "clusterBlocks4x4": 994,
+        "hasExtendedGlow": true,
+        "maxLum": 255
+      },
+      "deployVisT": 0,
+      "muzzleVisT": 1,
+      "retractVisT": 0.824,
+      "recoveredVisT": 0,
+      "deployShotsCount": 5,
+      "muzzleShotsCount": 22,
+      "maxShotMuzzleDx": 69.5,
+      "maxShotMuzzleDy": 448.3,
+      "primaryImpactTargetsLeft": 0,
+      "primaryImpactScoreDelta": 750,
+      "s2Missiles": 4,
+      "s2TargetsLeft": 0,
+      "ultVariant": "standard",
+      "ultHits": 3,
+      "ultTargetsLeft": 0
+    },
+    "T9": {
+      "hudTier": "TIER IX",
+      "hudMatches": true,
+      "idleSymmetry": {
+        "iou": 0.517,
+        "meanRgbDiffOnSilhouette": 82.65
+      },
+      "idleBboxes": [
+        [
+          154,
+          525,
+          901,
+          939
+        ],
+        [
+          152,
+          537,
+          893,
+          939
+        ],
+        [
+          154,
+          531,
+          899,
+          939
+        ],
+        [
+          152,
+          534,
+          896,
+          939
+        ]
+      ],
+      "idleStepMads": [
+        22.293,
+        18.504,
+        18.865
+      ],
+      "strayGlowIdle": {
+        "brightPx": 118,
+        "clusterBlocks4x4": 8,
+        "hasExtendedGlow": true,
+        "maxLum": 186
+      },
+      "strayGlowRecovered": {
+        "brightPx": 19359,
+        "clusterBlocks4x4": 1235,
+        "hasExtendedGlow": true,
+        "maxLum": 255
+      },
+      "deployVisT": 0,
+      "muzzleVisT": 1,
+      "retractVisT": 0.825,
+      "recoveredVisT": 0,
+      "deployShotsCount": 7,
+      "muzzleShotsCount": 42,
+      "maxShotMuzzleDx": 93.7,
+      "maxShotMuzzleDy": 430.4,
+      "primaryImpactTargetsLeft": 0,
+      "primaryImpactScoreDelta": 1200,
+      "s2Missiles": 4,
+      "s2TargetsLeft": 0,
+      "ultVariant": "meteor_forge_cataclysm",
+      "ultHits": 3,
+      "ultTargetsLeft": 0
+    }
+  },
+  "dynamo": {
+    "T1": {
+      "hudTier": "TIER I",
+      "hudMatches": true,
+      "idleSymmetry": {
+        "iou": 0.275,
+        "meanRgbDiffOnSilhouette": 74.51
+      },
+      "idleBboxes": [
+        [
+          153,
+          564,
+          805,
+          923
+        ],
+        [
+          153,
+          563,
+          807,
+          922
+        ],
+        [
+          154,
+          564,
+          805,
+          923
+        ],
+        [
+          153,
+          565,
+          805,
+          922
+        ]
+      ],
+      "idleStepMads": [
+        0.395,
+        0.354,
+        0.281
+      ],
+      "strayGlowIdle": {
+        "brightPx": 87,
+        "clusterBlocks4x4": 6,
+        "hasExtendedGlow": true,
+        "maxLum": 185
+      },
+      "strayGlowRecovered": {
+        "brightPx": 16806,
+        "clusterBlocks4x4": 1211,
+        "hasExtendedGlow": true,
+        "maxLum": 246
+      },
+      "deployVisT": 0,
+      "muzzleVisT": 1,
+      "retractVisT": 0.824,
+      "recoveredVisT": 0,
+      "deployShotsCount": 1,
+      "muzzleShotsCount": 1,
+      "maxShotMuzzleDx": 0,
+      "maxShotMuzzleDy": 84.2,
+      "primaryImpactTargetsLeft": 2,
+      "primaryImpactScoreDelta": 250,
+      "s2Missiles": 4,
+      "s2TargetsLeft": 0,
+      "ultVariant": "standard",
+      "ultHits": 3,
+      "ultTargetsLeft": 0
+    },
+    "T2": {
+      "hudTier": "TIER II",
+      "hudMatches": true,
+      "idleSymmetry": {
+        "iou": 0.412,
+        "meanRgbDiffOnSilhouette": 82.2
+      },
+      "idleBboxes": [
+        [
+          154,
+          485,
+          806,
+          924
+        ],
+        [
+          154,
+          565,
+          805,
+          922
+        ],
+        [
+          153,
+          565,
+          807,
+          923
+        ],
+        [
+          154,
+          564,
+          805,
+          922
+        ]
+      ],
+      "idleStepMads": [
+        0.876,
+        0.619,
+        0.774
+      ],
+      "strayGlowIdle": {
+        "brightPx": 464,
+        "clusterBlocks4x4": 41,
+        "hasExtendedGlow": true,
+        "maxLum": 54
+      },
+      "strayGlowRecovered": {
+        "brightPx": 8111,
+        "clusterBlocks4x4": 582,
+        "hasExtendedGlow": true,
+        "maxLum": 248
+      },
+      "deployVisT": 0.239,
+      "muzzleVisT": 1,
+      "retractVisT": 0.825,
+      "recoveredVisT": 0,
+      "deployShotsCount": 2,
+      "muzzleShotsCount": 2,
+      "maxShotMuzzleDx": 1,
+      "maxShotMuzzleDy": 127.7,
+      "primaryImpactTargetsLeft": 1,
+      "primaryImpactScoreDelta": 500,
+      "s2Missiles": 4,
+      "s2TargetsLeft": 0,
+      "ultVariant": "standard",
+      "ultHits": 3,
+      "ultTargetsLeft": 0
+    },
+    "T3": {
+      "hudTier": "TIER III",
+      "hudMatches": true,
+      "idleSymmetry": {
+        "iou": 0.481,
+        "meanRgbDiffOnSilhouette": 89.65
+      },
+      "idleBboxes": [
+        [
+          152,
+          565,
+          806,
+          922
+        ],
+        [
+          154,
+          565,
+          806,
+          923
+        ],
+        [
+          154,
+          564,
+          805,
+          922
+        ],
+        [
+          153,
+          564,
+          807,
+          924
+        ]
+      ],
+      "idleStepMads": [
+        1.42,
+        0.913,
+        1.404
+      ],
+      "strayGlowIdle": {
+        "brightPx": 68,
+        "clusterBlocks4x4": 6,
+        "hasExtendedGlow": true,
+        "maxLum": 85
+      },
+      "strayGlowRecovered": {
+        "brightPx": 62,
+        "clusterBlocks4x4": 4,
+        "hasExtendedGlow": true,
+        "maxLum": 82
+      },
+      "deployVisT": 0.238,
+      "muzzleVisT": 1,
+      "retractVisT": 0.824,
+      "recoveredVisT": 0,
+      "deployShotsCount": 3,
+      "muzzleShotsCount": 2,
+      "maxShotMuzzleDx": 45.5,
+      "maxShotMuzzleDy": 110.9,
+      "primaryImpactTargetsLeft": 3,
+      "primaryImpactScoreDelta": 0,
+      "s2Missiles": 4,
+      "s2TargetsLeft": 0,
+      "ultVariant": "standard",
+      "ultHits": 3,
+      "ultTargetsLeft": 0
+    },
+    "T4": {
+      "hudTier": "TIER IV",
+      "hudMatches": true,
+      "idleSymmetry": {
+        "iou": 0.528,
+        "meanRgbDiffOnSilhouette": 98.28
+      },
+      "idleBboxes": [
+        [
+          154,
+          564,
+          805,
+          922
+        ],
+        [
+          152,
+          563,
+          807,
+          924
+        ],
+        [
+          154,
+          565,
+          806,
+          922
+        ],
+        [
+          153,
+          565,
+          805,
+          923
+        ]
+      ],
+      "idleStepMads": [
+        3.235,
+        1.302,
+        3.141
+      ],
+      "strayGlowIdle": {
+        "brightPx": 118,
+        "clusterBlocks4x4": 8,
+        "hasExtendedGlow": true,
+        "maxLum": 185
+      },
+      "strayGlowRecovered": {
+        "brightPx": 16219,
+        "clusterBlocks4x4": 1165,
+        "hasExtendedGlow": true,
+        "maxLum": 245
+      },
+      "deployVisT": 0.238,
+      "muzzleVisT": 1,
+      "retractVisT": 1,
+      "recoveredVisT": 0,
+      "deployShotsCount": 3,
+      "muzzleShotsCount": 3,
+      "maxShotMuzzleDx": 4,
+      "maxShotMuzzleDy": 106.5,
+      "primaryImpactTargetsLeft": 2,
+      "primaryImpactScoreDelta": 250,
+      "s2Missiles": 4,
+      "s2TargetsLeft": 0,
+      "ultVariant": "standard",
+      "ultHits": 3,
+      "ultTargetsLeft": 0
+    },
+    "T5": {
+      "hudTier": "TIER V",
+      "hudMatches": true,
+      "idleSymmetry": {
+        "iou": 0.555,
+        "meanRgbDiffOnSilhouette": 92.83
+      },
+      "idleBboxes": [
+        [
+          154,
+          564,
+          807,
+          922
+        ],
+        [
+          154,
+          565,
+          809,
+          923
+        ],
+        [
+          153,
+          564,
+          809,
+          922
+        ],
+        [
+          155,
+          563,
+          805,
+          922
+        ]
+      ],
+      "idleStepMads": [
+        4.841,
+        1.283,
+        4.765
+      ],
+      "strayGlowIdle": {
+        "brightPx": 85,
+        "clusterBlocks4x4": 6,
+        "hasExtendedGlow": true,
+        "maxLum": 181
+      },
+      "strayGlowRecovered": {
+        "brightPx": 16466,
+        "clusterBlocks4x4": 1193,
+        "hasExtendedGlow": true,
+        "maxLum": 246
+      },
+      "deployVisT": 0.238,
+      "muzzleVisT": 1,
+      "retractVisT": 0.825,
+      "recoveredVisT": 0,
+      "deployShotsCount": 4,
+      "muzzleShotsCount": 0,
+      "maxShotMuzzleDx": null,
+      "maxShotMuzzleDy": null,
+      "primaryImpactTargetsLeft": 2,
+      "primaryImpactScoreDelta": 250,
+      "s2Missiles": 4,
+      "s2TargetsLeft": 0,
+      "ultVariant": "standard",
+      "ultHits": 3,
+      "ultTargetsLeft": 0
+    },
+    "T6": {
+      "hudTier": "TIER VI",
+      "hudMatches": true,
+      "idleSymmetry": {
+        "iou": 0.474,
+        "meanRgbDiffOnSilhouette": 108.18
+      },
+      "idleBboxes": [
+        [
+          152,
+          564,
+          807,
+          939
+        ],
+        [
+          154,
+          563,
+          805,
+          939
+        ],
+        [
+          153,
+          564,
+          805,
+          939
+        ],
+        [
+          154,
+          565,
+          807,
+          939
+        ]
+      ],
+      "idleStepMads": [
+        8.232,
+        5.842,
+        7.806
+      ],
+      "strayGlowIdle": {
+        "brightPx": 79,
+        "clusterBlocks4x4": 6,
+        "hasExtendedGlow": true,
+        "maxLum": 174
+      },
+      "strayGlowRecovered": {
+        "brightPx": 72,
+        "clusterBlocks4x4": 4,
+        "hasExtendedGlow": true,
+        "maxLum": 151
+      },
+      "deployVisT": 0,
+      "muzzleVisT": 1,
+      "retractVisT": 0.825,
+      "recoveredVisT": 0,
+      "deployShotsCount": 4,
+      "muzzleShotsCount": 0,
+      "maxShotMuzzleDx": null,
+      "maxShotMuzzleDy": null,
+      "primaryImpactTargetsLeft": 0,
+      "primaryImpactScoreDelta": 750,
+      "s2Missiles": 4,
+      "s2TargetsLeft": 0,
+      "ultVariant": "standard",
+      "ultHits": 3,
+      "ultTargetsLeft": 0
+    },
+    "T7": {
+      "hudTier": "TIER VII",
+      "hudMatches": true,
+      "idleSymmetry": {
+        "iou": 0.559,
+        "meanRgbDiffOnSilhouette": 98.12
+      },
+      "idleBboxes": [
+        [
+          152,
+          564,
+          841,
+          939
+        ],
+        [
+          154,
+          565,
+          840,
+          939
+        ],
+        [
+          154,
+          564,
+          836,
+          939
+        ],
+        [
+          153,
+          563,
+          844,
+          939
+        ]
+      ],
+      "idleStepMads": [
+        17.057,
+        12.608,
+        14.294
+      ],
+      "strayGlowIdle": {
+        "brightPx": 129,
+        "clusterBlocks4x4": 10,
+        "hasExtendedGlow": true,
+        "maxLum": 179
+      },
+      "strayGlowRecovered": {
+        "brightPx": 12793,
+        "clusterBlocks4x4": 839,
+        "hasExtendedGlow": true,
+        "maxLum": 255
+      },
+      "deployVisT": 0,
+      "muzzleVisT": 1,
+      "retractVisT": 0.825,
+      "recoveredVisT": 0,
+      "deployShotsCount": 3,
+      "muzzleShotsCount": 10,
+      "maxShotMuzzleDx": 53.1,
+      "maxShotMuzzleDy": 456.9,
+      "primaryImpactTargetsLeft": 0,
+      "primaryImpactScoreDelta": 750,
+      "s2Missiles": 4,
+      "s2TargetsLeft": 0,
+      "ultVariant": "standard",
+      "ultHits": 3,
+      "ultTargetsLeft": 0
+    },
+    "T8": {
+      "hudTier": "TIER VIII",
+      "hudMatches": true,
+      "idleSymmetry": {
+        "iou": 0.512,
+        "meanRgbDiffOnSilhouette": 99.5
+      },
+      "idleBboxes": [
+        [
+          154,
+          563,
+          867,
+          939
+        ],
+        [
+          154,
+          564,
+          869,
+          939
+        ],
+        [
+          152,
+          565,
+          873,
+          939
+        ],
+        [
+          154,
+          564,
+          864,
+          939
+        ]
+      ],
+      "idleStepMads": [
+        14.655,
+        13.022,
+        15.199
+      ],
+      "strayGlowIdle": {
+        "brightPx": 46,
+        "clusterBlocks4x4": 4,
+        "hasExtendedGlow": true,
+        "maxLum": 47
+      },
+      "strayGlowRecovered": {
+        "brightPx": 81,
+        "clusterBlocks4x4": 6,
+        "hasExtendedGlow": true,
+        "maxLum": 180
+      },
+      "deployVisT": 0,
+      "muzzleVisT": 1,
+      "retractVisT": 0.649,
+      "recoveredVisT": 0,
+      "deployShotsCount": 5,
+      "muzzleShotsCount": 17,
+      "maxShotMuzzleDx": 55.3,
+      "maxShotMuzzleDy": 447.6,
+      "primaryImpactTargetsLeft": 0,
+      "primaryImpactScoreDelta": 750,
+      "s2Missiles": 4,
+      "s2TargetsLeft": 0,
+      "ultVariant": "standard",
+      "ultHits": 3,
+      "ultTargetsLeft": 0
+    },
+    "T9": {
+      "hudTier": "TIER IX",
+      "hudMatches": true,
+      "idleSymmetry": {
+        "iou": 0.529,
+        "meanRgbDiffOnSilhouette": 107.02
+      },
+      "idleBboxes": [
+        [
+          154,
+          541,
+          911,
+          922
+        ],
+        [
+          152,
+          558,
+          900,
+          924
+        ],
+        [
+          154,
+          543,
+          909,
+          922
+        ],
+        [
+          152,
+          555,
+          901,
+          924
+        ]
+      ],
+      "idleStepMads": [
+        27.321,
+        22.518,
+        21.2
+      ],
+      "strayGlowIdle": {
+        "brightPx": 103,
+        "clusterBlocks4x4": 8,
+        "hasExtendedGlow": true,
+        "maxLum": 181
+      },
+      "strayGlowRecovered": {
+        "brightPx": 161,
+        "clusterBlocks4x4": 16,
+        "hasExtendedGlow": true,
+        "maxLum": 123
+      },
+      "deployVisT": 0,
+      "muzzleVisT": 1,
+      "retractVisT": 0.825,
+      "recoveredVisT": 0,
+      "deployShotsCount": 5,
+      "muzzleShotsCount": 17,
+      "maxShotMuzzleDx": 72.7,
+      "maxShotMuzzleDy": 456.2,
+      "primaryImpactTargetsLeft": 0,
+      "primaryImpactScoreDelta": 1200,
+      "s2Missiles": 4,
+      "s2TargetsLeft": 0,
+      "ultVariant": "dynamo_tempest_laser",
+      "ultHits": 3,
+      "ultTargetsLeft": 0
+    }
+  }
+}

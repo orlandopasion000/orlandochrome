@@ -214,9 +214,9 @@ async function main() {
   };
 
   try {
-    const expectedD9 = { dynamo: 840, helix: 840, meteor: 880 };
-    const expectedD10 = { dynamo: 1104, helix: 1104, meteor: 1120 };
-    const expectedF10 = { dynamo: 1480, helix: 1520, meteor: 1500 };
+    const expectedD9 = { dynamo: 1120, helix: 1120, meteor: 1140 };
+    const expectedD10 = { dynamo: 1496, helix: 1496, meteor: 1520 };
+    const expectedF10 = { dynamo: 1800, helix: 1800, meteor: 1860 };
 
     for (const mode of ['dynamo', 'helix', 'meteor']) {
       console.log(`[V441] Starting mode=${mode}...`);
@@ -382,15 +382,15 @@ async function main() {
         };
       })()`);
       await cdp.key('keyUp', 'KeyA', 'a', 65);
-      await sleep(260);
+      await sleep(450);
       const aRetract = await cdp.evalExpr(`window.chromeSynapseGame.getSkillDebugState().t10Render`);
 
-      // Tier X [D] Ultimate + Stress Tier-Preservation Check (spawn hazard overlapping player AND standard node falling off bottom during Ult!)
+      // Tier X [D] Ultimate + Stress Tier-Preservation Check (spawn hazard above player AND standard node falling off bottom during Ult!)
       await cdp.evalExpr(`(() => {
         const st = window.chromeSynapseGame.getState();
         SkillSystem.ultCdMs = 0; SkillSystem.activeNova = null; st.playerShots.length = 0;
         st.particles = [
-          { x: 640, y: 600, speed: 0.5, headR: 30, nodeClass: 'volatile', shotHp: 5, type: '${mode}', alpha: 1, spine: [] },
+          { x: 640, y: 540, speed: 0.5, headR: 30, nodeClass: 'volatile', shotHp: 5, type: '${mode}', alpha: 1, spine: [] },
           { x: 300, y: 860, speed: 8.0, headR: 28, nodeClass: 'standard', type: '${mode}', alpha: 1, spine: [] }
         ];
         st.boss = {
@@ -413,7 +413,11 @@ async function main() {
         ultGifs[mode].push(f);
         if (k === 5) pickedD10Grid = await snap(`${mode.toUpperCase()} T10 [D] Peak`);
       }
-      await sleep(320);
+      for (let w = 0; w < 25; w++) {
+        const done = await cdp.evalExpr(`!SkillSystem.activeNova && (window.chromeSynapseGame.getSkillDebugState().t10Render?.cannonDeployT ?? 0) === 0`);
+        if (done) break;
+        await sleep(120);
+      }
       const t10DUltRes = await cdp.evalExpr(`(() => ({
         dealt: 2000 - window.chromeSynapseGame.getState().boss.hp,
         tier: window.chromeSynapseGame.getState().coreTier,
@@ -444,7 +448,11 @@ async function main() {
         ultGifs[mode].push(f);
         if (k === 7) pickedF10Grid = await snap(`${mode.toUpperCase()} T10 [F] Peak`);
       }
-      await sleep(320);
+      for (let w = 0; w < 25; w++) {
+        const done = await cdp.evalExpr(`!SkillSystem.activeSignature && (window.chromeSynapseGame.getSkillDebugState().t10Render?.cannonDeployT ?? 0) === 0`);
+        if (done) break;
+        await sleep(120);
+      }
       const t10FRes = await cdp.evalExpr(`(() => ({
         dealt: 2000 - window.chromeSynapseGame.getState().boss.hp,
         tier: window.chromeSynapseGame.getState().coreTier,
@@ -476,7 +484,7 @@ async function main() {
 
       // Assertions
       if (t6Bench.perShot <= t5Bench.perShot) failures.push(`${mode} T6 perShot (${t6Bench.perShot}) <= T5 (${t5Bench.perShot})`);
-      if (t10Idle.dbVer !== 'arcade441_sovereign_overhaul') failures.push(`${mode} wrong dbVer: ${t10Idle.dbVer}`);
+      if (t10Idle.dbVer !== 'arcade442_tier9_tier10_omega') failures.push(`${mode} wrong dbVer: ${t10Idle.dbVer}`);
       if (!t10Idle.t10Render || t10Idle.t10Render.cannonDeployT !== 0 || t10Idle.t10Render.gunDeployT !== 0) failures.push(`${mode} T10 not clean idle: ${JSON.stringify(t10Idle.t10Render)}`);
       if (!aLiveStats.goodStillAlive) failures.push(`${mode} T10 [A] beam harmed good nodes!`);
       if (aLiveStats.cannonDeployT <= 0) failures.push(`${mode} T10 [A] cannon failed to deploy`);

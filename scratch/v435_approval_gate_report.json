@@ -1,0 +1,349 @@
+{
+  "version": "arcade442_tier9_tier10_omega",
+  "stressMatrix": {
+    "helix": {
+      "shortTap": {
+        "g": 0,
+        "w": 0
+      },
+      "sustainedHold": {
+        "g": 1,
+        "w": 1,
+        "shots": 17
+      },
+      "sustainedRel": {
+        "g": 0,
+        "w": 0
+      },
+      "pausedPhase": {
+        "hidden": true,
+        "id": 1,
+        "phase": "charge",
+        "e0": 183,
+        "t0": 0
+      },
+      "whilePaused": {
+        "e1": 183,
+        "t1": 0
+      },
+      "afterPauseUltTicks": 8,
+      "afterComboDrop": {
+        "tier": 1,
+        "nova": null,
+        "gunDeployT": 0,
+        "visT": 0.43
+      },
+      "afterMidEvo": {
+        "tier": 9,
+        "gunDeployT": 0,
+        "visT": 0
+      },
+      "afterTryAgain": {
+        "active": true,
+        "tier": 1,
+        "nova": null,
+        "sum": null,
+        "cd": 0,
+        "s2cd": 0,
+        "ghosts": 0,
+        "embers": 0,
+        "shots": 0
+      },
+      "afterSwitch": {
+        "catcherType": "meteor",
+        "tier": 1,
+        "gunDeployT": 0,
+        "visT": 0,
+        "nova": null,
+        "shots": 0,
+        "flames": 0
+      }
+    },
+    "meteor": {
+      "shortTap": {
+        "g": 0,
+        "w": 0
+      },
+      "sustainedHold": {
+        "g": 1,
+        "w": 1,
+        "shots": 35
+      },
+      "sustainedRel": {
+        "g": 0,
+        "w": 0
+      },
+      "pausedPhase": {
+        "hidden": true,
+        "id": 1,
+        "phase": "charge",
+        "e0": 250,
+        "t0": 0
+      },
+      "whilePaused": {
+        "e1": 250,
+        "t1": 0
+      },
+      "afterPauseUltTicks": 1,
+      "afterComboDrop": {
+        "tier": 1,
+        "nova": null,
+        "gunDeployT": 0,
+        "visT": 0.562
+      },
+      "afterMidEvo": {
+        "tier": 9,
+        "gunDeployT": 0,
+        "visT": 0
+      },
+      "afterTryAgain": {
+        "active": true,
+        "tier": 1,
+        "nova": null,
+        "sum": null,
+        "cd": 0,
+        "s2cd": 0,
+        "ghosts": 0,
+        "embers": 0,
+        "shots": 0
+      },
+      "afterSwitch": {
+        "catcherType": "dynamo",
+        "tier": 1,
+        "gunDeployT": 0,
+        "visT": 0,
+        "nova": null,
+        "shots": 0,
+        "flames": 0
+      }
+    },
+    "dynamo": {
+      "shortTap": {
+        "g": 0,
+        "w": 0
+      },
+      "sustainedHold": {
+        "g": 1,
+        "w": 1,
+        "shots": 17
+      },
+      "sustainedRel": {
+        "g": 0,
+        "w": 0
+      },
+      "pausedPhase": {
+        "hidden": true,
+        "id": 1,
+        "phase": "charge",
+        "e0": 183,
+        "t0": 0
+      },
+      "whilePaused": {
+        "e1": 183,
+        "t1": 0
+      },
+      "afterPauseUltTicks": 8,
+      "afterComboDrop": {
+        "tier": 1,
+        "nova": null,
+        "gunDeployT": 0,
+        "visT": 0.25
+      },
+      "afterMidEvo": {
+        "tier": 9,
+        "gunDeployT": 0,
+        "visT": 0
+      },
+      "afterTryAgain": {
+        "active": true,
+        "tier": 1,
+        "nova": null,
+        "sum": null,
+        "cd": 0,
+        "s2cd": 0,
+        "ghosts": 0,
+        "embers": 0,
+        "shots": 0
+      },
+      "afterSwitch": {
+        "catcherType": "helix",
+        "tier": 1,
+        "gunDeployT": 0,
+        "visT": 0,
+        "nova": null,
+        "shots": 0,
+        "flames": 0
+      }
+    }
+  },
+  "framingAudit": {
+    "desktop_1280x720": {
+      "helix": {
+        "canvasW": 1280,
+        "canvasH": 680,
+        "t9DrawW": 355.2,
+        "fitsWidth": true,
+        "hitboxT8": 22.67,
+        "hitboxT9": 22.67,
+        "hudOverlaps": []
+      },
+      "meteor": {
+        "canvasW": 1280,
+        "canvasH": 680,
+        "t9DrawW": 350,
+        "fitsWidth": true,
+        "hitboxT8": 22.67,
+        "hitboxT9": 22.67,
+        "hudOverlaps": []
+      },
+      "dynamo": {
+        "canvasW": 1280,
+        "canvasH": 680,
+        "t9DrawW": 355.2,
+        "fitsWidth": true,
+        "hitboxT8": 22.67,
+        "hitboxT9": 22.67,
+        "hudOverlaps": []
+      }
+    },
+    "mobile_393x852": {
+      "helix": {
+        "canvasW": 393,
+        "canvasH": 786,
+        "t9DrawW": 143.2,
+        "fitsWidth": true,
+        "hitboxT8": 9.14,
+        "hitboxT9": 9.14,
+        "hudOverlaps": []
+      },
+      "meteor": {
+        "canvasW": 393,
+        "canvasH": 786,
+        "t9DrawW": 141.1,
+        "fitsWidth": true,
+        "hitboxT8": 9.14,
+        "hitboxT9": 9.14,
+        "hudOverlaps": []
+      },
+      "dynamo": {
+        "canvasW": 393,
+        "canvasH": 786,
+        "t9DrawW": 143.2,
+        "fitsWidth": true,
+        "hitboxT8": 9.14,
+        "hitboxT9": 9.14,
+        "hudOverlaps": []
+      }
+    },
+    "mobile_844x390": {
+      "helix": {
+        "canvasW": 844,
+        "canvasH": 339,
+        "t9DrawW": 154.9,
+        "fitsWidth": true,
+        "hitboxT8": 9.88,
+        "hitboxT9": 9.88,
+        "hudOverlaps": []
+      },
+      "meteor": {
+        "canvasW": 844,
+        "canvasH": 339,
+        "t9DrawW": 152.6,
+        "fitsWidth": true,
+        "hitboxT8": 9.88,
+        "hitboxT9": 9.88,
+        "hudOverlaps": []
+      },
+      "dynamo": {
+        "canvasW": 844,
+        "canvasH": 339,
+        "t9DrawW": 154.9,
+        "fitsWidth": true,
+        "hitboxT8": 9.88,
+        "hitboxT9": 9.88,
+        "hudOverlaps": []
+      }
+    }
+  },
+  "variableFps": {
+    "helix": {
+      "30fps": {
+        "bossDmg": 1120,
+        "ticks": 8,
+        "calls": 9,
+        "retractMs": 200
+      },
+      "60fps": {
+        "bossDmg": 1120,
+        "ticks": 8,
+        "calls": 9,
+        "retractMs": 200
+      },
+      "120fps": {
+        "bossDmg": 1120,
+        "ticks": 8,
+        "calls": 9,
+        "retractMs": 191.7
+      }
+    },
+    "meteor": {
+      "30fps": {
+        "bossDmg": 1140,
+        "ticks": 1,
+        "calls": 2,
+        "retractMs": 200
+      },
+      "60fps": {
+        "bossDmg": 1140,
+        "ticks": 1,
+        "calls": 2,
+        "retractMs": 200
+      },
+      "120fps": {
+        "bossDmg": 1140,
+        "ticks": 1,
+        "calls": 2,
+        "retractMs": 191.7
+      }
+    },
+    "dynamo": {
+      "30fps": {
+        "bossDmg": 1120,
+        "ticks": 8,
+        "calls": 9,
+        "retractMs": 200
+      },
+      "60fps": {
+        "bossDmg": 1120,
+        "ticks": 8,
+        "calls": 9,
+        "retractMs": 200
+      },
+      "120fps": {
+        "bossDmg": 1120,
+        "ticks": 8,
+        "calls": 9,
+        "retractMs": 191.7
+      }
+    }
+  },
+  "closeUpClips": {
+    "helix": {
+      "gif": "v435_helix_t9_closeup.gif",
+      "strip": "v435_helix_t9_closeup_strip.png",
+      "frames": 24
+    },
+    "meteor": {
+      "gif": "v435_meteor_t9_closeup.gif",
+      "strip": "v435_meteor_t9_closeup_strip.png",
+      "frames": 24
+    },
+    "dynamo": {
+      "gif": "v435_dynamo_t9_closeup.gif",
+      "strip": "v435_dynamo_t9_closeup_strip.png",
+      "frames": 24
+    }
+  },
+  "ok": true,
+  "failures": []
+}

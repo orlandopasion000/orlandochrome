@@ -1,0 +1,268 @@
+{
+  "silhouetteGameplayScale": {
+    "meteor": {
+      "gunDeployTIdle": 0,
+      "headPct": 57.5,
+      "torsoPct": 22.9,
+      "lowerPct": 42.5,
+      "wingsPct": 41.6
+    },
+    "helix": {
+      "gunDeployTIdle": 0,
+      "headPct": 92.1,
+      "torsoPct": 36.4,
+      "lowerPct": 80.2,
+      "wingsPct": 56.2
+    },
+    "dynamo": {
+      "gunDeployTIdle": 0,
+      "headPct": 84.8,
+      "torsoPct": 27.6,
+      "lowerPct": 59.1,
+      "wingsPct": 43.6
+    }
+  },
+  "playthrough": {},
+  "benchmark": {
+    "meteor": [
+      {
+        "tier": 1,
+        "ultDmg": 60,
+        "weaponDmg": 13.9,
+        "totalDmg": 73.9
+      },
+      {
+        "tier": 2,
+        "ultDmg": 68,
+        "weaponDmg": 15.3,
+        "totalDmg": 83.3
+      },
+      {
+        "tier": 3,
+        "ultDmg": 75,
+        "weaponDmg": 16.8,
+        "totalDmg": 91.8
+      },
+      {
+        "tier": 4,
+        "ultDmg": 83,
+        "weaponDmg": 16.3,
+        "totalDmg": 99.3
+      },
+      {
+        "tier": 5,
+        "ultDmg": 90,
+        "weaponDmg": 18.7,
+        "totalDmg": 108.7
+      },
+      {
+        "tier": 6,
+        "ultDmg": 100,
+        "weaponDmg": 23.5,
+        "totalDmg": 123.5
+      },
+      {
+        "tier": 7,
+        "ultDmg": 113,
+        "weaponDmg": 74.9,
+        "totalDmg": 187.9
+      },
+      {
+        "tier": 8,
+        "ultDmg": 130,
+        "weaponDmg": 159.8,
+        "totalDmg": 289.8
+      },
+      {
+        "tier": 9,
+        "ultDmg": 120,
+        "weaponDmg": 229.4,
+        "totalDmg": 349.4
+      }
+    ],
+    "helix": [
+      {
+        "tier": 1,
+        "ultDmg": 60,
+        "weaponDmg": 13.4,
+        "totalDmg": 73.4
+      },
+      {
+        "tier": 2,
+        "ultDmg": 68,
+        "weaponDmg": 16.6,
+        "totalDmg": 84.6
+      },
+      {
+        "tier": 3,
+        "ultDmg": 75,
+        "weaponDmg": 16.6,
+        "totalDmg": 91.6
+      },
+      {
+        "tier": 4,
+        "ultDmg": 83,
+        "weaponDmg": 17.6,
+        "totalDmg": 100.6
+      },
+      {
+        "tier": 5,
+        "ultDmg": 90,
+        "weaponDmg": 18,
+        "totalDmg": 108
+      },
+      {
+        "tier": 6,
+        "ultDmg": 100,
+        "weaponDmg": 22.4,
+        "totalDmg": 122.4
+      },
+      {
+        "tier": 7,
+        "ultDmg": 113,
+        "weaponDmg": 54.9,
+        "totalDmg": 167.9
+      },
+      {
+        "tier": 8,
+        "ultDmg": 130,
+        "weaponDmg": 106.5,
+        "totalDmg": 236.5
+      },
+      {
+        "tier": 9,
+        "ultDmg": 23,
+        "weaponDmg": 169,
+        "totalDmg": 192
+      }
+    ],
+    "dynamo": [
+      {
+        "tier": 1,
+        "ultDmg": 60,
+        "weaponDmg": 13.4,
+        "totalDmg": 73.4
+      },
+      {
+        "tier": 2,
+        "ultDmg": 68,
+        "weaponDmg": 16.3,
+        "totalDmg": 84.3
+      },
+      {
+        "tier": 3,
+        "ultDmg": 75,
+        "weaponDmg": 18.5,
+        "totalDmg": 93.5
+      },
+      {
+        "tier": 4,
+        "ultDmg": 83,
+        "weaponDmg": 16.9,
+        "totalDmg": 99.9
+      },
+      {
+        "tier": 5,
+        "ultDmg": 90,
+        "weaponDmg": 20.1,
+        "totalDmg": 110.1
+      },
+      {
+        "tier": 6,
+        "ultDmg": 100,
+        "weaponDmg": 25.4,
+        "totalDmg": 125.4
+      },
+      {
+        "tier": 7,
+        "ultDmg": 113,
+        "weaponDmg": 67.4,
+        "totalDmg": 180.4
+      },
+      {
+        "tier": 8,
+        "ultDmg": 130,
+        "weaponDmg": 130.7,
+        "totalDmg": 260.7
+      },
+      {
+        "tier": 9,
+        "ultDmg": 23,
+        "weaponDmg": 208.5,
+        "totalDmg": 231.5
+      }
+    ]
+  },
+  "antiDoubleHit": {
+    "meteor": {
+      "phases": [
+        "charge",
+        "fire",
+        "recovery"
+      ],
+      "dmgCallsMax": 2,
+      "summaryCalls": 2,
+      "appliedBossDamage": 380,
+      "actualBossLoss": 380,
+      "chargePhaseBossHp": 1000,
+      "novaXLeft": 348,
+      "novaXRight": 894
+    },
+    "helix": {
+      "phases": [
+        "charge",
+        "fire",
+        "recovery"
+      ],
+      "dmgCallsMax": 6,
+      "summaryCalls": 6,
+      "appliedBossDamage": 270,
+      "actualBossLoss": 270,
+      "chargePhaseBossHp": 1000,
+      "novaXLeft": 348,
+      "novaXRight": 894
+    },
+    "dynamo": {
+      "phases": [
+        "charge",
+        "fire",
+        "recovery"
+      ],
+      "dmgCallsMax": 6,
+      "summaryCalls": 6,
+      "appliedBossDamage": 270,
+      "actualBossLoss": 270,
+      "chargePhaseBossHp": 1000,
+      "novaXLeft": 348,
+      "novaXRight": 894
+    }
+  },
+  "edgeCases": {
+    "tAt120": 9,
+    "tAfterDrop": 1,
+    "midHatchBefore": {
+      "tier": 9,
+      "combo": 120,
+      "prevEvaluatedCombo": 120,
+      "lock": true,
+      "hatching": true,
+      "hatchMode": "dynamo",
+      "targetTier": 9,
+      "hasEggSnapshot": false
+    },
+    "afterRestartHatch": {
+      "tier": 1,
+      "combo": 1,
+      "prevEvaluatedCombo": 1,
+      "lock": false,
+      "hatching": false,
+      "hatchMode": "dynamo",
+      "targetTier": 9,
+      "hasEggSnapshot": false
+    },
+    "afterRestartUlt": null,
+    "afterRestartActive": true,
+    "mHelix": "helix",
+    "mMeteor": "meteor"
+  }
+}

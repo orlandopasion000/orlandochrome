@@ -382,11 +382,11 @@ async function run() {
         }
       }
       const t9Row = rows[8];
-      if (mode === 'meteor' && (t9Row.bossDmg !== 440 || t9Row.calls !== 2)) {
-        failures.push(`meteor T9 expected 440 dmg / 2 calls, got ${JSON.stringify(t9Row)}`);
+      if (mode === 'meteor' && (t9Row.bossDmg !== 570 || t9Row.calls !== 2)) {
+        failures.push(`meteor T9 expected 570 dmg / 2 calls, got ${JSON.stringify(t9Row)}`);
       }
-      if ((mode === 'helix' || mode === 'dynamo') && (t9Row.bossDmg !== 424 || t9Row.ticks !== 8)) {
-        failures.push(`${mode} T9 expected 424 dmg / 8 ticks, got ${JSON.stringify(t9Row)}`);
+      if ((mode === 'helix' || mode === 'dynamo') && (t9Row.bossDmg !== 564 || t9Row.ticks !== 8)) {
+        failures.push(`${mode} T9 expected 564 dmg / 8 ticks, got ${JSON.stringify(t9Row)}`);
       }
     }
 

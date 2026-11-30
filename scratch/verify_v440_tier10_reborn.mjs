@@ -191,8 +191,8 @@ async function main() {
   const report = {};
 
   try {
-    const expectedD = { dynamo: 1104, helix: 1104, meteor: 1120 };
-    const expectedF = { dynamo: 1480, helix: 1520, meteor: 1500 };
+    const expectedD = { dynamo: 1496, helix: 1496, meteor: 1520 };
+    const expectedF = { dynamo: 1800, helix: 1800, meteor: 1860 };
 
     for (const mode of ['dynamo', 'helix', 'meteor']) {
       const clipFrames = [];
@@ -261,7 +261,7 @@ async function main() {
         return { dbVer, t10Render: dbg.t10Render, ultReady, sigReady, sigCd: dbg.signatureCdMs, ultCd: dbg.ultCdMs };
       })()`);
       await cap(`${mode.toUpperCase()} Tier X Clean Idle`);
-      if (idleCheck.dbVer !== 'arcade441_sovereign_overhaul') failures.push(`${mode} DB version mismatch: ${idleCheck.dbVer}`);
+      if (idleCheck.dbVer !== 'arcade442_tier9_tier10_omega') failures.push(`${mode} DB version mismatch: ${idleCheck.dbVer}`);
       if (!idleCheck.t10Render || idleCheck.t10Render.cannonDeployT !== 0 || idleCheck.t10Render.gunDeployT !== 0) {
         failures.push(`${mode} idle weapon leak: ${JSON.stringify(idleCheck.t10Render)}`);
       }
@@ -415,7 +415,7 @@ async function main() {
       if (mode === 'dynamo' && (!fRes.summary.leftSweepAligned || !fRes.summary.rightSweepAligned || fRes.summary.mirroredLanesCount !== 6)) {
         failures.push(`Dynamo Tempest Array mirror metadata missing: ${JSON.stringify(fRes.summary)}`);
       }
-      if (mode === 'meteor' && (fRes.summary.faultBossDamage !== 720 || JSON.stringify(fRes.summary.rowBossDamages) !== '[260,260,260]')) {
+      if (mode === 'meteor' && (fRes.summary.faultBossDamage !== 840 || JSON.stringify(fRes.summary.rowBossDamages) !== '[340,340,340]')) {
         failures.push(`Meteor World Forge breakdown mismatch: ${JSON.stringify(fRes.summary)}`);
       }
 

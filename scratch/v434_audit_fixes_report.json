@@ -1,0 +1,850 @@
+{
+  "version": "arcade442_tier9_tier10_omega",
+  "idleLoops": {
+    "helix_T3": [
+      {
+        "t": 0,
+        "g": 0,
+        "w": 0,
+        "b": 0,
+        "sh": 0
+      },
+      {
+        "t": 300,
+        "g": 0,
+        "w": 0,
+        "b": 0,
+        "sh": 0
+      },
+      {
+        "t": 600,
+        "g": 0,
+        "w": 0,
+        "b": 0,
+        "sh": 0
+      },
+      {
+        "t": 900,
+        "g": 0,
+        "w": 0,
+        "b": 0,
+        "sh": 0
+      },
+      {
+        "t": 1200,
+        "g": 0,
+        "w": 0,
+        "b": 0,
+        "sh": 0
+      },
+      {
+        "t": 1500,
+        "g": 0,
+        "w": 0,
+        "b": 0,
+        "sh": 0
+      },
+      {
+        "t": 1800,
+        "g": 0,
+        "w": 0,
+        "b": 0,
+        "sh": 0
+      },
+      {
+        "t": 2100,
+        "g": 0,
+        "w": 0,
+        "b": 0,
+        "sh": 0
+      },
+      {
+        "t": 2400,
+        "g": 0,
+        "w": 0,
+        "b": 0,
+        "sh": 0
+      },
+      {
+        "t": 2700,
+        "g": 0,
+        "w": 0,
+        "b": 0,
+        "sh": 0
+      }
+    ],
+    "meteor_T6": [
+      {
+        "t": 0,
+        "g": 0,
+        "w": 0,
+        "b": 0,
+        "sh": 0
+      },
+      {
+        "t": 300,
+        "g": 0,
+        "w": 0,
+        "b": 0,
+        "sh": 0
+      },
+      {
+        "t": 600,
+        "g": 0,
+        "w": 0,
+        "b": 0,
+        "sh": 0
+      },
+      {
+        "t": 900,
+        "g": 0,
+        "w": 0,
+        "b": 0,
+        "sh": 0
+      },
+      {
+        "t": 1200,
+        "g": 0,
+        "w": 0,
+        "b": 0,
+        "sh": 0
+      },
+      {
+        "t": 1500,
+        "g": 0,
+        "w": 0,
+        "b": 0,
+        "sh": 0
+      },
+      {
+        "t": 1800,
+        "g": 0,
+        "w": 0,
+        "b": 0,
+        "sh": 0
+      },
+      {
+        "t": 2100,
+        "g": 0,
+        "w": 0,
+        "b": 0,
+        "sh": 0
+      },
+      {
+        "t": 2400,
+        "g": 0,
+        "w": 0,
+        "b": 0,
+        "sh": 0
+      },
+      {
+        "t": 2700,
+        "g": 0,
+        "w": 0,
+        "b": 0,
+        "sh": 0
+      }
+    ],
+    "dynamo_T9": [
+      {
+        "t": 0,
+        "g": 0,
+        "w": 0,
+        "b": 0,
+        "sh": 0
+      },
+      {
+        "t": 300,
+        "g": 0,
+        "w": 0,
+        "b": 0,
+        "sh": 0
+      },
+      {
+        "t": 600,
+        "g": 0,
+        "w": 0,
+        "b": 0,
+        "sh": 0
+      },
+      {
+        "t": 900,
+        "g": 0,
+        "w": 0,
+        "b": 0,
+        "sh": 0
+      },
+      {
+        "t": 1200,
+        "g": 0,
+        "w": 0,
+        "b": 0,
+        "sh": 0
+      },
+      {
+        "t": 1500,
+        "g": 0,
+        "w": 0,
+        "b": 0,
+        "sh": 0
+      },
+      {
+        "t": 1800,
+        "g": 0,
+        "w": 0,
+        "b": 0,
+        "sh": 0
+      },
+      {
+        "t": 2100,
+        "g": 0,
+        "w": 0,
+        "b": 0,
+        "sh": 0
+      },
+      {
+        "t": 2400,
+        "g": 0,
+        "w": 0,
+        "b": 0,
+        "sh": 0
+      },
+      {
+        "t": 2700,
+        "g": 0,
+        "w": 0,
+        "b": 0,
+        "sh": 0
+      }
+    ]
+  },
+  "stateTransitions": {
+    "afterFire": {
+      "gunDeployT": 0,
+      "weaponVisualT": 0,
+      "bank": 0
+    },
+    "afterEvo6": {
+      "tier": 6,
+      "gunDeployT": 0,
+      "weaponVisualT": 0
+    },
+    "afterEvo9": {
+      "tier": 9,
+      "gunDeployT": 0,
+      "weaponVisualT": 0,
+      "bank": 0
+    },
+    "afterPause": {
+      "active": true,
+      "paused": false,
+      "gunDeployT": 0,
+      "bank": 0
+    },
+    "afterRestart": {
+      "active": true,
+      "tier": 1,
+      "gunDeployT": 0,
+      "weaponVisualT": 0,
+      "bank": 0
+    }
+  },
+  "steeringTests": {
+    "helix_t2": {
+      "bankL": -0.1028,
+      "shotsL": 2,
+      "bankR": 0.1221,
+      "shotsR": 6,
+      "settle": {
+        "bank": 0.0014,
+        "visT": 0,
+        "gunDeployT": 0
+      }
+    },
+    "meteor_t3": {
+      "bankL": -0.1028,
+      "shotsL": 3,
+      "bankR": 0.124,
+      "shotsR": 9,
+      "settle": {
+        "bank": 0.0011,
+        "visT": 0,
+        "gunDeployT": 0
+      }
+    },
+    "dynamo_t5": {
+      "bankL": -0.0968,
+      "shotsL": 4,
+      "bankR": 0.1338,
+      "shotsR": 12,
+      "settle": {
+        "bank": 0.0008,
+        "visT": 0,
+        "gunDeployT": 0
+      }
+    },
+    "helix_t6": {
+      "bankL": -0.105,
+      "shotsL": 5,
+      "bankR": 0.1281,
+      "shotsR": 19,
+      "settle": {
+        "bank": 0.0006,
+        "visT": 0,
+        "gunDeployT": 0
+      }
+    },
+    "helix_t9": {
+      "bankL": -0.071,
+      "shotsL": 5,
+      "bankR": 0.1213,
+      "shotsR": 9,
+      "settle": {
+        "bank": 0.0007,
+        "visT": 0,
+        "gunDeployT": 0
+      }
+    },
+    "meteor_t9": {
+      "bankL": -0.0545,
+      "shotsL": 7,
+      "bankR": 0.1269,
+      "shotsR": 21,
+      "settle": {
+        "bank": 0.0008,
+        "visT": 0,
+        "gunDeployT": 0
+      }
+    },
+    "dynamo_t9": {
+      "bankL": -0.0545,
+      "shotsL": 5,
+      "bankR": 0.128,
+      "shotsR": 15,
+      "settle": {
+        "bank": 0.0011,
+        "visT": 0,
+        "gunDeployT": 0
+      }
+    }
+  },
+  "tier9Ultimates": {
+    "meteor": {
+      "peak": {
+        "ultCdMs": 19172.2,
+        "signatureCdMs": 0,
+        "skill2CdMs": 0,
+        "activeNova": {
+          "activationId": 1,
+          "mode": "meteor",
+          "tier": 9,
+          "ultVariant": "meteor_forge_cataclysm",
+          "halfLane": 76,
+          "gameElapsedMs": 800,
+          "x": 582,
+          "y": 494,
+          "ultPhase": "fire",
+          "bossHitApplied": true,
+          "directBossHitApplied": true,
+          "ruptureBossHitApplied": true,
+          "directBossDamage": 0,
+          "ruptureBossDamage": 0,
+          "projRadius": 0,
+          "ruptureRadius": 0,
+          "ticksApplied": 1,
+          "appliedBossDamage": 1140,
+          "appliedPylonHits": 0,
+          "damageApplyCalls": 2,
+          "totalUniqueHits": 0
+        },
+        "lastNovaSummary": {
+          "activationId": 1,
+          "tier": 9,
+          "mode": "meteor",
+          "ultVariant": "meteor_forge_cataclysm",
+          "bossHitApplied": true,
+          "directBossHitApplied": true,
+          "ruptureBossHitApplied": true,
+          "directBossDamage": 0,
+          "ruptureBossDamage": 0,
+          "ticksApplied": 1,
+          "appliedBossDamage": 1140,
+          "appliedPylonHits": 0,
+          "damageApplyCalls": 2,
+          "totalUniqueHits": 0
+        },
+        "activeSignature": null,
+        "lastSignatureSummary": null,
+        "t9Render": {
+          "mode": "meteor",
+          "ultPhase": "fire",
+          "ultProgress": 0.316,
+          "steerVxNorm": 0,
+          "bank": 0,
+          "cx": 582,
+          "cy": 494,
+          "gunDeployAlpha": 1
+        },
+        "t10RevealActive": false,
+        "activeMissiles": []
+      },
+      "summary": {
+        "activationId": 1,
+        "tier": 9,
+        "mode": "meteor",
+        "ultVariant": "meteor_forge_cataclysm",
+        "bossHitApplied": true,
+        "directBossHitApplied": true,
+        "ruptureBossHitApplied": true,
+        "directBossDamage": 0,
+        "ruptureBossDamage": 0,
+        "ticksApplied": 1,
+        "appliedBossDamage": 1140,
+        "appliedPylonHits": 0,
+        "damageApplyCalls": 2,
+        "totalUniqueHits": 0
+      }
+    },
+    "helix": {
+      "peak": {
+        "ultCdMs": 19116.8,
+        "signatureCdMs": 0,
+        "skill2CdMs": 0,
+        "activeNova": {
+          "activationId": 1,
+          "mode": "helix",
+          "tier": 9,
+          "ultVariant": "helix_prism_torrent",
+          "halfLane": 78,
+          "gameElapsedMs": 883,
+          "x": 372,
+          "y": 494,
+          "ultPhase": "fire",
+          "bossHitApplied": false,
+          "directBossHitApplied": false,
+          "ruptureBossHitApplied": false,
+          "directBossDamage": 0,
+          "ruptureBossDamage": 0,
+          "projRadius": 0,
+          "ruptureRadius": 0,
+          "ticksApplied": 3,
+          "appliedBossDamage": 0,
+          "appliedPylonHits": 0,
+          "damageApplyCalls": 0,
+          "totalUniqueHits": 0
+        },
+        "lastNovaSummary": {
+          "activationId": 1,
+          "tier": 9,
+          "mode": "helix",
+          "ultVariant": "helix_prism_torrent",
+          "bossHitApplied": false,
+          "directBossHitApplied": false,
+          "ruptureBossHitApplied": false,
+          "directBossDamage": 0,
+          "ruptureBossDamage": 0,
+          "ticksApplied": 3,
+          "appliedBossDamage": 0,
+          "appliedPylonHits": 0,
+          "damageApplyCalls": 0,
+          "totalUniqueHits": 0
+        },
+        "activeSignature": null,
+        "lastSignatureSummary": null,
+        "t9Render": {
+          "mode": "helix",
+          "ultPhase": "fire",
+          "ultProgress": 0.388,
+          "steerVxNorm": 0,
+          "bank": 0,
+          "cx": 372,
+          "cy": 494,
+          "gunDeployAlpha": 1
+        },
+        "t10RevealActive": false,
+        "activeMissiles": []
+      },
+      "summary": {
+        "activationId": 1,
+        "tier": 9,
+        "mode": "helix",
+        "ultVariant": "helix_prism_torrent",
+        "bossHitApplied": false,
+        "directBossHitApplied": false,
+        "ruptureBossHitApplied": false,
+        "directBossDamage": 0,
+        "ruptureBossDamage": 0,
+        "ticksApplied": 8,
+        "appliedBossDamage": 0,
+        "appliedPylonHits": 0,
+        "damageApplyCalls": 0,
+        "totalUniqueHits": 0
+      }
+    },
+    "dynamo": {
+      "ignition": {
+        "ultCdMs": 19602.7,
+        "signatureCdMs": 0,
+        "skill2CdMs": 0,
+        "activeNova": {
+          "activationId": 1,
+          "mode": "dynamo",
+          "tier": 9,
+          "ultVariant": "dynamo_tempest_laser",
+          "halfLane": 76,
+          "gameElapsedMs": 383,
+          "x": 792,
+          "y": 494,
+          "ultPhase": "fire",
+          "bossHitApplied": true,
+          "directBossHitApplied": false,
+          "ruptureBossHitApplied": false,
+          "directBossDamage": 0,
+          "ruptureBossDamage": 0,
+          "projRadius": 0,
+          "ruptureRadius": 0,
+          "ticksApplied": 1,
+          "appliedBossDamage": 385,
+          "appliedPylonHits": 0,
+          "damageApplyCalls": 2,
+          "totalUniqueHits": 0
+        },
+        "lastNovaSummary": {
+          "activationId": 1,
+          "tier": 9,
+          "mode": "dynamo",
+          "ultVariant": "dynamo_tempest_laser",
+          "bossHitApplied": true,
+          "directBossHitApplied": false,
+          "ruptureBossHitApplied": false,
+          "directBossDamage": 0,
+          "ruptureBossDamage": 0,
+          "ticksApplied": 1,
+          "appliedBossDamage": 385,
+          "appliedPylonHits": 0,
+          "damageApplyCalls": 2,
+          "totalUniqueHits": 0
+        },
+        "activeSignature": null,
+        "lastSignatureSummary": null,
+        "t9Render": {
+          "mode": "dynamo",
+          "ultPhase": "fire",
+          "ultProgress": 0.031,
+          "steerVxNorm": 0.001,
+          "bank": 0,
+          "cx": 792,
+          "cy": 494,
+          "gunDeployAlpha": 1
+        },
+        "t10RevealActive": false,
+        "activeMissiles": []
+      },
+      "cmz": {
+        "x": 791.5187561923254,
+        "y": 414.1283721026597
+      },
+      "peak": {
+        "ultCdMs": 18646.7,
+        "signatureCdMs": 0,
+        "skill2CdMs": 0,
+        "activeNova": {
+          "activationId": 1,
+          "mode": "dynamo",
+          "tier": 9,
+          "ultVariant": "dynamo_tempest_laser",
+          "halfLane": 76,
+          "gameElapsedMs": 1283,
+          "x": 792,
+          "y": 494,
+          "ultPhase": "fire",
+          "bossHitApplied": true,
+          "directBossHitApplied": false,
+          "ruptureBossHitApplied": false,
+          "directBossDamage": 0,
+          "ruptureBossDamage": 0,
+          "projRadius": 0,
+          "ruptureRadius": 0,
+          "ticksApplied": 6,
+          "appliedBossDamage": 910,
+          "appliedPylonHits": 0,
+          "damageApplyCalls": 7,
+          "totalUniqueHits": 0
+        },
+        "lastNovaSummary": {
+          "activationId": 1,
+          "tier": 9,
+          "mode": "dynamo",
+          "ultVariant": "dynamo_tempest_laser",
+          "bossHitApplied": true,
+          "directBossHitApplied": false,
+          "ruptureBossHitApplied": false,
+          "directBossDamage": 0,
+          "ruptureBossDamage": 0,
+          "ticksApplied": 6,
+          "appliedBossDamage": 910,
+          "appliedPylonHits": 0,
+          "damageApplyCalls": 7,
+          "totalUniqueHits": 0
+        },
+        "activeSignature": null,
+        "lastSignatureSummary": null,
+        "t9Render": {
+          "mode": "dynamo",
+          "ultPhase": "fire",
+          "ultProgress": 0.674,
+          "steerVxNorm": 0,
+          "bank": 0,
+          "cx": 792,
+          "cy": 494,
+          "gunDeployAlpha": 1
+        },
+        "t10RevealActive": false,
+        "activeMissiles": []
+      },
+      "summary": {
+        "activationId": 1,
+        "tier": 9,
+        "mode": "dynamo",
+        "ultVariant": "dynamo_tempest_laser",
+        "bossHitApplied": true,
+        "directBossHitApplied": false,
+        "ruptureBossHitApplied": false,
+        "directBossDamage": 0,
+        "ruptureBossDamage": 0,
+        "ticksApplied": 8,
+        "appliedBossDamage": 1120,
+        "appliedPylonHits": 0,
+        "damageApplyCalls": 9,
+        "totalUniqueHits": 0
+      },
+      "orangeIgnitionPixels": 1049
+    }
+  },
+  "ultDamageBenchmark": {
+    "meteor": [
+      {
+        "tier": 1,
+        "bossDmg": 240,
+        "bossHpDelta": 240,
+        "ticks": 1,
+        "calls": 1,
+        "variant": "standard"
+      },
+      {
+        "tier": 2,
+        "bossDmg": 270,
+        "bossHpDelta": 270,
+        "ticks": 1,
+        "calls": 1,
+        "variant": "standard"
+      },
+      {
+        "tier": 3,
+        "bossDmg": 300,
+        "bossHpDelta": 300,
+        "ticks": 1,
+        "calls": 1,
+        "variant": "standard"
+      },
+      {
+        "tier": 4,
+        "bossDmg": 330,
+        "bossHpDelta": 330,
+        "ticks": 1,
+        "calls": 1,
+        "variant": "standard"
+      },
+      {
+        "tier": 5,
+        "bossDmg": 360,
+        "bossHpDelta": 360,
+        "ticks": 1,
+        "calls": 1,
+        "variant": "standard"
+      },
+      {
+        "tier": 6,
+        "bossDmg": 480,
+        "bossHpDelta": 480,
+        "ticks": 1,
+        "calls": 1,
+        "variant": "standard"
+      },
+      {
+        "tier": 7,
+        "bossDmg": 560,
+        "bossHpDelta": 560,
+        "ticks": 1,
+        "calls": 1,
+        "variant": "standard"
+      },
+      {
+        "tier": 8,
+        "bossDmg": 660,
+        "bossHpDelta": 660,
+        "ticks": 1,
+        "calls": 1,
+        "variant": "standard"
+      },
+      {
+        "tier": 9,
+        "bossDmg": 1140,
+        "bossHpDelta": 1140,
+        "ticks": 1,
+        "calls": 2,
+        "variant": "meteor_forge_cataclysm"
+      }
+    ],
+    "helix": [
+      {
+        "tier": 1,
+        "bossDmg": 240,
+        "bossHpDelta": 240,
+        "ticks": 1,
+        "calls": 1,
+        "variant": "standard"
+      },
+      {
+        "tier": 2,
+        "bossDmg": 270,
+        "bossHpDelta": 270,
+        "ticks": 1,
+        "calls": 1,
+        "variant": "standard"
+      },
+      {
+        "tier": 3,
+        "bossDmg": 300,
+        "bossHpDelta": 300,
+        "ticks": 1,
+        "calls": 1,
+        "variant": "standard"
+      },
+      {
+        "tier": 4,
+        "bossDmg": 330,
+        "bossHpDelta": 330,
+        "ticks": 1,
+        "calls": 1,
+        "variant": "standard"
+      },
+      {
+        "tier": 5,
+        "bossDmg": 360,
+        "bossHpDelta": 360,
+        "ticks": 1,
+        "calls": 1,
+        "variant": "standard"
+      },
+      {
+        "tier": 6,
+        "bossDmg": 480,
+        "bossHpDelta": 480,
+        "ticks": 1,
+        "calls": 1,
+        "variant": "standard"
+      },
+      {
+        "tier": 7,
+        "bossDmg": 560,
+        "bossHpDelta": 560,
+        "ticks": 1,
+        "calls": 1,
+        "variant": "standard"
+      },
+      {
+        "tier": 8,
+        "bossDmg": 660,
+        "bossHpDelta": 660,
+        "ticks": 1,
+        "calls": 1,
+        "variant": "standard"
+      },
+      {
+        "tier": 9,
+        "bossDmg": 1120,
+        "bossHpDelta": 1120,
+        "ticks": 8,
+        "calls": 9,
+        "variant": "helix_prism_torrent"
+      }
+    ],
+    "dynamo": [
+      {
+        "tier": 1,
+        "bossDmg": 240,
+        "bossHpDelta": 240,
+        "ticks": 1,
+        "calls": 1,
+        "variant": "standard"
+      },
+      {
+        "tier": 2,
+        "bossDmg": 270,
+        "bossHpDelta": 270,
+        "ticks": 1,
+        "calls": 1,
+        "variant": "standard"
+      },
+      {
+        "tier": 3,
+        "bossDmg": 300,
+        "bossHpDelta": 300,
+        "ticks": 1,
+        "calls": 1,
+        "variant": "standard"
+      },
+      {
+        "tier": 4,
+        "bossDmg": 330,
+        "bossHpDelta": 330,
+        "ticks": 1,
+        "calls": 1,
+        "variant": "standard"
+      },
+      {
+        "tier": 5,
+        "bossDmg": 360,
+        "bossHpDelta": 360,
+        "ticks": 1,
+        "calls": 1,
+        "variant": "standard"
+      },
+      {
+        "tier": 6,
+        "bossDmg": 480,
+        "bossHpDelta": 480,
+        "ticks": 1,
+        "calls": 1,
+        "variant": "standard"
+      },
+      {
+        "tier": 7,
+        "bossDmg": 560,
+        "bossHpDelta": 560,
+        "ticks": 1,
+        "calls": 1,
+        "variant": "standard"
+      },
+      {
+        "tier": 8,
+        "bossDmg": 660,
+        "bossHpDelta": 660,
+        "ticks": 1,
+        "calls": 1,
+        "variant": "standard"
+      },
+      {
+        "tier": 9,
+        "bossDmg": 1120,
+        "bossHpDelta": 1120,
+        "ticks": 8,
+        "calls": 9,
+        "variant": "dynamo_tempest_laser"
+      }
+    ]
+  },
+  "ok": true,
+  "failures": []
+}
