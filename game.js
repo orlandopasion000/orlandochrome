@@ -3200,7 +3200,7 @@
     TIER10_SPECS,
     load() {
       if (typeof fetch !== 'function') return;
-      fetch('assets/core-geometry-db.json?v=arcade447_divine_helix')
+      fetch('assets/core-geometry-db.json?v=arcade448_pure_flame')
         .then((r) => (r && r.ok ? r.json() : null))
         .then((json) => {
           if (!json || !json.tierMaxTipXRef) return;
@@ -3764,13 +3764,13 @@
 
   // Preload Tier X Dynamo, Meteor & Helix layers
   [
-    ['coreT10Body', 'assets/core-dynamo-t10-body.png?v=arcade447_divine_helix'],
-    ['coreT10BodyNoStow', 'assets/core-dynamo-t10-body-nostow.png?v=arcade447_divine_helix'],
-    ['coreT10StowedCannon', 'assets/core-dynamo-t10-stowed-cannon.png?v=arcade447_divine_helix'],
-    ['coreT10Scepter', 'assets/core-dynamo-t10-scepter.png?v=arcade447_divine_helix'],
-    ['coreT10Guns', 'assets/core-dynamo-t10-guns.png?v=arcade447_divine_helix'],
-    ['coreT10Prism', 'assets/core-dynamo-t10-prism.png?v=arcade447_divine_helix'],
-    ['coreT10Showcase', 'assets/core-dynamo-t10-showcase.png?v=arcade447_divine_helix']
+    ['coreT10Body', 'assets/core-dynamo-t10-body.png?v=arcade448_pure_flame'],
+    ['coreT10BodyNoStow', 'assets/core-dynamo-t10-body-nostow.png?v=arcade448_pure_flame'],
+    ['coreT10StowedCannon', 'assets/core-dynamo-t10-stowed-cannon.png?v=arcade448_pure_flame'],
+    ['coreT10Scepter', 'assets/core-dynamo-t10-scepter.png?v=arcade448_pure_flame'],
+    ['coreT10Guns', 'assets/core-dynamo-t10-guns.png?v=arcade448_pure_flame'],
+    ['coreT10Prism', 'assets/core-dynamo-t10-prism.png?v=arcade448_pure_flame'],
+    ['coreT10Showcase', 'assets/core-dynamo-t10-showcase.png?v=arcade448_pure_flame']
   ].forEach(([slotKey, srcUrl]) => {
     LayeredT4Assets[slotKey].dynamo.onload = () => { LayeredT4Assets.loaded[slotKey].dynamo = true; };
     LayeredT4Assets[slotKey].dynamo.src = srcUrl;
@@ -3778,15 +3778,15 @@
   LayeredT4Assets.coreTierSprites.dynamo[10] = new Image();
   LayeredT4Assets.loaded.coreTierSprites.dynamo[10] = false;
   LayeredT4Assets.coreTierSprites.dynamo[10].onload = () => { LayeredT4Assets.loaded.coreTierSprites.dynamo[10] = true; };
-  LayeredT4Assets.coreTierSprites.dynamo[10].src = 'assets/core-dynamo-t10.png?v=arcade447_divine_helix';
+  LayeredT4Assets.coreTierSprites.dynamo[10].src = 'assets/core-dynamo-t10.png?v=arcade448_pure_flame';
 
   [
-    ['coreT10Body', 'assets/core-meteor-t10-body.png?v=arcade447_divine_helix'],
-    ['coreT10BodyNoStow', 'assets/core-meteor-t10-body-nostow.png?v=arcade447_divine_helix'],
-    ['coreT10StowedCannon', 'assets/core-meteor-t10-stowed-cannon.png?v=arcade447_divine_helix'],
-    ['coreT10Guns', 'assets/core-meteor-t10-guns.png?v=arcade447_divine_helix'],
-    ['coreT10Magma', 'assets/core-meteor-t10-magma.png?v=arcade447_divine_helix'],
-    ['coreT10Showcase', 'assets/core-meteor-t10-showcase.png?v=arcade447_divine_helix']
+    ['coreT10Body', 'assets/core-meteor-t10-body.png?v=arcade448_pure_flame'],
+    ['coreT10BodyNoStow', 'assets/core-meteor-t10-body-nostow.png?v=arcade448_pure_flame'],
+    ['coreT10StowedCannon', 'assets/core-meteor-t10-stowed-cannon.png?v=arcade448_pure_flame'],
+    ['coreT10Guns', 'assets/core-meteor-t10-guns.png?v=arcade448_pure_flame'],
+    ['coreT10Magma', 'assets/core-meteor-t10-magma.png?v=arcade448_pure_flame'],
+    ['coreT10Showcase', 'assets/core-meteor-t10-showcase.png?v=arcade448_pure_flame']
   ].forEach(([slotKey, srcUrl]) => {
     LayeredT4Assets[slotKey].meteor.onload = () => { LayeredT4Assets.loaded[slotKey].meteor = true; };
     LayeredT4Assets[slotKey].meteor.src = srcUrl;
@@ -3794,14 +3794,14 @@
   LayeredT4Assets.coreTierSprites.meteor[10] = new Image();
   LayeredT4Assets.loaded.coreTierSprites.meteor[10] = false;
   LayeredT4Assets.coreTierSprites.meteor[10].onload = () => { LayeredT4Assets.loaded.coreTierSprites.meteor[10] = true; };
-  LayeredT4Assets.coreTierSprites.meteor[10].src = 'assets/core-meteor-t10.png?v=arcade447_divine_helix';
+  LayeredT4Assets.coreTierSprites.meteor[10].src = 'assets/core-meteor-t10.png?v=arcade448_pure_flame';
 
   [
-    ['coreT10Body', 'assets/core-helix-t10-body.png?v=arcade447_divine_helix'],
-    ['coreT10Rails', 'assets/core-helix-t10-rails.png?v=arcade447_divine_helix'],
-    ['coreT10Guns', 'assets/core-helix-t10-guns.png?v=arcade447_divine_helix'],
-    ['coreT10Ice', 'assets/core-helix-t10-ice.png?v=arcade447_divine_helix'],
-    ['coreT10Showcase', 'assets/core-helix-t10-showcase.png?v=arcade447_divine_helix']
+    ['coreT10Body', 'assets/core-helix-t10-body.png?v=arcade448_pure_flame'],
+    ['coreT10Rails', 'assets/core-helix-t10-rails.png?v=arcade448_pure_flame'],
+    ['coreT10Guns', 'assets/core-helix-t10-guns.png?v=arcade448_pure_flame'],
+    ['coreT10Ice', 'assets/core-helix-t10-ice.png?v=arcade448_pure_flame'],
+    ['coreT10Showcase', 'assets/core-helix-t10-showcase.png?v=arcade448_pure_flame']
   ].forEach(([slotKey, srcUrl]) => {
     LayeredT4Assets[slotKey].helix.onload = () => { LayeredT4Assets.loaded[slotKey].helix = true; };
     LayeredT4Assets[slotKey].helix.src = srcUrl;
@@ -3809,7 +3809,7 @@
   LayeredT4Assets.coreTierSprites.helix[10] = new Image();
   LayeredT4Assets.loaded.coreTierSprites.helix[10] = false;
   LayeredT4Assets.coreTierSprites.helix[10].onload = () => { LayeredT4Assets.loaded.coreTierSprites.helix[10] = true; };
-  LayeredT4Assets.coreTierSprites.helix[10].src = 'assets/core-helix-t10.png?v=arcade447_divine_helix';
+  LayeredT4Assets.coreTierSprites.helix[10].src = 'assets/core-helix-t10.png?v=arcade448_pure_flame';
 
   LayeredT4Assets.coreBase.dynamo.onload = () => { LayeredT4Assets.loaded.coreBase.dynamo = true; };
   LayeredT4Assets.coreBase.dynamo.src = 'assets/layer-dynamo-nucleus.png?v=arcade374';
@@ -10503,17 +10503,47 @@
         ctx.translate(0, (pivY - ancY) * scale + kickBack);
         ctx.scale(1.0, 0.25 + 0.75 * easeUnfold);
         ctx.drawImage(rig.guns, -ancX * scale, -pivY * scale, rig.W * scale, rig.H * scale);
-        // Additive fiery forge corona around deployed hexagonal muzzle & flank barrels
+        // Additive billowing pure dragon-flame plumes & licking fire tongues around mouth/weapon muzzles (no straight lines!)
         const mGlow = QuantumRenderer._getGlowSprite('amber');
-        if (mGlow && cannonDeployT > 0.08) {
-          const cmY = ((lay.spec.centerMuzzle ? lay.spec.centerMuzzle.y : 14) - pivY) * scale;
+        if (cannonDeployT > 0.08) {
+          const cmY = ((lay.spec.centerMuzzle ? lay.spec.centerMuzzle.y : 18) - pivY) * scale;
           const pulseF = 0.86 + 0.22 * Math.sin(now * 0.028);
           ctx.globalCompositeOperation = 'lighter';
-          ctx.globalAlpha = Math.min(0.95, cannonDeployT * 0.92 * pulseF);
-          ctx.drawImage(mGlow, -72 * scale, cmY - 58 * scale, 144 * scale, 126 * scale);
-          if (lay.spec.muzzleL && lay.spec.muzzleR) {
-            [lay.spec.muzzleL, lay.spec.muzzleR].forEach((fm) => {
-              ctx.drawImage(mGlow, (fm.x - ancX - 38) * scale, (fm.y - pivY - 38) * scale, 76 * scale, 76 * scale);
+          if (mGlow) {
+            ctx.globalAlpha = Math.min(0.95, cannonDeployT * 0.92 * pulseF);
+            ctx.drawImage(mGlow, -84 * scale, cmY - 70 * scale, 168 * scale, 146 * scale);
+          }
+          const ftList = QuantumRenderer._getDragonFlameTextures ? QuantumRenderer._getDragonFlameTextures() : null;
+          if (ftList && ftList.length > 0 && !_prefersReducedMotion) {
+            const fImg = ftList[Math.floor((now * 0.018) % ftList.length)];
+            ctx.globalAlpha = Math.min(0.95, cannonDeployT * 0.94);
+            ctx.drawImage(fImg, -68 * scale, cmY - 82 * scale, 136 * scale, 124 * scale);
+          }
+          if (!_prefersReducedMotion) {
+            // Curved organic flame tongues licking outward from central mouth & shoulder cannons
+            const emitPts = [{ x: 0, y: cmY }];
+            if (lay.spec.muzzleL && lay.spec.muzzleR) {
+              emitPts.push(
+                { x: (lay.spec.muzzleL.x - ancX) * scale, y: (lay.spec.muzzleL.y - pivY) * scale },
+                { x: (lay.spec.muzzleR.x - ancX) * scale, y: (lay.spec.muzzleR.y - pivY) * scale }
+              );
+            }
+            emitPts.forEach((ep, eIdx) => {
+              if (eIdx > 0 && mGlow) {
+                ctx.globalAlpha = Math.min(0.88, cannonDeployT * 0.85 * pulseF);
+                ctx.drawImage(mGlow, ep.x - 44 * scale, ep.y - 44 * scale, 88 * scale, 88 * scale);
+              }
+              for (let fl = 0; fl < 3; fl++) {
+                const sway = Math.sin(now * 0.028 + fl * 2.1 + eIdx) * 18 * scale;
+                const flH = (46 + 16 * Math.sin(now * 0.036 + fl)) * scale * cannonDeployT;
+                ctx.fillStyle = fl === 1 ? `rgba(255, 250, 210, ${0.88 * cannonDeployT})` : `rgba(251, 146, 60, ${0.72 * cannonDeployT})`;
+                ctx.beginPath();
+                ctx.moveTo(ep.x - 14 * scale, ep.y + 8 * scale);
+                ctx.quadraticCurveTo(ep.x - 20 * scale + sway * 0.5, ep.y - flH * 0.55, ep.x + sway, ep.y - flH);
+                ctx.quadraticCurveTo(ep.x + 20 * scale + sway * 0.5, ep.y - flH * 0.55, ep.x + 14 * scale, ep.y + 8 * scale);
+                ctx.closePath();
+                ctx.fill();
+              }
             });
           }
         }
@@ -13260,16 +13290,16 @@
       if (role === 'ult' || role === 'joyknob') {
         const cls = role === 'joyknob' ? 'oc-joy-knob-img' : 'oc-ult-mini-core';
         const src = (curTier >= 10 && (m === 'dynamo' || m === 'meteor' || m === 'helix'))
-          ? `assets/core-${m}-t10-showcase.png?v=arcade447_divine_helix`
+          ? `assets/core-${m}-t10-showcase.png?v=arcade448_pure_flame`
           : (curTier >= 9
-          ? `assets/core-${m}-t9-showcase.png?v=arcade447_divine_helix`
+          ? `assets/core-${m}-t9-showcase.png?v=arcade448_pure_flame`
           : (curTier >= 8
-          ? `assets/core-${m}-t8-showcase.png?v=arcade447_divine_helix`
+          ? `assets/core-${m}-t8-showcase.png?v=arcade448_pure_flame`
           : (curTier >= 7
-          ? `assets/core-${m}-t7-showcase.png?v=arcade447_divine_helix`
+          ? `assets/core-${m}-t7-showcase.png?v=arcade448_pure_flame`
           : (curTier >= 6
-            ? `assets/core-${m}-t6-showcase.png?v=arcade447_divine_helix`
-            : `assets/core-${m}-t5.png?v=arcade447_divine_helix`))));
+            ? `assets/core-${m}-t6-showcase.png?v=arcade448_pure_flame`
+            : `assets/core-${m}-t5.png?v=arcade448_pure_flame`))));
         return `<img class="${cls}" src="${src}" alt="" draggable="false" />`;
       }
       if (role === 'pulse') {
@@ -13390,16 +13420,16 @@
       cluster.setAttribute('aria-label', 'Touch Combat & Virtual Joystick Controls');
 
       const knobSrc = (curTier >= 10 && (curMode === 'dynamo' || curMode === 'meteor' || curMode === 'helix'))
-        ? `assets/core-${curMode}-t10-showcase.png?v=arcade447_divine_helix`
+        ? `assets/core-${curMode}-t10-showcase.png?v=arcade448_pure_flame`
         : (curTier >= 9
-        ? `assets/core-${curMode}-t9-showcase.png?v=arcade447_divine_helix`
+        ? `assets/core-${curMode}-t9-showcase.png?v=arcade448_pure_flame`
         : (curTier >= 8
-          ? `assets/core-${curMode}-t8-showcase.png?v=arcade447_divine_helix`
+          ? `assets/core-${curMode}-t8-showcase.png?v=arcade448_pure_flame`
           : (curTier >= 7
-            ? `assets/core-${curMode}-t7-showcase.png?v=arcade447_divine_helix`
+            ? `assets/core-${curMode}-t7-showcase.png?v=arcade448_pure_flame`
             : (curTier >= 6
-              ? `assets/core-${curMode}-t6-showcase.png?v=arcade447_divine_helix`
-              : `assets/core-${curMode}-t5.png?v=arcade447_divine_helix`))));
+              ? `assets/core-${curMode}-t6-showcase.png?v=arcade448_pure_flame`
+              : `assets/core-${curMode}-t5.png?v=arcade448_pure_flame`))));
 
       const sigLabel = (curMode === 'meteor') ? 'WORLD FORGE' : (curMode === 'helix' ? 'OCEAN PRISM' : 'TEMPEST ARRAY');
       const sigShownInit = ((curMode === 'dynamo' || curMode === 'meteor' || curMode === 'helix') && curTier >= 10);
@@ -13881,16 +13911,16 @@
       }
       if (this.joyKnobImgEl) {
         this.joyKnobImgEl.src = (curT >= 10 && (curMode === 'dynamo' || curMode === 'meteor' || curMode === 'helix'))
-          ? `assets/core-${curMode}-t10-showcase.png?v=arcade447_divine_helix`
+          ? `assets/core-${curMode}-t10-showcase.png?v=arcade448_pure_flame`
           : (curT >= 9
-          ? `assets/core-${curMode}-t9-showcase.png?v=arcade447_divine_helix`
+          ? `assets/core-${curMode}-t9-showcase.png?v=arcade448_pure_flame`
           : (curT >= 8
-            ? `assets/core-${curMode}-t8-showcase.png?v=arcade447_divine_helix`
+            ? `assets/core-${curMode}-t8-showcase.png?v=arcade448_pure_flame`
             : (curT >= 7
-              ? `assets/core-${curMode}-t7-showcase.png?v=arcade447_divine_helix`
+              ? `assets/core-${curMode}-t7-showcase.png?v=arcade448_pure_flame`
               : (curT >= 6
-                ? `assets/core-${curMode}-t6-showcase.png?v=arcade447_divine_helix`
-                : `assets/core-${curMode}-t5.png?v=arcade447_divine_helix`))));
+                ? `assets/core-${curMode}-t6-showcase.png?v=arcade448_pure_flame`
+                : `assets/core-${curMode}-t5.png?v=arcade448_pure_flame`))));
       }
       if (this.ultIconEl) this.ultIconEl.innerHTML = this._buildTouchPadArtwork(curMode, 'ult', tierNum);
       if (this.ultCapEl) this.ultCapEl.textContent = ars.ult;
@@ -17956,6 +17986,23 @@
             ctx.beginPath();
             ctx.arc(nv.x, nv.y, domeR, 0, Math.PI * 2);
             ctx.stroke();
+            // Secondary harmonic shockwave ring + 12 radial starburst rays for Tier IX+ Ultimate
+            ctx.strokeStyle = `${pal.ringCore}${domeFade * 0.72})`;
+            ctx.lineWidth = Math.max(2, 5 * domeFade);
+            ctx.beginPath();
+            ctx.arc(nv.x, nv.y, domeR * 0.68, 0, Math.PI * 2);
+            ctx.stroke();
+            if (!_prefersReducedMotion && (nv.tier || 1) >= 9) {
+              for (let sr = 0; sr < 12; sr++) {
+                const ang = (sr / 12) * Math.PI * 2 + elapsed * 0.0028;
+                ctx.strokeStyle = (sr % 2 === 0) ? `${pal.ringCore}${domeFade * 0.52})` : `${pal.ringGlow}${domeFade * 0.48})`;
+                ctx.lineWidth = Math.max(1.8, 3.4 * domeFade);
+                ctx.beginPath();
+                ctx.moveTo(nv.x + Math.cos(ang) * 32, nv.y + Math.sin(ang) * 32);
+                ctx.lineTo(nv.x + Math.cos(ang) * domeR * 0.94, nv.y + Math.sin(ang) * domeR * 0.94);
+                ctx.stroke();
+              }
+            }
             ctx.restore();
 
             // LAYER 2: Filled 3D Perspective Energy Vortex Disk + Seamless Back Orbital Ring
@@ -26050,7 +26097,7 @@
         helix: {
           status: 'BIO-LATTICE DESYNC · SHIELDS DEPLETED',
           title: 'HELIX SHIELDS DEPLETED',
-          emblem: 'assets/core-helix-t6-showcase.png?v=arcade447_divine_helix',
+          emblem: 'assets/core-helix-t6-showcase.png?v=arcade448_pure_flame',
           ctaMain: 'RE-SEQUENCE CHROME HELIX',
           ctaSub: 'PHOTONIC DNA LATTICE',
           btnPng: 'assets/btn-helix-4k.png?v=arcade384',
@@ -26061,7 +26108,7 @@
         meteor: {
           status: 'AEGIS CALDERA CRITICAL · SHIELDS DEPLETED',
           title: 'CALDERA SHIELDS DEPLETED',
-          emblem: 'assets/core-meteor-t6-showcase.png?v=arcade447_divine_helix',
+          emblem: 'assets/core-meteor-t6-showcase.png?v=arcade448_pure_flame',
           ctaMain: 'RE-LAUNCH CHROME METEOR',
           ctaSub: 'AEGIS SOLAR CALDERA',
           btnPng: 'assets/btn-meteor-4k.png?v=arcade384',

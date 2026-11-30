@@ -1,5 +1,5 @@
 {
-  "version": "arcade447_divine_helix",
+  "version": "arcade448_pure_flame",
   "stressMatrix": {
     "helix": {
       "shortTap": {
@@ -9,7 +9,7 @@
       "sustainedHold": {
         "g": 1,
         "w": 1,
-        "shots": 19
+        "shots": 12
       },
       "sustainedRel": {
         "g": 0,
@@ -19,11 +19,11 @@
         "hidden": true,
         "id": 1,
         "phase": "charge",
-        "e0": 200,
+        "e0": 150,
         "t0": 0
       },
       "whilePaused": {
-        "e1": 200,
+        "e1": 150,
         "t1": 0
       },
       "afterPauseUltTicks": 8,
@@ -77,11 +77,11 @@
         "hidden": true,
         "id": 1,
         "phase": "charge",
-        "e0": 233,
+        "e0": 333,
         "t0": 0
       },
       "whilePaused": {
-        "e1": 233,
+        "e1": 333,
         "t1": 0
       },
       "afterPauseUltTicks": 1,
@@ -89,7 +89,7 @@
         "tier": 1,
         "nova": null,
         "gunDeployT": 0,
-        "visT": 0.342
+        "visT": 0.605
       },
       "afterMidEvo": {
         "tier": 9,
@@ -125,7 +125,7 @@
       "sustainedHold": {
         "g": 1,
         "w": 1,
-        "shots": 22
+        "shots": 20
       },
       "sustainedRel": {
         "g": 0,
@@ -135,11 +135,11 @@
         "hidden": true,
         "id": 1,
         "phase": "charge",
-        "e0": 217,
+        "e0": 233,
         "t0": 0
       },
       "whilePaused": {
-        "e1": 217,
+        "e1": 233,
         "t1": 0
       },
       "afterPauseUltTicks": 8,
@@ -147,7 +147,7 @@
         "tier": 1,
         "nova": null,
         "gunDeployT": 0,
-        "visT": 0.474
+        "visT": 0.561
       },
       "afterMidEvo": {
         "tier": 9,
