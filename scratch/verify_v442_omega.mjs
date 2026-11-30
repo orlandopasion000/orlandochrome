@@ -203,9 +203,9 @@ async function main() {
     await sleep(900);
     const modes = ['dynamo', 'helix', 'meteor'];
     const expectedD8 = { dynamo: 660, helix: 660, meteor: 660 };
-    const expectedD9 = { dynamo: 1120, helix: 1120, meteor: 1140 };
+    const expectedD9 = { dynamo: 1240, helix: 1120, meteor: 1140 };
     const expectedF9 = { dynamo: 1280, helix: 1280, meteor: 1320 };
-    const expectedD10 = { dynamo: 1496, helix: 1496, meteor: 1520 };
+    const expectedD10 = { dynamo: 1672, helix: 1672, meteor: 1520 };
     const expectedF10 = { dynamo: 1800, helix: 1800, meteor: 1860 };
 
     for (const mode of modes) {

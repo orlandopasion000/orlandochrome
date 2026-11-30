@@ -385,8 +385,9 @@ async function run() {
       if (mode === 'meteor' && (t9Row.bossDmg !== 570 || t9Row.calls !== 2)) {
         failures.push(`meteor T9 expected 570 dmg / 2 calls, got ${JSON.stringify(t9Row)}`);
       }
-      if ((mode === 'helix' || mode === 'dynamo') && (t9Row.bossDmg !== 564 || t9Row.ticks !== 8)) {
-        failures.push(`${mode} T9 expected 564 dmg / 8 ticks, got ${JSON.stringify(t9Row)}`);
+      const expT9Dmg = mode === 'dynamo' ? 620 : 564;
+      if ((mode === 'helix' || mode === 'dynamo') && (t9Row.bossDmg !== expT9Dmg || t9Row.ticks !== 8)) {
+        failures.push(`${mode} T9 expected ${expT9Dmg} dmg / 8 ticks, got ${JSON.stringify(t9Row)}`);
       }
     }
 

@@ -191,7 +191,7 @@ async function main() {
   const report = {};
 
   try {
-    const expectedD = { dynamo: 1496, helix: 1496, meteor: 1520 };
+    const expectedD = { dynamo: 1672, helix: 1672, meteor: 1520 };
     const expectedF = { dynamo: 1800, helix: 1800, meteor: 1860 };
 
     for (const mode of ['dynamo', 'helix', 'meteor']) {
@@ -261,7 +261,7 @@ async function main() {
         return { dbVer, t10Render: dbg.t10Render, ultReady, sigReady, sigCd: dbg.signatureCdMs, ultCd: dbg.ultCdMs };
       })()`);
       await cap(`${mode.toUpperCase()} Tier X Clean Idle`);
-      if (idleCheck.dbVer !== 'arcade445_sovereign_wings') failures.push(`${mode} DB version mismatch: ${idleCheck.dbVer}`);
+      if (idleCheck.dbVer !== 'arcade446_meteor_hornless') failures.push(`${mode} DB version mismatch: ${idleCheck.dbVer}`);
       if (!idleCheck.t10Render || idleCheck.t10Render.cannonDeployT !== 0 || idleCheck.t10Render.gunDeployT !== 0) {
         failures.push(`${mode} idle weapon leak: ${JSON.stringify(idleCheck.t10Render)}`);
       }
