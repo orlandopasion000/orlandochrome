@@ -191,8 +191,8 @@ async function main() {
   const report = {};
 
   try {
-    const expectedD = { dynamo: 1672, helix: 1672, meteor: 1520 };
-    const expectedF = { dynamo: 1800, helix: 1800, meteor: 1860 };
+    const expectedD = { dynamo: 1808, helix: 1808, meteor: 1800 };
+    const expectedF = { dynamo: 2000, helix: 2000, meteor: 2000 };
 
     for (const mode of ['dynamo', 'helix', 'meteor']) {
       const clipFrames = [];
@@ -261,7 +261,7 @@ async function main() {
         return { dbVer, t10Render: dbg.t10Render, ultReady, sigReady, sigCd: dbg.signatureCdMs, ultCd: dbg.ultCdMs };
       })()`);
       await cap(`${mode.toUpperCase()} Tier X Clean Idle`);
-      if (idleCheck.dbVer !== 'arcade446_meteor_hornless') failures.push(`${mode} DB version mismatch: ${idleCheck.dbVer}`);
+      if (idleCheck.dbVer !== 'arcade447_divine_helix') failures.push(`${mode} DB version mismatch: ${idleCheck.dbVer}`);
       if (!idleCheck.t10Render || idleCheck.t10Render.cannonDeployT !== 0 || idleCheck.t10Render.gunDeployT !== 0) {
         failures.push(`${mode} idle weapon leak: ${JSON.stringify(idleCheck.t10Render)}`);
       }
@@ -415,7 +415,7 @@ async function main() {
       if (mode === 'dynamo' && (!fRes.summary.leftSweepAligned || !fRes.summary.rightSweepAligned || fRes.summary.mirroredLanesCount !== 6)) {
         failures.push(`Dynamo Tempest Array mirror metadata missing: ${JSON.stringify(fRes.summary)}`);
       }
-      if (mode === 'meteor' && (fRes.summary.faultBossDamage !== 840 || JSON.stringify(fRes.summary.rowBossDamages) !== '[340,340,340]')) {
+      if (mode === 'meteor' && (fRes.summary.faultBossDamage !== 960 || JSON.stringify(fRes.summary.rowBossDamages) !== '[380,380,380]')) {
         failures.push(`Meteor World Forge breakdown mismatch: ${JSON.stringify(fRes.summary)}`);
       }
 
@@ -427,7 +427,7 @@ async function main() {
           SkillSystem.reset();
           api.setTier(10, false);
           api.setPointerX(0.5); api.setPointerY(0.76);
-          st.boss.hp = 2000; st.boss.maxHp = 2000; st.boss.x = 640; st.boss.y = 150;
+          st.boss.phase = 'fighting'; st.boss.hp = 2000; st.boss.maxHp = 2000; st.boss.x = 640; st.boss.y = 150;
           SkillSystem.castCalderaNova(performance.now());
           const dctx = document.getElementById('cgCanvasReflex').getContext('2d');
           for (let el = 0; el < 2600 && SkillSystem.activeNova; el += stepMs) {

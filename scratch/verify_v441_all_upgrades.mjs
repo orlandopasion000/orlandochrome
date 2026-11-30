@@ -214,9 +214,9 @@ async function main() {
   };
 
   try {
-    const expectedD9 = { dynamo: 1240, helix: 1120, meteor: 1140 };
-    const expectedD10 = { dynamo: 1672, helix: 1672, meteor: 1520 };
-    const expectedF10 = { dynamo: 1800, helix: 1800, meteor: 1860 };
+    const expectedD9 = { dynamo: 1320, helix: 1220, meteor: 1140 };
+    const expectedD10 = { dynamo: 1808, helix: 1808, meteor: 1800 };
+    const expectedF10 = { dynamo: 2000, helix: 2000, meteor: 2000 };
 
     for (const mode of ['dynamo', 'helix', 'meteor']) {
       console.log(`[V441] Starting mode=${mode}...`);
@@ -484,7 +484,7 @@ async function main() {
 
       // Assertions
       if (t6Bench.perShot <= t5Bench.perShot) failures.push(`${mode} T6 perShot (${t6Bench.perShot}) <= T5 (${t5Bench.perShot})`);
-      if (t10Idle.dbVer !== 'arcade446_meteor_hornless') failures.push(`${mode} wrong dbVer: ${t10Idle.dbVer}`);
+      if (t10Idle.dbVer !== 'arcade447_divine_helix') failures.push(`${mode} wrong dbVer: ${t10Idle.dbVer}`);
       if (!t10Idle.t10Render || t10Idle.t10Render.cannonDeployT !== 0 || t10Idle.t10Render.gunDeployT !== 0) failures.push(`${mode} T10 not clean idle: ${JSON.stringify(t10Idle.t10Render)}`);
       if (!aLiveStats.goodStillAlive) failures.push(`${mode} T10 [A] beam harmed good nodes!`);
       if (aLiveStats.cannonDeployT <= 0) failures.push(`${mode} T10 [A] cannon failed to deploy`);

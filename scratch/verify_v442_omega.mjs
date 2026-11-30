@@ -203,10 +203,10 @@ async function main() {
     await sleep(900);
     const modes = ['dynamo', 'helix', 'meteor'];
     const expectedD8 = { dynamo: 660, helix: 660, meteor: 660 };
-    const expectedD9 = { dynamo: 1240, helix: 1120, meteor: 1140 };
-    const expectedF9 = { dynamo: 1280, helix: 1280, meteor: 1320 };
-    const expectedD10 = { dynamo: 1672, helix: 1672, meteor: 1520 };
-    const expectedF10 = { dynamo: 1800, helix: 1800, meteor: 1860 };
+    const expectedD9 = { dynamo: 1320, helix: 1220, meteor: 1140 };
+    const expectedF9 = { dynamo: 1440, helix: 1440, meteor: 1480 };
+    const expectedD10 = { dynamo: 1808, helix: 1808, meteor: 1800 };
+    const expectedF10 = { dynamo: 2000, helix: 2000, meteor: 2000 };
 
     for (const mode of modes) {
       await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html?arcade=${mode}&cb=${Date.now()}` });

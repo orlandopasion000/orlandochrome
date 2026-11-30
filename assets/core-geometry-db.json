@@ -1,5 +1,5 @@
 {
-  "version": "arcade446_meteor_hornless",
+  "version": "arcade447_divine_helix",
   "refCanvasW": 1024,
   "refCanvasH": 576,
   "wingCanvasW": 512,
@@ -550,7 +550,7 @@
           "y": 148
         }
       ],
-      "scaleMult": 1.28
+      "scaleMult": 1.32
     },
     "dynamo": {
       "name": "DYNAMO PRINCESS",
@@ -661,7 +661,7 @@
           "y": 236
         }
       ],
-      "scaleMult": 1.4
+      "scaleMult": 1.44
     },
     "dynamo": {
       "name": "DYNAMO PRINCESS",
@@ -874,7 +874,7 @@
           "y": 324
         }
       ],
-      "scaleMult": 1.56
+      "scaleMult": 1.62
     }
   }
 }

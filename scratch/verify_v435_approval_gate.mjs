@@ -321,7 +321,7 @@ async function run() {
         return out;
       })()`);
       report.variableFps[m] = fpsRes;
-      const expectedDmg = m === 'meteor' ? 1140 : (m === 'dynamo' ? 1240 : 1120);
+      const expectedDmg = m === 'meteor' ? 1140 : (m === 'dynamo' ? 1320 : 1220);
       const expectedTicks = m === 'meteor' ? 1 : 8;
       for (const fpsKey of ['30fps', '60fps', '120fps']) {
         const fr = fpsRes[fpsKey];

@@ -122,7 +122,7 @@ async function run() {
     await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html?arcade=helix&tier=3` });
     await waitLoaded(cdp, 'helix');
     report.version = await cdp.evalExpr(`CoreGeometryDB.data ? CoreGeometryDB.data.version : null`);
-    if (report.version !== 'arcade446_meteor_hornless') failures.push(`Wrong version: ${report.version}`);
+    if (report.version !== 'arcade447_divine_helix') failures.push(`Wrong version: ${report.version}`);
 
     for (const [m, t] of [['helix', 3], ['meteor', 6], ['dynamo', 9]]) {
       await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html?arcade=${m}&tier=${t}` });
