@@ -242,7 +242,7 @@ async function main() {
       };
     })()`);
     console.log('[HUD & SHORTCUTS AUDIT]', JSON.stringify(hudAudit));
-    if (hudAudit.dbVer !== 'arcade442_tier9_tier10_omega' || hudAudit.offenseLbl !== 'GUN [A]' ||
+    if (hudAudit.dbVer !== 'arcade443_helix_meteor_omega' || hudAudit.offenseLbl !== 'GUN [A]' ||
         !hudAudit.offenseTitle.includes('[A]') || hudAudit.pulseLbl !== 'PULSE [Q]' ||
         !hudAudit.pulseTitle.includes('[Q]') || !hudAudit.hasPauseBtn ||
         !hudAudit.pauseTitle.includes('Space') || hudAudit.deskPulseKey !== 'Q' ||
