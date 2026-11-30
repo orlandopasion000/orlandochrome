@@ -1,5 +1,5 @@
 {
-  "version": "arcade449_realistic_fire",
+  "version": "arcade450_space_fix",
   "idleLoops": {
     "helix_T3": [
       {
@@ -251,9 +251,9 @@
   },
   "steeringTests": {
     "helix_t2": {
-      "bankL": -0.0968,
+      "bankL": -0.0962,
       "shotsL": 2,
-      "bankR": 0.1177,
+      "bankR": 0.1174,
       "shotsR": 8,
       "settle": {
         "bank": 0.0004,
@@ -262,32 +262,32 @@
       }
     },
     "meteor_t3": {
-      "bankL": -0.105,
+      "bankL": -0.0963,
       "shotsL": 3,
-      "bankR": 0.1131,
-      "shotsR": 12,
+      "bankR": 0.1145,
+      "shotsR": 9,
       "settle": {
-        "bank": 0.0002,
+        "bank": 0.0008,
         "visT": 0,
         "gunDeployT": 0
       }
     },
     "dynamo_t5": {
-      "bankL": -0.0968,
+      "bankL": -0.0963,
       "shotsL": 4,
-      "bankR": 0.1178,
+      "bankR": 0.1124,
       "shotsR": 12,
       "settle": {
-        "bank": 0.0009,
+        "bank": 0.0008,
         "visT": 0,
         "gunDeployT": 0
       }
     },
     "helix_t6": {
-      "bankL": -0.0968,
+      "bankL": -0.086,
       "shotsL": 5,
-      "bankR": 0.1182,
-      "shotsR": 19,
+      "bankR": 0.1272,
+      "shotsR": 20,
       "settle": {
         "bank": 0.0006,
         "visT": 0,
@@ -295,34 +295,34 @@
       }
     },
     "helix_t9": {
-      "bankL": -0.0962,
-      "shotsL": 5,
-      "bankR": 0.1195,
-      "shotsR": 17,
+      "bankL": -0.086,
+      "shotsL": 10,
+      "bankR": 0.1108,
+      "shotsR": 14,
       "settle": {
-        "bank": 0.0008,
+        "bank": 0.0011,
         "visT": 0,
         "gunDeployT": 0
       }
     },
     "meteor_t9": {
-      "bankL": -0.0545,
+      "bankL": -0.0542,
       "shotsL": 7,
-      "bankR": 0.1172,
-      "shotsR": 23,
+      "bankR": 0.1187,
+      "shotsR": 28,
       "settle": {
-        "bank": 0.0012,
+        "bank": 0.0002,
         "visT": 0,
         "gunDeployT": 0
       }
     },
     "dynamo_t9": {
-      "bankL": -0.0545,
+      "bankL": -0.071,
       "shotsL": 5,
-      "bankR": 0.1168,
-      "shotsR": 15,
+      "bankR": 0.1228,
+      "shotsR": 17,
       "settle": {
-        "bank": 0.0011,
+        "bank": 0.0001,
         "visT": 0,
         "gunDeployT": 0
       }
@@ -331,7 +331,7 @@
   "tier9Ultimates": {
     "meteor": {
       "peak": {
-        "ultCdMs": 19135.999999999996,
+        "ultCdMs": 19138.800000000007,
         "signatureCdMs": 0,
         "skill2CdMs": 0,
         "activeNova": {
@@ -340,7 +340,7 @@
           "tier": 9,
           "ultVariant": "meteor_forge_cataclysm",
           "halfLane": 84,
-          "gameElapsedMs": 850,
+          "gameElapsedMs": 833,
           "x": 582,
           "y": 494,
           "ultPhase": "fire",
@@ -378,7 +378,7 @@
         "t9Render": {
           "mode": "meteor",
           "ultPhase": "fire",
-          "ultProgress": 0.353,
+          "ultProgress": 0.34,
           "steerVxNorm": 0,
           "bank": 0,
           "cx": 582,
@@ -407,7 +407,7 @@
     },
     "helix": {
       "peak": {
-        "ultCdMs": 19124.599999999995,
+        "ultCdMs": 19133.3,
         "signatureCdMs": 0,
         "skill2CdMs": 0,
         "activeNova": {
@@ -416,7 +416,7 @@
           "tier": 9,
           "ultVariant": "helix_prism_torrent",
           "halfLane": 84,
-          "gameElapsedMs": 833,
+          "gameElapsedMs": 867,
           "x": 372,
           "y": 494,
           "ultPhase": "fire",
@@ -454,7 +454,7 @@
         "t9Render": {
           "mode": "helix",
           "ultPhase": "fire",
-          "ultProgress": 0.352,
+          "ultProgress": 0.376,
           "steerVxNorm": 0,
           "bank": 0,
           "cx": 372,
@@ -483,7 +483,7 @@
     },
     "dynamo": {
       "ignition": {
-        "ultCdMs": 19566.7,
+        "ultCdMs": 19541.3,
         "signatureCdMs": 0,
         "skill2CdMs": 0,
         "activeNova": {
@@ -492,7 +492,7 @@
           "tier": 9,
           "ultVariant": "dynamo_tempest_laser",
           "halfLane": 84,
-          "gameElapsedMs": 433,
+          "gameElapsedMs": 417,
           "x": 792,
           "y": 494,
           "ultPhase": "fire",
@@ -530,7 +530,7 @@
         "t9Render": {
           "mode": "dynamo",
           "ultPhase": "fire",
-          "ultProgress": 0.067,
+          "ultProgress": 0.055,
           "steerVxNorm": 0,
           "bank": -0.0004,
           "cx": 792,
@@ -541,11 +541,11 @@
         "activeMissiles": []
       },
       "cmz": {
-        "x": 791.4855116852791,
-        "y": 414.128379501892
+        "x": 791.4880710824959,
+        "y": 414.12837844306154
       },
       "peak": {
-        "ultCdMs": 18755.499999999996,
+        "ultCdMs": 18727.499999999996,
         "signatureCdMs": 0,
         "skill2CdMs": 0,
         "activeNova": {
@@ -618,7 +618,7 @@
         "damageApplyCalls": 9,
         "totalUniqueHits": 0
       },
-      "orangeIgnitionPixels": 937
+      "orangeIgnitionPixels": 403
     }
   },
   "ultDamageBenchmark": {
