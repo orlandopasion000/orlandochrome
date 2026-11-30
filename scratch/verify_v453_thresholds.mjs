@@ -241,7 +241,7 @@ async function run() {
       if (c400.combo !== 400 || c400.tier !== 8 || !c400.revealActive || c400.revealTier !== 8) failures.push(`${mode} live catch 399->400 (T8 Showcase) failed: ${JSON.stringify(c400)}`);
       if (c500.combo !== 500 || c500.tier !== 9 || !c500.revealActive || c500.revealTier !== 9) failures.push(`${mode} live catch 499->500 (T9 Showcase) failed: ${JSON.stringify(c500)}`);
       if (c700.combo !== 700 || c700.tier !== 10 || !c700.revealActive || c700.revealTier !== 10) failures.push(`${mode} live catch 699->700 (T10 Showcase) failed: ${JSON.stringify(c700)}`);
-      if (afterT10Return.tier !== 10 || afterT10Return.revealActive || afterT10Return.frozen || afterT10Return.hudTier !== 'X' || afterT10Return.stasisMs !== 2000) {
+      if (afterT10Return.tier !== 10 || afterT10Return.revealActive || afterT10Return.frozen || afterT10Return.hudTier !== 'X' || afterT10Return.stasisMs !== 1000) {
         failures.push(`${mode} T10 showcase did not return cleanly: ${JSON.stringify(afterT10Return)}`);
       }
 

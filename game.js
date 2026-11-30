@@ -7927,7 +7927,7 @@
         state.lastLoopTimestamp = now;
       }
       if (applyPostStasis) {
-        const stasisMs = _prefersReducedMotion ? 1150 : 2000;
+        const stasisMs = _prefersReducedMotion ? 750 : 1000;
         const stasisEnd = now + stasisMs;
         state.postEvolutionStasisUntil = Math.max(state.postEvolutionStasisUntil || 0, stasisEnd);
         state.lastSpawnTime = Math.max(state.lastSpawnTime || 0, stasisEnd);
@@ -7972,7 +7972,7 @@
       let bossDmgDealt = 0;
       if (typeof state !== 'undefined') {
         state._cinematicFreezeStartAt = now;
-        const stasisInit = now + (_prefersReducedMotion ? 2100 : 4150);
+        const stasisInit = now + (_prefersReducedMotion ? 1950 : 3150);
         state.postEvolutionStasisUntil = Math.max(state.postEvolutionStasisUntil || 0, stasisInit);
         state.lastSpawnTime = Math.max(state.lastSpawnTime || 0, stasisInit);
         state.playerInvulnUntil = Math.max(state.playerInvulnUntil || 0, stasisInit);
@@ -8019,7 +8019,7 @@
         clearedNodes,
         wipedBadNodes,
         bossDmgDealt,
-        stasisMs: _prefersReducedMotion ? 1150 : 2000
+        stasisMs: _prefersReducedMotion ? 750 : 1000
       };
       if (typeof window !== 'undefined') {
         window.__CHROME_ARCADE_LAST_EVO_WIPE__ = this.lastStartSummary;
@@ -8091,6 +8091,104 @@
     reset() {
       this.cancel();
     },
+    _renderApexEntranceFX(ctx, cx, cy, w, h, t, env, rTier, mode, motionMult) {
+      if (rTier < 9) return;
+      const isT10 = (rTier >= 10);
+      const pal = (mode === 'meteor')
+        ? { pri: '251, 146, 60', sec: '253, 224, 71', core: '255, 245, 210' }
+        : ((mode === 'helix')
+          ? { pri: '34, 211, 238', sec: '232, 121, 249', core: '224, 242, 254' }
+          : { pri: '56, 189, 248', sec: '250, 204, 21', core: '224, 242, 254' });
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+
+      // 1. Opening Ascension Flash (t in [0.00..0.28])
+      if (t < 0.28) {
+        const flashA = Math.sin((t / 0.28) * Math.PI) * (isT10 ? 0.52 : 0.28) * env;
+        const fg = ctx.createRadialGradient(cx, cy, 10, cx, cy, Math.hypot(w, h) * 0.62);
+        fg.addColorStop(0.0, `rgba(${pal.core}, ${flashA})`);
+        fg.addColorStop(0.45, `rgba(${pal.sec}, ${flashA * 0.55})`);
+        fg.addColorStop(1.0, `rgba(${pal.pri}, 0)`);
+        ctx.fillStyle = fg;
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      // 2. Radiant Rotating Starburst Rays behind Showcase (12 for T9, 20 for T10)
+      const rayCount = isT10 ? 20 : 12;
+      const raySpin = t * (isT10 ? 1.45 : 0.85) * motionMult;
+      const rayLen = Math.min(w, h) * (isT10 ? 0.78 : 0.56);
+      const rayA = Math.min(1, t / 0.18) * env * (isT10 ? 0.34 : 0.18);
+      for (let i = 0; i < rayCount; i++) {
+        const a = raySpin + (i / rayCount) * Math.PI * 2;
+        const spread = isT10 ? 0.055 : 0.04;
+        const rg = ctx.createRadialGradient(cx, cy, 12, cx, cy, rayLen);
+        rg.addColorStop(0.0, `rgba(${pal.core}, ${rayA})`);
+        rg.addColorStop(0.5, `rgba(${i % 2 === 0 ? pal.pri : pal.sec}, ${rayA * 0.55})`);
+        rg.addColorStop(1.0, `rgba(${pal.pri}, 0)`);
+        ctx.fillStyle = rg;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(a - spread) * rayLen, cy + Math.sin(a - spread) * rayLen);
+        ctx.lineTo(cx + Math.cos(a + spread) * rayLen, cy + Math.sin(a + spread) * rayLen);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // 3. Expanding Harmonic Shockwave Rings (2 rings for T9, 3 staggered rings for T10)
+      const ringCount = isT10 ? 3 : 2;
+      for (let r = 0; r < ringCount; r++) {
+        const rt = Math.max(0, Math.min(1, (t - r * 0.11) / 0.52));
+        if (rt <= 0 || rt >= 1) continue;
+        const rad = Math.hypot(w, h) * 0.52 * rt;
+        const ra = (1 - rt) * (isT10 ? 0.72 : 0.45) * env;
+        ctx.strokeStyle = `rgba(${r % 2 === 0 ? pal.sec : pal.pri}, ${ra})`;
+        ctx.lineWidth = (isT10 ? 5.5 : 3.5) * (1 - rt * 0.6);
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rad, rad * 0.64, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // 4. Dual Counter-Rotating Celestial/Imperial Halo Rings (especially prominent in Tier X)
+      const haloR = Math.min(w, h) * (isT10 ? 0.34 : 0.27);
+      const haloA = Math.min(1, Math.max(0, (t - 0.12) / 0.22)) * env * (isT10 ? 0.68 : 0.40);
+      if (haloA > 0.02) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(t * 1.9 * motionMult);
+        ctx.strokeStyle = `rgba(${pal.sec}, ${haloA})`;
+        ctx.lineWidth = isT10 ? 3.2 : 2.0;
+        ctx.setLineDash([18, 12]);
+        ctx.beginPath();
+        ctx.arc(0, 0, haloR, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        if (isT10) {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(-t * 2.4 * motionMult);
+          ctx.strokeStyle = `rgba(${pal.pri}, ${haloA * 0.9})`;
+          ctx.lineWidth = 2.4;
+          ctx.setLineDash([10, 14]);
+          ctx.beginPath();
+          ctx.arc(0, 0, haloR * 1.18, 0, Math.PI * 2);
+          ctx.stroke();
+          // 8 orbiting celestial star-nodes on outer Tier X ring
+          for (let sn = 0; sn < 8; sn++) {
+            const sa = (sn / 8) * Math.PI * 2;
+            const sx = Math.cos(sa) * haloR * 1.18;
+            const sy = Math.sin(sa) * haloR * 1.18;
+            ctx.fillStyle = `rgba(${pal.core}, ${haloA})`;
+            ctx.beginPath();
+            ctx.arc(sx, sy, 4.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+      }
+      ctx.restore();
+    },
     render(ctx, w, h, now) {
       if (!this.isActive()) return;
       const isMeteor = (this.mode === 'meteor');
@@ -8115,11 +8213,17 @@
 
       const cx = w * 0.5;
       const cy = h * 0.45;
+      const apexZoom = (rTier >= 10)
+        ? (1.0 + Math.sin(Math.min(1, t / 0.45) * Math.PI) * 0.075 * motionMult)
+        : ((rTier === 9) ? (1.0 + Math.sin(Math.min(1, t / 0.45) * Math.PI) * 0.038 * motionMult) : 1.0);
       const maxSpan = Math.min(w * 0.84, h * 0.90 * (scImg ? (scImg.naturalWidth / Math.max(1, scImg.naturalHeight)) : 1.50));
-      const showW = Math.min(w * 0.82, maxSpan);
-      const showH = scImg ? (showW * (scImg.naturalHeight / Math.max(1, scImg.naturalWidth))) : (showW * 0.5);
+      const showW = Math.min(w * 0.82, maxSpan) * apexZoom;
+      const showH = (scImg ? (showW * (scImg.naturalHeight / Math.max(1, scImg.naturalWidth))) : (showW * 0.5));
 
       ctx.save();
+      if (rTier >= 9) {
+        this._renderApexEntranceFX(ctx, cx, cy, w, h, t, env, rTier, this.mode, motionMult);
+      }
       if (isHelix) {
         // HELIX GLACIER TIDE SOVEREIGN REVEAL: frost freeze race -> showcase breathing/ice blades unfold -> 3 weapons light mounts->muzzles -> thaw
         ctx.fillStyle = `rgba(6, 18, 36, ${0.56 * env})`;
