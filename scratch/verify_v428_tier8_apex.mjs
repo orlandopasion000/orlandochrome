@@ -284,7 +284,7 @@ async function run() {
     if (!evoMid.hatching || evoMid.targetTier !== 8 || evoMid.hasEggSnapshot !== false) {
       failures.push(`${r.key} T7->T8 evolution invalid: ${JSON.stringify(evoMid)}`);
     }
-    await sleep(1300);
+    await sleep(2100);
     const evoDone = await cdp.evalExpr(`window.chromeSynapseGame.getHatchState()`);
     if (evoDone.hatching || evoDone.tier !== 8) {
       failures.push(`${r.key} T7->T8 evolution failed to settle: ${JSON.stringify(evoDone)}`);

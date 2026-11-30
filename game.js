@@ -275,133 +275,104 @@
       this._vibrate([30, 20, 30, 20, 60]);
     }
 
-    // === CHANGED (v404): Grand 1.4s Tier V -> Tier VI Hatching Soundscape (Mode-Tailored, Rich Low-End & Warm Harmony) ===
+    // === CHANGED (v456): Futuristic, Advanced, Happy Major-9th Hatch Fanfare (Tier V -> Tier VI) ===
     playTier6Hatch(mode = 'dynamo') {
-      if (this.isMuted) return;
-      this.init();
-      try {
-        const ac = this.ctx;
-        const t0 = ac.currentTime;
-        // Stage 1 (0 - 350ms): Inward sub-bass tension charge swell
-        const chargeOsc = ac.createOscillator();
-        const chargeGain = ac.createGain();
-        chargeOsc.type = 'triangle';
-        chargeOsc.frequency.setValueAtTime(68, t0);
-        chargeOsc.frequency.exponentialRampToValueAtTime(148, t0 + 0.34);
-        chargeGain.gain.setValueAtTime(0.01, t0);
-        chargeGain.gain.linearRampToValueAtTime(0.24, t0 + 0.28);
-        chargeGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.37);
-        chargeOsc.connect(chargeGain);
-        chargeGain.connect(ac.destination);
-        chargeOsc.start(t0);
-        chargeOsc.stop(t0 + 0.38);
-
-        // Stage 2 (350ms): Shell crack/shatter burst (filtered noise + warm impact punch)
-        const crackAt = t0 + 0.35;
-        const dur = 0.26;
-        const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * dur), ac.sampleRate);
-        const data = buf.getChannelData(0);
-        for (let i = 0; i < data.length; i++) {
-          data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / data.length, 1.8);
-        }
-        const noise = ac.createBufferSource();
-        noise.buffer = buf;
-        const filter = ac.createBiquadFilter();
-        filter.type = 'bandpass';
-        filter.frequency.setValueAtTime(mode === 'meteor' ? 420 : (mode === 'helix' ? 1150 : 880), crackAt);
-        filter.Q.value = mode === 'meteor' ? 1.4 : 2.2;
-        const nGain = ac.createGain();
-        nGain.gain.setValueAtTime(0.26, crackAt);
-        nGain.gain.exponentialRampToValueAtTime(0.001, crackAt + dur);
-        noise.connect(filter);
-        filter.connect(nGain);
-        nGain.connect(ac.destination);
-        noise.start(crackAt);
-
-        const impactOsc = ac.createOscillator();
-        const impactGain = ac.createGain();
-        impactOsc.type = 'sine';
-        impactOsc.frequency.setValueAtTime(mode === 'meteor' ? 140 : 190, crackAt);
-        impactOsc.frequency.exponentialRampToValueAtTime(48, crackAt + 0.32);
-        impactGain.gain.setValueAtTime(0.32, crackAt);
-        impactGain.gain.exponentialRampToValueAtTime(0.001, crackAt + 0.34);
-        impactOsc.connect(impactGain);
-        impactGain.connect(ac.destination);
-        impactOsc.start(crackAt);
-        impactOsc.stop(crackAt + 0.35);
-
-        // Stage 3 & 4 (620ms - 1250ms): Heroic ascending Tier VI reveal fanfare
-        const root = (mode === 'meteor') ? 196.00 : (mode === 'helix' ? 246.94 : 220.00);
-        const ratios = [1.0, 1.25, 1.5, 2.0, 2.25];
-        ratios.forEach((r, idx) => {
-          const nt = t0 + 0.62 + idx * 0.085;
-          const o = ac.createOscillator();
-          const g = ac.createGain();
-          o.type = (idx < 2) ? 'triangle' : 'sine';
-          o.frequency.setValueAtTime(root * r, nt);
-          g.gain.setValueAtTime(0.001, nt);
-          g.gain.linearRampToValueAtTime(0.14, nt + 0.03);
-          g.gain.exponentialRampToValueAtTime(0.0008, nt + 0.52);
-          o.connect(g);
-          g.connect(ac.destination);
-          o.start(nt);
-          o.stop(nt + 0.54);
-        });
-      } catch (e) {}
-      this._vibrate([25, 35, 70, 25, 45, 25, 80]);
+      const root = (mode === 'meteor') ? 261.63 : (mode === 'helix' ? 293.66 : 277.18);
+      this._playFuturisticHappyEvolution(root, [1.0, 1.25, 1.5, 1.875, 2.0, 2.5], [1.0, 1.25, 1.5, 2.25], 0.075);
+      this._vibrate([25, 30, 65, 25, 80]);
     }
 
-    // === ADDED (v421): Grand 7-Note Imperial Celestial Ascension Fanfare (Tier VI -> Tier VII) ===
-    playTier7Ascension(mode = 'dynamo') {
+    // Futuristic, happy Major-9th sci-fi harmonic fanfare helper for Tier VI-VIII evolutions
+    _playFuturisticHappyEvolution(rootHz, ratios, padRatios, shimmerGain = 0.08) {
       if (this.isMuted) return;
       this.init();
       try {
         const ac = this.ctx;
         const t0 = ac.currentTime;
-        const root = (mode === 'meteor') ? 220.00 : (mode === 'helix' ? 261.63 : 246.94);
-        const ratios = [1.0, 1.25, 1.5, 1.875, 2.0, 2.5, 3.0];
+
+        // 1. Futuristic shimmering crystalline sweep
+        const sweepOsc = ac.createOscillator();
+        const sweepGain = ac.createGain();
+        const sweepFilter = ac.createBiquadFilter();
+        sweepOsc.type = 'sine';
+        sweepOsc.frequency.setValueAtTime(rootHz * 1.5, t0);
+        sweepOsc.frequency.exponentialRampToValueAtTime(rootHz * 4.0, t0 + 0.34);
+        sweepFilter.type = 'bandpass';
+        sweepFilter.frequency.setValueAtTime(1400, t0);
+        sweepFilter.Q.value = 1.8;
+        sweepGain.gain.setValueAtTime(0.001, t0);
+        sweepGain.gain.linearRampToValueAtTime(shimmerGain, t0 + 0.06);
+        sweepGain.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.42);
+        sweepOsc.connect(sweepFilter);
+        sweepFilter.connect(sweepGain);
+        sweepGain.connect(ac.destination);
+        sweepOsc.start(t0);
+        sweepOsc.stop(t0 + 0.45);
+
+        // 2. Bright ascending futuristic arpeggio + octave crystalline bell layer
         ratios.forEach((r, idx) => {
-          const nt = t0 + 0.08 + idx * 0.082;
-          const o = ac.createOscillator();
-          const g = ac.createGain();
-          o.type = (idx % 2 === 0) ? 'triangle' : 'sine';
-          o.frequency.setValueAtTime(root * r, nt);
-          g.gain.setValueAtTime(0.001, nt);
-          g.gain.linearRampToValueAtTime(0.15, nt + 0.035);
-          g.gain.exponentialRampToValueAtTime(0.0008, nt + 0.62);
-          o.connect(g);
-          g.connect(ac.destination);
-          o.start(nt);
-          o.stop(nt + 0.65);
+          const nt = t0 + 0.05 + idx * 0.062;
+          const oMain = ac.createOscillator();
+          const gMain = ac.createGain();
+          oMain.type = (idx % 2 === 0) ? 'triangle' : 'sine';
+          oMain.frequency.setValueAtTime(rootHz * r, nt);
+          gMain.gain.setValueAtTime(0.001, nt);
+          gMain.gain.linearRampToValueAtTime(0.13, nt + 0.022);
+          gMain.gain.exponentialRampToValueAtTime(0.0008, nt + 0.56);
+          oMain.connect(gMain);
+          gMain.connect(ac.destination);
+          oMain.start(nt);
+          oMain.stop(nt + 0.58);
+
+          // High crystalline harmonic chime
+          const oBell = ac.createOscillator();
+          const gBell = ac.createGain();
+          oBell.type = 'sine';
+          oBell.frequency.setValueAtTime(rootHz * r * 2.0, nt + 0.01);
+          gBell.gain.setValueAtTime(0.001, nt + 0.01);
+          gBell.gain.linearRampToValueAtTime(0.045, nt + 0.03);
+          gBell.gain.exponentialRampToValueAtTime(0.0008, nt + 0.48);
+          oBell.connect(gBell);
+          gBell.connect(ac.destination);
+          oBell.start(nt + 0.01);
+          oBell.stop(nt + 0.50);
+        });
+
+        // 3. Warm happy Major-9th sustain chord pad
+        const padStart = t0 + 0.05 + ratios.length * 0.055;
+        padRatios.forEach((pr) => {
+          const op = ac.createOscillator();
+          const gp = ac.createGain();
+          op.type = 'sine';
+          op.frequency.setValueAtTime(rootHz * pr, padStart);
+          gp.gain.setValueAtTime(0.001, padStart);
+          gp.gain.linearRampToValueAtTime(0.065, padStart + 0.08);
+          gp.gain.exponentialRampToValueAtTime(0.0008, padStart + 0.85);
+          op.connect(gp);
+          gp.connect(ac.destination);
+          op.start(padStart);
+          op.stop(padStart + 0.88);
         });
       } catch (e) {}
+    }
+
+    playTier6HatchSound(mode = 'dynamo') {
+      const root = (mode === 'meteor') ? 261.63 : (mode === 'helix' ? 293.66 : 277.18);
+      this._playFuturisticHappyEvolution(root, [1.0, 1.25, 1.5, 1.875, 2.0, 2.5], [1.0, 1.25, 1.5, 2.25], 0.075);
+      this._vibrate([25, 30, 65, 25, 80]);
+    }
+
+    // === CHANGED (v456): Futuristic, Advanced, Happy Major-9th Ascension Fanfare (Tier VI -> Tier VII) ===
+    playTier7Ascension(mode = 'dynamo') {
+      const root = (mode === 'meteor') ? 293.66 : (mode === 'helix' ? 329.63 : 311.13);
+      this._playFuturisticHappyEvolution(root, [1.0, 1.25, 1.5, 1.875, 2.25, 2.5, 3.0], [1.0, 1.25, 1.5, 2.25], 0.085);
       this._vibrate([30, 25, 65, 25, 95]);
     }
 
-    // === ADDED (v428): Grand 9-Note Imperial Sovereign Ascension Fanfare (Tier VII -> Tier VIII) ===
+    // === CHANGED (v456): Futuristic, Advanced, Happy Major-9th Sovereign Fanfare (Tier VII -> Tier VIII) ===
     playTier8Ascension(mode = 'dynamo') {
-      if (this.isMuted) return;
-      this.init();
-      try {
-        const ac = this.ctx;
-        const t0 = ac.currentTime;
-        const root = (mode === 'meteor') ? 220.00 : (mode === 'helix' ? 261.63 : 246.94);
-        const ratios = [1.0, 1.25, 1.5, 1.875, 2.0, 2.5, 3.0, 3.75, 4.0];
-        ratios.forEach((r, idx) => {
-          const nt = t0 + 0.06 + idx * 0.068;
-          const o = ac.createOscillator();
-          const g = ac.createGain();
-          o.type = (idx % 2 === 0) ? 'triangle' : 'sine';
-          o.frequency.setValueAtTime(root * r, nt);
-          g.gain.setValueAtTime(0.001, nt);
-          g.gain.linearRampToValueAtTime(0.16, nt + 0.03);
-          g.gain.exponentialRampToValueAtTime(0.0008, nt + 0.72);
-          o.connect(g);
-          g.connect(ac.destination);
-          o.start(nt);
-          o.stop(nt + 0.75);
-        });
-      } catch (e) {}
+      const root = (mode === 'meteor') ? 329.63 : (mode === 'helix' ? 349.23 : 329.63);
+      this._playFuturisticHappyEvolution(root, [1.0, 1.25, 1.5, 2.0, 2.25, 2.5, 3.0, 4.0], [1.0, 1.25, 1.5, 2.0, 2.25], 0.095);
       this._vibrate([35, 20, 70, 20, 110]);
     }
 
@@ -3700,7 +3671,7 @@
     LayeredT4Assets.coreT7Guns[m].src = `assets/core-${m}-t7-guns.png?v=arcade435_approval_gate`;
 
     LayeredT4Assets.coreT7Showcase[m].onload = () => { LayeredT4Assets.loaded.coreT7Showcase[m] = true; };
-    LayeredT4Assets.coreT7Showcase[m].src = `assets/core-${m}-t7-showcase.png?v=arcade435_approval_gate`;
+    LayeredT4Assets.coreT7Showcase[m].src = `assets/core-${m}-t7-showcase.png?v=arcade456_t7_showcase`;
 
     LayeredT4Assets.coreT8Body[m].onload = () => { LayeredT4Assets.loaded.coreT8Body[m] = true; };
     LayeredT4Assets.coreT8Body[m].src = `assets/core-${m}-t8-body.png?v=arcade435_approval_gate`;
@@ -7956,7 +7927,7 @@
         state.lastLoopTimestamp = now;
       }
       if (applyPostStasis) {
-        const stasisMs = _prefersReducedMotion ? 1150 : 1650;
+        const stasisMs = _prefersReducedMotion ? 1150 : 2000;
         const stasisEnd = now + stasisMs;
         state.postEvolutionStasisUntil = Math.max(state.postEvolutionStasisUntil || 0, stasisEnd);
         state.lastSpawnTime = Math.max(state.lastSpawnTime || 0, stasisEnd);
@@ -7984,7 +7955,7 @@
     start(now = performance.now(), mode = null, targetTier = 10) {
       const mRaw = mode || ((typeof state !== 'undefined' && state.catcherType) || 'dynamo');
       const m = (mRaw === 'meteor') ? 'meteor' : (mRaw === 'helix' ? 'helix' : 'dynamo');
-      const tTier = (targetTier === 9) ? 9 : 10;
+      const tTier = Math.max(6, Math.min(10, Number(targetTier) || 10));
       this.active = true;
       this.mode = m;
       this.targetTier = tTier;
@@ -8001,7 +7972,7 @@
       let bossDmgDealt = 0;
       if (typeof state !== 'undefined') {
         state._cinematicFreezeStartAt = now;
-        const stasisInit = now + (_prefersReducedMotion ? 2100 : 3800);
+        const stasisInit = now + (_prefersReducedMotion ? 2100 : 4150);
         state.postEvolutionStasisUntil = Math.max(state.postEvolutionStasisUntil || 0, stasisInit);
         state.lastSpawnTime = Math.max(state.lastSpawnTime || 0, stasisInit);
         state.playerInvulnUntil = Math.max(state.playerInvulnUntil || 0, stasisInit);
@@ -8048,11 +8019,21 @@
         clearedNodes,
         wipedBadNodes,
         bossDmgDealt,
-        stasisMs: _prefersReducedMotion ? 1150 : 1650
+        stasisMs: _prefersReducedMotion ? 1150 : 2000
       };
       if (typeof window !== 'undefined') {
         window.__CHROME_ARCADE_LAST_EVO_WIPE__ = this.lastStartSummary;
       }
+
+      const playRevealAudio = (tierNum, mKey) => {
+        if (typeof audio === 'undefined') return;
+        if (tierNum === 6 && audio.playTier6Hatch) { audio.playTier6Hatch(mKey); return; }
+        if (tierNum === 7 && audio.playTier7Ascension) { audio.playTier7Ascension(mKey); return; }
+        if (tierNum === 8 && audio.playTier8Ascension) { audio.playTier8Ascension(mKey); return; }
+        if (mKey === 'helix' && audio.playTier10HelixAscension) audio.playTier10HelixAscension();
+        else if (mKey === 'meteor' && audio.playTier10MeteorAscension) audio.playTier10MeteorAscension();
+        else if (audio.playTier10Ascension) audio.playTier10Ascension();
+      };
 
       if (m === 'helix') {
         for (let i = 0; i < 16; i++) {
@@ -8063,7 +8044,7 @@
             lenScale: 0.72 + (i % 4) * 0.10
           });
         }
-        if (typeof audio !== 'undefined' && audio.playTier10HelixAscension) audio.playTier10HelixAscension();
+        playRevealAudio(tTier, m);
         state.globalScreenShake = Math.max(state.globalScreenShake || 0, _prefersReducedMotion ? 3 : (tTier >= 10 ? 12 : 9));
       } else if (m === 'meteor') {
         for (let i = 0; i < 14; i++) {
@@ -8074,7 +8055,7 @@
             lenScale: 0.72 + (i % 4) * 0.12
           });
         }
-        if (typeof audio !== 'undefined' && audio.playTier10MeteorAscension) audio.playTier10MeteorAscension();
+        playRevealAudio(tTier, m);
         state.globalScreenShake = Math.max(state.globalScreenShake || 0, _prefersReducedMotion ? 4 : (tTier >= 10 ? 16 : 12));
       } else {
         for (let i = 0; i < 18; i++) {
@@ -8086,7 +8067,7 @@
             col: (i % 3 === 0) ? '#fef08a' : (i % 2 === 0 ? '#67e8f9' : '#bae6fd')
           });
         }
-        if (typeof audio !== 'undefined' && audio.playTier10Ascension) audio.playTier10Ascension();
+        playRevealAudio(tTier, m);
         state.globalScreenShake = Math.max(state.globalScreenShake || 0, _prefersReducedMotion ? 5 : (tTier >= 10 ? 18 : 13));
       }
     },
@@ -8114,12 +8095,14 @@
       if (!this.isActive()) return;
       const isMeteor = (this.mode === 'meteor');
       const isHelix = (this.mode === 'helix');
-      const isT9 = (this.targetTier === 9);
+      const rTier = Math.max(6, Math.min(10, Number(this.targetTier) || 10));
+      const isT9 = (rTier === 9);
       const baseDur = isMeteor ? 2050 : (isHelix ? 2150 : this.DURATION_MS);
       const dur = _prefersReducedMotion ? 950 : baseDur;
       const t = Math.max(0, Math.min(1, this.elapsedMs / dur));
-      const scPool = isT9 ? LayeredT4Assets.coreT9Showcase : LayeredT4Assets.coreT10Showcase;
-      const scLoadedPool = isT9 ? LayeredT4Assets.loaded.coreT9Showcase : LayeredT4Assets.loaded.coreT10Showcase;
+      const scPoolKey = `coreT${rTier}Showcase`;
+      const scPool = LayeredT4Assets[scPoolKey] || LayeredT4Assets.coreT10Showcase;
+      const scLoadedPool = (LayeredT4Assets.loaded && LayeredT4Assets.loaded[scPoolKey]) || LayeredT4Assets.loaded.coreT10Showcase;
       const scImg = scPool && (isMeteor ? scPool.meteor : (isHelix ? scPool.helix : scPool.dynamo));
       const scReady = Boolean(scLoadedPool && (isMeteor ? scLoadedPool.meteor : (isHelix ? scLoadedPool.helix : scLoadedPool.dynamo)) && scImg && scImg.naturalWidth > 0);
       const motionMult = _prefersReducedMotion ? 0.20 : 1.0;
@@ -8236,7 +8219,14 @@
           ctx.font = `900 ${fSz}px "Lexend", sans-serif`;
           ctx.lineWidth = 4;
           ctx.strokeStyle = 'rgba(4, 14, 28, 0.94)';
-          const helixBanner = isT9 ? 'TIER IX · CELESTIAL PRISM PARAGON' : 'TIER X · GLACIER TIDE SOVEREIGN';
+          const helixBanners = {
+            6: 'TIER VI · PEARLESCENT SPIRAL PEGASUS',
+            7: 'TIER VII · PRISMATIC HORN-LASER UNICORN',
+            8: 'TIER VIII · PRISM RAIL SERAPH',
+            9: 'TIER IX · CELESTIAL PRISM PARAGON',
+            10: 'TIER X · GLACIER TIDE SOVEREIGN'
+          };
+          const helixBanner = helixBanners[rTier] || helixBanners[10];
           ctx.strokeText(helixBanner, cx, titleY);
           ctx.fillStyle = isT9 ? '#67e8f9' : '#a5f3fc';
           ctx.fillText(helixBanner, cx, titleY);
@@ -8323,7 +8313,14 @@
           ctx.font = `900 ${fSz}px "Lexend", sans-serif`;
           ctx.lineWidth = 4;
           ctx.strokeStyle = 'rgba(20, 8, 2, 0.94)';
-          const meteorBanner = isT9 ? 'TIER IX · SUPERNOVA FORGE SOVEREIGN' : 'TIER X · TECTONIC SOVEREIGN';
+          const meteorBanners = {
+            6: 'TIER VI · HORNLESS CALDERA WYRM',
+            7: 'TIER VII · INFERNO BREATH CALDERA DRAGON',
+            8: 'TIER VIII · SOLAR FORGE EMPEROR',
+            9: 'TIER IX · SUPERNOVA FORGE SOVEREIGN',
+            10: 'TIER X · TECTONIC SOVEREIGN'
+          };
+          const meteorBanner = meteorBanners[rTier] || meteorBanners[10];
           ctx.strokeText(meteorBanner, cx, titleY);
           ctx.fillStyle = isT9 ? '#fbbf24' : '#fde047';
           ctx.fillText(meteorBanner, cx, titleY);
@@ -8401,7 +8398,14 @@
         ctx.font = `900 ${fSz}px "Lexend", sans-serif`;
         ctx.lineWidth = 4;
         ctx.strokeStyle = 'rgba(2, 6, 23, 0.94)';
-        const dynBanner = isT9 ? 'TIER IX · ASTRAL TEMPEST EMPRESS' : 'TIER X · ASTRAL AEGIS EMPRESS';
+        const dynBanners = {
+          6: 'TIER VI · DYNAMO PRINCESS',
+          7: 'TIER VII · CELESTIAL EMPRESS',
+          8: 'TIER VIII · ROYAL SAPPHIRE SOVEREIGN',
+          9: 'TIER IX · ASTRAL TEMPEST EMPRESS',
+          10: 'TIER X · ASTRAL AEGIS EMPRESS'
+        };
+        const dynBanner = dynBanners[rTier] || dynBanners[10];
         ctx.strokeText(dynBanner, cx, titleY);
         ctx.fillStyle = isT9 ? '#a5f3fc' : '#fef08a';
         ctx.fillText(dynBanner, cx, titleY);
@@ -25624,8 +25628,9 @@
         state.coreTier = 8;
         state.isOverdrive = true;
         if (typeof CoreKinematics !== 'undefined') CoreKinematics.continuousTier = 8;
-        if (typeof Tier6HatchSystem !== 'undefined') {
-          Tier6HatchSystem.start(mMode, now, 8);
+        if (typeof Tier6HatchSystem !== 'undefined') Tier6HatchSystem.cancel();
+        if (typeof Tier10DynamoReveal !== 'undefined') {
+          Tier10DynamoReveal.start(now, mMode, 8);
         }
       } else {
         state.tier8HatchLock = true;
@@ -25643,8 +25648,9 @@
         state.coreTier = 7;
         state.isOverdrive = true;
         if (typeof CoreKinematics !== 'undefined') CoreKinematics.continuousTier = 7;
-        if (typeof Tier6HatchSystem !== 'undefined') {
-          Tier6HatchSystem.start(mMode, now, 7);
+        if (typeof Tier6HatchSystem !== 'undefined') Tier6HatchSystem.cancel();
+        if (typeof Tier10DynamoReveal !== 'undefined') {
+          Tier10DynamoReveal.start(now, mMode, 7);
         }
       } else {
         state.tier7HatchLock = true;
@@ -25662,8 +25668,9 @@
         state.coreTier = 6;
         state.isOverdrive = true;
         if (typeof CoreKinematics !== 'undefined') CoreKinematics.continuousTier = 6;
-        if (typeof Tier6HatchSystem !== 'undefined') {
-          Tier6HatchSystem.start(mMode, now, 6);
+        if (typeof Tier6HatchSystem !== 'undefined') Tier6HatchSystem.cancel();
+        if (typeof Tier10DynamoReveal !== 'undefined') {
+          Tier10DynamoReveal.start(now, mMode, 6);
         }
       } else {
         state.tier6HatchLock = true;
@@ -30033,9 +30040,9 @@
       combo: state.combo,
       prevEvaluatedCombo: state.prevEvaluatedCombo,
       lock: state.tier6HatchLock,
-      hatching: (typeof Tier6HatchSystem !== 'undefined') ? Tier6HatchSystem.isActive() : false,
-      hatchMode: (typeof Tier6HatchSystem !== 'undefined') ? Tier6HatchSystem.mode : null,
-      targetTier: (typeof Tier6HatchSystem !== 'undefined') ? Tier6HatchSystem.targetTier : null,
+      hatching: (typeof Tier6HatchSystem !== 'undefined' && Tier6HatchSystem.isActive()) || (typeof Tier10DynamoReveal !== 'undefined' && Tier10DynamoReveal.isActive() && Tier10DynamoReveal.targetTier <= 8),
+      hatchMode: (typeof Tier10DynamoReveal !== 'undefined' && Tier10DynamoReveal.isActive()) ? Tier10DynamoReveal.mode : ((typeof Tier6HatchSystem !== 'undefined') ? Tier6HatchSystem.mode : null),
+      targetTier: (typeof Tier10DynamoReveal !== 'undefined' && Tier10DynamoReveal.isActive()) ? Tier10DynamoReveal.targetTier : ((typeof Tier6HatchSystem !== 'undefined') ? Tier6HatchSystem.targetTier : null),
       hasEggSnapshot: (typeof Tier6HatchSystem !== 'undefined') ? Boolean(Tier6HatchSystem.eggCanvas) : false
     }),
     getSkillDebugState: () => ({

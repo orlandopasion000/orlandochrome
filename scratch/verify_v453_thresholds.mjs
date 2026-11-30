@@ -213,7 +213,11 @@ async function run() {
       const c40 = await catchAcross(39, 40);
       const c160 = await catchAcross(159, 160);
       const c200 = await catchAcross(199, 200);
-      await sleep(1450); // let T6 hatch finish
+      await sleep(2300); // let T6 showcase reveal finish
+      const c300 = await catchAcross(299, 300);
+      await sleep(2300); // let T7 showcase reveal finish
+      const c400 = await catchAcross(399, 400);
+      await sleep(2300); // let T8 showcase reveal finish
       const c500 = await catchAcross(499, 500);
       await sleep(2300); // let T9 reveal finish
       const c700 = await catchAcross(699, 700);
@@ -225,16 +229,19 @@ async function run() {
           combo: st.combo,
           revealActive: Tier10DynamoReveal.isActive(),
           frozen: Tier10DynamoReveal.isSimulationFrozen(),
-          hudTier: document.getElementById('cgTierVal')?.textContent?.trim()
+          hudTier: document.getElementById('cgTierVal')?.textContent?.trim(),
+          stasisMs: window.__CHROME_ARCADE_LAST_EVO_WIPE__?.stasisMs || 0
         };
       })()`);
 
       if (c40.combo !== 40 || c40.tier !== 2) failures.push(`${mode} live catch 39->40 failed: ${JSON.stringify(c40)}`);
       if (c160.combo !== 160 || c160.tier !== 5) failures.push(`${mode} live catch 159->160 (T5 Egg) failed: ${JSON.stringify(c160)}`);
-      if (c200.combo !== 200 || c200.tier !== 6 || !c200.hatching) failures.push(`${mode} live catch 199->200 (T6 Hatch) failed: ${JSON.stringify(c200)}`);
-      if (c500.combo !== 500 || c500.tier !== 9 || !c500.revealActive) failures.push(`${mode} live catch 499->500 (T9) failed: ${JSON.stringify(c500)}`);
-      if (c700.combo !== 700 || c700.tier !== 10 || !c700.revealActive) failures.push(`${mode} live catch 699->700 (T10) failed: ${JSON.stringify(c700)}`);
-      if (afterT10Return.tier !== 10 || afterT10Return.revealActive || afterT10Return.frozen || afterT10Return.hudTier !== 'X') {
+      if (c200.combo !== 200 || c200.tier !== 6 || !c200.revealActive || c200.revealTier !== 6) failures.push(`${mode} live catch 199->200 (T6 Showcase) failed: ${JSON.stringify(c200)}`);
+      if (c300.combo !== 300 || c300.tier !== 7 || !c300.revealActive || c300.revealTier !== 7) failures.push(`${mode} live catch 299->300 (T7 Showcase) failed: ${JSON.stringify(c300)}`);
+      if (c400.combo !== 400 || c400.tier !== 8 || !c400.revealActive || c400.revealTier !== 8) failures.push(`${mode} live catch 399->400 (T8 Showcase) failed: ${JSON.stringify(c400)}`);
+      if (c500.combo !== 500 || c500.tier !== 9 || !c500.revealActive || c500.revealTier !== 9) failures.push(`${mode} live catch 499->500 (T9 Showcase) failed: ${JSON.stringify(c500)}`);
+      if (c700.combo !== 700 || c700.tier !== 10 || !c700.revealActive || c700.revealTier !== 10) failures.push(`${mode} live catch 699->700 (T10 Showcase) failed: ${JSON.stringify(c700)}`);
+      if (afterT10Return.tier !== 10 || afterT10Return.revealActive || afterT10Return.frozen || afterT10Return.hudTier !== 'X' || afterT10Return.stasisMs !== 2000) {
         failures.push(`${mode} T10 showcase did not return cleanly: ${JSON.stringify(afterT10Return)}`);
       }
 
