@@ -1,5 +1,5 @@
 {
-  "version": "arcade444_grand_omega",
+  "version": "arcade445_sovereign_wings",
   "stressMatrix": {
     "helix": {
       "shortTap": {
@@ -9,7 +9,7 @@
       "sustainedHold": {
         "g": 1,
         "w": 1,
-        "shots": 17
+        "shots": 14
       },
       "sustainedRel": {
         "g": 0,
@@ -19,11 +19,11 @@
         "hidden": true,
         "id": 1,
         "phase": "charge",
-        "e0": 200,
+        "e0": 267,
         "t0": 0
       },
       "whilePaused": {
-        "e1": 200,
+        "e1": 267,
         "t1": 0
       },
       "afterPauseUltTicks": 8,
@@ -31,7 +31,7 @@
         "tier": 1,
         "nova": null,
         "gunDeployT": 0,
-        "visT": 0.605
+        "visT": 0.606
       },
       "afterMidEvo": {
         "tier": 9,
@@ -67,7 +67,7 @@
       "sustainedHold": {
         "g": 1,
         "w": 1,
-        "shots": 28
+        "shots": 35
       },
       "sustainedRel": {
         "g": 0,
@@ -77,11 +77,11 @@
         "hidden": true,
         "id": 1,
         "phase": "charge",
-        "e0": 233,
+        "e0": 217,
         "t0": 0
       },
       "whilePaused": {
-        "e1": 233,
+        "e1": 217,
         "t1": 0
       },
       "afterPauseUltTicks": 1,
@@ -89,7 +89,7 @@
         "tier": 1,
         "nova": null,
         "gunDeployT": 0,
-        "visT": 0.43
+        "visT": 0.382
       },
       "afterMidEvo": {
         "tier": 9,
@@ -125,7 +125,7 @@
       "sustainedHold": {
         "g": 1,
         "w": 1,
-        "shots": 20
+        "shots": 17
       },
       "sustainedRel": {
         "g": 0,
@@ -135,11 +135,11 @@
         "hidden": true,
         "id": 1,
         "phase": "charge",
-        "e0": 217,
+        "e0": 183,
         "t0": 0
       },
       "whilePaused": {
-        "e1": 217,
+        "e1": 183,
         "t1": 0
       },
       "afterPauseUltTicks": 8,
@@ -147,7 +147,7 @@
         "tier": 1,
         "nova": null,
         "gunDeployT": 0,
-        "visT": 0.386
+        "visT": 0.561
       },
       "afterMidEvo": {
         "tier": 9,
@@ -181,7 +181,7 @@
       "helix": {
         "canvasW": 1280,
         "canvasH": 680,
-        "t9DrawW": 355.2,
+        "t9DrawW": 368.4,
         "fitsWidth": true,
         "hitboxT8": 22.67,
         "hitboxT9": 22.67,
@@ -190,7 +190,7 @@
       "meteor": {
         "canvasW": 1280,
         "canvasH": 680,
-        "t9DrawW": 350,
+        "t9DrawW": 355.2,
         "fitsWidth": true,
         "hitboxT8": 22.67,
         "hitboxT9": 22.67,
@@ -210,7 +210,7 @@
       "helix": {
         "canvasW": 393,
         "canvasH": 786,
-        "t9DrawW": 143.2,
+        "t9DrawW": 148.5,
         "fitsWidth": true,
         "hitboxT8": 9.14,
         "hitboxT9": 9.14,
@@ -219,7 +219,7 @@
       "meteor": {
         "canvasW": 393,
         "canvasH": 786,
-        "t9DrawW": 141.1,
+        "t9DrawW": 143.2,
         "fitsWidth": true,
         "hitboxT8": 9.14,
         "hitboxT9": 9.14,
@@ -239,7 +239,7 @@
       "helix": {
         "canvasW": 844,
         "canvasH": 339,
-        "t9DrawW": 154.9,
+        "t9DrawW": 160.6,
         "fitsWidth": true,
         "hitboxT8": 9.88,
         "hitboxT9": 9.88,
@@ -248,7 +248,7 @@
       "meteor": {
         "canvasW": 844,
         "canvasH": 339,
-        "t9DrawW": 152.6,
+        "t9DrawW": 154.9,
         "fitsWidth": true,
         "hitboxT8": 9.88,
         "hitboxT9": 9.88,

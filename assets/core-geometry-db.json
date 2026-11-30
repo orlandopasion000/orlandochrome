@@ -1,5 +1,5 @@
 {
-  "version": "arcade444_grand_omega",
+  "version": "arcade445_sovereign_wings",
   "refCanvasW": 1024,
   "refCanvasH": 576,
   "wingCanvasW": 512,
@@ -499,15 +499,15 @@
       "anchorY": 268,
       "centerMuzzle": {
         "x": 512,
-        "y": 12
+        "y": 22
       },
       "muzzleL": {
         "x": 404,
-        "y": 26
+        "y": 34
       },
       "muzzleR": {
         "x": 620,
-        "y": 26
+        "y": 34
       },
       "auxMuzzles": [
         {
@@ -519,7 +519,7 @@
           "y": 88
         }
       ],
-      "scaleMult": 1.24
+      "scaleMult": 1.28
     },
     "helix": {
       "name": "HELIX UNICORN",
@@ -530,15 +530,15 @@
       "anchorY": 296,
       "centerMuzzle": {
         "x": 512,
-        "y": 20
+        "y": 30
       },
       "muzzleL": {
         "x": 382,
-        "y": 94
+        "y": 96
       },
       "muzzleR": {
         "x": 642,
-        "y": 94
+        "y": 96
       },
       "auxMuzzles": [
         {
@@ -550,7 +550,7 @@
           "y": 148
         }
       ],
-      "scaleMult": 1.24
+      "scaleMult": 1.28
     },
     "dynamo": {
       "name": "DYNAMO PRINCESS",
@@ -630,7 +630,7 @@
           "y": 128
         }
       ],
-      "scaleMult": 1.33
+      "scaleMult": 1.35
     },
     "helix": {
       "name": "HELIX UNICORN",
@@ -661,7 +661,7 @@
           "y": 236
         }
       ],
-      "scaleMult": 1.35
+      "scaleMult": 1.4
     },
     "dynamo": {
       "name": "DYNAMO PRINCESS",
@@ -709,12 +709,12 @@
         "y": 18
       },
       "muzzleL": {
-        "x": 330,
-        "y": 152
+        "x": 326,
+        "y": 165
       },
       "muzzleR": {
-        "x": 694,
-        "y": 152
+        "x": 698,
+        "y": 165
       },
       "scepterTip": {
         "x": 668,
@@ -750,7 +750,7 @@
           "y": 210.0
         }
       ],
-      "scaleMult": 1.4
+      "scaleMult": 1.5
     },
     "meteor": {
       "name": "METEOR DRAGON",
@@ -758,23 +758,23 @@
       "width": 1024,
       "height": 682,
       "anchorX": 512,
-      "anchorY": 388,
-      "gunPivotY": 274,
+      "anchorY": 325,
+      "gunPivotY": 220,
       "stowedMuzzle": {
         "x": 512,
         "y": 116
       },
       "centerMuzzle": {
         "x": 512,
-        "y": 14
+        "y": 18
       },
       "muzzleL": {
-        "x": 402,
-        "y": 224
+        "x": 365,
+        "y": 135
       },
       "muzzleR": {
-        "x": 622,
-        "y": 224
+        "x": 659,
+        "y": 135
       },
       "pods": [
         {
@@ -812,7 +812,7 @@
           "y": 310
         }
       ],
-      "scaleMult": 1.4
+      "scaleMult": 1.52
     },
     "helix": {
       "name": "HELIX UNICORN",
@@ -874,7 +874,7 @@
           "y": 324
         }
       ],
-      "scaleMult": 1.4
+      "scaleMult": 1.56
     }
   }
 }

@@ -3018,11 +3018,11 @@
       height: 682,
       anchorX: 512,
       anchorY: 268,
-      centerMuzzle: { x: 512, y: 12 },
-      muzzleL: { x: 404, y: 26 },
-      muzzleR: { x: 620, y: 26 },
+      centerMuzzle: { x: 512, y: 22 },
+      muzzleL: { x: 404, y: 34 },
+      muzzleR: { x: 620, y: 34 },
       auxMuzzles: [{ x: 452, y: 88 }, { x: 572, y: 88 }],
-      scaleMult: 1.24
+      scaleMult: 1.28
     },
     helix: {
       name: 'HELIX UNICORN',
@@ -3031,11 +3031,11 @@
       height: 682,
       anchorX: 512,
       anchorY: 296,
-      centerMuzzle: { x: 512, y: 20 },
-      muzzleL: { x: 382, y: 94 },
-      muzzleR: { x: 642, y: 94 },
+      centerMuzzle: { x: 512, y: 30 },
+      muzzleL: { x: 382, y: 96 },
+      muzzleR: { x: 642, y: 96 },
       auxMuzzles: [{ x: 446, y: 148 }, { x: 578, y: 148 }],
-      scaleMult: 1.24
+      scaleMult: 1.28
     },
     dynamo: {
       name: 'DYNAMO PRINCESS',
@@ -3072,7 +3072,7 @@
       muzzleL: { x: 365, y: 215 },
       muzzleR: { x: 659, y: 215 },
       auxMuzzles: [{ x: 318, y: 128 }, { x: 706, y: 128 }],
-      scaleMult: 1.33
+      scaleMult: 1.35
     },
     helix: {
       name: 'HELIX UNICORN',
@@ -3086,7 +3086,7 @@
       muzzleL: { x: 400, y: 172 },
       muzzleR: { x: 624, y: 172 },
       auxMuzzles: [{ x: 256, y: 222 }, { x: 768, y: 222 }],
-      scaleMult: 1.33
+      scaleMult: 1.40
     },
     dynamo: {
       name: 'DYNAMO PRINCESS',
@@ -3135,7 +3135,7 @@
         { x: 697.8, y: 247.6 },
         { x: 718.7, y: 210.0 }
       ],
-      scaleMult: 1.40
+      scaleMult: 1.50
     },
     meteor: {
       name: 'METEOR DRAGON',
@@ -3144,11 +3144,11 @@
       height: 682,
       anchorX: 512,
       anchorY: 325,
-      gunPivotY: 185,
+      gunPivotY: 220,
       stowedMuzzle: { x: 512, y: 150 },
-      centerMuzzle: { x: 512, y: 4 },
-      muzzleL: { x: 365, y: 215 },
-      muzzleR: { x: 659, y: 215 },
+      centerMuzzle: { x: 512, y: 18 },
+      muzzleL: { x: 365, y: 135 },
+      muzzleR: { x: 659, y: 135 },
       pods: [
         { x: 318, y: 215 },
         { x: 274, y: 262 },
@@ -3161,7 +3161,7 @@
         { x: 215, y: 290 },
         { x: 809, y: 290 }
       ],
-      scaleMult: 1.48
+      scaleMult: 1.52
     },
     helix: {
       name: 'HELIX UNICORN',
@@ -3187,7 +3187,7 @@
         { x: 134, y: 324 },
         { x: 890, y: 324 }
       ],
-      scaleMult: 1.40
+      scaleMult: 1.56
     }
   };
 
@@ -3200,7 +3200,7 @@
     TIER10_SPECS,
     load() {
       if (typeof fetch !== 'function') return;
-      fetch('assets/core-geometry-db.json?v=arcade444_grand_omega')
+      fetch('assets/core-geometry-db.json?v=arcade445_sovereign_wings')
         .then((r) => (r && r.ok ? r.json() : null))
         .then((json) => {
           if (!json || !json.tierMaxTipXRef) return;
@@ -3764,13 +3764,13 @@
 
   // Preload Tier X Dynamo, Meteor & Helix layers
   [
-    ['coreT10Body', 'assets/core-dynamo-t10-body.png?v=arcade444_grand_omega'],
-    ['coreT10BodyNoStow', 'assets/core-dynamo-t10-body-nostow.png?v=arcade444_grand_omega'],
-    ['coreT10StowedCannon', 'assets/core-dynamo-t10-stowed-cannon.png?v=arcade444_grand_omega'],
-    ['coreT10Scepter', 'assets/core-dynamo-t10-scepter.png?v=arcade444_grand_omega'],
-    ['coreT10Guns', 'assets/core-dynamo-t10-guns.png?v=arcade444_grand_omega'],
-    ['coreT10Prism', 'assets/core-dynamo-t10-prism.png?v=arcade444_grand_omega'],
-    ['coreT10Showcase', 'assets/core-dynamo-t10-showcase.png?v=arcade444_grand_omega']
+    ['coreT10Body', 'assets/core-dynamo-t10-body.png?v=arcade445_sovereign_wings'],
+    ['coreT10BodyNoStow', 'assets/core-dynamo-t10-body-nostow.png?v=arcade445_sovereign_wings'],
+    ['coreT10StowedCannon', 'assets/core-dynamo-t10-stowed-cannon.png?v=arcade445_sovereign_wings'],
+    ['coreT10Scepter', 'assets/core-dynamo-t10-scepter.png?v=arcade445_sovereign_wings'],
+    ['coreT10Guns', 'assets/core-dynamo-t10-guns.png?v=arcade445_sovereign_wings'],
+    ['coreT10Prism', 'assets/core-dynamo-t10-prism.png?v=arcade445_sovereign_wings'],
+    ['coreT10Showcase', 'assets/core-dynamo-t10-showcase.png?v=arcade445_sovereign_wings']
   ].forEach(([slotKey, srcUrl]) => {
     LayeredT4Assets[slotKey].dynamo.onload = () => { LayeredT4Assets.loaded[slotKey].dynamo = true; };
     LayeredT4Assets[slotKey].dynamo.src = srcUrl;
@@ -3778,15 +3778,15 @@
   LayeredT4Assets.coreTierSprites.dynamo[10] = new Image();
   LayeredT4Assets.loaded.coreTierSprites.dynamo[10] = false;
   LayeredT4Assets.coreTierSprites.dynamo[10].onload = () => { LayeredT4Assets.loaded.coreTierSprites.dynamo[10] = true; };
-  LayeredT4Assets.coreTierSprites.dynamo[10].src = 'assets/core-dynamo-t10.png?v=arcade444_grand_omega';
+  LayeredT4Assets.coreTierSprites.dynamo[10].src = 'assets/core-dynamo-t10.png?v=arcade445_sovereign_wings';
 
   [
-    ['coreT10Body', 'assets/core-meteor-t10-body.png?v=arcade444_grand_omega'],
-    ['coreT10BodyNoStow', 'assets/core-meteor-t10-body-nostow.png?v=arcade444_grand_omega'],
-    ['coreT10StowedCannon', 'assets/core-meteor-t10-stowed-cannon.png?v=arcade444_grand_omega'],
-    ['coreT10Guns', 'assets/core-meteor-t10-guns.png?v=arcade444_grand_omega'],
-    ['coreT10Magma', 'assets/core-meteor-t10-magma.png?v=arcade444_grand_omega'],
-    ['coreT10Showcase', 'assets/core-meteor-t10-showcase.png?v=arcade444_grand_omega']
+    ['coreT10Body', 'assets/core-meteor-t10-body.png?v=arcade445_sovereign_wings'],
+    ['coreT10BodyNoStow', 'assets/core-meteor-t10-body-nostow.png?v=arcade445_sovereign_wings'],
+    ['coreT10StowedCannon', 'assets/core-meteor-t10-stowed-cannon.png?v=arcade445_sovereign_wings'],
+    ['coreT10Guns', 'assets/core-meteor-t10-guns.png?v=arcade445_sovereign_wings'],
+    ['coreT10Magma', 'assets/core-meteor-t10-magma.png?v=arcade445_sovereign_wings'],
+    ['coreT10Showcase', 'assets/core-meteor-t10-showcase.png?v=arcade445_sovereign_wings']
   ].forEach(([slotKey, srcUrl]) => {
     LayeredT4Assets[slotKey].meteor.onload = () => { LayeredT4Assets.loaded[slotKey].meteor = true; };
     LayeredT4Assets[slotKey].meteor.src = srcUrl;
@@ -3794,14 +3794,14 @@
   LayeredT4Assets.coreTierSprites.meteor[10] = new Image();
   LayeredT4Assets.loaded.coreTierSprites.meteor[10] = false;
   LayeredT4Assets.coreTierSprites.meteor[10].onload = () => { LayeredT4Assets.loaded.coreTierSprites.meteor[10] = true; };
-  LayeredT4Assets.coreTierSprites.meteor[10].src = 'assets/core-meteor-t10.png?v=arcade444_grand_omega';
+  LayeredT4Assets.coreTierSprites.meteor[10].src = 'assets/core-meteor-t10.png?v=arcade445_sovereign_wings';
 
   [
-    ['coreT10Body', 'assets/core-helix-t10-body.png?v=arcade444_grand_omega'],
-    ['coreT10Rails', 'assets/core-helix-t10-rails.png?v=arcade444_grand_omega'],
-    ['coreT10Guns', 'assets/core-helix-t10-guns.png?v=arcade444_grand_omega'],
-    ['coreT10Ice', 'assets/core-helix-t10-ice.png?v=arcade444_grand_omega'],
-    ['coreT10Showcase', 'assets/core-helix-t10-showcase.png?v=arcade444_grand_omega']
+    ['coreT10Body', 'assets/core-helix-t10-body.png?v=arcade445_sovereign_wings'],
+    ['coreT10Rails', 'assets/core-helix-t10-rails.png?v=arcade445_sovereign_wings'],
+    ['coreT10Guns', 'assets/core-helix-t10-guns.png?v=arcade445_sovereign_wings'],
+    ['coreT10Ice', 'assets/core-helix-t10-ice.png?v=arcade445_sovereign_wings'],
+    ['coreT10Showcase', 'assets/core-helix-t10-showcase.png?v=arcade445_sovereign_wings']
   ].forEach(([slotKey, srcUrl]) => {
     LayeredT4Assets[slotKey].helix.onload = () => { LayeredT4Assets.loaded[slotKey].helix = true; };
     LayeredT4Assets[slotKey].helix.src = srcUrl;
@@ -3809,7 +3809,7 @@
   LayeredT4Assets.coreTierSprites.helix[10] = new Image();
   LayeredT4Assets.loaded.coreTierSprites.helix[10] = false;
   LayeredT4Assets.coreTierSprites.helix[10].onload = () => { LayeredT4Assets.loaded.coreTierSprites.helix[10] = true; };
-  LayeredT4Assets.coreTierSprites.helix[10].src = 'assets/core-helix-t10.png?v=arcade444_grand_omega';
+  LayeredT4Assets.coreTierSprites.helix[10].src = 'assets/core-helix-t10.png?v=arcade445_sovereign_wings';
 
   LayeredT4Assets.coreBase.dynamo.onload = () => { LayeredT4Assets.loaded.coreBase.dynamo = true; };
   LayeredT4Assets.coreBase.dynamo.src = 'assets/layer-dynamo-nucleus.png?v=arcade374';
@@ -13260,16 +13260,16 @@
       if (role === 'ult' || role === 'joyknob') {
         const cls = role === 'joyknob' ? 'oc-joy-knob-img' : 'oc-ult-mini-core';
         const src = (curTier >= 10 && (m === 'dynamo' || m === 'meteor' || m === 'helix'))
-          ? `assets/core-${m}-t10-showcase.png?v=arcade444_grand_omega`
+          ? `assets/core-${m}-t10-showcase.png?v=arcade445_sovereign_wings`
           : (curTier >= 9
-          ? `assets/core-${m}-t9-showcase.png?v=arcade444_grand_omega`
+          ? `assets/core-${m}-t9-showcase.png?v=arcade445_sovereign_wings`
           : (curTier >= 8
-          ? `assets/core-${m}-t8-showcase.png?v=arcade444_grand_omega`
+          ? `assets/core-${m}-t8-showcase.png?v=arcade445_sovereign_wings`
           : (curTier >= 7
-          ? `assets/core-${m}-t7-showcase.png?v=arcade444_grand_omega`
+          ? `assets/core-${m}-t7-showcase.png?v=arcade445_sovereign_wings`
           : (curTier >= 6
-            ? `assets/core-${m}-t6-showcase.png?v=arcade444_grand_omega`
-            : `assets/core-${m}-t5.png?v=arcade444_grand_omega`))));
+            ? `assets/core-${m}-t6-showcase.png?v=arcade445_sovereign_wings`
+            : `assets/core-${m}-t5.png?v=arcade445_sovereign_wings`))));
         return `<img class="${cls}" src="${src}" alt="" draggable="false" />`;
       }
       if (role === 'pulse') {
@@ -13390,16 +13390,16 @@
       cluster.setAttribute('aria-label', 'Touch Combat & Virtual Joystick Controls');
 
       const knobSrc = (curTier >= 10 && (curMode === 'dynamo' || curMode === 'meteor' || curMode === 'helix'))
-        ? `assets/core-${curMode}-t10-showcase.png?v=arcade444_grand_omega`
+        ? `assets/core-${curMode}-t10-showcase.png?v=arcade445_sovereign_wings`
         : (curTier >= 9
-        ? `assets/core-${curMode}-t9-showcase.png?v=arcade444_grand_omega`
+        ? `assets/core-${curMode}-t9-showcase.png?v=arcade445_sovereign_wings`
         : (curTier >= 8
-          ? `assets/core-${curMode}-t8-showcase.png?v=arcade444_grand_omega`
+          ? `assets/core-${curMode}-t8-showcase.png?v=arcade445_sovereign_wings`
           : (curTier >= 7
-            ? `assets/core-${curMode}-t7-showcase.png?v=arcade444_grand_omega`
+            ? `assets/core-${curMode}-t7-showcase.png?v=arcade445_sovereign_wings`
             : (curTier >= 6
-              ? `assets/core-${curMode}-t6-showcase.png?v=arcade444_grand_omega`
-              : `assets/core-${curMode}-t5.png?v=arcade444_grand_omega`))));
+              ? `assets/core-${curMode}-t6-showcase.png?v=arcade445_sovereign_wings`
+              : `assets/core-${curMode}-t5.png?v=arcade445_sovereign_wings`))));
 
       const sigLabel = (curMode === 'meteor') ? 'WORLD FORGE' : (curMode === 'helix' ? 'OCEAN PRISM' : 'TEMPEST ARRAY');
       const sigShownInit = ((curMode === 'dynamo' || curMode === 'meteor' || curMode === 'helix') && curTier >= 10);
@@ -13881,16 +13881,16 @@
       }
       if (this.joyKnobImgEl) {
         this.joyKnobImgEl.src = (curT >= 10 && (curMode === 'dynamo' || curMode === 'meteor' || curMode === 'helix'))
-          ? `assets/core-${curMode}-t10-showcase.png?v=arcade444_grand_omega`
+          ? `assets/core-${curMode}-t10-showcase.png?v=arcade445_sovereign_wings`
           : (curT >= 9
-          ? `assets/core-${curMode}-t9-showcase.png?v=arcade444_grand_omega`
+          ? `assets/core-${curMode}-t9-showcase.png?v=arcade445_sovereign_wings`
           : (curT >= 8
-            ? `assets/core-${curMode}-t8-showcase.png?v=arcade444_grand_omega`
+            ? `assets/core-${curMode}-t8-showcase.png?v=arcade445_sovereign_wings`
             : (curT >= 7
-              ? `assets/core-${curMode}-t7-showcase.png?v=arcade444_grand_omega`
+              ? `assets/core-${curMode}-t7-showcase.png?v=arcade445_sovereign_wings`
               : (curT >= 6
-                ? `assets/core-${curMode}-t6-showcase.png?v=arcade444_grand_omega`
-                : `assets/core-${curMode}-t5.png?v=arcade444_grand_omega`))));
+                ? `assets/core-${curMode}-t6-showcase.png?v=arcade445_sovereign_wings`
+                : `assets/core-${curMode}-t5.png?v=arcade445_sovereign_wings`))));
       }
       if (this.ultIconEl) this.ultIconEl.innerHTML = this._buildTouchPadArtwork(curMode, 'ult', tierNum);
       if (this.ultCapEl) this.ultCapEl.textContent = ars.ult;
@@ -25918,7 +25918,7 @@
         helix: {
           status: 'BIO-LATTICE DESYNC · SHIELDS DEPLETED',
           title: 'HELIX SHIELDS DEPLETED',
-          emblem: 'assets/core-helix-t6-showcase.png?v=arcade444_grand_omega',
+          emblem: 'assets/core-helix-t6-showcase.png?v=arcade445_sovereign_wings',
           ctaMain: 'RE-SEQUENCE CHROME HELIX',
           ctaSub: 'PHOTONIC DNA LATTICE',
           btnPng: 'assets/btn-helix-4k.png?v=arcade384',
@@ -25929,7 +25929,7 @@
         meteor: {
           status: 'AEGIS CALDERA CRITICAL · SHIELDS DEPLETED',
           title: 'CALDERA SHIELDS DEPLETED',
-          emblem: 'assets/core-meteor-t6-showcase.png?v=arcade444_grand_omega',
+          emblem: 'assets/core-meteor-t6-showcase.png?v=arcade445_sovereign_wings',
           ctaMain: 'RE-LAUNCH CHROME METEOR',
           ctaSub: 'AEGIS SOLAR CALDERA',
           btnPng: 'assets/btn-meteor-4k.png?v=arcade384',
