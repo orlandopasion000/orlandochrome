@@ -221,11 +221,11 @@ async function run() {
         s.boss.x = 640; s.boss.y = 140; s.boss.vx = 0; s.boss.maxHp = 2000; s.boss.hp = 2000; s.boss.phase = 'fighting';
         s.boss.nextAttackAt = performance.now() + 999999; s.boss.nextHazardAt = performance.now() + 999999;
 
-        // Unlock at 120x combo and stay Tier IX cleanly above 200x for Helix (or 155x for Dynamo/Meteor before 160x T10 unlock)
-        const probeCombo = 155;
-        api.setCombo(119, false);
+        // Unlock at 500x combo and stay Tier IX cleanly up to 699x before 700x T10 unlock
+        const probeCombo = 699;
+        api.setCombo(499, false);
         const tierBefore120 = api.getState().coreTier;
-        api.setCombo(120, false);
+        api.setCombo(500, false);
         const tierAt120 = api.getState().coreTier;
         api.setCombo(probeCombo, false);
         const tierAtProbe = api.getState().coreTier;
@@ -418,7 +418,7 @@ async function run() {
 
       // Combo loss & Tier 8 sprite preservation
       SkillSystem.reset();
-      api.setCombo(90, false);
+      api.setCombo(400, false);
       const tier8Check = api.getState().coreTier;
       const t8BodyLoaded = Boolean(LayeredT4Assets.loaded.coreT8Body.helix && LayeredT4Assets.coreT8Body.helix.naturalWidth > 0);
       api.setCombo(0, false);

@@ -107,11 +107,11 @@ async function run() {
       const res = await cdp.evalExpr(`(() => {
         const api = window.chromeSynapseGame;
         const dbVer = (typeof CoreGeometryDB !== 'undefined' && CoreGeometryDB.data) ? CoreGeometryDB.data.version : null;
-        api.setCombo(119, false);
+        api.setCombo(499, false);
         const t119 = api.getState().coreTier;
-        api.setCombo(120, false);
+        api.setCombo(500, false);
         const t120 = api.getState().coreTier;
-        api.setCombo(210, false);
+        api.setCombo(700, false);
         const t210 = api.getState().coreTier;
         const kinIdle = api.getKinematics().weaponVisualT;
         let t8HandsOk = true;
@@ -135,10 +135,10 @@ async function run() {
 
       await cdp.evalExpr(`window.chromeSynapseGame.getState().coreAmmo = 999;`);
       await cdp.key('keyDown', 'KeyA', 'a', 65);
-      await sleep(350);
+      await sleep(700);
       const fireVis = await cdp.evalExpr(`window.chromeSynapseGame.getKinematics().weaponVisualT`);
       await cdp.key('keyUp', 'KeyA', 'a', 65);
-      await sleep(450);
+      await sleep(800);
       const relVis = await cdp.evalExpr(`window.chromeSynapseGame.getKinematics().weaponVisualT`);
 
       console.log(`[LIVE PROD ${mode.toUpperCase()}]`, JSON.stringify({ ...res, fireVis, relVis }));

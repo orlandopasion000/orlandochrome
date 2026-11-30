@@ -5028,15 +5028,15 @@
               if (typeof evaluateCoreTierFromCombo === 'function') {
                 evaluateCoreTierFromCombo(now, true);
               } else {
-                state.coreTier = state.combo >= 50 ? 6 : (state.combo >= 28 ? 5 : (state.combo >= 21 ? 4 : (state.combo >= 14 ? 3 : (state.combo >= 7 ? 2 : 1))));
+                state.coreTier = getCoreTierForCombo(state.combo, 10);
                 state.isOverdrive = (state.coreTier >= 4);
               }
               CoreKinematics.continuousTier = state.coreTier;
 
               // Sound cue for combo/tier advance
-              if (prevCombo < 21 && state.combo >= 21) {
+              if (prevCombo < CORE_TIER_THRESHOLDS[4] && state.combo >= CORE_TIER_THRESHOLDS[4]) {
                 audio.playOverdriveFanfare();
-              } else if (prevCombo < 28 && state.combo >= 28) {
+              } else if (prevCombo < CORE_TIER_THRESHOLDS[5] && state.combo >= CORE_TIER_THRESHOLDS[5]) {
                 audio.playTier5Ascension();
               } else {
                 audio.playCorrectChime(state.combo);
@@ -5055,10 +5055,10 @@
                 state.applyBuff('singularity', 'GRAVITON VACUUM', '#38bdf8', '🧲', 3500, now);
                 this.triggerPowerupCoronation(pt.x, pt.y, now, '#38bdf8');
               } else if (pt.nodeClass === 'catalyst') {
-                const targetTierCombo = { 2: 7, 3: 14, 4: 21, 5: 28, 6: 35, 7: 65 };
                 if (state.coreTier < 5) {
                   state.coreTier = Math.min(5, state.coreTier + 1);
-                  state.combo = Math.max(state.combo, targetTierCombo[state.coreTier] || state.combo);
+                  state.combo = Math.max(state.combo, CORE_TIER_THRESHOLDS[state.coreTier] || state.combo);
+                  state.prevEvaluatedCombo = state.combo;
                 }
                 state.isOverdrive = (state.coreTier >= 4);
                 state.reflexLives = Math.min(3, state.reflexLives + 1);
@@ -19771,8 +19771,7 @@
 
       if (state.coreTier > 1) {
         state.coreTier--;
-        const tierFloorCombo = { 1: 0, 2: 7, 3: 14, 4: 21, 5: 28, 6: 35, 7: 65, 8: 90, 9: 120, 10: 160 };
-        state.combo = tierFloorCombo[state.coreTier] || 0;
+        state.combo = CORE_TIER_THRESHOLDS[state.coreTier] || 0;
         if (state.coreTier < 10) {
           state.tier10HatchLock = false;
           if (typeof Tier10DynamoReveal !== 'undefined') Tier10DynamoReveal.cancel();
@@ -24761,8 +24760,7 @@
 
       if (state.coreTier > 1) {
         state.coreTier--;
-        const tierFloorCombo = { 1: 0, 2: 7, 3: 14, 4: 21, 5: 28, 6: 35, 7: 65, 8: 90, 9: 120, 10: 160 };
-        state.combo = tierFloorCombo[state.coreTier] || 0;
+        state.combo = CORE_TIER_THRESHOLDS[state.coreTier] || 0;
         if (state.coreTier < 10) {
           state.tier10HatchLock = false;
           if (typeof Tier10DynamoReveal !== 'undefined') Tier10DynamoReveal.cancel();
@@ -25440,7 +25438,28 @@
     document.body.style.overflow = '';
   }
 
-  // Centralized Combo -> Core Tier Progression Evaluator with One-Shot Tier VI (35x) & Tier VII (65x) Ascension Locks
+  // Authoritative Core Evolution Threshold Table (shared by Dynamo, Helix & Meteor)
+  const CORE_TIER_THRESHOLDS = Object.freeze({
+    1: 0,
+    2: 40,
+    3: 80,
+    4: 120,
+    5: 160,
+    6: 200,
+    7: 300,
+    8: 400,
+    9: 500,
+    10: 700
+  });
+  function getCoreTierForCombo(combo, maxTier = 10) {
+    const c = Number.isFinite(combo) ? combo : 0;
+    for (let t = Math.min(10, maxTier); t >= 2; t--) {
+      if (c >= CORE_TIER_THRESHOLDS[t]) return t;
+    }
+    return 1;
+  }
+
+  // Centralized Combo -> Core Tier Progression Evaluator with One-Shot Tier VI (200x) .. Tier X (700x) Ascension Locks
   function evaluateCoreTierFromCombo(now = performance.now(), allowHatch = true) {
     const isCoreArcade = (state.gameType === 'dynamo' || state.gameType === 'realm' || state.gameType === 'helix' || state.gameType === 'meteor');
     const c = Number.isFinite(state.combo) ? state.combo : 0;
@@ -25459,9 +25478,7 @@
 
     const mMode = (state.catcherType === 'helix') ? 'helix' : (state.catcherType === 'meteor' ? 'meteor' : 'dynamo');
     const isTier10Mode = (mMode === 'dynamo' || mMode === 'meteor' || mMode === 'helix');
-    let nextTier = (isTier10Mode && c >= 160)
-      ? 10
-      : ((c >= 120) ? 9 : ((c >= 90) ? 8 : ((c >= 65) ? 7 : ((c >= 35) ? 6 : (c >= 28 ? 5 : (c >= 21 ? 4 : (c >= 14 ? 3 : (c >= 7 ? 2 : 1))))))));
+    let nextTier = getCoreTierForCombo(c, isTier10Mode ? 10 : 9);
     if ((typeof SkillSystem !== 'undefined' && (SkillSystem.activeNova || SkillSystem.activeSignature)) && c > 0 && nextTier < prevTierEval) {
       nextTier = prevTierEval;
     }
@@ -25480,7 +25497,7 @@
       }
     }
     if (nextTier === 10) {
-      const crossedT10 = (prevC < 160 && c >= 160);
+      const crossedT10 = (prevC < CORE_TIER_THRESHOLDS[10] && c >= CORE_TIER_THRESHOLDS[10]);
       state.tier6HatchLock = true;
       state.tier7HatchLock = true;
       state.tier8HatchLock = true;
@@ -25501,8 +25518,8 @@
         if (!allowHatch && typeof CoreKinematics !== 'undefined') CoreKinematics.continuousTier = 10;
       }
     } else if (nextTier === 9) {
-      if (!isTier10Mode || c < 160) state.tier10HatchLock = false;
-      const crossedT9 = (prevC < 120 && c >= 120);
+      if (!isTier10Mode || c < CORE_TIER_THRESHOLDS[10]) state.tier10HatchLock = false;
+      const crossedT9 = (prevC < CORE_TIER_THRESHOLDS[9] && c >= CORE_TIER_THRESHOLDS[9]);
       state.tier6HatchLock = true;
       state.tier7HatchLock = true;
       state.tier8HatchLock = true;
@@ -25522,8 +25539,8 @@
         if (!allowHatch && typeof CoreKinematics !== 'undefined') CoreKinematics.continuousTier = 9;
       }
     } else if (nextTier === 8) {
-      if (c < 120) state.tier9HatchLock = false;
-      const crossedT8 = (prevC < 90 && c >= 90);
+      if (c < CORE_TIER_THRESHOLDS[9]) state.tier9HatchLock = false;
+      const crossedT8 = (prevC < CORE_TIER_THRESHOLDS[8] && c >= CORE_TIER_THRESHOLDS[8]);
       state.tier6HatchLock = true;
       state.tier7HatchLock = true;
       if (allowHatch && !state.tier8HatchLock && (crossedT8 || (state.coreTier || 1) < 8)) {
@@ -25531,7 +25548,6 @@
         state.coreTier = 8;
         state.isOverdrive = true;
         if (typeof CoreKinematics !== 'undefined') CoreKinematics.continuousTier = 8;
-        const mMode = (state.catcherType === 'helix') ? 'helix' : (state.catcherType === 'meteor' ? 'meteor' : 'dynamo');
         if (typeof Tier6HatchSystem !== 'undefined') {
           Tier6HatchSystem.start(mMode, now, 8);
         }
@@ -25542,16 +25558,15 @@
         if (!allowHatch && typeof CoreKinematics !== 'undefined') CoreKinematics.continuousTier = 8;
       }
     } else if (nextTier === 7) {
-      if (c < 120) state.tier9HatchLock = false;
-      if (c < 90) state.tier8HatchLock = false;
-      const crossedT7 = (prevC < 65 && c >= 65);
+      if (c < CORE_TIER_THRESHOLDS[9]) state.tier9HatchLock = false;
+      if (c < CORE_TIER_THRESHOLDS[8]) state.tier8HatchLock = false;
+      const crossedT7 = (prevC < CORE_TIER_THRESHOLDS[7] && c >= CORE_TIER_THRESHOLDS[7]);
       state.tier6HatchLock = true;
       if (allowHatch && !state.tier7HatchLock && (crossedT7 || (state.coreTier || 1) < 7)) {
         state.tier7HatchLock = true;
         state.coreTier = 7;
         state.isOverdrive = true;
         if (typeof CoreKinematics !== 'undefined') CoreKinematics.continuousTier = 7;
-        const mMode = (state.catcherType === 'helix') ? 'helix' : (state.catcherType === 'meteor' ? 'meteor' : 'dynamo');
         if (typeof Tier6HatchSystem !== 'undefined') {
           Tier6HatchSystem.start(mMode, now, 7);
         }
@@ -25562,16 +25577,15 @@
         if (!allowHatch && typeof CoreKinematics !== 'undefined') CoreKinematics.continuousTier = 7;
       }
     } else if (nextTier === 6) {
-      if (c < 120) state.tier9HatchLock = false;
-      if (c < 90) state.tier8HatchLock = false;
-      if (c < 65) state.tier7HatchLock = false;
-      const crossedThreshold = (prevC < 35 && c >= 35);
+      if (c < CORE_TIER_THRESHOLDS[9]) state.tier9HatchLock = false;
+      if (c < CORE_TIER_THRESHOLDS[8]) state.tier8HatchLock = false;
+      if (c < CORE_TIER_THRESHOLDS[7]) state.tier7HatchLock = false;
+      const crossedThreshold = (prevC < CORE_TIER_THRESHOLDS[6] && c >= CORE_TIER_THRESHOLDS[6]);
       if (allowHatch && !state.tier6HatchLock && (crossedThreshold || (state.coreTier || 1) < 6)) {
         state.tier6HatchLock = true;
         state.coreTier = 6;
         state.isOverdrive = true;
         if (typeof CoreKinematics !== 'undefined') CoreKinematics.continuousTier = 6;
-        const mMode = (state.catcherType === 'helix') ? 'helix' : (state.catcherType === 'meteor' ? 'meteor' : 'dynamo');
         if (typeof Tier6HatchSystem !== 'undefined') {
           Tier6HatchSystem.start(mMode, now, 6);
         }
@@ -25582,12 +25596,13 @@
         if (!allowHatch && typeof CoreKinematics !== 'undefined') CoreKinematics.continuousTier = 6;
       }
     } else {
-      if (c < 120) state.tier9HatchLock = false;
-      if (c < 90) state.tier8HatchLock = false;
-      if (c < 65) state.tier7HatchLock = false;
-      if (state.coreTier >= 6 || c < 35) {
-        if (c < 35) state.tier6HatchLock = false;
-        if (typeof Tier6HatchSystem !== 'undefined' && c < 35) Tier6HatchSystem.cancel();
+      if (c < CORE_TIER_THRESHOLDS[10]) state.tier10HatchLock = false;
+      if (c < CORE_TIER_THRESHOLDS[9]) state.tier9HatchLock = false;
+      if (c < CORE_TIER_THRESHOLDS[8]) state.tier8HatchLock = false;
+      if (c < CORE_TIER_THRESHOLDS[7]) state.tier7HatchLock = false;
+      if (state.coreTier >= 6 || c < CORE_TIER_THRESHOLDS[6]) {
+        if (c < CORE_TIER_THRESHOLDS[6]) state.tier6HatchLock = false;
+        if (typeof Tier6HatchSystem !== 'undefined' && c < CORE_TIER_THRESHOLDS[6]) Tier6HatchSystem.cancel();
       }
       state.coreTier = nextTier;
       state.isOverdrive = (nextTier >= 4);
@@ -25752,7 +25767,7 @@
         const tierPillEl = document.getElementById('cgTierPill');
         if (tierPillEl) {
           tierPillEl.style.cursor = 'pointer';
-          tierPillEl.title = `Core Evolution Tier: Tier I (0-6x), Tier II (7-13x), Tier III (14-20x), Tier IV (21-27x), Tier V (28-34x), Tier VI (35-64x), Tier VII (65-89x), Tier VIII (90-119x), Tier IX (120-159x), Tier X (Dynamo 160x+ Astral Aegis Empress — Click to Cycle!)`;
+          tierPillEl.title = `Core Evolution Tier: Tier I (${CORE_TIER_THRESHOLDS[1]}–39×), Tier II (${CORE_TIER_THRESHOLDS[2]}–79×), Tier III (${CORE_TIER_THRESHOLDS[3]}–119×), Tier IV (${CORE_TIER_THRESHOLDS[4]}–159×), Tier V (${CORE_TIER_THRESHOLDS[5]}–199×), Tier VI (${CORE_TIER_THRESHOLDS[6]}–299×), Tier VII (${CORE_TIER_THRESHOLDS[7]}–399×), Tier VIII (${CORE_TIER_THRESHOLDS[8]}–499×), Tier IX (${CORE_TIER_THRESHOLDS[9]}–699×), Tier X (${CORE_TIER_THRESHOLDS[10]}×+ Final Form — Click to Cycle!)`;
         }
       }
     }
@@ -26138,14 +26153,16 @@
       const rnd = state.currentRound || 1;
       const peakTier = Math.max(state.maxTierReached || 1, state.coreTier || 1);
       const peakCombo = Math.max(state.maxComboReached || 1, state.combo || 1);
-      const tierRoman = { 1: 'TIER I', 2: 'TIER II', 3: 'TIER III', 4: 'TIER IV', 5: 'TIER V', 6: 'TIER VI', 7: 'TIER VII', 8: 'TIER VIII', 9: 'TIER IX' }[peakTier] || 'TIER I';
-      const emblemSrc = (peakTier >= 9)
-        ? `assets/core-${rKey}-t9-showcase.png?v=arcade435_approval_gate`
+      const tierRoman = { 1: 'TIER I', 2: 'TIER II', 3: 'TIER III', 4: 'TIER IV', 5: 'TIER V', 6: 'TIER VI', 7: 'TIER VII', 8: 'TIER VIII', 9: 'TIER IX', 10: 'TIER X' }[peakTier] || 'TIER I';
+      const emblemSrc = (peakTier >= 10)
+        ? `assets/core-${rKey}-t10-showcase.png?v=arcade452_sovereign_final`
+        : ((peakTier >= 9)
+        ? `assets/core-${rKey}-t9-showcase.png?v=arcade452_sovereign_final`
         : ((peakTier >= 8)
-          ? `assets/core-${rKey}-t8-showcase.png?v=arcade435_approval_gate`
+          ? `assets/core-${rKey}-t8-showcase.png?v=arcade452_sovereign_final`
           : ((peakTier >= 7)
-            ? `assets/core-${rKey}-t7-showcase.png?v=arcade435_approval_gate`
-            : cfg.emblem));
+            ? `assets/core-${rKey}-t7-showcase.png?v=arcade452_sovereign_final`
+            : cfg.emblem)));
       const nodesCaught = state.nodesCaughtTotal || 0;
       const bossesSlain = state.bossesDefeated || 0;
 
@@ -26907,7 +26924,7 @@
       const elapsedSec = (now - state.gameStartTime) / 1000;
       const normFactor = Math.max(0.70, Math.min(1.20, h / 800));
 
-      // Calculate Core Evolution Tier (Tiers I-V @ 0/7/14/21/28, Tier VI Hatch @ 50x)
+      // Calculate Core Evolution Tier (Tiers I-X @ 0/40/80/120/160/200/300/400/500/700)
       evaluateCoreTierFromCombo(now, true);
 
       if (typeof Tier10DynamoReveal !== 'undefined' && Tier10DynamoReveal.isSimulationFrozen && Tier10DynamoReveal.isSimulationFrozen()) {
@@ -28725,10 +28742,10 @@
             audio.playPulseCharged();
 
           } else if (p.nodeClass === 'catalyst') {
-            const targetTierCombo = { 1: 0, 2: 7, 3: 14, 4: 21, 5: 28, 6: 35 };
             if (state.coreTier < 5) {
               state.coreTier = Math.min(5, state.coreTier + 1);
-              state.combo = Math.max(state.combo, targetTierCombo[state.coreTier] || state.combo);
+              state.combo = Math.max(state.combo, CORE_TIER_THRESHOLDS[state.coreTier] || state.combo);
+              state.prevEvaluatedCombo = state.combo;
             }
             state.isOverdrive = (state.coreTier >= 4);
             const prevLives = state.reflexLives;
@@ -28764,11 +28781,11 @@
           const prevCombo = state.combo;
           state.combo = Math.min(999, state.combo + 1);
           evaluateCoreTierFromCombo(now, true);
-          if (prevCombo < 21 && state.combo >= 21) {
+          if (prevCombo < CORE_TIER_THRESHOLDS[4] && state.combo >= CORE_TIER_THRESHOLDS[4]) {
             state.isOverdrive = true;
-            state.overdriveEndTime = 0; // Stays active as long as 21x streak is held!
+            state.overdriveEndTime = 0; // Stays active as long as Tier IV+ streak is held!
             audio.playOverdriveFanfare();
-          } else if (prevCombo < 28 && state.combo >= 28) {
+          } else if (prevCombo < CORE_TIER_THRESHOLDS[5] && state.combo >= CORE_TIER_THRESHOLDS[5]) {
             audio.playTier5Ascension();
           }
 
@@ -28881,8 +28898,7 @@
 
           if (state.coreTier > 1) {
             state.coreTier--;
-            const tierFloorCombo = { 1: 0, 2: 7, 3: 14, 4: 21, 5: 28, 6: 35, 7: 65, 8: 90, 9: 120, 10: 160 };
-            state.combo = tierFloorCombo[state.coreTier] || 0;
+            state.combo = CORE_TIER_THRESHOLDS[state.coreTier] || 0;
             if (state.coreTier < 10) {
               state.tier10HatchLock = false;
               if (typeof Tier10DynamoReveal !== 'undefined') Tier10DynamoReveal.cancel();
@@ -29405,9 +29421,8 @@
       const mMode = (state.catcherType === 'helix') ? 'helix' : (state.catcherType === 'meteor' ? 'meteor' : 'dynamo');
       const maxT = (mMode === 'dynamo' || mMode === 'meteor' || mMode === 'helix') ? 10 : 9;
       const curT = state.coreTier || 1;
-      const nextTierCombo = { 1: 7, 2: 14, 3: 21, 4: 28, 5: 35, 6: 65, 7: 90, 8: 120, 9: (maxT >= 10 ? 160 : 0), 10: 0 };
       const nextT = (curT >= maxT) ? 1 : (curT + 1);
-      state.combo = (nextTierCombo[curT] !== undefined) ? nextTierCombo[curT] : 0;
+      state.combo = (CORE_TIER_THRESHOLDS[nextT] !== undefined) ? CORE_TIER_THRESHOLDS[nextT] : 0;
       if (nextT < 10) {
         state.tier10HatchLock = false;
         if (typeof Tier10DynamoReveal !== 'undefined') Tier10DynamoReveal.cancel();
@@ -29907,12 +29922,13 @@
     getKinematics: () => CoreKinematics,
     setPointerX: (nx) => { targetCatcherX = Math.max(0.015, Math.min(0.985, nx)); },
     setPointerY: (ny) => { targetCatcherY = Math.max(0.06, Math.min(0.94, ny)); },
+    TIER_THRESHOLDS: CORE_TIER_THRESHOLDS,
+    getTierForCombo: getCoreTierForCombo,
     setTier: (t, allowHatch = true) => {
       const mMode = (state.catcherType === 'helix') ? 'helix' : (state.catcherType === 'meteor' ? 'meteor' : 'dynamo');
       const maxT = (mMode === 'dynamo' || mMode === 'meteor' || mMode === 'helix') ? 10 : 9;
       const clT = Math.max(1, Math.min(maxT, Number(t) || 1));
-      const nextCombo = { 1: 0, 2: 7, 3: 14, 4: 21, 5: 28, 6: 35, 7: 65, 8: 90, 9: 120, 10: 160 };
-      state.combo = (nextCombo[clT] !== undefined) ? nextCombo[clT] : 120;
+      state.combo = (CORE_TIER_THRESHOLDS[clT] !== undefined) ? CORE_TIER_THRESHOLDS[clT] : CORE_TIER_THRESHOLDS[9];
       if (clT < 10) {
         state.tier10HatchLock = false;
         if (typeof Tier10DynamoReveal !== 'undefined') Tier10DynamoReveal.cancel();
@@ -30115,8 +30131,8 @@
           const cParam = parseInt(p.get('combo') || '0', 10);
           if (cParam >= 1 || (t >= 1 && t <= 10)) {
             setTimeout(() => {
-              const nextCombo = { 1: 0, 2: 7, 3: 14, 4: 21, 5: 28, 6: 35, 7: 65, 8: 90, 9: 120, 10: 160 };
-              const targetC = (cParam >= 1) ? cParam : ((nextCombo[t] !== undefined) ? nextCombo[t] : 120);
+              if (!state.active || state.gameType !== arc) return;
+              const targetC = (cParam >= 1) ? cParam : ((CORE_TIER_THRESHOLDS[t] !== undefined) ? CORE_TIER_THRESHOLDS[t] : CORE_TIER_THRESHOLDS[9]);
               state.combo = targetC;
               state.prevEvaluatedCombo = targetC;
               evaluateCoreTierFromCombo(performance.now(), false);

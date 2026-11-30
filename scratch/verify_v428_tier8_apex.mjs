@@ -291,10 +291,10 @@ async function run() {
     }
   }
 
-  // 3. Combo Progression Threshold (89 -> 90 -> T8) and HUD Pill Wrap (T8 -> T9 -> T1 on Helix/Meteor, T9 -> T10 -> T1 on Dynamo!)
+  // 3. Combo Progression Threshold (399 -> 400 -> T8) and HUD Pill Wrap (T8 -> T9 -> T10 -> T1)
   const progCheck = await cdp.evalExpr(`(() => {
     const api = window.chromeSynapseGame;
-    api.setCombo(89, false);
+    api.setCombo(399, false);
     const t7 = api.getState().coreTier;
     api.addCombo(1, false);
     const t8 = api.getState().coreTier;

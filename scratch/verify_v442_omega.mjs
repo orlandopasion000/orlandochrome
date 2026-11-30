@@ -307,8 +307,8 @@ async function main() {
 
       // 3. Tier IX & Tier X Evolution Entrances + Bad-Node Wipe + Boss Damage + 1.6s Stasis
       const testEvoEntrance = async (targetTier) => {
-        const prevC = targetTier === 9 ? 119 : 159;
-        const nextC = targetTier === 9 ? 120 : 160;
+        const prevC = targetTier === 9 ? 499 : 699;
+        const nextC = targetTier === 9 ? 500 : 700;
         await cdp.evalExpr(`(() => {
           const st = window.chromeSynapseGame.getState();
           Tier10DynamoReveal.cancel();
@@ -387,7 +387,7 @@ async function main() {
           const st = window.chromeSynapseGame.getState();
           Tier10DynamoReveal.cancel();
           st.postEvolutionStasisUntil = 0;
-          st.combo = ${tier === 10 ? 160 : (tier === 9 ? 120 : 90)};
+          st.combo = ${tier === 10 ? 700 : (tier === 9 ? 500 : 400)};
           st.prevEvaluatedCombo = st.combo;
           st.coreTier = ${tier};
           st.tier8HatchLock = true; st.tier9HatchLock = ${tier >= 9}; st.tier10HatchLock = ${tier >= 10};
@@ -449,7 +449,7 @@ async function main() {
       if (mode === 'dynamo' || mode === 'helix') {
         await cdp.evalExpr(`(() => {
           const st = window.chromeSynapseGame.getState();
-          st.combo = 160; st.coreTier = 10; st.catcherX = 0.5;
+          st.combo = 700; st.prevEvaluatedCombo = 700; st.coreTier = 10; st.catcherX = 0.5;
           SkillSystem.reset();
           RoundBossEngine.spawnBoss(3, performance.now(), 1280, 800, true);
           st.boss.phase = 'fighting'; st.boss.hp = 2000; st.boss.maxHp = 2000;

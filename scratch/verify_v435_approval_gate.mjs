@@ -185,9 +185,9 @@ async function run() {
       await cdp.evalExpr(`(() => { const s = window.chromeSynapseGame.getState(); s.particles.length = 0; s.playerInvulnUntil = performance.now() + 120000; s.coreAmmo = 999; window.chromeSynapseGame.setTier(5, false); })()`);
       await cdp.key('keyDown', 'KeyA', 'a', 65);
       await sleep(90);
-      await cdp.evalExpr(`(() => { window.chromeSynapseGame.getState().particles.length = 0; window.chromeSynapseGame.setCombo(50, true); })()`); // T5->T6 mid-fire
+      await cdp.evalExpr(`(() => { window.chromeSynapseGame.getState().particles.length = 0; window.chromeSynapseGame.setCombo(200, true); })()`); // T5->T6 mid-fire
       await sleep(1550);
-      await cdp.evalExpr(`(() => { window.chromeSynapseGame.getState().particles.length = 0; window.chromeSynapseGame.setCombo(120, true); })()`); // T8->T9 mid-fire
+      await cdp.evalExpr(`(() => { window.chromeSynapseGame.getState().particles.length = 0; window.chromeSynapseGame.setCombo(500, true); })()`); // T8->T9 mid-fire
       await sleep(2400);
       await cdp.key('keyUp', 'KeyA', 'a', 65);
       await sleep(450);
