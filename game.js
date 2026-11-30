@@ -3978,6 +3978,20 @@
     return nodeClass === 'volatile' || nodeClass === 'seeker' || nodeClass === 'phantom' || nodeClass === 'fragmentation' || nodeClass === 'vortex' || nodeClass === 'gravity_well' || nodeClass === 'pulsar_mine' || nodeClass === 'emp_glitch' || nodeClass === 'emp_detonator' || nodeClass === 'tachyon_fracture' || nodeClass === 'phase_stalker' || nodeClass === 'plasma_flare' || nodeClass === 'hyper_comet' || nodeClass === 'corruptor_laser' || nodeClass === 'broken_arc';
   }
 
+  // Round-scaled HP for regular ('volatile') vs powered-up bad nodes (noticeably tougher in Round 3+)
+  function getHazardBaseShotHp(nodeClass, roundNum = 1) {
+    const r = Math.max(1, roundNum | 0);
+    const isRegular = (nodeClass === 'volatile');
+    if (isRegular) {
+      if (r <= 1) return 3;
+      if (r === 2) return 4;
+      return 5 + (r - 3) * 2.5;
+    }
+    if (r <= 1) return 7;
+    if (r === 2) return 10;
+    return 15 + (r - 3) * 7;
+  }
+
   function getRealmShieldMeta(mode) {
     if (mode === 'helix') {
       return { name: 'PRISM AEGIS', badge: '🛡️ PRISM AEGIS', color: '#22d3ee', icon: '🛡️' };
@@ -17139,7 +17153,7 @@
             const pt = state.particles[pIdx];
             if (!isHazardNode(pt.nodeClass)) continue;
             if (Math.hypot(m.x - pt.x, m.y - pt.y) < (pt.headR || 28) + 26) {
-              if (pt.shotHp === undefined) pt.shotHp = (pt.nodeClass === 'volatile') ? 3 : 5;
+              if (pt.shotHp === undefined) pt.shotHp = getHazardBaseShotHp(pt.nodeClass, state.currentRound);
               pt.shotHp -= m.dmg;
               RoundBossEngine._spawnHitSparks(m.x, m.y, mMode === 'meteor' ? '#fb923c' : (mMode === 'helix' ? '#ec4899' : '#22d3ee'), 10);
               if (pt.shotHp <= 0) {
@@ -17218,7 +17232,7 @@
               const pt = state.particles[pIdx];
               if (!pt || !isHazardNode(pt.nodeClass)) continue;
               if (Math.hypot(pt.x - m.x, pt.y - m.y) <= 78) {
-                if (pt.shotHp === undefined) pt.shotHp = (pt.nodeClass === 'volatile') ? 3 : 5;
+                if (pt.shotHp === undefined) pt.shotHp = getHazardBaseShotHp(pt.nodeClass, state.currentRound);
                 pt.shotHp -= m.dmg * 0.42;
                 if (pt.shotHp <= 0) {
                   state.score += 180;
@@ -19769,30 +19783,7 @@
       const drained = Math.floor(curAmmo * CONFIG.voidbloom.ammoDrainPct);
       state.coreAmmo = Math.max(0, curAmmo - drained);
 
-      if (state.coreTier > 1) {
-        state.coreTier--;
-        state.combo = CORE_TIER_THRESHOLDS[state.coreTier] || 0;
-        if (state.coreTier < 10) {
-          state.tier10HatchLock = false;
-          if (typeof Tier10DynamoReveal !== 'undefined') Tier10DynamoReveal.cancel();
-        }
-        if (state.coreTier < 9) state.tier9HatchLock = false;
-        if (state.coreTier < 8) state.tier8HatchLock = false;
-        if (state.coreTier < 7) state.tier7HatchLock = false;
-        if (state.coreTier < 6) {
-          state.tier6HatchLock = false;
-          if (typeof Tier6HatchSystem !== 'undefined') Tier6HatchSystem.cancel();
-        }
-      } else {
-        state.coreTier = 1;
-        state.combo = 0;
-        state.tier6HatchLock = false;
-        state.tier7HatchLock = false;
-        state.tier8HatchLock = false;
-        state.tier9HatchLock = false;
-        if (typeof Tier6HatchSystem !== 'undefined') Tier6HatchSystem.cancel();
-      }
-      state.prevEvaluatedCombo = state.combo;
+      demoteCoreTierOneStep();
       state.reflexLives--;
       state.consecutivePerfects = 0;
       audio.playVoidbloomDrain();
@@ -20095,7 +20086,7 @@
       bossId: 2,
       quota: 60,
       minDurationSec: 55,
-      baseHp: 85,
+      baseHp: 95,
       drawW: 248,
       hitR: 76,
       pylonCount: 0,
@@ -20107,7 +20098,7 @@
       bossId: 3,
       quota: 72,
       minDurationSec: 65,
-      baseHp: 125,
+      baseHp: 320,
       drawW: 242,
       hitR: 80,
       pylonCount: 2,
@@ -20119,7 +20110,7 @@
       bossId: 4,
       quota: 84,
       minDurationSec: 75,
-      baseHp: 175,
+      baseHp: 580,
       drawW: 274,
       hitR: 78,
       pylonCount: 2,
@@ -20131,7 +20122,7 @@
       bossId: 5,
       quota: 96,
       minDurationSec: 85,
-      baseHp: 240,
+      baseHp: 920,
       drawW: 316,
       hitR: 86,
       pylonCount: 3,
@@ -20152,7 +20143,7 @@
         bossId: base.bossId,
         quota: base.quota + extraRounds * 12,
         minDurationSec: base.minDurationSec + Math.min(35, extraRounds * 8),
-        maxHp: base.baseHp + extraRounds * 70,
+        maxHp: base.baseHp + extraRounds * 380 + extraRounds * Math.max(0, extraRounds - 1) * 65,
         drawW: base.drawW,
         hitR: base.hitR,
         pylonCount: base.pylonCount,
@@ -20361,7 +20352,7 @@
 
       // Round 3 starts with 2 Orbiting Shield Pylons immediately!
       if (spec.bossId === 3 && spec.pylonCount > 0) {
-        this._spawnPylons(boss, spec.pylonCount, 12 + (spec.round - 3) * 3);
+        this._spawnPylons(boss, spec.pylonCount, 24 + Math.max(0, spec.round - 3) * 14);
       }
 
       state.boss = boss;
@@ -21821,7 +21812,7 @@
           const hitCenter = (pt.y <= cMzCut.y + 24 && Math.abs(pt.x - cMzCut.x) < hr + 88);
           const hitSide = (!hitCenter && lMzCut && rMzCut && pt.y <= lMzCut.y + 18 && (Math.abs(pt.x - lMzCut.x) < hr + 40 || Math.abs(pt.x - rMzCut.x) < hr + 40));
           if (hitCenter || hitSide) {
-            if (pt.shotHp === undefined) pt.shotHp = (pt.nodeClass === 'volatile') ? 3 : 5;
+            if (pt.shotHp === undefined) pt.shotHp = getHazardBaseShotHp(pt.nodeClass, state.currentRound);
             pt.shotHp -= (hitCenter ? 1.28 : 0.85) * cutScale;
             if (Math.random() < 0.55) this._spawnHitSparks(pt.x, pt.y, mode === 'meteor' ? '#fde047' : '#67e8f9', 4);
             if (pt.shotHp <= 0) {
@@ -21971,7 +21962,7 @@
             const hitCenter = (pt.y <= cY + 18 && Math.abs(pt.x - cX) < hr + 72);
             const hitSide = (!hitCenter && pt.y <= mzs9W.left.y + 14 && (Math.abs(pt.x - mzs9W.left.x) < hr + 34 || Math.abs(pt.x - mzs9W.right.x) < hr + 34));
             if (hitCenter || hitSide) {
-              if (pt.shotHp === undefined) pt.shotHp = (pt.nodeClass === 'volatile') ? 3 : 5;
+              if (pt.shotHp === undefined) pt.shotHp = getHazardBaseShotHp(pt.nodeClass, state.currentRound);
               pt.shotHp -= (hitCenter ? 0.98 : 0.62) * Math.max(0.5, dtScale || 1);
               if (Math.random() < 0.55) this._spawnHitSparks(pt.x, pt.y, '#67e8f9', 4);
               if (pt.shotHp <= 0) {
@@ -22158,7 +22149,7 @@
             if (dyFront >= -34 && dyFront <= coneLen) {
               const maxSpan = 88 + Math.max(0, dyFront) * 0.52;
               if (Math.abs(pt.x - cX) <= maxSpan + (pt.headR || 26)) {
-                if (pt.shotHp === undefined) pt.shotHp = (pt.nodeClass === 'volatile') ? 3 : 5;
+                if (pt.shotHp === undefined) pt.shotHp = getHazardBaseShotHp(pt.nodeClass, state.currentRound);
                 pt.shotHp -= 1.75 * Math.max(0.5, dtScale || 1);
                 if (Math.random() < 0.55) this._spawnHitSparks(pt.x, pt.y, '#fde047', 4);
                 if (pt.shotHp <= 0) {
@@ -22288,7 +22279,7 @@
             const inChain = (!inMain && pt.y <= originY + 45 && dxAbs < hr + 260);
             if (inMain || inChain) {
               CoreKinematics._drawLightningSprite(ctx, originX, Math.max(20, pt.y + 42), pt.x, pt.y, (inMain ? 52 : 36) * u, lTick + pIdx * 2, 0.96);
-              if (pt.shotHp === undefined) pt.shotHp = (pt.nodeClass === 'volatile') ? 3 : 5;
+              if (pt.shotHp === undefined) pt.shotHp = getHazardBaseShotHp(pt.nodeClass, state.currentRound);
               pt.shotHp -= (inMain ? 1.15 : 0.54) * Math.max(0.5, dtScale || 1);
               if (Math.random() < 0.55) this._spawnHitSparks(pt.x, pt.y, '#67e8f9', 4);
               if (pt.shotHp <= 0) {
@@ -22433,7 +22424,7 @@
             const hitCenter = (pt.y <= cY + 14 && Math.abs(pt.x - cX) < hr + 58);
             const hitSide = (!hitCenter && pt.y <= mzs8W.left.y + 12 && (Math.abs(pt.x - mzs8W.left.x) < hr + 28 || Math.abs(pt.x - mzs8W.right.x) < hr + 28));
             if (hitCenter || hitSide) {
-              if (pt.shotHp === undefined) pt.shotHp = (pt.nodeClass === 'volatile') ? 3 : 5;
+              if (pt.shotHp === undefined) pt.shotHp = getHazardBaseShotHp(pt.nodeClass, state.currentRound);
               pt.shotHp -= (hitCenter ? 0.78 : 0.45) * Math.max(0.5, dtScale || 1);
               if (Math.random() < 0.5) this._spawnHitSparks(pt.x, pt.y, '#67e8f9', 3);
               if (pt.shotHp <= 0) {
@@ -22622,7 +22613,7 @@
             if (dyFront >= -30 && dyFront <= coneLen) {
               const maxSpan = 72 + Math.max(0, dyFront) * 0.48;
               if (Math.abs(pt.x - cX) <= maxSpan + (pt.headR || 26)) {
-                if (pt.shotHp === undefined) pt.shotHp = (pt.nodeClass === 'volatile') ? 3 : 5;
+                if (pt.shotHp === undefined) pt.shotHp = getHazardBaseShotHp(pt.nodeClass, state.currentRound);
                 pt.shotHp -= 1.45 * Math.max(0.5, dtScale || 1);
                 if (Math.random() < 0.55) this._spawnHitSparks(pt.x, pt.y, '#fde047', 3);
                 if (pt.shotHp <= 0) {
@@ -22729,7 +22720,7 @@
             const inChain = (!inMain && pt.y <= originY + 40 && dxAbs < hr + 220);
             if (inMain || inChain) {
               CoreKinematics._drawLightningSprite(ctx, originX, Math.max(20, pt.y + 42), pt.x, pt.y, (inMain ? 48 : 34) * u, lTick + pIdx * 2, 0.95);
-              if (pt.shotHp === undefined) pt.shotHp = (pt.nodeClass === 'volatile') ? 3 : 5;
+              if (pt.shotHp === undefined) pt.shotHp = getHazardBaseShotHp(pt.nodeClass, state.currentRound);
               pt.shotHp -= (inMain ? 0.92 : 0.42) * Math.max(0.5, dtScale || 1);
               if (Math.random() < 0.5) this._spawnHitSparks(pt.x, pt.y, '#67e8f9', 3);
               if (pt.shotHp <= 0) {
@@ -22927,7 +22918,7 @@
             if (!pt || !isHazardNode(pt.nodeClass)) continue;
             const hr = (pt.headR || 28) + 28;
             if (pt.y <= cY + 12 && Math.abs(pt.x - cX) < hr) {
-              if (pt.shotHp === undefined) pt.shotHp = (pt.nodeClass === 'volatile') ? 3 : 5;
+              if (pt.shotHp === undefined) pt.shotHp = getHazardBaseShotHp(pt.nodeClass, state.currentRound);
               pt.shotHp -= 0.30 * Math.max(0.5, dtScale || 1);
               if (Math.random() < 0.35) this._spawnHitSparks(pt.x, pt.y, '#f0abfc', 2);
               if (pt.shotHp <= 0) {
@@ -23145,7 +23136,7 @@
             if (dyFront >= -20 && dyFront <= coneLen) {
               const maxSpan = 42 + Math.max(0, dyFront) * 0.38;
               if (Math.abs(pt.x - cX) <= maxSpan + (pt.headR || 26)) {
-                if (pt.shotHp === undefined) pt.shotHp = (pt.nodeClass === 'volatile') ? 3 : 5;
+                if (pt.shotHp === undefined) pt.shotHp = getHazardBaseShotHp(pt.nodeClass, state.currentRound);
                 pt.shotHp -= 0.72 * Math.max(0.5, dtScale || 1);
                 if (Math.random() < 0.45) this._spawnHitSparks(pt.x, pt.y, '#fbbf24', 2);
                 if (pt.shotHp <= 0) {
@@ -23289,7 +23280,7 @@
             const hr = (pt.headR || 28) + 44;
             if (pt.y <= originY + 24 && dxAbs < hr) {
               CoreKinematics._drawLightningSprite(ctx, originX, Math.max(20, pt.y + 42), pt.x, pt.y, 44 * u, lTick + pIdx * 2, 0.94);
-              if (pt.shotHp === undefined) pt.shotHp = (pt.nodeClass === 'volatile') ? 3 : 5;
+              if (pt.shotHp === undefined) pt.shotHp = getHazardBaseShotHp(pt.nodeClass, state.currentRound);
               pt.shotHp -= 0.42 * Math.max(0.5, dtScale || 1);
               if (Math.random() < 0.45) this._spawnHitSparks(pt.x, pt.y, '#38bdf8', 2);
               if (pt.shotHp <= 0) {
@@ -23363,7 +23354,7 @@
           if (!pt || !isHazardNode(pt.nodeClass)) continue;
           const hr = (pt.headR || 28) + 22;
           if (pt.y <= cMz6.y + 12 && Math.abs(pt.x - cMz6.x) < hr) {
-            if (pt.shotHp === undefined) pt.shotHp = (pt.nodeClass === 'volatile') ? 3 : 5;
+            if (pt.shotHp === undefined) pt.shotHp = getHazardBaseShotHp(pt.nodeClass, state.currentRound);
             pt.shotHp -= 0.22 * Math.max(0.5, dtScale || 1);
             if (pt.shotHp <= 0) {
               state.score += 220;
@@ -23447,7 +23438,7 @@
             const hr = (pt.headR || 28) + (s.hitRadius || 16);
             if (Math.hypot(s.x - pt.x, s.y - pt.y) < hr) {
               if (pt.shotHp === undefined) {
-                pt.shotHp = (pt.nodeClass === 'volatile') ? 3 : 5;
+                pt.shotHp = getHazardBaseShotHp(pt.nodeClass, state.currentRound);
               }
               pt.shotHp -= s.dmg;
               if (s.pierce && s.pierce > 0) {
@@ -23474,7 +23465,7 @@
                   const opt = state.particles[spIdx];
                   if (!opt || !isHazardNode(opt.nodeClass)) continue;
                   if (Math.hypot(opt.x - s.x, opt.y - s.y) < s.splashR) {
-                    if (opt.shotHp === undefined) opt.shotHp = (opt.nodeClass === 'volatile') ? 3 : 5;
+                    if (opt.shotHp === undefined) opt.shotHp = getHazardBaseShotHp(opt.nodeClass, state.currentRound);
                     opt.shotHp -= 2.6;
                     if (opt.shotHp <= 0) {
                       state.score += 250;
@@ -24099,10 +24090,13 @@
       const baseSpeed = 2.05 + (boss.round - 1) * 0.14 + (boss.enraged ? 0.25 : 0);
       const actualSpeed = baseSpeed * normFactor;
 
+      const initBossHazHp = getHazardBaseShotHp(nClass, boss.round || state.currentRound || 1);
       const p = {
         type: pType,
         nodeClass: nClass,
         bossSpawned: true,
+        shotHp: initBossHazHp,
+        maxShotHp: initBossHazHp,
         x: launchX,
         y: launchY,
         vx: boss.emitterSide * 0.55,
@@ -24116,23 +24110,23 @@
         animPhase: Math.random() * Math.PI * 2,
         tumbleDir: Math.random() < 0.5 ? 1 : -1,
         cometPhase: (nClass === 'hyper_comet') ? 'charging' : null,
-        cometChargeEnd: (nClass === 'hyper_comet') ? (now + 900) : 0,
-        cometDiveSpeed: actualSpeed * 3.45,
+        cometChargeEnd: (nClass === 'hyper_comet') ? (now + ((boss.round || 1) >= 3 ? 540 : 720)) : 0,
+        cometDiveSpeed: actualSpeed * ((boss.round || 1) >= 3 ? 4.75 : 4.2),
         flameEmbers: [],
         laserState: 'idle',
         laserCharge: 0,
         laserChargeStart: 0,
         laserTargets: [],
-        laserSalvosLeft: 3,
-        laserNextReady: now + 260,
+        laserSalvosLeft: (boss.round || 1) >= 3 ? 4 : 3,
+        laserNextReady: now + 180,
         empCharge: 0,
-        empNextPulse: now + 1100,
+        empNextPulse: now + 820,
         blinkState: 'idle',
         blinkProgress: 0,
         blinkStartTime: 0,
         blinkTargetX: launchX,
         blinkTargetY: Math.min(h * 0.45, launchY + 120),
-        blinksLeft: boss.enraged ? 2 : 1,
+        blinksLeft: ((boss.round || 1) >= 3 || boss.enraged) ? 2 : 1,
         spine: [],
         stardust: []
       };
@@ -24758,30 +24752,7 @@
       if (state.playerInvulnUntil && now < state.playerInvulnUntil) return;
       state.playerInvulnUntil = now + 1350;
 
-      if (state.coreTier > 1) {
-        state.coreTier--;
-        state.combo = CORE_TIER_THRESHOLDS[state.coreTier] || 0;
-        if (state.coreTier < 10) {
-          state.tier10HatchLock = false;
-          if (typeof Tier10DynamoReveal !== 'undefined') Tier10DynamoReveal.cancel();
-        }
-        if (state.coreTier < 9) state.tier9HatchLock = false;
-        if (state.coreTier < 8) state.tier8HatchLock = false;
-        if (state.coreTier < 7) state.tier7HatchLock = false;
-        if (state.coreTier < 6) {
-          state.tier6HatchLock = false;
-          if (typeof Tier6HatchSystem !== 'undefined') Tier6HatchSystem.cancel();
-        }
-      } else {
-        state.coreTier = 1;
-        state.combo = 0;
-        state.tier6HatchLock = false;
-        state.tier7HatchLock = false;
-        state.tier8HatchLock = false;
-        state.tier9HatchLock = false;
-        if (typeof Tier6HatchSystem !== 'undefined') Tier6HatchSystem.cancel();
-      }
-      state.prevEvaluatedCombo = state.combo;
+      demoteCoreTierOneStep();
       state.reflexLives--;
       state.consecutivePerfects = 0;
       audio.playHazardExplosion();
@@ -25609,6 +25580,31 @@
     }
     state.maxTierReached = Math.max(state.maxTierReached || 1, state.coreTier || 1);
     state.prevEvaluatedCombo = c;
+  }
+
+  // Shared 1-tier downgrade helper used by Voidbloom, Boss/Hazard hit, Catch Hazard, and Missed Standard Node
+  function demoteCoreTierOneStep() {
+    if (state.coreTier > 1) {
+      state.coreTier--;
+      state.combo = CORE_TIER_THRESHOLDS[state.coreTier] || 0;
+    } else {
+      state.coreTier = 1;
+      state.combo = 0;
+    }
+    if (state.coreTier < 10) {
+      state.tier10HatchLock = false;
+      if (typeof Tier10DynamoReveal !== 'undefined') Tier10DynamoReveal.cancel();
+    }
+    if (state.coreTier < 9) state.tier9HatchLock = false;
+    if (state.coreTier < 8) state.tier8HatchLock = false;
+    if (state.coreTier < 7) state.tier7HatchLock = false;
+    if (state.coreTier < 6) {
+      state.tier6HatchLock = false;
+      if (typeof Tier6HatchSystem !== 'undefined') Tier6HatchSystem.cancel();
+    }
+    state.prevEvaluatedCombo = state.combo;
+    state.isOverdrive = (state.coreTier >= 4);
+    if (typeof CoreKinematics !== 'undefined') CoreKinematics.continuousTier = state.coreTier;
   }
 
   function updateHeaderUI() {
@@ -27112,9 +27108,12 @@
           : (nClass === 'emp_detonator') ? 0.84
           : 1.0;
 
+        const initShotHp = isHazardNode(nClass) ? getHazardBaseShotHp(nClass, rnd) : undefined;
         const p = {
           type: pType,
           nodeClass: nClass,
+          shotHp: initShotHp,
+          maxShotHp: initShotHp,
           x: px,
           y: (nClass === 'hyper_comet') ? 42 : -48,
           vx: 0,
@@ -27129,26 +27128,26 @@
           tumbleDir: Math.random() < 0.5 ? 1 : -1,
           // Feature #1: Hyper-Comet Ignition & Live Flame Embers
           cometPhase: (nClass === 'hyper_comet') ? 'charging' : null,
-          cometChargeEnd: (nClass === 'hyper_comet') ? (now + 850) : 0,
-          cometDiveSpeed: actualSpeed * 3.65,
+          cometChargeEnd: (nClass === 'hyper_comet') ? (now + (rnd >= 3 ? 520 : 680)) : 0,
+          cometDiveSpeed: actualSpeed * (rnd >= 3 ? 4.80 : 4.35),
           flameEmbers: [],
           // Feature #2: Corruptor Overlord Multi-Target Laser State
           laserState: 'idle',
           laserCharge: 0,
           laserChargeStart: 0,
           laserTargets: [],
-          laserSalvosLeft: 3,
-          laserNextReady: now + 240,
+          laserSalvosLeft: (rnd >= 3) ? 4 : 3,
+          laserNextReady: now + 180,
           // Feature #4: EMP Detonator Shockwave Timer
           empCharge: 0,
-          empNextPulse: now + 1100,
+          empNextPulse: now + 820,
           // Feature #5: Quantum Blink Stalker Wormhole Teleport State
           blinkState: 'idle',
           blinkProgress: 0,
           blinkStartTime: 0,
           blinkTargetX: px,
           blinkTargetY: 160,
-          blinksLeft: (state.currentWave >= 3) ? 2 : 1,
+          blinksLeft: (rnd >= 3 || state.currentWave >= 3) ? 2 : 1,
           spine: [],
           stardust: []
         };
@@ -27867,7 +27866,7 @@
         for (let swIdx = state.empShockwaves.length - 1; swIdx >= 0; swIdx--) {
           const sw = state.empShockwaves[swIdx];
           const swPal = _getHazVfxPal(sw.mode || state.catcherType);
-          sw.r += 5.4 * dtScale;
+          sw.r += 6.6 * dtScale;
           const prog = Math.min(1.0, sw.r / sw.maxR);
           sw.alpha = Math.max(0, 1.0 - Math.pow(prog, 1.4));
 
@@ -27878,8 +27877,8 @@
               const dxs = pt.x - sw.x;
               const dys = pt.y - sw.y;
               const ds = Math.hypot(dxs, dys);
-              if (ds > 1 && Math.abs(ds - sw.r) < 34) {
-                pt.x += (dxs / ds) * 4.6 * dtScale;
+              if (ds > 1 && Math.abs(ds - sw.r) < 38) {
+                pt.x += (dxs / ds) * 5.8 * dtScale;
                 pt.x = Math.max(30, Math.min(w - 30, pt.x));
               }
             }
@@ -27887,12 +27886,12 @@
 
           // Check EMP Shock Dome wash over Player Core (non-lethal Pulse Drain + brief Thruster Static!)
           const distSwCore = Math.hypot(catcherPixelX - sw.x, catcherPixelY - sw.y);
-          if (!sw.hitPlayer && Math.abs(distSwCore - sw.r) < 34) {
+          if (!sw.hitPlayer && Math.abs(distSwCore - sw.r) < 38) {
             sw.hitPlayer = true;
             if (!state.hasBuff('shield', now)) {
-              state.pulseMeter = Math.max(0, (state.pulseMeter || 0) - 35);
+              state.pulseMeter = Math.max(0, (state.pulseMeter || 0) - 45);
               if (state.pulseMeter < 100) state.isPulseReady = false;
-              state.empSlowUntil = now + 1350;
+              state.empSlowUntil = now + 1850;
               updateHeaderUI();
             }
           }
@@ -28118,14 +28117,15 @@
                   other.nodeClass !== 'catalyst' && other.nodeClass !== 'shield' && other.nodeClass !== 'missiles' &&
                   other.y > 30 && other.y < catcherPixelY - 95) {
                 const distL = Math.hypot(other.x - p.x, other.y - p.y);
-                if (distL < 520) {
+                if (distL < 640) {
                   candidates.push({ node: other, dist: distL });
                 }
               }
             }
             candidates.sort((a, b) => a.dist - b.dist);
             if (candidates.length > 0) {
-              p.laserTargets = candidates.slice(0, 3).map(c => c.node);
+              const maxTargets = ((state.currentRound || 1) >= 3) ? 5 : 4;
+              p.laserTargets = candidates.slice(0, maxTargets).map(c => c.node);
               p.laserState = 'charging';
               p.laserChargeStart = now;
               p.laserCharge = 0;
@@ -28137,8 +28137,8 @@
               p.laserState = 'idle';
               p.laserCharge = 0;
             } else {
-              // 260ms fast charge (more than 2x faster corruption!)
-              p.laserCharge = Math.min(1.0, (now - p.laserChargeStart) / 260);
+              // 190ms rapid lock-on charge
+              p.laserCharge = Math.min(1.0, (now - p.laserChargeStart) / 190);
 
               // Render Mode-Matched Volumetric Lock-On Focus Cones & Target Corruption Halos during Charge!
               const cPal = _getHazVfxPal(p.type || state.catcherType);
@@ -28194,14 +28194,17 @@
                   // Instant Conversion to Normal Bad Node ('volatile')!
                   tn.nodeClass = 'volatile';
                   tn.headR = 28.0;
+                  const cHp = getHazardBaseShotHp('volatile', state.currentRound);
+                  tn.shotHp = cHp;
+                  tn.maxShotHp = cHp;
                   tn.justCorruptedUntil = now + 900;
                   tn.hasGrazed = false;
                   state.corruptionBursts.push({ x: tn.x, y: tn.y, r: 16, alpha: 1.0, mode: p.type });
                 }
                 p.laserSalvosLeft = Math.max(0, (p.laserSalvosLeft || 1) - 1);
                 p.laserState = 'firing';
-                p.laserFireEnd = now + 240;
-                p.laserNextReady = now + 850;
+                p.laserFireEnd = now + 220;
+                p.laserNextReady = now + 580;
                 p.laserTargets = [];
               }
             }
@@ -28223,12 +28226,12 @@
               const dxV = p.x - other.x;
               const dyV = p.y - other.y;
               const distV = Math.hypot(dxV, dyV);
-              if (distV < 265 && distV > 30) {
-                const pullFactor = (1.0 - distV / 265);
+              if (distV < 330 && distV > 28) {
+                const pullFactor = (1.0 - distV / 330);
                 const nx = dxV / distV;
                 const ny = dyV / distV;
-                const swirlX = -ny * pullFactor * 2.8 * dtScale;
-                const pullX = nx * pullFactor * 3.1 * dtScale;
+                const swirlX = -ny * pullFactor * 3.8 * dtScale;
+                const pullX = nx * pullFactor * 4.4 * dtScale;
                 other.x = Math.max(30, Math.min(w - 30, other.x + pullX + swirlX));
                 other.gravityTuggedUntil = now + 1500;
 
@@ -28250,10 +28253,10 @@
           }
           // Strong Visible Tidal Gravitational Pull Tether on Unshielded Player Core
           const distCoreG = Math.hypot(catcherPixelX - p.x, catcherPixelY - p.y);
-          if (distCoreG < 275 && distCoreG > 52 && !state.hasBuff('shield', now)) {
-            const corePull = (1.0 - distCoreG / 275);
-            const tidalStr = corePull * 0.0085 * dtScale;
-            targetCatcherX = Math.max(0.05, Math.min(0.95, targetCatcherX + Math.sign(p.x - catcherPixelX) * tidalStr));
+          if (distCoreG < 350 && distCoreG > 50 && !state.hasBuff('shield', now)) {
+            const corePull = (1.0 - distCoreG / 350);
+            const tidalStr = corePull * 0.0135 * dtScale;
+            targetCatcherX = Math.max(0.02, Math.min(0.98, targetCatcherX + Math.sign(p.x - catcherPixelX) * tidalStr));
 
             ctx.strokeStyle = `${vPal.p}${0.55 + 0.35 * corePull})`;
             ctx.lineWidth = 2.6;
@@ -28270,18 +28273,18 @@
 
         // ═══ FEATURE #4: OVERLOAD EMP SHOCK-MINE (High-Visibility 680ms Countdown + 220px Plasma EMP Dome) ═══
         if (p.nodeClass === 'emp_detonator' || p.nodeClass === 'emp_glitch' || p.nodeClass === 'pulsar_mine') {
-          if (!p.empNextPulse) p.empNextPulse = now + 1100;
+          if (!p.empNextPulse) p.empNextPulse = now + 820;
           const timeToPulse = p.empNextPulse - now;
           if (timeToPulse <= 680 && timeToPulse > 0) {
             p.empCharge = Math.min(1.0, 1.0 - (timeToPulse / 680));
           } else if (timeToPulse <= 0 && p.y > 55 && p.y < h - 60) {
             p.empCharge = 0;
-            p.empNextPulse = now + 2000;
+            p.empNextPulse = now + 1450;
             audio.playEmpShockwave();
             state.empShockwaves.push({
               x: p.x, y: p.y,
               r: 28,
-              maxR: 220,
+              maxR: 290,
               alpha: 1.0,
               hitPlayer: false,
               mode: p.type
@@ -28294,10 +28297,10 @@
         // ═══ FEATURE #5: QUANTUM BLINK STALKER (Telegraphed Exit Wormhole Teleportation!) ═══
         if (p.nodeClass === 'phase_stalker' || p.nodeClass === 'tachyon_fracture') {
           if (p.blinkState === 'idle' && (p.blinksLeft || 0) > 0 && p.y > h * 0.22 && p.y < h * 0.56) {
-            // Choose a fair exit lane guaranteed >= 125px laterally away from Player Core
+            // Choose an aggressive exit lane >= 95px laterally away from Player Core
             let exitX = (p.x < w * 0.5) ? Math.min(w - 75, p.x + 175) : Math.max(75, p.x - 175);
-            if (Math.abs(exitX - catcherPixelX) < 125) {
-              exitX = (catcherPixelX < w * 0.5) ? Math.min(w - 75, catcherPixelX + 155) : Math.max(75, catcherPixelX - 155);
+            if (Math.abs(exitX - catcherPixelX) < 95) {
+              exitX = (catcherPixelX < w * 0.5) ? Math.min(w - 75, catcherPixelX + 125) : Math.max(75, catcherPixelX - 125);
             }
             p.blinkTargetX = exitX;
             p.blinkTargetY = Math.min(h * 0.62, p.y + 52);
@@ -28305,7 +28308,7 @@
             p.blinkStartTime = now;
             p.blinkProgress = 0;
           } else if (p.blinkState === 'telegraphing') {
-            p.blinkProgress = Math.min(1.0, (now - (p.blinkStartTime || now)) / 650);
+            p.blinkProgress = Math.min(1.0, (now - (p.blinkStartTime || now)) / 480);
 
             // Render Sculpted Mode-Matched 3D Event-Horizon Exit Wormhole Portal + Quantum Entanglement Tether!
             const wPal = _getHazVfxPal(p.type || state.catcherType);
@@ -28587,6 +28590,19 @@
           ctx.arc(p.x, p.y, (p.headR || 26) * 0.92, 0, Math.PI * 2);
           ctx.stroke();
         }
+        if (isHazard && p.maxShotHp > 0 && p.shotHp < p.maxShotHp && p.shotHp > 0) {
+          const hpFrac = Math.max(0, Math.min(1, p.shotHp / p.maxShotHp));
+          const bw = (p.nodeClass === 'volatile') ? 32 : 44;
+          const bh = 4;
+          const bx = p.x - bw * 0.5;
+          const by = p.y - (p.headR || 28) - 12;
+          ctx.save();
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+          ctx.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
+          ctx.fillStyle = (p.nodeClass === 'volatile') ? '#fb7185' : '#f97316';
+          ctx.fillRect(bx, by, bw * hpFrac, bh);
+          ctx.restore();
+        }
         ctx.restore();
 
         // ─────────────────────────────────────────────────────────────
@@ -28645,31 +28661,7 @@
               state.isPulseReady = false;
             }
 
-            if (state.coreTier > 1) {
-              state.coreTier--;
-              const tierFloorCombo = { 1: 0, 2: 7, 3: 14, 4: 21, 5: 28, 6: 35, 7: 65, 8: 90, 9: 120, 10: 160 };
-              state.combo = tierFloorCombo[state.coreTier] || 0;
-              if (state.coreTier < 10) {
-                state.tier10HatchLock = false;
-                if (typeof Tier10DynamoReveal !== 'undefined') Tier10DynamoReveal.cancel();
-              }
-              if (state.coreTier < 9) state.tier9HatchLock = false;
-              if (state.coreTier < 8) state.tier8HatchLock = false;
-              if (state.coreTier < 7) state.tier7HatchLock = false;
-              if (state.coreTier < 6) {
-                state.tier6HatchLock = false;
-                if (typeof Tier6HatchSystem !== 'undefined') Tier6HatchSystem.cancel();
-              }
-            } else {
-              state.coreTier = 1;
-              state.combo = 0;
-              state.tier6HatchLock = false;
-              state.tier7HatchLock = false;
-              state.tier8HatchLock = false;
-              state.tier9HatchLock = false;
-              state.tier10HatchLock = false;
-              if (typeof Tier10DynamoReveal !== 'undefined') Tier10DynamoReveal.cancel();
-            }
+            demoteCoreTierOneStep();
             state.reflexLives--;
             state.consecutivePerfects = 0;
             state.resonanceChain = 0;
@@ -28896,32 +28888,7 @@
           state.consecutivePerfects = 0;
           state.resonanceChain = 0;
 
-          if (state.coreTier > 1) {
-            state.coreTier--;
-            state.combo = CORE_TIER_THRESHOLDS[state.coreTier] || 0;
-            if (state.coreTier < 10) {
-              state.tier10HatchLock = false;
-              if (typeof Tier10DynamoReveal !== 'undefined') Tier10DynamoReveal.cancel();
-            }
-            if (state.coreTier < 9) state.tier9HatchLock = false;
-            if (state.coreTier < 8) state.tier8HatchLock = false;
-            if (state.coreTier < 7) state.tier7HatchLock = false;
-            if (state.coreTier < 6) {
-              state.tier6HatchLock = false;
-              if (typeof Tier6HatchSystem !== 'undefined') Tier6HatchSystem.cancel();
-            }
-          } else {
-            state.combo = 0;
-            state.tier6HatchLock = false;
-            state.tier7HatchLock = false;
-            state.tier8HatchLock = false;
-            state.tier9HatchLock = false;
-            state.tier10HatchLock = false;
-            if (typeof Tier6HatchSystem !== 'undefined') Tier6HatchSystem.cancel();
-            if (typeof Tier10DynamoReveal !== 'undefined') Tier10DynamoReveal.cancel();
-          }
-          state.prevEvaluatedCombo = state.combo;
-          state.isOverdrive = (state.coreTier >= 4);
+          demoteCoreTierOneStep();
 
           audio.playMistakeBuzzer();
           renderReflexShields();
@@ -29924,6 +29891,8 @@
     setPointerY: (ny) => { targetCatcherY = Math.max(0.06, Math.min(0.94, ny)); },
     TIER_THRESHOLDS: CORE_TIER_THRESHOLDS,
     getTierForCombo: getCoreTierForCombo,
+    getHazardBaseShotHp: getHazardBaseShotHp,
+    getRoundBossSpec: (r, m) => RoundBossEngine.getSpec(r, m),
     setTier: (t, allowHatch = true) => {
       const mMode = (state.catcherType === 'helix') ? 'helix' : (state.catcherType === 'meteor' ? 'meteor' : 'dynamo');
       const maxT = (mMode === 'dynamo' || mMode === 'meteor' || mMode === 'helix') ? 10 : 9;

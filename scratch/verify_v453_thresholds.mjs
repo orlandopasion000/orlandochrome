@@ -276,9 +276,110 @@ async function run() {
         failures.push(`${mode} abilities check failed: ${JSON.stringify(abilitiesRes)}`);
       }
 
+      // 4. Tier Downgrade (Catch Bad Node + Miss Good Node) + Good Power-Ups + Round 3+ Boss & Bad-Node HP Scaling
+      const demoAndScaleRes = await cdp.evalExpr(`(async () => {
+        const sleepMs = (ms) => new Promise(r => setTimeout(r, ms));
+        const api = window.chromeSynapseGame;
+        const st = api.getState();
+
+        // A. Bad-node catch demotion: T10 (700x) -> T9 (500x)
+        SkillSystem.reset();
+        CoreKinematics.reset();
+        st.activeFluxPulse = null;
+        st.postEvolutionStasisUntil = 0;
+        api.setTier(10, false);
+        st.activeBuffs = []; st.activeBuff = null;
+        st.playerInvulnUntil = 0; st.reflexLives = 3;
+        st.particles.length = 0;
+        const cv = document.getElementById('cgCanvasReflex');
+        const r = cv.getBoundingClientRect();
+        st.catcherX = 0.5; api.setPointerX(0.5);
+        st.particles.push({
+          x: r.width * 0.5, y: r.height * 0.80, vx: 0, vy: 4, speed: 4, headR: 28,
+          nodeClass: 'volatile', type: '${mode}', alpha: 1, spine: []
+        });
+        await sleepMs(220);
+        const afterBadHitTier = st.coreTier;
+        const afterBadHitCombo = st.combo;
+        const dbgA = { pLen: st.particles.length, lives: st.reflexLives, invuln: st.playerInvulnUntil - performance.now(), paused: st.paused, roundPhase: st.roundPhase };
+
+        // B. Miss standard good node demotion: T9 (500x) -> T8 (400x)
+        api.setTier(9, false);
+        st.playerInvulnUntil = 0; st.reflexLives = 3;
+        st.particles.length = 0;
+        st.particles.push({
+          x: r.width * 0.2, y: r.height + 95, vx: 0, vy: 5, speed: 5, headR: 26,
+          nodeClass: 'standard', type: '${mode}', alpha: 1, spine: []
+        });
+        await sleepMs(220);
+        const afterMissTier = st.coreTier;
+        const afterMissCombo = st.combo;
+        const dbgB = { pLen: st.particles.length, lives: st.reflexLives };
+
+        // C. Good power-ups check (supercharge, chronos, singularity, shield, cluster)
+        const testPowerup = async (cls, buffKey) => {
+          st.particles.length = 0;
+          st.catcherX = 0.5; api.setPointerX(0.5);
+          st.particles.push({
+            x: r.width * 0.5, y: r.height * 0.82, vx: 0, vy: 4, speed: 4, headR: 28,
+            nodeClass: cls, type: '${mode}', alpha: 1, spine: []
+          });
+          await sleepMs(220);
+          return st.hasBuff(buffKey, performance.now());
+        };
+        const pHyper = await testPowerup('supercharge', 'hyper');
+        const pChronos = await testPowerup('chronos', 'chronos');
+        const pSing = await testPowerup('singularity', 'singularity');
+        const pShield = await testPowerup('shield', 'shield');
+        const pCluster = await testPowerup('cluster', 'cluster');
+
+        // D. Round 3+ Boss HP & Bad-Node HP scaling
+        const b1 = api.getRoundBossSpec(1, '${mode}').maxHp;
+        const b2 = api.getRoundBossSpec(2, '${mode}').maxHp;
+        const b3 = api.getRoundBossSpec(3, '${mode}').maxHp;
+        const b4 = api.getRoundBossSpec(4, '${mode}').maxHp;
+        const b5 = api.getRoundBossSpec(5, '${mode}').maxHp;
+        const b6 = api.getRoundBossSpec(6, '${mode}').maxHp;
+        const v1 = api.getHazardBaseShotHp('volatile', 1);
+        const v3 = api.getHazardBaseShotHp('volatile', 3);
+        const v5 = api.getHazardBaseShotHp('volatile', 5);
+        const p1 = api.getHazardBaseShotHp('corruptor_laser', 1);
+        const p3 = api.getHazardBaseShotHp('corruptor_laser', 3);
+        const p5 = api.getHazardBaseShotHp('corruptor_laser', 5);
+
+        return {
+          afterBadHitTier, afterBadHitCombo, dbgA,
+          afterMissTier, afterMissCombo, dbgB,
+          powerups: { pHyper, pChronos, pSing, pShield, pCluster },
+          bossHps: [b1, b2, b3, b4, b5, b6],
+          volHps: [v1, v3, v5],
+          powHps: [p1, p3, p5]
+        };
+      })()`);
+
+      if (demoAndScaleRes.afterBadHitTier !== 9 || demoAndScaleRes.afterBadHitCombo !== 500) {
+        failures.push(`${mode} bad-node demotion failed: ${JSON.stringify(demoAndScaleRes)}`);
+      }
+      if (demoAndScaleRes.afterMissTier !== 8 || demoAndScaleRes.afterMissCombo !== 400) {
+        failures.push(`${mode} miss-node demotion failed: ${JSON.stringify(demoAndScaleRes)}`);
+      }
+      const pw = demoAndScaleRes.powerups;
+      if (!pw.pHyper || !pw.pChronos || !pw.pSing || !pw.pShield || !pw.pCluster) {
+        failures.push(`${mode} good power-up check failed: ${JSON.stringify(pw)}`);
+      }
+      const [b1, b2, b3, b4, b5, b6] = demoAndScaleRes.bossHps;
+      if (!(b3 >= 300 && b4 > b3 && b5 > b4 && b6 > b5)) {
+        failures.push(`${mode} Round 3+ boss HP scaling invalid: ${JSON.stringify(demoAndScaleRes.bossHps)}`);
+      }
+      const [v1, v3, v5] = demoAndScaleRes.volHps;
+      const [p1, p3, p5] = demoAndScaleRes.powHps;
+      if (!(v3 > v1 && v5 > v3 && p3 >= 15 && p5 > p3 && p3 > v3)) {
+        failures.push(`${mode} Round 3+ bad-node HP scaling invalid: ${JSON.stringify({ vol: demoAndScaleRes.volHps, pow: demoAndScaleRes.powHps })}`);
+      }
+
       summary.modes[mode] = {
         boundariesOk: boundaryRes.mismatches.length === 0 && boundaryRes.tipOk,
-        c40, c160, c200, c500, c700, afterT10Return, abilitiesRes
+        c40, c160, c200, c500, c700, afterT10Return, abilitiesRes, demoAndScaleRes
       };
     }
 
