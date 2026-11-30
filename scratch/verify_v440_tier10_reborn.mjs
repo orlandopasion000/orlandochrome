@@ -261,7 +261,7 @@ async function main() {
         return { dbVer, t10Render: dbg.t10Render, ultReady, sigReady, sigCd: dbg.signatureCdMs, ultCd: dbg.ultCdMs };
       })()`);
       await cap(`${mode.toUpperCase()} Tier X Clean Idle`);
-      if (idleCheck.dbVer !== 'arcade450_space_fix') failures.push(`${mode} DB version mismatch: ${idleCheck.dbVer}`);
+      if (idleCheck.dbVer !== 'arcade452_sovereign_final') failures.push(`${mode} DB version mismatch: ${idleCheck.dbVer}`);
       if (!idleCheck.t10Render || idleCheck.t10Render.cannonDeployT !== 0 || idleCheck.t10Render.gunDeployT !== 0) {
         failures.push(`${mode} idle weapon leak: ${JSON.stringify(idleCheck.t10Render)}`);
       }

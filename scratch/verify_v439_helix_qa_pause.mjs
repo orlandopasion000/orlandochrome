@@ -242,7 +242,7 @@ async function main() {
       };
     })()`);
     console.log('[HUD & SHORTCUTS AUDIT]', JSON.stringify(hudAudit));
-    if (hudAudit.dbVer !== 'arcade450_space_fix' || hudAudit.offenseLbl !== 'GUN [A]' ||
+    if (hudAudit.dbVer !== 'arcade452_sovereign_final' || hudAudit.offenseLbl !== 'GUN [A]' ||
         !hudAudit.offenseTitle.includes('[A]') || hudAudit.pulseLbl !== 'PULSE [Q]' ||
         !hudAudit.pulseTitle.includes('[Q]') || !hudAudit.hasPauseBtn ||
         !hudAudit.pauseTitle.includes('Space') || hudAudit.deskPulseKey !== 'Q' ||

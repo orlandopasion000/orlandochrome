@@ -1,5 +1,5 @@
 {
-  "version": "arcade450_space_fix",
+  "version": "arcade452_sovereign_final",
   "refCanvasW": 1024,
   "refCanvasH": 576,
   "wingCanvasW": 512,
@@ -820,23 +820,23 @@
       "width": 1024,
       "height": 682,
       "anchorX": 512,
-      "anchorY": 398,
-      "gunPivotY": 318,
+      "anchorY": 342,
+      "gunPivotY": 280,
       "stowedMuzzle": {
         "x": 512,
-        "y": 231
+        "y": 80
       },
       "centerMuzzle": {
         "x": 512,
-        "y": 68
+        "y": 80
       },
       "muzzleL": {
-        "x": 414,
-        "y": 281
+        "x": 400,
+        "y": 172
       },
       "muzzleR": {
-        "x": 609,
-        "y": 281
+        "x": 624,
+        "y": 172
       },
       "pods": [
         {

@@ -405,28 +405,28 @@
       this._vibrate([35, 20, 70, 20, 110]);
     }
 
-    // === ADDED (v429): Grand 11-Note Celestial Apex Ascension Fanfare (Tier VIII -> Tier IX) ===
+    // === CHANGED (v452): Bright, Uplifting Major-Triad Celestial Apex Ascension Fanfare (Tier VIII -> Tier IX) ===
     playTier9Ascension(mode = 'dynamo') {
       if (this.isMuted) return;
       this.init();
       try {
         const ac = this.ctx;
         const t0 = ac.currentTime;
-        const root = (mode === 'meteor') ? 220.00 : (mode === 'helix' ? 293.66 : 261.63);
-        const ratios = [1.0, 1.25, 1.5, 1.875, 2.0, 2.25, 2.5, 3.0, 3.375, 4.0, 4.5];
+        const root = (mode === 'meteor') ? 261.63 : (mode === 'helix' ? 293.66 : 261.63);
+        const ratios = [1.0, 1.25, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0];
         ratios.forEach((r, idx) => {
-          const nt = t0 + 0.04 + idx * 0.056;
+          const nt = t0 + 0.03 + idx * 0.056;
           const o = ac.createOscillator();
           const g = ac.createGain();
           o.type = (idx % 3 === 0) ? 'triangle' : 'sine';
           o.frequency.setValueAtTime(root * r, nt);
           g.gain.setValueAtTime(0.001, nt);
           g.gain.linearRampToValueAtTime(0.17, nt + 0.025);
-          g.gain.exponentialRampToValueAtTime(0.0008, nt + 0.82);
+          g.gain.exponentialRampToValueAtTime(0.0008, nt + 0.88);
           o.connect(g);
           g.connect(ac.destination);
           o.start(nt);
-          o.stop(nt + 0.86);
+          o.stop(nt + 0.92);
         });
       } catch (e) {}
       this._vibrate([40, 18, 80, 18, 125]);
@@ -543,68 +543,43 @@
       this._vibrate([30, 14, 55, 16, 120]);
     }
 
-    // === ADDED (v437): Tier X Meteor Dragon Tectonic Sovereign Ascension, Impact & World Forge Audio ===
+    // === CHANGED (v452): Triumphant Ascending Golden-Major Fanfare for Tier X Meteor Sovereign Ascension ===
     playTier10MeteorAscension() {
       if (this.isMuted) return;
       this.init();
       try {
         const ac = this.ctx;
         const t0 = ac.currentTime;
-        // 1. 0ms: Low tectonic tremor
-        const trem = ac.createOscillator();
-        const tremG = ac.createGain();
-        trem.type = 'triangle';
-        trem.frequency.setValueAtTime(62, t0);
-        trem.frequency.exponentialRampToValueAtTime(38, t0 + 0.36);
-        tremG.gain.setValueAtTime(0.001, t0);
-        tremG.gain.linearRampToValueAtTime(0.24, t0 + 0.04);
-        tremG.gain.exponentialRampToValueAtTime(0.001, t0 + 0.42);
-        trem.connect(tremG);
-        tremG.connect(ac.destination);
-        trem.start(t0);
-        trem.stop(t0 + 0.44);
-
-        // 2. 220ms: Crisp rock crack
-        const cr = ac.createOscillator();
-        const crG = ac.createGain();
-        cr.type = 'sawtooth';
-        cr.frequency.setValueAtTime(310, t0 + 0.22);
-        cr.frequency.exponentialRampToValueAtTime(92, t0 + 0.36);
-        crG.gain.setValueAtTime(0.20, t0 + 0.22);
-        crG.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.38);
-        cr.connect(crG);
-        crG.connect(ac.destination);
-        cr.start(t0 + 0.22);
-        cr.stop(t0 + 0.39);
-
-        // 3. 540ms: Heavy wingbeat whoosh
-        const wb = ac.createOscillator();
-        const wbG = ac.createGain();
-        wb.type = 'sine';
-        wb.frequency.setValueAtTime(140, t0 + 0.54);
-        wb.frequency.exponentialRampToValueAtTime(46, t0 + 0.82);
-        wbG.gain.setValueAtTime(0.22, t0 + 0.54);
-        wbG.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.84);
-        wb.connect(wbG);
-        wbG.connect(ac.destination);
-        wb.start(t0 + 0.54);
-        wb.stop(t0 + 0.86);
-
-        // 4. 880ms: Volcanic dragon roar chord
-        [98.0, 146.83, 196.0, 293.66].forEach((freq, idx) => {
-          const nt = t0 + 0.88 + idx * 0.03;
+        const root = 261.63; // Bright C4 Major fanfare ascending to radiant G6
+        const ratios = [1.0, 1.25, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0];
+        ratios.forEach((r, idx) => {
+          const nt = t0 + 0.03 + idx * 0.055;
           const o = ac.createOscillator();
           const g = ac.createGain();
-          o.type = idx < 2 ? 'sawtooth' : 'triangle';
-          o.frequency.setValueAtTime(freq * 1.15, nt);
-          o.frequency.exponentialRampToValueAtTime(freq * 0.82, nt + 0.72);
+          o.type = (idx % 3 === 0) ? 'triangle' : 'sine';
+          o.frequency.setValueAtTime(root * r, nt);
           g.gain.setValueAtTime(0.001, nt);
-          g.gain.linearRampToValueAtTime(idx === 0 ? 0.16 : 0.10, nt + 0.05);
-          g.gain.exponentialRampToValueAtTime(0.0008, nt + 0.78);
+          g.gain.linearRampToValueAtTime(0.17, nt + 0.025);
+          g.gain.exponentialRampToValueAtTime(0.0008, nt + 0.96);
           o.connect(g);
           g.connect(ac.destination);
           o.start(nt);
-          o.stop(nt + 0.80);
+          o.stop(nt + 1.0);
+        });
+        // Warm triumphant major-chord shimmer at climax
+        [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+          const nt = t0 + 0.48 + idx * 0.025;
+          const o = ac.createOscillator();
+          const g = ac.createGain();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(freq, nt);
+          g.gain.setValueAtTime(0.001, nt);
+          g.gain.linearRampToValueAtTime(0.10, nt + 0.05);
+          g.gain.exponentialRampToValueAtTime(0.0008, nt + 0.85);
+          o.connect(g);
+          g.connect(ac.destination);
+          o.start(nt);
+          o.stop(nt + 0.90);
         });
       } catch (e) {}
       this._vibrate([35, 30, 50, 40, 140]);
@@ -3169,12 +3144,12 @@
       width: 1024,
       height: 682,
       anchorX: 512,
-      anchorY: 398,
-      gunPivotY: 318,
-      stowedMuzzle: { x: 512, y: 231 },
-      centerMuzzle: { x: 512, y: 68 },
-      muzzleL: { x: 414, y: 281 },
-      muzzleR: { x: 609, y: 281 },
+      anchorY: 342,
+      gunPivotY: 280,
+      stowedMuzzle: { x: 512, y: 80 },
+      centerMuzzle: { x: 512, y: 80 },
+      muzzleL: { x: 400, y: 172 },
+      muzzleR: { x: 624, y: 172 },
       pods: [
         { x: 348, y: 355 },
         { x: 275, y: 326 },
@@ -3200,7 +3175,7 @@
     TIER10_SPECS,
     load() {
       if (typeof fetch !== 'function') return;
-      fetch('assets/core-geometry-db.json?v=arcade450_space_fix')
+      fetch('assets/core-geometry-db.json?v=arcade452_sovereign_final')
         .then((r) => (r && r.ok ? r.json() : null))
         .then((json) => {
           if (!json || !json.tierMaxTipXRef) return;
@@ -3326,7 +3301,7 @@
         halfSpanPx,
         halfTopPx,
         halfBotPx,
-        safePadX: Math.ceil(halfSpanPx + 10),
+        safePadX: Math.max(24, Math.min(Math.ceil(halfSpanPx * 0.28 + 14), Math.round(w * 0.06))),
         safePadTop: Math.ceil(halfTopPx + 54),
         safePadBottom: Math.ceil(halfBotPx + 12)
       };
@@ -3764,13 +3739,13 @@
 
   // Preload Tier X Dynamo, Meteor & Helix layers
   [
-    ['coreT10Body', 'assets/core-dynamo-t10-body.png?v=arcade450_space_fix'],
-    ['coreT10BodyNoStow', 'assets/core-dynamo-t10-body-nostow.png?v=arcade450_space_fix'],
-    ['coreT10StowedCannon', 'assets/core-dynamo-t10-stowed-cannon.png?v=arcade450_space_fix'],
-    ['coreT10Scepter', 'assets/core-dynamo-t10-scepter.png?v=arcade450_space_fix'],
-    ['coreT10Guns', 'assets/core-dynamo-t10-guns.png?v=arcade450_space_fix'],
-    ['coreT10Prism', 'assets/core-dynamo-t10-prism.png?v=arcade450_space_fix'],
-    ['coreT10Showcase', 'assets/core-dynamo-t10-showcase.png?v=arcade450_space_fix']
+    ['coreT10Body', 'assets/core-dynamo-t10-body.png?v=arcade452_sovereign_final'],
+    ['coreT10BodyNoStow', 'assets/core-dynamo-t10-body-nostow.png?v=arcade452_sovereign_final'],
+    ['coreT10StowedCannon', 'assets/core-dynamo-t10-stowed-cannon.png?v=arcade452_sovereign_final'],
+    ['coreT10Scepter', 'assets/core-dynamo-t10-scepter.png?v=arcade452_sovereign_final'],
+    ['coreT10Guns', 'assets/core-dynamo-t10-guns.png?v=arcade452_sovereign_final'],
+    ['coreT10Prism', 'assets/core-dynamo-t10-prism.png?v=arcade452_sovereign_final'],
+    ['coreT10Showcase', 'assets/core-dynamo-t10-showcase.png?v=arcade452_sovereign_final']
   ].forEach(([slotKey, srcUrl]) => {
     LayeredT4Assets[slotKey].dynamo.onload = () => { LayeredT4Assets.loaded[slotKey].dynamo = true; };
     LayeredT4Assets[slotKey].dynamo.src = srcUrl;
@@ -3778,15 +3753,15 @@
   LayeredT4Assets.coreTierSprites.dynamo[10] = new Image();
   LayeredT4Assets.loaded.coreTierSprites.dynamo[10] = false;
   LayeredT4Assets.coreTierSprites.dynamo[10].onload = () => { LayeredT4Assets.loaded.coreTierSprites.dynamo[10] = true; };
-  LayeredT4Assets.coreTierSprites.dynamo[10].src = 'assets/core-dynamo-t10.png?v=arcade450_space_fix';
+  LayeredT4Assets.coreTierSprites.dynamo[10].src = 'assets/core-dynamo-t10.png?v=arcade452_sovereign_final';
 
   [
-    ['coreT10Body', 'assets/core-meteor-t10-body.png?v=arcade450_space_fix'],
-    ['coreT10BodyNoStow', 'assets/core-meteor-t10-body-nostow.png?v=arcade450_space_fix'],
-    ['coreT10StowedCannon', 'assets/core-meteor-t10-stowed-cannon.png?v=arcade450_space_fix'],
-    ['coreT10Guns', 'assets/core-meteor-t10-guns.png?v=arcade450_space_fix'],
-    ['coreT10Magma', 'assets/core-meteor-t10-magma.png?v=arcade450_space_fix'],
-    ['coreT10Showcase', 'assets/core-meteor-t10-showcase.png?v=arcade450_space_fix']
+    ['coreT10Body', 'assets/core-meteor-t10-body.png?v=arcade452_sovereign_final'],
+    ['coreT10BodyNoStow', 'assets/core-meteor-t10-body-nostow.png?v=arcade452_sovereign_final'],
+    ['coreT10StowedCannon', 'assets/core-meteor-t10-stowed-cannon.png?v=arcade452_sovereign_final'],
+    ['coreT10Guns', 'assets/core-meteor-t10-guns.png?v=arcade452_sovereign_final'],
+    ['coreT10Magma', 'assets/core-meteor-t10-magma.png?v=arcade452_sovereign_final'],
+    ['coreT10Showcase', 'assets/core-meteor-t10-showcase.png?v=arcade452_sovereign_final']
   ].forEach(([slotKey, srcUrl]) => {
     LayeredT4Assets[slotKey].meteor.onload = () => { LayeredT4Assets.loaded[slotKey].meteor = true; };
     LayeredT4Assets[slotKey].meteor.src = srcUrl;
@@ -3794,14 +3769,14 @@
   LayeredT4Assets.coreTierSprites.meteor[10] = new Image();
   LayeredT4Assets.loaded.coreTierSprites.meteor[10] = false;
   LayeredT4Assets.coreTierSprites.meteor[10].onload = () => { LayeredT4Assets.loaded.coreTierSprites.meteor[10] = true; };
-  LayeredT4Assets.coreTierSprites.meteor[10].src = 'assets/core-meteor-t10.png?v=arcade450_space_fix';
+  LayeredT4Assets.coreTierSprites.meteor[10].src = 'assets/core-meteor-t10.png?v=arcade452_sovereign_final';
 
   [
-    ['coreT10Body', 'assets/core-helix-t10-body.png?v=arcade450_space_fix'],
-    ['coreT10Rails', 'assets/core-helix-t10-rails.png?v=arcade450_space_fix'],
-    ['coreT10Guns', 'assets/core-helix-t10-guns.png?v=arcade450_space_fix'],
-    ['coreT10Ice', 'assets/core-helix-t10-ice.png?v=arcade450_space_fix'],
-    ['coreT10Showcase', 'assets/core-helix-t10-showcase.png?v=arcade450_space_fix']
+    ['coreT10Body', 'assets/core-helix-t10-body.png?v=arcade452_sovereign_final'],
+    ['coreT10Rails', 'assets/core-helix-t10-rails.png?v=arcade452_sovereign_final'],
+    ['coreT10Guns', 'assets/core-helix-t10-guns.png?v=arcade452_sovereign_final'],
+    ['coreT10Ice', 'assets/core-helix-t10-ice.png?v=arcade452_sovereign_final'],
+    ['coreT10Showcase', 'assets/core-helix-t10-showcase.png?v=arcade452_sovereign_final']
   ].forEach(([slotKey, srcUrl]) => {
     LayeredT4Assets[slotKey].helix.onload = () => { LayeredT4Assets.loaded[slotKey].helix = true; };
     LayeredT4Assets[slotKey].helix.src = srcUrl;
@@ -3809,7 +3784,7 @@
   LayeredT4Assets.coreTierSprites.helix[10] = new Image();
   LayeredT4Assets.loaded.coreTierSprites.helix[10] = false;
   LayeredT4Assets.coreTierSprites.helix[10].onload = () => { LayeredT4Assets.loaded.coreTierSprites.helix[10] = true; };
-  LayeredT4Assets.coreTierSprites.helix[10].src = 'assets/core-helix-t10.png?v=arcade450_space_fix';
+  LayeredT4Assets.coreTierSprites.helix[10].src = 'assets/core-helix-t10.png?v=arcade452_sovereign_final';
 
   LayeredT4Assets.coreBase.dynamo.onload = () => { LayeredT4Assets.loaded.coreBase.dynamo = true; };
   LayeredT4Assets.coreBase.dynamo.src = 'assets/layer-dynamo-nucleus.png?v=arcade374';
@@ -10198,6 +10173,7 @@
         else sigCannonEnv = Math.max(0, 1.0 - (sEl - (sDur - 340)) / 340);
       }
       const gunDeployT = (!isPortalPreview && typeof state !== 'undefined' && state.gunDeployT) ? Math.max(0, Math.min(1, state.gunDeployT)) : 0;
+      const rigGunsDeployT = isPortalPreview ? 0 : Math.max(ultCannonEnv, sigCannonEnv);
       const cannonDeployT = isPortalPreview ? 0 : Math.max(gunDeployT, ultCannonEnv, sigCannonEnv);
 
       // Right-hand scepter raises & aims forward cleanly on A gun fire, stows at natural angle on idle
@@ -10241,15 +10217,15 @@
         ctx.restore();
       }
 
-      // Layer 1 (Back-to-Front): Unfolding Centerline Cannon + Arched Gold Braces behind Crown when D or F is active (100% hidden at idle & A!)
-      if (cannonDeployT > 0.015 && rig.guns) {
-        const easeUnfold = 1.0 - Math.pow(1.0 - cannonDeployT, 2.2);
+      // Layer 1 (Back-to-Front): Unfolding Centerline Cannon + Arched Gold Braces behind Crown ONLY when D or F is active (100% hidden at idle & A!)
+      if (rigGunsDeployT > 0.015 && rig.guns) {
+        const easeUnfold = 1.0 - Math.pow(1.0 - rigGunsDeployT, 2.2);
         const pivY = lay.spec.gunPivotY || 236;
         const kickBack = (ultPhase === 'fire')
           ? Math.sin(ultElapsed * 0.04) * 4.5 * u
           : (sigPoseActive && sigElD >= 1360 && sigElD < 2080 ? Math.sin((sigElD - 1360) * 0.025) * 3.5 * u : 0);
         ctx.save();
-        ctx.globalAlpha *= Math.min(1.0, cannonDeployT * 1.35);
+        ctx.globalAlpha *= Math.min(1.0, rigGunsDeployT * 1.35);
         ctx.translate(0, (pivY - ancY) * scale + kickBack);
         ctx.scale(1.0, 0.24 + 0.76 * easeUnfold);
         ctx.drawImage(rig.guns, -ancX * scale, -pivY * scale, rig.W * scale, rig.H * scale);
@@ -10298,13 +10274,47 @@
         ctx.restore();
       }
 
-      // Layer 5: Right-Hand Scepter-Carbine (anchored to right hand grip; intact rest idle, forward wrist articulation on A)
+      // Layer 5: Hand-Anchored Laser Emitters & Right-Hand Scepter (lasers fire directly from her hands on A, no floating pocket gun!)
       if (rig.scepter && rig.hasNoStowLayer) {
         const sPiv = lay.spec.scepterPivot || { x: 588, y: 358 };
         ctx.save();
         ctx.translate((sPiv.x - ancX) * scale + 2 * scepKickT * scale, (sPiv.y - ancY) * scale - 4 * scepKickT * scale);
         ctx.rotate(scepAngleRad);
         ctx.drawImage(rig.scepter, -sPiv.x * scale, -sPiv.y * scale, rig.W * scale, rig.H * scale);
+        ctx.restore();
+      }
+      if (!isPortalPreview && gunDeployT > 0.05) {
+        const handPts = [
+          lay.spec.muzzleL ? { x: (lay.spec.muzzleL.x - ancX) * scale, y: (lay.spec.muzzleL.y - ancY) * scale } : { x: -64 * scale, y: -32 * scale },
+          lay.spec.muzzleR ? { x: (lay.spec.muzzleR.x - ancX) * scale, y: (lay.spec.muzzleR.y - ancY) * scale } : { x: 64 * scale, y: -32 * scale }
+        ];
+        const hGlow = QuantumRenderer._getGlowSprite('cyan');
+        const gGlow = QuantumRenderer._getGlowSprite('gold');
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        handPts.forEach((hp, hi) => {
+          if (hGlow) {
+            ctx.globalAlpha = Math.min(0.92, gunDeployT * 0.88);
+            ctx.drawImage(hGlow, hp.x - 42 * scale, hp.y - 42 * scale, 84 * scale, 84 * scale);
+          }
+          if (gGlow) {
+            ctx.globalAlpha = Math.min(0.70, gunDeployT * 0.65);
+            ctx.drawImage(gGlow, hp.x - 24 * scale, hp.y - 24 * scale, 48 * scale, 48 * scale);
+          }
+          // Focused hand-mounted laser emitter beam cone pointing straight forward
+          const lGrad = ctx.createLinearGradient(hp.x, hp.y, hp.x, hp.y - 78 * scale);
+          lGrad.addColorStop(0.0, `rgba(255, 255, 255, ${0.95 * gunDeployT})`);
+          lGrad.addColorStop(0.45, `rgba(103, 232, 249, ${0.72 * gunDeployT})`);
+          lGrad.addColorStop(1.0, 'rgba(56, 189, 248, 0)');
+          ctx.fillStyle = lGrad;
+          ctx.beginPath();
+          ctx.moveTo(hp.x - 9 * scale, hp.y);
+          ctx.lineTo(hp.x - 3 * scale, hp.y - 78 * scale);
+          ctx.lineTo(hp.x + 3 * scale, hp.y - 78 * scale);
+          ctx.lineTo(hp.x + 9 * scale, hp.y);
+          ctx.closePath();
+          ctx.fill();
+        });
         ctx.restore();
       }
 
@@ -13281,16 +13291,16 @@
       if (role === 'ult' || role === 'joyknob') {
         const cls = role === 'joyknob' ? 'oc-joy-knob-img' : 'oc-ult-mini-core';
         const src = (curTier >= 10 && (m === 'dynamo' || m === 'meteor' || m === 'helix'))
-          ? `assets/core-${m}-t10-showcase.png?v=arcade450_space_fix`
+          ? `assets/core-${m}-t10-showcase.png?v=arcade452_sovereign_final`
           : (curTier >= 9
-          ? `assets/core-${m}-t9-showcase.png?v=arcade450_space_fix`
+          ? `assets/core-${m}-t9-showcase.png?v=arcade452_sovereign_final`
           : (curTier >= 8
-          ? `assets/core-${m}-t8-showcase.png?v=arcade450_space_fix`
+          ? `assets/core-${m}-t8-showcase.png?v=arcade452_sovereign_final`
           : (curTier >= 7
-          ? `assets/core-${m}-t7-showcase.png?v=arcade450_space_fix`
+          ? `assets/core-${m}-t7-showcase.png?v=arcade452_sovereign_final`
           : (curTier >= 6
-            ? `assets/core-${m}-t6-showcase.png?v=arcade450_space_fix`
-            : `assets/core-${m}-t5.png?v=arcade450_space_fix`))));
+            ? `assets/core-${m}-t6-showcase.png?v=arcade452_sovereign_final`
+            : `assets/core-${m}-t5.png?v=arcade452_sovereign_final`))));
         return `<img class="${cls}" src="${src}" alt="" draggable="false" />`;
       }
       if (role === 'pulse') {
@@ -13411,16 +13421,16 @@
       cluster.setAttribute('aria-label', 'Touch Combat & Virtual Joystick Controls');
 
       const knobSrc = (curTier >= 10 && (curMode === 'dynamo' || curMode === 'meteor' || curMode === 'helix'))
-        ? `assets/core-${curMode}-t10-showcase.png?v=arcade450_space_fix`
+        ? `assets/core-${curMode}-t10-showcase.png?v=arcade452_sovereign_final`
         : (curTier >= 9
-        ? `assets/core-${curMode}-t9-showcase.png?v=arcade450_space_fix`
+        ? `assets/core-${curMode}-t9-showcase.png?v=arcade452_sovereign_final`
         : (curTier >= 8
-          ? `assets/core-${curMode}-t8-showcase.png?v=arcade450_space_fix`
+          ? `assets/core-${curMode}-t8-showcase.png?v=arcade452_sovereign_final`
           : (curTier >= 7
-            ? `assets/core-${curMode}-t7-showcase.png?v=arcade450_space_fix`
+            ? `assets/core-${curMode}-t7-showcase.png?v=arcade452_sovereign_final`
             : (curTier >= 6
-              ? `assets/core-${curMode}-t6-showcase.png?v=arcade450_space_fix`
-              : `assets/core-${curMode}-t5.png?v=arcade450_space_fix`))));
+              ? `assets/core-${curMode}-t6-showcase.png?v=arcade452_sovereign_final`
+              : `assets/core-${curMode}-t5.png?v=arcade452_sovereign_final`))));
 
       const sigLabel = (curMode === 'meteor') ? 'WORLD FORGE' : (curMode === 'helix' ? 'OCEAN PRISM' : 'TEMPEST ARRAY');
       const sigShownInit = ((curMode === 'dynamo' || curMode === 'meteor' || curMode === 'helix') && curTier >= 10);
@@ -13902,16 +13912,16 @@
       }
       if (this.joyKnobImgEl) {
         this.joyKnobImgEl.src = (curT >= 10 && (curMode === 'dynamo' || curMode === 'meteor' || curMode === 'helix'))
-          ? `assets/core-${curMode}-t10-showcase.png?v=arcade450_space_fix`
+          ? `assets/core-${curMode}-t10-showcase.png?v=arcade452_sovereign_final`
           : (curT >= 9
-          ? `assets/core-${curMode}-t9-showcase.png?v=arcade450_space_fix`
+          ? `assets/core-${curMode}-t9-showcase.png?v=arcade452_sovereign_final`
           : (curT >= 8
-            ? `assets/core-${curMode}-t8-showcase.png?v=arcade450_space_fix`
+            ? `assets/core-${curMode}-t8-showcase.png?v=arcade452_sovereign_final`
             : (curT >= 7
-              ? `assets/core-${curMode}-t7-showcase.png?v=arcade450_space_fix`
+              ? `assets/core-${curMode}-t7-showcase.png?v=arcade452_sovereign_final`
               : (curT >= 6
-                ? `assets/core-${curMode}-t6-showcase.png?v=arcade450_space_fix`
-                : `assets/core-${curMode}-t5.png?v=arcade450_space_fix`))));
+                ? `assets/core-${curMode}-t6-showcase.png?v=arcade452_sovereign_final`
+                : `assets/core-${curMode}-t5.png?v=arcade452_sovereign_final`))));
       }
       if (this.ultIconEl) this.ultIconEl.innerHTML = this._buildTouchPadArtwork(curMode, 'ult', tierNum);
       if (this.ultCapEl) this.ultCapEl.textContent = ars.ult;
@@ -26104,7 +26114,7 @@
         helix: {
           status: 'BIO-LATTICE DESYNC · SHIELDS DEPLETED',
           title: 'HELIX SHIELDS DEPLETED',
-          emblem: 'assets/core-helix-t6-showcase.png?v=arcade450_space_fix',
+          emblem: 'assets/core-helix-t6-showcase.png?v=arcade452_sovereign_final',
           ctaMain: 'RE-SEQUENCE CHROME HELIX',
           ctaSub: 'PHOTONIC DNA LATTICE',
           btnPng: 'assets/btn-helix-4k.png?v=arcade384',
@@ -26115,7 +26125,7 @@
         meteor: {
           status: 'AEGIS CALDERA CRITICAL · SHIELDS DEPLETED',
           title: 'CALDERA SHIELDS DEPLETED',
-          emblem: 'assets/core-meteor-t6-showcase.png?v=arcade450_space_fix',
+          emblem: 'assets/core-meteor-t6-showcase.png?v=arcade452_sovereign_final',
           ctaMain: 'RE-LAUNCH CHROME METEOR',
           ctaSub: 'AEGIS SOLAR CALDERA',
           btnPng: 'assets/btn-meteor-4k.png?v=arcade384',
@@ -26616,7 +26626,7 @@
       const speedCurve = Math.pow(j.mag, 0.78);
       const maxSpd = isEmpSlowed ? 480 : (CONFIG.ui.joyMaxSpeedPx || 940);
       const spdPx = maxSpd * speedCurve * joyDt;
-      targetCatcherX = Math.max(0.04, Math.min(0.96, targetCatcherX + (j.ux * spdPx) / Math.max(320, w)));
+      targetCatcherX = Math.max(0.015, Math.min(0.985, targetCatcherX + (j.ux * spdPx) / Math.max(320, w)));
       targetCatcherY = Math.max(0.06, Math.min(0.94, targetCatcherY + (j.uy * spdPx) / Math.max(320, h)));
       currentCatcherX = targetCatcherX;
       currentCatcherY = targetCatcherY;
@@ -29895,7 +29905,7 @@
     getState: () => state,
     getTouchControls: () => TouchFireControls,
     getKinematics: () => CoreKinematics,
-    setPointerX: (nx) => { targetCatcherX = Math.max(0.04, Math.min(0.96, nx)); },
+    setPointerX: (nx) => { targetCatcherX = Math.max(0.015, Math.min(0.985, nx)); },
     setPointerY: (ny) => { targetCatcherY = Math.max(0.06, Math.min(0.94, ny)); },
     setTier: (t, allowHatch = true) => {
       const mMode = (state.catcherType === 'helix') ? 'helix' : (state.catcherType === 'meteor' ? 'meteor' : 'dynamo');

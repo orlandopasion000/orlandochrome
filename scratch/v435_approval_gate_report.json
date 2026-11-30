@@ -1,5 +1,5 @@
 {
-  "version": "arcade449_realistic_fire",
+  "version": "arcade452_sovereign_final",
   "stressMatrix": {
     "helix": {
       "shortTap": {
@@ -9,7 +9,7 @@
       "sustainedHold": {
         "g": 1,
         "w": 1,
-        "shots": 19
+        "shots": 16
       },
       "sustainedRel": {
         "g": 0,
@@ -19,11 +19,11 @@
         "hidden": true,
         "id": 1,
         "phase": "charge",
-        "e0": 217,
+        "e0": 200,
         "t0": 0
       },
       "whilePaused": {
-        "e1": 217,
+        "e1": 200,
         "t1": 0
       },
       "afterPauseUltTicks": 8,
@@ -31,7 +31,7 @@
         "tier": 1,
         "nova": null,
         "gunDeployT": 0,
-        "visT": 0.649
+        "visT": 0.474
       },
       "afterMidEvo": {
         "tier": 9,
@@ -67,7 +67,7 @@
       "sustainedHold": {
         "g": 1,
         "w": 1,
-        "shots": 28
+        "shots": 30
       },
       "sustainedRel": {
         "g": 0,
@@ -77,11 +77,11 @@
         "hidden": true,
         "id": 1,
         "phase": "charge",
-        "e0": 217,
+        "e0": 233,
         "t0": 0
       },
       "whilePaused": {
-        "e1": 217,
+        "e1": 233,
         "t1": 0
       },
       "afterPauseUltTicks": 1,
@@ -89,7 +89,7 @@
         "tier": 1,
         "nova": null,
         "gunDeployT": 0,
-        "visT": 0.43
+        "visT": 0.474
       },
       "afterMidEvo": {
         "tier": 9,
@@ -125,7 +125,7 @@
       "sustainedHold": {
         "g": 1,
         "w": 1,
-        "shots": 17
+        "shots": 19
       },
       "sustainedRel": {
         "g": 0,
@@ -147,7 +147,7 @@
         "tier": 1,
         "nova": null,
         "gunDeployT": 0,
-        "visT": 0.649
+        "visT": 0.605
       },
       "afterMidEvo": {
         "tier": 9,
