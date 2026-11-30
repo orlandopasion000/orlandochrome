@@ -3200,7 +3200,7 @@
     TIER10_SPECS,
     load() {
       if (typeof fetch !== 'function') return;
-      fetch('assets/core-geometry-db.json?v=arcade448_pure_flame')
+      fetch('assets/core-geometry-db.json?v=arcade449_realistic_fire')
         .then((r) => (r && r.ok ? r.json() : null))
         .then((json) => {
           if (!json || !json.tierMaxTipXRef) return;
@@ -3764,13 +3764,13 @@
 
   // Preload Tier X Dynamo, Meteor & Helix layers
   [
-    ['coreT10Body', 'assets/core-dynamo-t10-body.png?v=arcade448_pure_flame'],
-    ['coreT10BodyNoStow', 'assets/core-dynamo-t10-body-nostow.png?v=arcade448_pure_flame'],
-    ['coreT10StowedCannon', 'assets/core-dynamo-t10-stowed-cannon.png?v=arcade448_pure_flame'],
-    ['coreT10Scepter', 'assets/core-dynamo-t10-scepter.png?v=arcade448_pure_flame'],
-    ['coreT10Guns', 'assets/core-dynamo-t10-guns.png?v=arcade448_pure_flame'],
-    ['coreT10Prism', 'assets/core-dynamo-t10-prism.png?v=arcade448_pure_flame'],
-    ['coreT10Showcase', 'assets/core-dynamo-t10-showcase.png?v=arcade448_pure_flame']
+    ['coreT10Body', 'assets/core-dynamo-t10-body.png?v=arcade449_realistic_fire'],
+    ['coreT10BodyNoStow', 'assets/core-dynamo-t10-body-nostow.png?v=arcade449_realistic_fire'],
+    ['coreT10StowedCannon', 'assets/core-dynamo-t10-stowed-cannon.png?v=arcade449_realistic_fire'],
+    ['coreT10Scepter', 'assets/core-dynamo-t10-scepter.png?v=arcade449_realistic_fire'],
+    ['coreT10Guns', 'assets/core-dynamo-t10-guns.png?v=arcade449_realistic_fire'],
+    ['coreT10Prism', 'assets/core-dynamo-t10-prism.png?v=arcade449_realistic_fire'],
+    ['coreT10Showcase', 'assets/core-dynamo-t10-showcase.png?v=arcade449_realistic_fire']
   ].forEach(([slotKey, srcUrl]) => {
     LayeredT4Assets[slotKey].dynamo.onload = () => { LayeredT4Assets.loaded[slotKey].dynamo = true; };
     LayeredT4Assets[slotKey].dynamo.src = srcUrl;
@@ -3778,15 +3778,15 @@
   LayeredT4Assets.coreTierSprites.dynamo[10] = new Image();
   LayeredT4Assets.loaded.coreTierSprites.dynamo[10] = false;
   LayeredT4Assets.coreTierSprites.dynamo[10].onload = () => { LayeredT4Assets.loaded.coreTierSprites.dynamo[10] = true; };
-  LayeredT4Assets.coreTierSprites.dynamo[10].src = 'assets/core-dynamo-t10.png?v=arcade448_pure_flame';
+  LayeredT4Assets.coreTierSprites.dynamo[10].src = 'assets/core-dynamo-t10.png?v=arcade449_realistic_fire';
 
   [
-    ['coreT10Body', 'assets/core-meteor-t10-body.png?v=arcade448_pure_flame'],
-    ['coreT10BodyNoStow', 'assets/core-meteor-t10-body-nostow.png?v=arcade448_pure_flame'],
-    ['coreT10StowedCannon', 'assets/core-meteor-t10-stowed-cannon.png?v=arcade448_pure_flame'],
-    ['coreT10Guns', 'assets/core-meteor-t10-guns.png?v=arcade448_pure_flame'],
-    ['coreT10Magma', 'assets/core-meteor-t10-magma.png?v=arcade448_pure_flame'],
-    ['coreT10Showcase', 'assets/core-meteor-t10-showcase.png?v=arcade448_pure_flame']
+    ['coreT10Body', 'assets/core-meteor-t10-body.png?v=arcade449_realistic_fire'],
+    ['coreT10BodyNoStow', 'assets/core-meteor-t10-body-nostow.png?v=arcade449_realistic_fire'],
+    ['coreT10StowedCannon', 'assets/core-meteor-t10-stowed-cannon.png?v=arcade449_realistic_fire'],
+    ['coreT10Guns', 'assets/core-meteor-t10-guns.png?v=arcade449_realistic_fire'],
+    ['coreT10Magma', 'assets/core-meteor-t10-magma.png?v=arcade449_realistic_fire'],
+    ['coreT10Showcase', 'assets/core-meteor-t10-showcase.png?v=arcade449_realistic_fire']
   ].forEach(([slotKey, srcUrl]) => {
     LayeredT4Assets[slotKey].meteor.onload = () => { LayeredT4Assets.loaded[slotKey].meteor = true; };
     LayeredT4Assets[slotKey].meteor.src = srcUrl;
@@ -3794,14 +3794,14 @@
   LayeredT4Assets.coreTierSprites.meteor[10] = new Image();
   LayeredT4Assets.loaded.coreTierSprites.meteor[10] = false;
   LayeredT4Assets.coreTierSprites.meteor[10].onload = () => { LayeredT4Assets.loaded.coreTierSprites.meteor[10] = true; };
-  LayeredT4Assets.coreTierSprites.meteor[10].src = 'assets/core-meteor-t10.png?v=arcade448_pure_flame';
+  LayeredT4Assets.coreTierSprites.meteor[10].src = 'assets/core-meteor-t10.png?v=arcade449_realistic_fire';
 
   [
-    ['coreT10Body', 'assets/core-helix-t10-body.png?v=arcade448_pure_flame'],
-    ['coreT10Rails', 'assets/core-helix-t10-rails.png?v=arcade448_pure_flame'],
-    ['coreT10Guns', 'assets/core-helix-t10-guns.png?v=arcade448_pure_flame'],
-    ['coreT10Ice', 'assets/core-helix-t10-ice.png?v=arcade448_pure_flame'],
-    ['coreT10Showcase', 'assets/core-helix-t10-showcase.png?v=arcade448_pure_flame']
+    ['coreT10Body', 'assets/core-helix-t10-body.png?v=arcade449_realistic_fire'],
+    ['coreT10Rails', 'assets/core-helix-t10-rails.png?v=arcade449_realistic_fire'],
+    ['coreT10Guns', 'assets/core-helix-t10-guns.png?v=arcade449_realistic_fire'],
+    ['coreT10Ice', 'assets/core-helix-t10-ice.png?v=arcade449_realistic_fire'],
+    ['coreT10Showcase', 'assets/core-helix-t10-showcase.png?v=arcade449_realistic_fire']
   ].forEach(([slotKey, srcUrl]) => {
     LayeredT4Assets[slotKey].helix.onload = () => { LayeredT4Assets.loaded[slotKey].helix = true; };
     LayeredT4Assets[slotKey].helix.src = srcUrl;
@@ -3809,7 +3809,7 @@
   LayeredT4Assets.coreTierSprites.helix[10] = new Image();
   LayeredT4Assets.loaded.coreTierSprites.helix[10] = false;
   LayeredT4Assets.coreTierSprites.helix[10].onload = () => { LayeredT4Assets.loaded.coreTierSprites.helix[10] = true; };
-  LayeredT4Assets.coreTierSprites.helix[10].src = 'assets/core-helix-t10.png?v=arcade448_pure_flame';
+  LayeredT4Assets.coreTierSprites.helix[10].src = 'assets/core-helix-t10.png?v=arcade449_realistic_fire';
 
   LayeredT4Assets.coreBase.dynamo.onload = () => { LayeredT4Assets.loaded.coreBase.dynamo = true; };
   LayeredT4Assets.coreBase.dynamo.src = 'assets/layer-dynamo-nucleus.png?v=arcade374';
@@ -10503,48 +10503,39 @@
         ctx.translate(0, (pivY - ancY) * scale + kickBack);
         ctx.scale(1.0, 0.25 + 0.75 * easeUnfold);
         ctx.drawImage(rig.guns, -ancX * scale, -pivY * scale, rig.W * scale, rig.H * scale);
-        // Additive billowing pure dragon-flame plumes & licking fire tongues around mouth/weapon muzzles (no straight lines!)
+        // Additive realistic turbulent dragon-flame plumes & soft radial fire coronas (zero flat cartoon shapes!)
         const mGlow = QuantumRenderer._getGlowSprite('amber');
+        const gGlow = QuantumRenderer._getGlowSprite('gold');
         if (cannonDeployT > 0.08) {
           const cmY = ((lay.spec.centerMuzzle ? lay.spec.centerMuzzle.y : 18) - pivY) * scale;
-          const pulseF = 0.86 + 0.22 * Math.sin(now * 0.028);
+          const pulseF = 0.86 + 0.18 * Math.sin(now * 0.028);
           ctx.globalCompositeOperation = 'lighter';
           if (mGlow) {
-            ctx.globalAlpha = Math.min(0.95, cannonDeployT * 0.92 * pulseF);
-            ctx.drawImage(mGlow, -84 * scale, cmY - 70 * scale, 168 * scale, 146 * scale);
+            ctx.globalAlpha = Math.min(0.88, cannonDeployT * 0.84 * pulseF);
+            ctx.drawImage(mGlow, -88 * scale, cmY - 76 * scale, 176 * scale, 152 * scale);
+          }
+          if (gGlow) {
+            ctx.globalAlpha = Math.min(0.65, cannonDeployT * 0.58 * pulseF);
+            ctx.drawImage(gGlow, -54 * scale, cmY - 52 * scale, 108 * scale, 104 * scale);
           }
           const ftList = QuantumRenderer._getDragonFlameTextures ? QuantumRenderer._getDragonFlameTextures() : null;
           if (ftList && ftList.length > 0 && !_prefersReducedMotion) {
-            const fImg = ftList[Math.floor((now * 0.018) % ftList.length)];
-            ctx.globalAlpha = Math.min(0.95, cannonDeployT * 0.94);
-            ctx.drawImage(fImg, -68 * scale, cmY - 82 * scale, 136 * scale, 124 * scale);
-          }
-          if (!_prefersReducedMotion) {
-            // Curved organic flame tongues licking outward from central mouth & shoulder cannons
-            const emitPts = [{ x: 0, y: cmY }];
+            const fImg = ftList[Math.floor((now * 0.020) % ftList.length)];
+            const fImg2 = ftList[Math.floor((now * 0.020 + 2) % ftList.length)];
+            ctx.globalAlpha = Math.min(0.92, cannonDeployT * 0.88);
+            ctx.drawImage(fImg, -64 * scale, cmY - 88 * scale, 128 * scale, 120 * scale);
             if (lay.spec.muzzleL && lay.spec.muzzleR) {
-              emitPts.push(
-                { x: (lay.spec.muzzleL.x - ancX) * scale, y: (lay.spec.muzzleL.y - pivY) * scale },
-                { x: (lay.spec.muzzleR.x - ancX) * scale, y: (lay.spec.muzzleR.y - pivY) * scale }
-              );
+              [lay.spec.muzzleL, lay.spec.muzzleR].forEach((fm, fIdx) => {
+                const fx = (fm.x - ancX) * scale;
+                const fy = (fm.y - pivY) * scale;
+                if (mGlow) {
+                  ctx.globalAlpha = Math.min(0.80, cannonDeployT * 0.76 * pulseF);
+                  ctx.drawImage(mGlow, fx - 46 * scale, fy - 46 * scale, 92 * scale, 92 * scale);
+                }
+                ctx.globalAlpha = Math.min(0.86, cannonDeployT * 0.82);
+                ctx.drawImage(fIdx === 0 ? fImg : fImg2, fx - 38 * scale, fy - 58 * scale, 76 * scale, 76 * scale);
+              });
             }
-            emitPts.forEach((ep, eIdx) => {
-              if (eIdx > 0 && mGlow) {
-                ctx.globalAlpha = Math.min(0.88, cannonDeployT * 0.85 * pulseF);
-                ctx.drawImage(mGlow, ep.x - 44 * scale, ep.y - 44 * scale, 88 * scale, 88 * scale);
-              }
-              for (let fl = 0; fl < 3; fl++) {
-                const sway = Math.sin(now * 0.028 + fl * 2.1 + eIdx) * 18 * scale;
-                const flH = (46 + 16 * Math.sin(now * 0.036 + fl)) * scale * cannonDeployT;
-                ctx.fillStyle = fl === 1 ? `rgba(255, 250, 210, ${0.88 * cannonDeployT})` : `rgba(251, 146, 60, ${0.72 * cannonDeployT})`;
-                ctx.beginPath();
-                ctx.moveTo(ep.x - 14 * scale, ep.y + 8 * scale);
-                ctx.quadraticCurveTo(ep.x - 20 * scale + sway * 0.5, ep.y - flH * 0.55, ep.x + sway, ep.y - flH);
-                ctx.quadraticCurveTo(ep.x + 20 * scale + sway * 0.5, ep.y - flH * 0.55, ep.x + 14 * scale, ep.y + 8 * scale);
-                ctx.closePath();
-                ctx.fill();
-              }
-            });
           }
         }
         ctx.restore();
@@ -13290,16 +13281,16 @@
       if (role === 'ult' || role === 'joyknob') {
         const cls = role === 'joyknob' ? 'oc-joy-knob-img' : 'oc-ult-mini-core';
         const src = (curTier >= 10 && (m === 'dynamo' || m === 'meteor' || m === 'helix'))
-          ? `assets/core-${m}-t10-showcase.png?v=arcade448_pure_flame`
+          ? `assets/core-${m}-t10-showcase.png?v=arcade449_realistic_fire`
           : (curTier >= 9
-          ? `assets/core-${m}-t9-showcase.png?v=arcade448_pure_flame`
+          ? `assets/core-${m}-t9-showcase.png?v=arcade449_realistic_fire`
           : (curTier >= 8
-          ? `assets/core-${m}-t8-showcase.png?v=arcade448_pure_flame`
+          ? `assets/core-${m}-t8-showcase.png?v=arcade449_realistic_fire`
           : (curTier >= 7
-          ? `assets/core-${m}-t7-showcase.png?v=arcade448_pure_flame`
+          ? `assets/core-${m}-t7-showcase.png?v=arcade449_realistic_fire`
           : (curTier >= 6
-            ? `assets/core-${m}-t6-showcase.png?v=arcade448_pure_flame`
-            : `assets/core-${m}-t5.png?v=arcade448_pure_flame`))));
+            ? `assets/core-${m}-t6-showcase.png?v=arcade449_realistic_fire`
+            : `assets/core-${m}-t5.png?v=arcade449_realistic_fire`))));
         return `<img class="${cls}" src="${src}" alt="" draggable="false" />`;
       }
       if (role === 'pulse') {
@@ -13420,16 +13411,16 @@
       cluster.setAttribute('aria-label', 'Touch Combat & Virtual Joystick Controls');
 
       const knobSrc = (curTier >= 10 && (curMode === 'dynamo' || curMode === 'meteor' || curMode === 'helix'))
-        ? `assets/core-${curMode}-t10-showcase.png?v=arcade448_pure_flame`
+        ? `assets/core-${curMode}-t10-showcase.png?v=arcade449_realistic_fire`
         : (curTier >= 9
-        ? `assets/core-${curMode}-t9-showcase.png?v=arcade448_pure_flame`
+        ? `assets/core-${curMode}-t9-showcase.png?v=arcade449_realistic_fire`
         : (curTier >= 8
-          ? `assets/core-${curMode}-t8-showcase.png?v=arcade448_pure_flame`
+          ? `assets/core-${curMode}-t8-showcase.png?v=arcade449_realistic_fire`
           : (curTier >= 7
-            ? `assets/core-${curMode}-t7-showcase.png?v=arcade448_pure_flame`
+            ? `assets/core-${curMode}-t7-showcase.png?v=arcade449_realistic_fire`
             : (curTier >= 6
-              ? `assets/core-${curMode}-t6-showcase.png?v=arcade448_pure_flame`
-              : `assets/core-${curMode}-t5.png?v=arcade448_pure_flame`))));
+              ? `assets/core-${curMode}-t6-showcase.png?v=arcade449_realistic_fire`
+              : `assets/core-${curMode}-t5.png?v=arcade449_realistic_fire`))));
 
       const sigLabel = (curMode === 'meteor') ? 'WORLD FORGE' : (curMode === 'helix' ? 'OCEAN PRISM' : 'TEMPEST ARRAY');
       const sigShownInit = ((curMode === 'dynamo' || curMode === 'meteor' || curMode === 'helix') && curTier >= 10);
@@ -13911,16 +13902,16 @@
       }
       if (this.joyKnobImgEl) {
         this.joyKnobImgEl.src = (curT >= 10 && (curMode === 'dynamo' || curMode === 'meteor' || curMode === 'helix'))
-          ? `assets/core-${curMode}-t10-showcase.png?v=arcade448_pure_flame`
+          ? `assets/core-${curMode}-t10-showcase.png?v=arcade449_realistic_fire`
           : (curT >= 9
-          ? `assets/core-${curMode}-t9-showcase.png?v=arcade448_pure_flame`
+          ? `assets/core-${curMode}-t9-showcase.png?v=arcade449_realistic_fire`
           : (curT >= 8
-            ? `assets/core-${curMode}-t8-showcase.png?v=arcade448_pure_flame`
+            ? `assets/core-${curMode}-t8-showcase.png?v=arcade449_realistic_fire`
             : (curT >= 7
-              ? `assets/core-${curMode}-t7-showcase.png?v=arcade448_pure_flame`
+              ? `assets/core-${curMode}-t7-showcase.png?v=arcade449_realistic_fire`
               : (curT >= 6
-                ? `assets/core-${curMode}-t6-showcase.png?v=arcade448_pure_flame`
-                : `assets/core-${curMode}-t5.png?v=arcade448_pure_flame`))));
+                ? `assets/core-${curMode}-t6-showcase.png?v=arcade449_realistic_fire`
+                : `assets/core-${curMode}-t5.png?v=arcade449_realistic_fire`))));
       }
       if (this.ultIconEl) this.ultIconEl.innerHTML = this._buildTouchPadArtwork(curMode, 'ult', tierNum);
       if (this.ultCapEl) this.ultCapEl.textContent = ars.ult;
@@ -15452,6 +15443,14 @@
         }
 
         // Raised Basalt Pillars & Magma Column Burst during sequential bottom-to-top row eruption
+        const ftListWf = QuantumRenderer._getDragonFlameTextures ? QuantumRenderer._getDragonFlameTextures() : null;
+        if (ftListWf && ftListWf.length > 0 && !_prefersReducedMotion) {
+          const fWf = ftListWf[Math.floor((el * 0.02 + ri) % ftListWf.length)];
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = 0.72 * eruptAmp;
+          ctx.drawImage(fWf, faultX - slabHalfW * 0.65, ry - 95 * u10, slabHalfW * 1.3, 120 * u10);
+          ctx.globalAlpha = 1.0;
+        }
         if (eruptAmp > 0.04) {
           const pillW = slabHalfW * 0.16;
           for (let bi = -3; bi <= 3; bi++) {
@@ -17568,19 +17567,24 @@
                       }
                     }
                   }
-                  // Dense white-hot spearhead magma projectile wrapped in gold ring
-                  const cGlow = QuantumRenderer._getGlowSprite('gold');
-                  if (cGlow) ctx.drawImage(cGlow, px - 68 * u10, py - 68 * u10, 136 * u10, 136 * u10);
-                  ctx.fillStyle = '#ffffff';
+                  // Realistic volumetric magma core wrapped in turbulent flame texture (no flat white circle!)
+                  const cGlow = QuantumRenderer._getGlowSprite('amber');
+                  if (cGlow) ctx.drawImage(cGlow, px - 86 * u10, py - 86 * u10, 172 * u10, 172 * u10);
+                  const ftListT10 = QuantumRenderer._getDragonFlameTextures ? QuantumRenderer._getDragonFlameTextures() : null;
+                  if (ftListT10 && ftListT10.length > 0) {
+                    const fSpr = ftListT10[Math.floor((elapsed * 0.02) % ftListT10.length)];
+                    ctx.drawImage(fSpr, px - 64 * u10, py - 74 * u10, 128 * u10, 128 * u10);
+                  }
+                  const coreR = (nv.projRadius || 46) * 0.92;
+                  const cRadG = ctx.createRadialGradient(px, py, 2, px, py, coreR);
+                  cRadG.addColorStop(0.0, 'rgba(255, 255, 255, 0.98)');
+                  cRadG.addColorStop(0.38, 'rgba(253, 224, 71, 0.88)');
+                  cRadG.addColorStop(0.75, 'rgba(249, 115, 22, 0.52)');
+                  cRadG.addColorStop(1.0, 'rgba(154, 52, 18, 0)');
+                  ctx.fillStyle = cRadG;
                   ctx.beginPath();
-                  ctx.arc(px, py, (nv.projRadius || 32) * 0.72, 0, Math.PI * 2);
+                  ctx.arc(px, py, coreR, 0, Math.PI * 2);
                   ctx.fill();
-                  ctx.strokeStyle = '#fde047';
-                  ctx.lineWidth = Math.max(3.6, 5.6 * u10);
-                  ctx.beginPath();
-                  ctx.arc(px, py, nv.projRadius || 32, 0, Math.PI * 2);
-                  ctx.stroke();
-                  CoreKinematics._drawStarGlint(ctx, px, py, 44 * u10, '#fef08a');
                 } else {
                   // Residual wake fade right after detonation + outward basalt fracture rupture & cooling ember falloff
                   const impAge = Math.max(0, elapsed - (nv.impactElapsedMs || elapsed));
@@ -26097,7 +26101,7 @@
         helix: {
           status: 'BIO-LATTICE DESYNC · SHIELDS DEPLETED',
           title: 'HELIX SHIELDS DEPLETED',
-          emblem: 'assets/core-helix-t6-showcase.png?v=arcade448_pure_flame',
+          emblem: 'assets/core-helix-t6-showcase.png?v=arcade449_realistic_fire',
           ctaMain: 'RE-SEQUENCE CHROME HELIX',
           ctaSub: 'PHOTONIC DNA LATTICE',
           btnPng: 'assets/btn-helix-4k.png?v=arcade384',
@@ -26108,7 +26112,7 @@
         meteor: {
           status: 'AEGIS CALDERA CRITICAL · SHIELDS DEPLETED',
           title: 'CALDERA SHIELDS DEPLETED',
-          emblem: 'assets/core-meteor-t6-showcase.png?v=arcade448_pure_flame',
+          emblem: 'assets/core-meteor-t6-showcase.png?v=arcade449_realistic_fire',
           ctaMain: 'RE-LAUNCH CHROME METEOR',
           ctaSub: 'AEGIS SOLAR CALDERA',
           btnPng: 'assets/btn-meteor-4k.png?v=arcade384',

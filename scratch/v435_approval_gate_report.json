@@ -1,5 +1,5 @@
 {
-  "version": "arcade448_pure_flame",
+  "version": "arcade449_realistic_fire",
   "stressMatrix": {
     "helix": {
       "shortTap": {
@@ -9,7 +9,7 @@
       "sustainedHold": {
         "g": 1,
         "w": 1,
-        "shots": 12
+        "shots": 19
       },
       "sustainedRel": {
         "g": 0,
@@ -19,11 +19,11 @@
         "hidden": true,
         "id": 1,
         "phase": "charge",
-        "e0": 150,
+        "e0": 217,
         "t0": 0
       },
       "whilePaused": {
-        "e1": 150,
+        "e1": 217,
         "t1": 0
       },
       "afterPauseUltTicks": 8,
@@ -31,7 +31,7 @@
         "tier": 1,
         "nova": null,
         "gunDeployT": 0,
-        "visT": 0.605
+        "visT": 0.649
       },
       "afterMidEvo": {
         "tier": 9,
@@ -67,7 +67,7 @@
       "sustainedHold": {
         "g": 1,
         "w": 1,
-        "shots": 35
+        "shots": 28
       },
       "sustainedRel": {
         "g": 0,
@@ -77,11 +77,11 @@
         "hidden": true,
         "id": 1,
         "phase": "charge",
-        "e0": 333,
+        "e0": 217,
         "t0": 0
       },
       "whilePaused": {
-        "e1": 333,
+        "e1": 217,
         "t1": 0
       },
       "afterPauseUltTicks": 1,
@@ -89,7 +89,7 @@
         "tier": 1,
         "nova": null,
         "gunDeployT": 0,
-        "visT": 0.605
+        "visT": 0.43
       },
       "afterMidEvo": {
         "tier": 9,
@@ -125,7 +125,7 @@
       "sustainedHold": {
         "g": 1,
         "w": 1,
-        "shots": 20
+        "shots": 17
       },
       "sustainedRel": {
         "g": 0,
@@ -135,11 +135,11 @@
         "hidden": true,
         "id": 1,
         "phase": "charge",
-        "e0": 233,
+        "e0": 217,
         "t0": 0
       },
       "whilePaused": {
-        "e1": 233,
+        "e1": 217,
         "t1": 0
       },
       "afterPauseUltTicks": 8,
@@ -147,7 +147,7 @@
         "tier": 1,
         "nova": null,
         "gunDeployT": 0,
-        "visT": 0.561
+        "visT": 0.649
       },
       "afterMidEvo": {
         "tier": 9,
