@@ -3143,6 +3143,7 @@ const Icons = {
               c: n.createdAt || now()
             };
             if (n.done) item.d = 1;
+            if (n.read) item.rd = 1;
             if (n.isCustomDate) item.icd = 1;
             if (n.originalCreatedAt) item.oc = n.originalCreatedAt;
             if (n.editedAt) item.e = n.editedAt;
@@ -3276,6 +3277,7 @@ const Icons = {
             id: n.id || uid(),
             text: n.t || '',
             done: Boolean(n.d),
+            read: Boolean(n.rd || oldNote.read),
             createdAt: n.c || now(),
             editedAt: n.e || null,
             forwardedFrom: n.fw || null,
@@ -3294,7 +3296,7 @@ const Icons = {
           chromeNo: item.i || slot,
           taskbarSlot: existing.taskbarSlot || slot,
           winShortcut: existing.winShortcut || (slot <= 9 ? `Win + ${slot}` : `Slot #${slot}`),
-          name: item.nm || existing.name || `Chrome Profile #${slot}`,
+          name: (existing.id === 'p_tb_3' && item.nm === 'Orlando Test') ? 'A0 1994' : (item.nm || existing.name || `Chrome Profile #${slot}`),
           email: item.em || existing.email || `Taskbar Slot #${slot}`,
           gaia: existing.gaia || '',
           timerUntil: item.tu !== undefined ? item.tu : existing.timerUntil,
@@ -3339,6 +3341,7 @@ const Icons = {
               ...oldNote,
               text: (rn.t !== undefined ? rn.t : oldNote.text) || '',
               done: rn.d !== undefined ? Boolean(rn.d) : oldNote.done,
+              read: rn.rd !== undefined ? Boolean(rn.rd) : Boolean(oldNote.read),
               createdAt: rn.c !== undefined ? rn.c : oldNote.createdAt,
               isCustomDate: rn.icd !== undefined ? Boolean(rn.icd) : oldNote.isCustomDate,
               originalCreatedAt: rn.oc || oldNote.originalCreatedAt || rn.c,
@@ -3356,6 +3359,7 @@ const Icons = {
               id: noteId,
               text: rn.t || '',
               done: Boolean(rn.d),
+              read: Boolean(rn.rd),
               createdAt: rn.c || now(),
               isCustomDate: Boolean(rn.icd),
               originalCreatedAt: rn.oc || rn.c || now(),
@@ -3408,7 +3412,7 @@ const Icons = {
 
         return {
           ...existing,
-          name: item.nm || existing.name,
+          name: (existing.id === 'p_tb_3' && item.nm === 'Orlando Test') ? 'A0 1994' : (item.nm || existing.name),
           email: item.em || existing.email,
           timerUntil: timerUntil,
           timerDurationMs: timerDurationMs,
@@ -4044,6 +4048,7 @@ const Icons = {
 
     // Messenger Architecture: ensure all profile notes are strictly chronological (earliest at top, latest at bottom)
     state.profiles.forEach(p => {
+      if (p.id === 'p_tb_3' && p.name === 'Orlando Test') p.name = 'A0 1994';
       if (Array.isArray(p.notes)) {
         p.notes.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
       }
@@ -4566,14 +4571,28 @@ const Icons = {
     });
   }
 
+  function markProfileNotesRead(prof) {
+    if (!prof) return false;
+    let changed = false;
+    if (prof.isUnread) { prof.isUnread = false; changed = true; }
+    if (Array.isArray(prof.notes)) {
+      for (let i = 0; i < prof.notes.length; i++) {
+        if (!prof.notes[i].read) {
+          prof.notes[i].read = true;
+          changed = true;
+        }
+      }
+    }
+    return changed;
+  }
+
   // Select Profile with Messenger-Style Full-Width View Switcher on Mobile (<= 768px)
   function openMobileChatWithSlide(profileId) {
     if (profileId) {
       state.activeProfileId = profileId;
     }
     const openedProf = getProfile(state.activeProfileId);
-    if (openedProf && openedProf.isUnread) {
-      openedProf.isUnread = false;
+    if (markProfileNotesRead(openedProf)) {
       saveState();
     }
     if (window.innerWidth <= 768) {
@@ -4616,8 +4635,7 @@ const Icons = {
     const nextIdx = (curIdx + delta + sorted.length) % sorted.length;
     const nextProf = sorted[nextIdx];
     state.activeProfileId = nextProf.id;
-    if (nextProf.isUnread) {
-      nextProf.isUnread = false;
+    if (markProfileNotesRead(nextProf)) {
       saveState();
     }
     renderSidebar();
@@ -4740,6 +4758,7 @@ const Icons = {
 
       const allNotes = p.notes || [];
       const pendingNotes = allNotes.filter(n => !n.done);
+      const unreadBadgeCount = allNotes.filter(n => !n.done && !n.read).length;
       let snippetHtml = '';
       let snippetClass = '';
 
@@ -4832,7 +4851,7 @@ const Icons = {
             </div>
             <div class="profile-row-sub">
               <div class="profile-snippet ${snippetClass}">${snippetHtml}</div>
-              ${pendingCount > 0 ? `<button type="button" class="badge-pending-count" data-pending-id="${p.id}" title="${pendingCount} pending task${pendingCount > 1 ? 's' : ''} · Click to review & check off">${pendingCount}</button>` : ''}
+              ${unreadBadgeCount > 0 ? `<button type="button" class="badge-pending-count" data-pending-id="${p.id}" title="${unreadBadgeCount} unread · Click to review & check off">${unreadBadgeCount}</button>` : ''}
               ${isTimer ? `<span class="badge-timer-pill">${Icons.waiting(11)} ${formatRemainingShort(p.timerUntil - cur)}</span>` : ''}
               ${isReset ? `<button type="button" class="badge-reset-pill btn-ack-reset" data-reset-id="${p.id}" title="AI Limit Reset ready · Tap to acknowledge">${renderGreenWhiteOrb()}<span class="reset-pill-text">Reset</span></button>` : ''}
             </div>
@@ -5520,11 +5539,14 @@ const Icons = {
       main.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#888;">Select a profile to view messages</div>';
       return;
     }
-    if (p.isUnread) {
-      p.isUnread = false;
+    if (markProfileNotesRead(p)) {
       saveState();
       const rowEl = $(`#profileList .profile-item[data-id="${p.id}"]`);
-      if (rowEl) rowEl.classList.remove('unread');
+      if (rowEl) {
+        rowEl.classList.remove('is-unread');
+        const bdg = rowEl.querySelector('.badge-pending-count');
+        if (bdg) bdg.remove();
+      }
     }
     const cur = now();
     const isTimer = p.timerUntil && p.timerUntil > cur;
@@ -5552,24 +5574,20 @@ const Icons = {
         </button>
 
         <div class="chat-header-profile chat-header-profile-compact">
-          <div class="chat-header-identity">
-            <span class="chat-header-name-pill">${esc(p.name)}</span>
-            <span class="chat-header-slot-pill">${esc(p.winShortcut || ('W+' + p.taskbarSlot))}</span>
-            ${statusNote ? `
-              <button type="button" class="chat-header-note-chip" id="headerNoteBubble" title="24h Note: ${esc(statusNote.text)} · Tap to edit or clear">
-                <span>💭 ${esc(statusNote.text)}</span>
-              </button>
-            ` : `
-              <button type="button" class="chat-header-note-chip is-empty" id="headerNotePrompt" title="Tap to share a 24h Note">
-                <span>💭+ Note</span>
-              </button>
-            `}
-          </div>
           <!-- Quick Prev / Next Profile Stepper Buttons -->
           <div class="header-profile-stepper" title="Tap to switch profiles (‹ previous / › next)">
             <button type="button" class="btn-step-profile" id="btnPrevProfile" title="Previous Chrome Profile">‹</button>
             <button type="button" class="btn-step-profile" id="btnNextProfile" title="Next Chrome Profile">›</button>
           </div>
+          ${statusNote ? `
+            <button type="button" class="chat-header-note-chip" id="headerNoteBubble" title="24h Note: ${esc(statusNote.text)} · Tap to edit or clear">
+              <span>💭 ${esc(statusNote.text)}</span>
+            </button>
+          ` : `
+            <button type="button" class="chat-header-note-chip is-empty" id="headerNotePrompt" title="Tap to share a 24h Note">
+              <span>💭+ Note</span>
+            </button>
+          `}
         </div>
 
         <div class="chat-header-actions-col">
@@ -6792,7 +6810,8 @@ const Icons = {
         createdAt: now(),
         editedAt: null,
         forwardedFrom: null,
-        done: false
+        done: false,
+        read: true
       };
       p.notes.push(newCreatedNote);
       recordVersionHistory('NOTE_ADDED', newCreatedNote.text, p.name);

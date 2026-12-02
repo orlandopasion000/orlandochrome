@@ -69,8 +69,12 @@ class CDPClient {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+const LIVE_MODE = process.argv.includes('--live');
+const TARGET_URL = LIVE_MODE ? 'https://orlandopasion000.github.io/orlandochrome/?cb=' + Date.now() : null;
+
 async function run() {
-  const { server, port } = await startStaticServer();
+  const { server, port } = LIVE_MODE ? { server: null, port: 0 } : await startStaticServer();
+  const baseUrl = LIVE_MODE ? TARGET_URL : `http://127.0.0.1:${port}/index.html`;
   const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'oc-v459-'));
   const chrome = spawn(CHROME_PATH, [
     '--headless=new', '--disable-gpu', '--no-sandbox', '--window-size=1366,820',
@@ -85,7 +89,7 @@ async function run() {
   }
   const bCdp = new CDPClient(wsUrl);
   await bCdp.connect();
-  const { targetId } = await bCdp.send('Target.createTarget', { url: `http://127.0.0.1:${port}/index.html` });
+  const { targetId } = await bCdp.send('Target.createTarget', { url: baseUrl });
   const cdp = new CDPClient(wsUrl.replace(/\/devtools\/browser\/.*/, `/devtools/page/${targetId}`));
   await cdp.connect();
   await cdp.send('Page.enable');
@@ -113,6 +117,9 @@ async function run() {
       const dockH = dock ? Math.round(dock.getBoundingClientRect().height) : 999;
       const rightAvatar = document.getElementById('headerAvatarWrap');
       const namePill = document.querySelector('.chat-header-name-pill');
+      const slotPill = document.querySelector('.chat-header-slot-pill');
+      const stepper = document.querySelector('.header-profile-stepper');
+      const p3Name = document.querySelector('#profileList .profile-item[data-id="p_tb_3"] .profile-name')?.textContent?.trim();
       const telemetry = document.getElementById('topTelemetryPill');
       const comp = document.getElementById('composerInput');
       return {
@@ -120,6 +127,9 @@ async function run() {
         dockH,
         hasRightAvatar: Boolean(rightAvatar),
         hasNamePill: Boolean(namePill),
+        hasSlotPill: Boolean(slotPill),
+        hasStepper: Boolean(stepper),
+        p3Name,
         hasTelemetry: Boolean(telemetry),
         composerTag: comp ? comp.tagName : null
       };
@@ -127,7 +137,9 @@ async function run() {
     if (layoutCheck.hasUnreadTab) failures.push('Unread tab still present');
     if (layoutCheck.dockH > 64) failures.push(`Executive Suite too tall: ${layoutCheck.dockH}px`);
     if (layoutCheck.hasRightAvatar) failures.push('Right-side profile picture still present');
-    if (!layoutCheck.hasNamePill) failures.push('Compact chat header name pill missing');
+    if (layoutCheck.hasNamePill || layoutCheck.hasSlotPill) failures.push('Header name/slot pill still present');
+    if (!layoutCheck.hasStepper) failures.push('Header profile stepper (< >) missing');
+    if (layoutCheck.p3Name !== 'A0 1994') failures.push(`Expected p_tb_3 name A0 1994, got ${layoutCheck.p3Name}`);
     if (!layoutCheck.hasTelemetry) failures.push('Top telemetry pill missing');
     if (layoutCheck.composerTag !== 'TEXTAREA') failures.push(`Composer is ${layoutCheck.composerTag}, expected TEXTAREA`);
 
@@ -176,16 +188,22 @@ async function run() {
       // Better: open secondId, click Mark Unread, note that while secondId is open it's read; let's verify via right-click peek or renderSidebar after setting isUnread=true:
       const targetRow = document.querySelector('#profileList .profile-item[data-id="' + secondId + '"]');
       targetRow.classList.add('is-unread');
-      // Actually click secondId -> openMobileChatWithSlide -> renderMainChat clears p.isUnread & removes is-unread!
+      // Actually click secondId -> openMobileChatWithSlide -> renderMainChat clears p.isUnread & removes is-unread & badge-pending-count!
       targetRow.click();
-      const stillUnread = document.querySelector('#profileList .profile-item[data-id="' + secondId + '"]')?.classList.contains('is-unread');
-      return { stillUnread };
+      const rowAfter = document.querySelector('#profileList .profile-item[data-id="' + secondId + '"]');
+      const stillUnread = rowAfter?.classList.contains('is-unread');
+      const hasPendingBadge = Boolean(rowAfter?.querySelector('.badge-pending-count'));
+      return { stillUnread, hasPendingBadge };
     })()`);
-    if (autoReadCheck.stillUnread) {
+    if (autoReadCheck.stillUnread || autoReadCheck.hasPendingBadge) {
       failures.push(`Auto-read on open failed: ${JSON.stringify(autoReadCheck)}`);
     }
 
     // 4. Shift+Enter newline vs Enter send
+    await sleep(150);
+    const compBox = await cdp.evalExpr(`(() => { const r = document.getElementById('composerInput').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
+    await cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: compBox.x, y: compBox.y, button: 'left', clickCount: 1 });
+    await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: compBox.x, y: compBox.y, button: 'left', clickCount: 1 });
     await cdp.evalExpr(`document.getElementById('composerInput').focus();`);
     await sleep(80);
     await cdp.send('Input.insertText', { text: 'First line' });
@@ -220,7 +238,7 @@ async function run() {
     if (failures.length > 0) process.exitCode = 1;
   } finally {
     try { chrome.kill('SIGKILL'); } catch {}
-    try { server.close(); } catch {}
+    try { if (server) server.close(); } catch {}
     try { fs.rmSync(userDataDir, { recursive: true, force: true }); } catch {}
   }
 }

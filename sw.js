@@ -1,5 +1,5 @@
 /* OrlandoChrome · Offline-First Service Worker (PWA Ready) */
-const CACHE_NAME = 'orlandochrome-v459_main_ui_upgrade';
+const CACHE_NAME = 'orlandochrome-v460_read_sync';
 const ASSETS = [
   './',
   './index.html',
