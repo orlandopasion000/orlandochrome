@@ -2422,11 +2422,16 @@ body.is-resizing-pane * {
   width: 100%;
   background: #000000;
   border: 1px solid #282828;
-  border-radius: var(--radius-full);
-  padding: 11px 18px 11px 42px;
+  border-radius: 18px;
+  padding: 10px 18px 10px 42px;
   color: #ffffff;
   font-size: 13.5px;
   font-family: inherit;
+  line-height: 1.42;
+  min-height: 40px;
+  max-height: 130px;
+  resize: none;
+  overflow-y: auto;
   outline: none;
   transition: var(--transition-smooth);
 }
@@ -12631,12 +12636,12 @@ body.netflix-messenger-theme {
    ========================================================================== */
 .standalone-subapp-dock {
   margin-top: auto;
-  padding: 10px 12px max(10px, env(safe-area-inset-bottom, 10px));
+  padding: 5px 8px max(5px, env(safe-area-inset-bottom, 5px));
   background: linear-gradient(180deg, rgba(12, 14, 20, 0.75) 0%, rgba(6, 7, 10, 0.95) 100%);
   border-top: 1px solid rgba(255, 255, 255, 0.09);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
   flex-shrink: 0;
   box-shadow: 0 -10px 25px rgba(0, 0, 0, 0.6);
 }
@@ -12644,18 +12649,18 @@ body.netflix-messenger-theme {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 4px;
+  padding: 0 3px;
 }
 .dock-title {
   font-family: ui-monospace, SFMono-Regular, monospace;
-  font-size: 9px;
+  font-size: 8px;
   font-weight: 800;
-  letter-spacing: 1.5px;
+  letter-spacing: 1.3px;
   color: rgba(255, 255, 255, 0.45);
 }
 .dock-live-pulse {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   background: #10b981;
   box-shadow: 0 0 8px #10b981;
@@ -12673,12 +12678,13 @@ body.netflix-messenger-theme {
 }
 .dock-pill-btn {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
-  padding: 5px 4px;
+  gap: 3px;
+  padding: 4px 4px;
   flex: 1;
-  border-radius: 8px;
+  border-radius: 7px;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.08);
   color: rgba(255, 255, 255, 0.7);
@@ -12690,7 +12696,7 @@ body.netflix-messenger-theme {
   background: rgba(56, 189, 248, 0.12);
   border-color: rgba(56, 189, 248, 0.4);
   color: #ffffff;
-  transform: translateY(-2px);
+  transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5), 0 0 10px rgba(56, 189, 248, 0.25);
 }
 .dock-pill-btn.active {
@@ -12700,14 +12706,14 @@ body.netflix-messenger-theme {
   box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
 }
 .dock-pill-icon {
-  font-size: 13px;
+  font-size: 11px;
   line-height: 1;
-  margin-bottom: 3px;
+  margin-bottom: 0;
 }
 .dock-pill-text {
-  font-size: 9.5px;
+  font-size: 9px;
   font-weight: 600;
-  letter-spacing: 0.3px;
+  letter-spacing: 0.2px;
   white-space: nowrap;
 }
 

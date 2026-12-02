@@ -1560,9 +1560,10 @@ const Icons = {
   // Enhancement #3: Auto-Linkify URLs inside message text & sticky notes
   function linkifyText(raw) {
     const safe = esc(raw);
-    return safe.replace(/(https?:\/\/[^\s<]+)/g, (url) => {
+    const linked = safe.replace(/(https?:\/\/[^\s<]+)/g, (url) => {
       return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="note-auto-link" onclick="event.stopPropagation()">🔗 ${url}</a>`;
     });
+    return linked.replace(/\r?\n/g, '<br>');
   }
 
     // Live Cross-Tab & Cross-Device Bridge to Main Website (orlandopasion000.github.io)
@@ -4570,6 +4571,11 @@ const Icons = {
     if (profileId) {
       state.activeProfileId = profileId;
     }
+    const openedProf = getProfile(state.activeProfileId);
+    if (openedProf && openedProf.isUnread) {
+      openedProf.isUnread = false;
+      saveState();
+    }
     if (window.innerWidth <= 768) {
       document.body.classList.add('mobile-chat-open');
       try { localStorage.setItem('orlandochrome_mobile_view', 'chat'); } catch (e) {}
@@ -4610,6 +4616,10 @@ const Icons = {
     const nextIdx = (curIdx + delta + sorted.length) % sorted.length;
     const nextProf = sorted[nextIdx];
     state.activeProfileId = nextProf.id;
+    if (nextProf.isUnread) {
+      nextProf.isUnread = false;
+      saveState();
+    }
     renderSidebar();
     renderMainChat();
     const activeRow = $(`#profileList .profile-item[data-id="${nextProf.id}"]`);
@@ -4654,6 +4664,7 @@ const Icons = {
 
     const cur = now();
     const query = (state.searchQuery || '').toLowerCase().trim();
+    if (state.currentFilter === 'unread') state.currentFilter = 'all';
     const filter = state.currentFilter;
 
     // Filter profiles
@@ -4689,10 +4700,16 @@ const Icons = {
       return a.taskbarSlot - b.taskbarSlot;
     });
 
-    // Update filter badge counts
+    // Update filter badge counts & top-bar live telemetry pill
+    const pCountAll = totalPendingCount();
+    const tCountAll = totalTimersCount();
     $('#countAll').textContent = state.profiles.length;
-    $('#countPending').textContent = totalPendingCount();
-    $('#countTimers').textContent = totalTimersCount();
+    $('#countPending').textContent = pCountAll;
+    $('#countTimers').textContent = tCountAll;
+    const topPendEl = $('#topTelemetryPending');
+    const topTimerEl = $('#topTelemetryTimers');
+    if (topPendEl) topPendEl.textContent = pCountAll;
+    if (topTimerEl) topTimerEl.textContent = tCountAll;
     const countUnread = state.profiles.filter(p => p.isUnread).length;
     const tabUnreadEl = $('#countUnread');
     if (tabUnreadEl) tabUnreadEl.textContent = countUnread;
@@ -4826,18 +4843,15 @@ const Icons = {
 
     if (!query && filter === 'all') {
       const pinnedList = [];
-      const timerList = [];
       const workspaceList = [];
 
+      // Keep active-timer accounts in their exact original taskbarSlot position (no jumping to top)
       filtered.forEach(p => {
         const pendingCount = countPending(p);
         const isPinned = !!(p.isPinned && pendingCount > 0);
-        const isTimer = (p.timerUntil && p.timerUntil > cur) || p.isReset;
 
         if (isPinned) {
           pinnedList.push(p);
-        } else if (isTimer) {
-          timerList.push(p);
         } else {
           workspaceList.push(p);
         }
@@ -4851,15 +4865,6 @@ const Icons = {
             <span class="section-count">${pinnedList.length}</span>
           </div>
           ${pinnedList.map(renderProfileItem).join('')}
-        `;
-      }
-      if (timerList.length > 0) {
-        sectionsHtml += `
-          <div class="sidebar-section-header">
-            <span class="section-title">⏱️ ACTIVE TIMERS</span>
-            <span class="section-count">${timerList.length}</span>
-          </div>
-          ${timerList.map(renderProfileItem).join('')}
         `;
       }
       if (workspaceList.length > 0) {
@@ -5515,6 +5520,12 @@ const Icons = {
       main.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#888;">Select a profile to view messages</div>';
       return;
     }
+    if (p.isUnread) {
+      p.isUnread = false;
+      saveState();
+      const rowEl = $(`#profileList .profile-item[data-id="${p.id}"]`);
+      if (rowEl) rowEl.classList.remove('unread');
+    }
     const cur = now();
     const isTimer = p.timerUntil && p.timerUntil > cur;
     const isReset = p.isReset;
@@ -5540,34 +5551,24 @@ const Icons = {
           ${(state.profiles.reduce((sum, pr) => sum + countPending(pr), 0)) > 0 ? `<span class="back-pending-badge">${state.profiles.reduce((sum, pr) => sum + countPending(pr), 0)}</span>` : ''}
         </button>
 
-        <div class="chat-header-profile">
-          <div class="chat-header-avatar-wrap" id="headerAvatarWrap" role="button" tabindex="0" title="${statusNote ? `💭 Active 24h Note: &quot;${esc(statusNote.text)}&quot; · Click to view or edit` : 'Click to share a 24h Note or upload photo'}">
-            <img src="${avatarSrc}" class="chat-header-avatar" id="headerAvatarImg" alt="Profile Picture">
+        <div class="chat-header-profile chat-header-profile-compact">
+          <div class="chat-header-identity">
+            <span class="chat-header-name-pill">${esc(p.name)}</span>
+            <span class="chat-header-slot-pill">${esc(p.winShortcut || ('W+' + p.taskbarSlot))}</span>
             ${statusNote ? `
-              <div class="chat-header-note-bubble" id="headerNoteBubble" title="24h Note: ${esc(statusNote.text)} · Tap to edit or clear">
-                <span>${esc(statusNote.text)}</span>
-              </div>
+              <button type="button" class="chat-header-note-chip" id="headerNoteBubble" title="24h Note: ${esc(statusNote.text)} · Tap to edit or clear">
+                <span>💭 ${esc(statusNote.text)}</span>
+              </button>
             ` : `
-              <div class="chat-header-note-prompt" id="headerNotePrompt" title="Tap to share a 24h Note">
-                <span>💭+</span>
-              </div>
+              <button type="button" class="chat-header-note-chip is-empty" id="headerNotePrompt" title="Tap to share a 24h Note">
+                <span>💭+ Note</span>
+              </button>
             `}
-            ${isUnread ? `<span class="header-avatar-unread-dot" title="Unread Dot"></span>` : ''}
-            <div class="header-avatar-upload-badge" title="Click to upload new profile photo">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
-                <circle cx="12" cy="13" r="4"></circle>
-              </svg>
-            </div>
           </div>
           <!-- Quick Prev / Next Profile Stepper Buttons -->
           <div class="header-profile-stepper" title="Tap to switch profiles (‹ previous / › next)">
             <button type="button" class="btn-step-profile" id="btnPrevProfile" title="Previous Chrome Profile">‹</button>
             <button type="button" class="btn-step-profile" id="btnNextProfile" title="Next Chrome Profile">›</button>
-          </div>
-          <div class="chat-header-mobile-title">
-            <span class="mobile-header-name">${esc(p.name)}</span>
-            <span class="mobile-header-slot">${esc(p.winShortcut || ('W+' + p.taskbarSlot))}</span>
           </div>
         </div>
 
@@ -6026,7 +6027,7 @@ const Icons = {
 
         <div class="composer-input-wrap">
           <span class="composer-icon">💬</span>
-          <input type="text" id="composerInput" class="composer-input" placeholder="Type a note for ${esc(p.name)}... (Ctrl+V to paste or mic to speak)">
+          <textarea id="composerInput" class="composer-input" rows="1" placeholder="Type a note for ${esc(p.name)}... (Enter to send · Shift+Enter for new line)"></textarea>
         </div>
 
         <button type="button" class="btn-antigravity-mic ${w.isListening ? 'listening' : ''}" id="btnWisprMic" title="${w.isListening ? 'Stop Recording' : 'Voice Dictation · Click to Speak'}">
@@ -6826,8 +6827,16 @@ const Icons = {
 
     if (sendBtn) sendBtn.onclick = handleAdd;
     if (input) {
+      const resizeComposer = () => {
+        input.style.height = 'auto';
+        input.style.height = Math.min(130, Math.max(40, input.scrollHeight)) + 'px';
+      };
+      input.oninput = resizeComposer;
       input.onkeydown = (e) => {
-        if (e.key === 'Enter') handleAdd();
+        if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+          e.preventDefault();
+          handleAdd();
+        }
       };
       const activateMobileTyping = () => {
         if (window.innerWidth <= 768) {
