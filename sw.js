@@ -1,5 +1,5 @@
 /* OrlandoChrome · Offline-First Service Worker (PWA Ready) */
-const CACHE_NAME = 'orlandochrome-arcade-v441_sovereign_overhaul';
+const CACHE_NAME = 'orlandochrome-v459_main_ui_upgrade';
 const ASSETS = [
   './',
   './index.html',
