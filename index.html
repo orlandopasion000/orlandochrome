@@ -21,7 +21,7 @@
   <link rel="apple-touch-icon" sizes="167x167" href="apple-touch-icon-167x167.png?v=oc310">
   <link rel="apple-touch-icon" sizes="152x152" href="apple-touch-icon-152x152.png?v=oc310">
   <link rel="apple-touch-icon" sizes="120x120" href="apple-touch-icon-120x120.png?v=oc310">
-  <link rel="stylesheet" href="styles.css?v=v460_read_sync">
+  <link rel="stylesheet" href="styles.css?v=v461_compact_clean">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800;900&family=Lexend:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -3612,6 +3612,216 @@
       -moz-osx-font-smoothing: grayscale !important;
       text-rendering: optimizeLegibility !important;
     }
+
+    /* === v461: Ultra-Clean & Compressed Top-App Shell === */
+    body .app-topbar {
+      height: 38px !important;
+      min-height: 38px !important;
+      max-height: 38px !important;
+      padding: 0 12px !important;
+      gap: 8px !important;
+    }
+    body .app-workspace {
+      height: calc(100vh - 38px) !important;
+      height: calc(100dvh - 38px) !important;
+    }
+    body .brand-logo {
+      gap: 6px !important;
+    }
+    body .oc-logo-img {
+      width: 22px !important;
+      height: 22px !important;
+    }
+    body .brand-title {
+      font-size: 0.80rem !important;
+      letter-spacing: 0.04em !important;
+    }
+    body .qgame-topbar-cluster {
+      gap: 4px !important;
+    }
+    body .qgame-btn-launch,
+    body .oc-realm-btn {
+      height: 24px !important;
+      min-width: 24px !important;
+      padding: 0 6px !important;
+      border-radius: 999px !important;
+      border: 1px solid rgba(148, 163, 184, 0.16) !important;
+      background: rgba(15, 23, 42, 0.55) !important;
+    }
+    body .oc-realm-orb {
+      width: 18px !important;
+      height: 18px !important;
+    }
+    body .topbar-right {
+      gap: 5px !important;
+    }
+    body .topbar-telemetry-pill,
+    body .fs-toggle-btn,
+    body .btn-topbar-quick,
+    body .btn-topbar-system,
+    body .nav-clock-box,
+    body .nf-alarm-pill {
+      height: 24px !important;
+      min-height: 24px !important;
+      padding: 0 8px !important;
+      border-radius: 8px !important;
+      font-size: 11px !important;
+      background: rgba(15, 23, 42, 0.6) !important;
+      border: 1px solid rgba(148, 163, 184, 0.16) !important;
+      box-shadow: none !important;
+    }
+    body .topbar-telemetry-pill:hover,
+    body .fs-toggle-btn:hover,
+    body .btn-topbar-quick:hover,
+    body .btn-topbar-system:hover,
+    body .nf-alarm-pill:hover {
+      background: rgba(30, 41, 59, 0.9) !important;
+      border-color: rgba(56, 189, 248, 0.45) !important;
+      box-shadow: none !important;
+    }
+
+    /* Sidebar Search + Filter Row */
+    body .sidebar-header {
+      padding: 7px 10px 6px !important;
+      gap: 6px !important;
+    }
+    body .search-box-wrap {
+      height: 30px !important;
+      min-height: 30px !important;
+      padding: 0 8px !important;
+      border-radius: 8px !important;
+      background: rgba(15, 23, 42, 0.65) !important;
+      border: 1px solid rgba(148, 163, 184, 0.18) !important;
+    }
+    body .search-input {
+      font-size: 12px !important;
+    }
+    body .spotlight-capsule-kbd {
+      font-size: 9.5px !important;
+      padding: 1px 5px !important;
+      border-radius: 5px !important;
+    }
+    body .filter-tabs-row {
+      gap: 5px !important;
+    }
+    body .filter-tab {
+      height: 24px !important;
+      padding: 0 9px !important;
+      font-size: 11px !important;
+      border-radius: 7px !important;
+    }
+
+    /* Chat Header Bar */
+    body .chat-header {
+      min-height: 38px !important;
+      padding: 5px 14px !important;
+      gap: 8px !important;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14) !important;
+    }
+    body .header-profile-stepper .btn-step-profile {
+      width: 24px !important;
+      height: 24px !important;
+      min-width: 24px !important;
+      border-radius: 7px !important;
+      background: rgba(15, 23, 42, 0.6) !important;
+      border: 1px solid rgba(148, 163, 184, 0.18) !important;
+    }
+    body .command-capsule {
+      height: 26px !important;
+      padding: 0 4px !important;
+      border-radius: 8px !important;
+      background: rgba(15, 23, 42, 0.65) !important;
+      border: 1px solid rgba(148, 163, 184, 0.18) !important;
+      box-shadow: none !important;
+    }
+    body .capsule-btn {
+      height: 22px !important;
+      padding: 0 8px !important;
+      font-size: 11px !important;
+    }
+
+    /* Executive Suite Bottom Dock - Single Sleek 34px Strip */
+    body .standalone-subapp-dock {
+      padding: 4px 6px max(4px, env(safe-area-inset-bottom, 4px)) !important;
+      gap: 0 !important;
+      background: rgba(6, 9, 17, 0.96) !important;
+      border-top: 1px solid rgba(148, 163, 184, 0.14) !important;
+      box-shadow: none !important;
+    }
+    body .dock-header-label {
+      display: none !important;
+    }
+    body .dock-pills-row {
+      gap: 3px !important;
+    }
+    body .dock-pill-btn {
+      height: 26px !important;
+      padding: 0 5px !important;
+      border-radius: 7px !important;
+      font-size: 10.5px !important;
+      font-weight: 600 !important;
+      background: transparent !important;
+      border: 1px solid transparent !important;
+      color: rgba(203, 213, 225, 0.72) !important;
+    }
+    body .dock-pill-btn:hover {
+      background: rgba(30, 41, 59, 0.75) !important;
+      color: #f8fafc !important;
+    }
+    body .dock-pill-btn.active {
+      background: rgba(56, 189, 248, 0.14) !important;
+      border: 1px solid rgba(56, 189, 248, 0.45) !important;
+      color: #ffffff !important;
+      box-shadow: none !important;
+    }
+
+    /* Bottom Composer - Single Clean Pill, Zero Clipping, Zero Double Box */
+    body .composer-bar {
+      padding: 7px 14px max(7px, env(safe-area-inset-bottom, 7px)) !important;
+      gap: 8px !important;
+      border-top: 1px solid rgba(148, 163, 184, 0.14) !important;
+    }
+    body .composer-input-wrap {
+      border-radius: 18px !important;
+      background: rgba(15, 23, 42, 0.78) !important;
+      border: 1px solid rgba(148, 163, 184, 0.22) !important;
+      min-height: 36px !important;
+      box-shadow: none !important;
+    }
+    body .composer-input-wrap:focus-within {
+      border-color: rgba(56, 189, 248, 0.75) !important;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.16) !important;
+    }
+    body .composer-icon {
+      left: 12px !important;
+      font-size: 13px !important;
+    }
+    body .composer-input {
+      border: none !important;
+      border-radius: 18px !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      outline: none !important;
+      min-height: 34px !important;
+      padding: 7px 14px 7px 34px !important;
+      font-size: 13px !important;
+      line-height: 20px !important;
+      overflow-y: hidden !important;
+    }
+    body .composer-input:focus {
+      border: none !important;
+      box-shadow: none !important;
+      background: transparent !important;
+      outline: none !important;
+    }
+    body .btn-antigravity-clip,
+    body .btn-antigravity-mic,
+    body .btn-antigravity-send {
+      width: 34px !important;
+      height: 34px !important;
+      min-width: 34px !important;
+      min-height: 34px !important;
+    }
   </style>
   
 </head>
@@ -3817,7 +4027,7 @@
       <div class="sidebar-header">
         <div class="search-box-wrap spotlight-trigger-wrap" id="spotlightCommandTrigger" title="Deep Search: Messages, notes, reminders, conversations, profiles (Ctrl + K)">
           <span class="search-icon" id="btnSearchIcon" title="Open Omnisearch (Ctrl + K)" style="cursor:pointer;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="#38bdf8" stroke-width="1.8"/><line x1="16.5" y1="16.5" x2="22" y2="22" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/><circle cx="11" cy="11" r="2" fill="rgba(56,189,248,0.5)"/></svg></span>
-          <input type="text" id="profileSearch" class="search-input spotlight-live-input" placeholder="Search messages, notes, reminders..." autocomplete="off" spellcheck="false">
+          <input type="text" id="profileSearch" class="search-input spotlight-live-input" placeholder="Search..." autocomplete="off" spellcheck="false">
           <kbd class="spotlight-capsule-kbd" id="btnCapsuleKbd" title="Launch Spotlight Command Palette (Ctrl + K / ⌘K)">Ctrl K</kbd>
         </div>
 
@@ -4229,7 +4439,7 @@
   <script src="assets/relative-time.js"></script>
   <script src="sound.js?v=pure240"></script>
   <script src="qrcode.min.js"></script>
-  <script src="app.js?v=v460_read_sync"></script>
+  <script src="app.js?v=v461_compact_clean"></script>
 
   <!-- BACKUP & RESTORE WORKSPACE MODAL -->
   <div class="modal-wrap" id="backupRestoreModal" role="dialog" aria-modal="true" aria-label="Backup & Restore Workspace" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);z-index:9999;align-items:center;justify-content:center;">

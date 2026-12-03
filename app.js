@@ -6045,7 +6045,7 @@ const Icons = {
 
         <div class="composer-input-wrap">
           <span class="composer-icon">💬</span>
-          <textarea id="composerInput" class="composer-input" rows="1" placeholder="Type a note for ${esc(p.name)}... (Enter to send · Shift+Enter for new line)"></textarea>
+          <textarea id="composerInput" class="composer-input" rows="1" placeholder="Message ${esc(p.name)}…" title="Enter to send · Shift+Enter for new line"></textarea>
         </div>
 
         <button type="button" class="btn-antigravity-mic ${w.isListening ? 'listening' : ''}" id="btnWisprMic" title="${w.isListening ? 'Stop Recording' : 'Voice Dictation · Click to Speak'}">
