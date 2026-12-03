@@ -819,13 +819,30 @@
       return buf;
     }
 
-    // === CHANGED (v392): Distinct Primary Gun Audio per Chrome Core ===
+    // === v470 STABILITY FIX: Auto-disconnect finished Web Audio nodes to prevent multi-hour graph accumulation ===
+    _autoDisconnect(srcNode, extraNodes) {
+      if (!srcNode) return;
+      srcNode.onended = () => {
+        try { srcNode.disconnect(); } catch (_) {}
+        if (Array.isArray(extraNodes)) {
+          for (let i = 0; i < extraNodes.length; i++) {
+            try { if (extraNodes[i]) extraNodes[i].disconnect(); } catch (_) {}
+          }
+        }
+      };
+    }
+
+    // === CHANGED (v392 + v470): Distinct Primary Gun Audio per Chrome Core (with rate-gate & clean disconnect) ===
     playCoreCannonShot(mode = 'dynamo', tier = 1) {
       if (this.isMuted) return;
       this.init();
       try {
         const ctx = this.ctx;
         const t0 = ctx.currentTime;
+        // Rate-gate rapid Tier IX-X 48ms cannon SFX (~88ms floor) so long sessions never flood Web Audio thread
+        const minGap = (Number(tier) >= 8) ? 0.088 : 0.055;
+        if (this._lastCannonSfxAt && (t0 - this._lastCannonSfxAt) < minGap) return;
+        this._lastCannonSfxAt = t0;
         const pitchBoost = 1 + (Math.min(9, tier) - 1) * 0.048;
         const nBuf = this._ensureSfxNoise();
 
@@ -841,6 +858,7 @@
             gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.082);
             osc.connect(gain);
             gain.connect(ctx.destination);
+            this._autoDisconnect(osc, [gain]);
             osc.start(t0);
             osc.stop(t0 + 0.088);
           });
@@ -853,6 +871,7 @@
           sg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.082);
           sub.connect(sg);
           sg.connect(ctx.destination);
+          this._autoDisconnect(sub, [sg]);
           sub.start(t0);
           sub.stop(t0 + 0.088);
         } else if (mode === 'meteor') {
@@ -866,6 +885,7 @@
           gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.096);
           osc.connect(gain);
           gain.connect(ctx.destination);
+          this._autoDisconnect(osc, [gain]);
           osc.start(t0);
           osc.stop(t0 + 0.102);
 
@@ -881,6 +901,7 @@
             src.connect(lp);
             lp.connect(ng);
             ng.connect(ctx.destination);
+            this._autoDisconnect(src, [lp, ng]);
             src.start(t0, Math.random() * 0.8);
             src.stop(t0 + 0.05);
           }
@@ -917,6 +938,7 @@
           fmModGain.connect(fmCarrier.frequency);
           fmCarrier.connect(fmOutGain);
           fmOutGain.connect(ctx.destination);
+          this._autoDisconnect(fmCarrier, [fmMod, fmModGain, fmOutGain]);
           fmMod.start(t0);
           fmCarrier.start(t0);
           fmMod.stop(t0 + fmDur + 0.008);
@@ -945,7 +967,7 @@
             harmonics.push({ freq: fRoot * 3.005, type: 'sine', vol: 0.018 });
             harmonics.push({ freq: fRoot * 3.996, type: 'sine', vol: 0.014 });
           }
-          harmonics.forEach((h) => {
+          harmonics.forEach((h, hIdx) => {
             const ho = ctx.createOscillator();
             const hg = ctx.createGain();
             ho.type = h.type;
@@ -955,6 +977,7 @@
             hg.gain.exponentialRampToValueAtTime(0.0001, t0 + bodyDur);
             ho.connect(hg);
             hg.connect(bodyLp);
+            this._autoDisconnect(ho, hIdx === harmonics.length - 1 ? [hg, bodyLp] : [hg]);
             ho.start(t0);
             ho.stop(t0 + bodyDur + 0.008);
           });
@@ -974,6 +997,7 @@
             sg.gain.exponentialRampToValueAtTime(0.0001, t0 + subDur);
             sub.connect(sg);
             sg.connect(ctx.destination);
+            this._autoDisconnect(sub, [sg]);
             sub.start(t0);
             sub.stop(t0 + subDur + 0.008);
           }
@@ -993,6 +1017,7 @@
             src1.connect(bp1);
             bp1.connect(ng1);
             ng1.connect(ctx.destination);
+            this._autoDisconnect(src1, [bp1, ng1]);
             src1.start(t0, Math.random() * 0.8);
             src1.stop(t0 + 0.026);
 
@@ -1010,6 +1035,7 @@
               src2.connect(bp2);
               bp2.connect(ng2);
               ng2.connect(ctx.destination);
+              this._autoDisconnect(src2, [bp2, ng2]);
               src2.start(tTap, Math.random() * 0.8);
               src2.stop(tTap + 0.028);
             }
@@ -1023,6 +1049,8 @@
       this.init();
       try {
         const t0 = this.ctx.currentTime;
+        if (this._lastBossHitSfxAt && (t0 - this._lastBossHitSfxAt) < 0.045) return;
+        this._lastBossHitSfxAt = t0;
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
         osc.type = isCrit ? 'triangle' : 'sine';
@@ -1032,6 +1060,7 @@
         gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.06);
         osc.connect(gain);
         gain.connect(this.ctx.destination);
+        this._autoDisconnect(osc, [gain]);
         osc.start(t0);
         osc.stop(t0 + 0.065);
       } catch (e) {}
@@ -1308,6 +1337,7 @@
       g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
       o.connect(g);
       g.connect(dest);
+      this._autoDisconnect(o, [g]);
       o.start(t0);
       o.stop(t0 + dur + 0.05);
       return o;
@@ -1331,6 +1361,7 @@
       src.connect(f);
       f.connect(g);
       g.connect(dest);
+      this._autoDisconnect(src, [f, g]);
       src.start(t0, Math.random() * 1.5);
       src.stop(t0 + dur + 0.05);
       return g;
@@ -1369,6 +1400,7 @@
       f.connect(sh);
       sh.connect(g);
       g.connect(dest);
+      this._autoDisconnect(src, [f, sh, g]);
       src.start(t0, Math.random() * 1.4);
       src.stop(t0 + dur + 0.05);
       return g;
@@ -1379,12 +1411,7 @@
       const o = ctx.createOscillator();
       const g = ctx.createGain();
       const sh = ctx.createWaveShaper();
-      const curve = new Float32Array(256);
-      for (let i = 0; i < 256; i++) {
-        const x = (i / 255) * 2 - 1;
-        curve[i] = Math.tanh(x * 2.6);
-      }
-      sh.curve = curve;
+      sh.curve = this._ultShaperCurve(2.6);
       o.type = 'sine';
       o.frequency.setValueAtTime(f0, t0);
       o.frequency.exponentialRampToValueAtTime(f1, t0 + dur * 0.55);
@@ -1394,6 +1421,7 @@
       o.connect(sh);
       sh.connect(g);
       g.connect(dest);
+      this._autoDisconnect(o, [sh, g]);
       o.start(t0);
       o.stop(t0 + dur + 0.05);
     }
@@ -1417,6 +1445,7 @@
       g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
       car.connect(g);
       g.connect(dest);
+      this._autoDisconnect(car, [mod, modG, g]);
       car.start(t0);
       mod.start(t0);
       car.stop(t0 + dur + 0.05);
@@ -1465,19 +1494,17 @@
           subT.connect(dest);
           this._ultOsc('sawtooth', 48, 24, hit, 1.45, 0.36, 0.008, subT);
 
-          // 3. Rolling Stereo Thunderhead Sky-Rumble (1.90s clipped brown rumble modulated by 5.8 Hz AM roll)
-          const rollL = this._ultClippedNoise(hit + 0.02, 1.88, 0.68, 3.2, 'lowpass', 820, 95, 0.75, 0.015, this._ultPan(dest, -0.65));
-          const rollR = this._ultClippedNoise(hit + 0.05, 1.88, 0.66, 3.2, 'lowpass', 780, 90, 0.75, 0.02, this._ultPan(dest, 0.65));
+          // 3. Rolling Stereo Thunderhead Sky-Rumble (1.90s clipped brown rumble modulated by 5.8 Hz AM roll — v470 zero orphaned panners!)
           const rollModL = ctx.createGain();
           const rollModR = ctx.createGain();
           rollModL.gain.value = 0.85;
           rollModR.gain.value = 0.85;
-          rollL.disconnect();
-          rollR.disconnect();
-          rollL.connect(rollModL);
-          rollR.connect(rollModR);
-          rollModL.connect(this._ultPan(dest, -0.65));
-          rollModR.connect(this._ultPan(dest, 0.65));
+          const rollPanL = this._ultPan(dest, -0.65);
+          const rollPanR = this._ultPan(dest, 0.65);
+          rollModL.connect(rollPanL);
+          rollModR.connect(rollPanR);
+          this._ultClippedNoise(hit + 0.02, 1.88, 0.68, 3.2, 'lowpass', 820, 95, 0.75, 0.015, rollModL);
+          this._ultClippedNoise(hit + 0.05, 1.88, 0.66, 3.2, 'lowpass', 780, 90, 0.75, 0.02, rollModR);
           const rollLfo = ctx.createOscillator();
           const rollLfoG = ctx.createGain();
           rollLfo.frequency.value = 5.8;
@@ -1485,8 +1512,9 @@
           rollLfo.connect(rollLfoG);
           rollLfoG.connect(rollModL.gain);
           rollLfoG.connect(rollModR.gain);
+          this._autoDisconnect(rollLfo, [rollLfoG, rollModL, rollModR, rollPanL, rollPanR]);
           rollLfo.start(hit);
-          rollLfo.stop(hit + 1.92);
+          rollLfo.stop(hit + 1.96);
 
           // 4. Raw 60/120/180 Hz High-Voltage Transformer / Jacob's-Ladder Arc Tear (overdriven sawtooths)
           const arcSh = ctx.createWaveShaper();
@@ -1851,6 +1879,7 @@
         g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
         osc.connect(g);
         g.connect(this.filterNode);
+        osc.onended = () => { try { osc.disconnect(); g.disconnect(); } catch (_) {} };
         osc.start(time);
         osc.stop(time + dur + 0.02);
       } catch (_) {}
@@ -1868,6 +1897,7 @@
         g.gain.exponentialRampToValueAtTime(0.0001, time + 0.16);
         osc.connect(g);
         g.connect(this.masterGain);
+        osc.onended = () => { try { osc.disconnect(); g.disconnect(); } catch (_) {} };
         osc.start(time);
         osc.stop(time + 0.18);
       } catch (_) {}
@@ -1887,6 +1917,7 @@
         src.connect(hp);
         hp.connect(g);
         g.connect(this.masterGain);
+        src.onended = () => { try { src.disconnect(); hp.disconnect(); g.disconnect(); } catch (_) {} };
         src.start(time);
         src.stop(time + 0.07);
       } catch (_) {}
@@ -3829,13 +3860,28 @@
   LayeredT4Assets.hazardSeekerRing.onload = () => { LayeredT4Assets.loaded.hazardSeekerRing = true; };
   LayeredT4Assets.hazardSeekerRing.src = 'assets/hazard-seeker-ring-3d.png?v=arcade435_approval_gate';
 
-  // Preload all 5 Bespoke 3D Sculpted Sovereign Round Boss Sprites (Rounds 1 -> 5+)
+  // Preload all 20 Unique 3D Sculpted Sovereign Round Boss Sprites (Rounds 1 -> 20 Final Boss!)
   const BOSS_SPRITE_FILES = {
-    1: 'assets/boss-r1-sentinel.png?v=arcade389_boss_nova',
-    2: 'assets/boss-r2-corruptor.png?v=arcade389_boss_nova',
-    3: 'assets/boss-r3-singularity.png?v=arcade389_boss_nova',
-    4: 'assets/boss-r4-tempest.png?v=arcade389_boss_nova',
-    5: 'assets/boss-r5-omega.png?v=arcade389_boss_nova'
+    1:  'assets/boss-r1-sentinel.png?v=arcade389_boss_nova',
+    2:  'assets/boss-r2-corruptor.png?v=arcade389_boss_nova',
+    3:  'assets/boss-r3-singularity.png?v=arcade389_boss_nova',
+    4:  'assets/boss-r4-tempest.png?v=arcade389_boss_nova',
+    5:  'assets/boss-r5-omega.png?v=arcade389_boss_nova',
+    6:  'assets/boss-r6-cryo-leviathan.png?v=arcade470_20boss',
+    7:  'assets/boss-r7-nebula-weaver.png?v=arcade470_20boss',
+    8:  'assets/boss-r8-rail-colossus.png?v=arcade470_20boss',
+    9:  'assets/boss-r9-maelstrom-kraken.png?v=arcade470_20boss',
+    10: 'assets/boss-r10-solar-seraph.png?v=arcade470_20boss',
+    11: 'assets/boss-r11-phantom-wraith.png?v=arcade470_20boss',
+    12: 'assets/boss-r12-bio-matriarch.png?v=arcade470_20boss',
+    13: 'assets/boss-r13-obsidian-juggernaut.png?v=arcade470_20boss',
+    14: 'assets/boss-r14-quantum-chimera.png?v=arcade470_20boss',
+    15: 'assets/boss-r15-hypernova-valkyrie.png?v=arcade470_20boss',
+    16: 'assets/boss-r16-void-dreadcore.png?v=arcade470_20boss',
+    17: 'assets/boss-r17-starforge-titan.png?v=arcade470_20boss',
+    18: 'assets/boss-r18-thunder-sovereign.png?v=arcade470_20boss',
+    19: 'assets/boss-r19-eclipse-harbinger.png?v=arcade470_20boss',
+    20: 'assets/boss-r20-apex-sovereign.png?v=arcade470_20boss'
   };
   Object.keys(BOSS_SPRITE_FILES).forEach((bKey) => {
     const img = new Image();
@@ -14671,6 +14717,12 @@
       const cy = Math.max(20, Math.min(h - 20, rawCy));
 
       this.ultCdMs = CONFIG.ult.cooldownMs;
+      state.ultsCastTotal = (state.ultsCastTotal || 0) + 1;
+      state._activeMoveBurst = {
+        name: (state.catcherType === 'helix') ? 'Genesis Tide Ultimate' : (state.catcherType === 'meteor' ? 'Caldera Cataclysm Ultimate' : 'Storm Nova Ultimate'),
+        damage: 0,
+        expiresAt: now + 3200
+      };
       // Grant invulnerability & intense cataclysm recoil
       state.playerInvulnUntil = Math.max(state.playerInvulnUntil || 0, now + CONFIG.ult.invulnMs);
       state.globalScreenShake = Math.max(state.globalScreenShake || 0, CONFIG.ult.screenShake);
@@ -14806,13 +14858,21 @@
       if (!state.active || state.paused) return false;
       if (!this.isSignatureUnlocked()) return false;
       if ((now - (this._lastSigCastWallAt || 0)) < 90) return false;
-      if (this.isHelixTier10Active()) return this.castOceanPrism(now);
-      if (this.isMeteorTier10Active()) return this.castWorldForge(now);
-      if (this.isDynamoTier10Active()) return this.castTempestArray(now);
-      if (this.isHelixTier9PlusActive()) return this.castTier9Signature('helix', now);
-      if (this.isMeteorTier9PlusActive()) return this.castTier9Signature('meteor', now);
-      if (this.isDynamoTier9PlusActive()) return this.castTier9Signature('dynamo', now);
-      return false;
+      const _sigMap = { dynamo: 'Tempest Array Signature', helix: 'Ocean Prism Signature', meteor: 'World Forge Signature' };
+      const _mKey = (state.catcherType === 'helix') ? 'helix' : (state.catcherType === 'meteor' ? 'meteor' : 'dynamo');
+      const _prevCd = this.signatureCdMs;
+      let _castOk = false;
+      if (this.isHelixTier10Active()) _castOk = this.castOceanPrism(now);
+      else if (this.isMeteorTier10Active()) _castOk = this.castWorldForge(now);
+      else if (this.isDynamoTier10Active()) _castOk = this.castTempestArray(now);
+      else if (this.isHelixTier9PlusActive()) _castOk = this.castTier9Signature('helix', now);
+      else if (this.isMeteorTier9PlusActive()) _castOk = this.castTier9Signature('meteor', now);
+      else if (this.isDynamoTier9PlusActive()) _castOk = this.castTier9Signature('dynamo', now);
+      if (_castOk || this.signatureCdMs > _prevCd) {
+        state.signaturesCastTotal = (state.signaturesCastTotal || 0) + 1;
+        state._activeMoveBurst = { name: _sigMap[_mKey], damage: 0, expiresAt: now + 3800 };
+      }
+      return _castOk;
     },
 
     // === ADDED (v442): TIER IX SIGNATURE MOVES ([F] Unlocked at Tier IX & X across Dynamo/Helix/Meteor) ===
@@ -19808,6 +19868,7 @@
       const ammoGain = Math.round(cfg.smallRewardAmmo + (cfg.hugeRewardAmmo - cfg.smallRewardAmmo) * sizeT);
 
       state.score += scoreGain;
+      state.voidbloomsDestroyedTotal = (state.voidbloomsDestroyedTotal || 0) + 1;
       RoundBossEngine.addAmmo(ammoGain);
       if (sizeT >= 0.5) {
         state.pulseMeter = Math.min(100, (state.pulseMeter || 0) + 18);
@@ -20174,96 +20235,187 @@
   };
 
   // ══════════════════════════════════════════════════════════════════════════
-  // ROUND PROGRESSION, 5 SOVEREIGN BOSSES & CHROME CORE OFFENSE ENGINE (v386)
-  // Extended 3-Act Wave Gauntlets · Dual-Gated Boss Arrival · Multi-Phase Boss AI
+  // ROUND PROGRESSION, 20 UNIQUE SOVEREIGN BOSSES & CAMPAIGN ENGINE (v470)
+  // 20 Distinct Boss Forms, Skills & Escalating Difficulty -> Round 20 Final Boss Victory!
   // ══════════════════════════════════════════════════════════════════════════
+  const MAX_CAMPAIGN_ROUNDS = 20;
   const ROUND_BOSS_SPECS = {
     1: {
-      bossId: 1,
-      quota: 48,
-      minDurationSec: 45,
-      baseHp: 90,
-      drawW: 266,
-      hitR: 74,
-      pylonCount: 0,
+      bossId: 1, quota: 42, minDurationSec: 36, baseHp: 90, drawW: 256, hitR: 72, pylonStart: 0, pylonP2: 0,
       subtitle: 'AEGIS ORBITAL SENTINEL · ROUND 1 BOSS',
+      skillDesc: 'Aimed 3→5-way plasma spreads + Enrage center laser lance',
       names: { dynamo: 'VOLTAIC WARDEN', helix: 'RIBOSOME GUARDIAN', meteor: 'OBSIDIAN BASALT TITAN' },
       accent: '#f43f5e'
     },
     2: {
-      bossId: 2,
-      quota: 60,
-      minDurationSec: 55,
-      baseHp: 220,
-      drawW: 248,
-      hitR: 76,
-      pylonCount: 0,
+      bossId: 2, quota: 48, minDurationSec: 40, baseHp: 220, drawW: 248, hitR: 74, pylonStart: 0, pylonP2: 0,
       subtitle: 'CORRUPTOR PRISM SOVEREIGN · ROUND 2 BOSS',
+      skillDesc: 'Twin→Triple telegraphed prism beam lances + flank darts',
       names: { dynamo: 'TESLA ANNIHILATOR', helix: 'MUTAGEN HYDRA', meteor: 'MAGMA RAIL-CARRIER' },
       accent: '#e879f9'
     },
     3: {
-      bossId: 3,
-      quota: 72,
-      minDurationSec: 65,
-      baseHp: 650,
-      drawW: 242,
-      hitR: 80,
-      pylonCount: 2,
+      bossId: 3, quota: 54, minDurationSec: 44, baseHp: 650, drawW: 242, hitR: 78, pylonStart: 2, pylonP2: 0,
       subtitle: 'SINGULARITY LEVIATHAN · ROUND 3 BOSS',
+      skillDesc: 'Rotating 8→10-spoke vortex spiral + 2 starting Shield Pylons',
       names: { dynamo: 'MAGNETAR VORTEX', helix: 'CHIRAL ABYSSAL COIL', meteor: 'ACCRETION DEVOURER' },
       accent: '#fb923c'
     },
     4: {
-      bossId: 4,
-      quota: 84,
-      minDurationSec: 75,
-      baseHp: 1250,
-      drawW: 274,
-      hitR: 78,
-      pylonCount: 2,
+      bossId: 4, quota: 58, minDurationSec: 46, baseHp: 1250, drawW: 274, hitR: 78, pylonStart: 0, pylonP2: 2,
       subtitle: 'TEMPEST ARCH-HYDRA · ROUND 4 BOSS',
+      skillDesc: 'Glitch-free Ghost-Dash Strafe + Tri-Turbine aimed fan + P2 Pylons',
       names: { dynamo: 'ARCVOLT EMPEROR', helix: 'PRION SERAPH', meteor: 'HYPERNOVA COLOSSUS' },
       accent: '#f97316'
     },
     5: {
-      bossId: 5,
-      quota: 96,
-      minDurationSec: 85,
-      baseHp: 2100,
-      drawW: 316,
-      hitR: 86,
-      pylonCount: 3,
+      bossId: 5, quota: 62, minDurationSec: 48, baseHp: 1950, drawW: 306, hitR: 84, pylonStart: 0, pylonP2: 3,
       subtitle: 'OMEGA ANTICORE · FALLEN CHROME ARCHON',
+      skillDesc: '3-Phase Eclipse Archon: 7-way burst + triple beams + 12-spoke spiral',
       names: { dynamo: 'ANTIMATTER SERAPH · OMEGA', helix: 'ENTROPY ARCHON · OMEGA', meteor: 'ECLIPSE MAGNETAR · OMEGA' },
       accent: '#fbbf24'
+    },
+    6: {
+      bossId: 6, quota: 64, minDurationSec: 50, baseHp: 2750, drawW: 266, hitR: 80, pylonStart: 0, pylonP2: 0,
+      subtitle: 'GLACIAL WYRM SOVEREIGN · ROUND 6 BOSS',
+      skillDesc: 'Frost-Shatter Orbs (split mid-flight into 6 ice shards) + twin cryo lances',
+      names: { dynamo: 'CRYO-ZERO LEVIATHAN', helix: 'PERMAFROST CHROMATIN', meteor: 'GLACIAL COMET WYRM' },
+      accent: '#38bdf8'
+    },
+    7: {
+      bossId: 7, quota: 66, minDurationSec: 52, baseHp: 3650, drawW: 278, hitR: 80, pylonStart: 2, pylonP2: 0,
+      subtitle: 'ASTRAL MOTH MATRIARCH · ROUND 7 BOSS',
+      skillDesc: 'Sinusoidal Silk-Wave Ribbons (weaving S-curve streams) + 2 Orbit Pylons',
+      names: { dynamo: 'NEBULA SILK-WEAVER', helix: 'PHOTON MORPHO QUEEN', meteor: 'PLASMA MOTH EMPRESS' },
+      accent: '#f472b6'
+    },
+    8: {
+      bossId: 8, quota: 68, minDurationSec: 54, baseHp: 4700, drawW: 244, hitR: 82, pylonStart: 0, pylonP2: 0,
+      subtitle: 'TWIN-HULL SIEGE FORTRESS · ROUND 8 BOSS',
+      skillDesc: 'Artillery Wall Curtain (horizontal barrage with safe gap) + Twin Rail Beams',
+      names: { dynamo: 'AEGIS RAIL-COLOSSUS', helix: 'CITADEL BIOME-HULL', meteor: 'IRONCLAD SIEGE BARGE' },
+      accent: '#94a3b8'
+    },
+    9: {
+      bossId: 9, quota: 70, minDurationSec: 55, baseHp: 5900, drawW: 274, hitR: 82, pylonStart: 0, pylonP2: 2,
+      subtitle: 'VORTEX KRAKEN DREADNOUGHT · ROUND 9 BOSS',
+      skillDesc: 'Counter-Rotating Double-Helix Vortex + Abyssal Gravity Pull wave',
+      names: { dynamo: 'ABYSSAL MAELSTROM', helix: 'PELAGIC KRAKEN-COIL', meteor: 'TRENCH SINGULARITY' },
+      accent: '#2dd4bf'
+    },
+    10: {
+      bossId: 10, quota: 72, minDurationSec: 56, baseHp: 7300, drawW: 298, hitR: 82, pylonStart: 3, pylonP2: 0,
+      subtitle: 'RADIANT CORONA THRONE · ROUND 10 BOSS',
+      skillDesc: 'Angled Sunburst Tri-Beams (diagonal fan lances) + Solar Ring-Nova + 3 Pylons',
+      names: { dynamo: 'SOLAR SERAPHIM', helix: 'HELIO-GENESIS THRONE', meteor: 'CORONA ARCH-SOLARIS' },
+      accent: '#facc15'
+    },
+    11: {
+      bossId: 11, quota: 74, minDurationSec: 57, baseHp: 8900, drawW: 286, hitR: 78, pylonStart: 0, pylonP2: 0,
+      subtitle: 'SPECTRAL PHASE ASSASSIN · ROUND 11 BOSS',
+      skillDesc: 'Phase-Blink Teleport (smooth vanish & reappear) + 8-blade emerald ambush',
+      names: { dynamo: 'PHANTOM WRAITH', helix: 'SPECTRAL PHAGE-GHOST', meteor: 'ASHEN VOID-STALKER' },
+      accent: '#34d399'
+    },
+    12: {
+      bossId: 12, quota: 76, minDurationSec: 58, baseHp: 10700, drawW: 280, hitR: 84, pylonStart: 0, pylonP2: 2,
+      subtitle: 'EMERALD HIVE EMPRESS · ROUND 12 BOSS',
+      skillDesc: 'Shootable Homing Bio-Swarmer Drones + toxic-emerald triple fan',
+      names: { dynamo: 'VENOM BIO-MATRIARCH', helix: 'VERDANT BROOD-QUEEN', meteor: 'ACIDIC SPORE-MONARCH' },
+      accent: '#4ade80'
+    },
+    13: {
+      bossId: 13, quota: 78, minDurationSec: 59, baseHp: 12700, drawW: 274, hitR: 86, pylonStart: 3, pylonP2: 0,
+      subtitle: 'MAGMA CORE BEHEMOTH · ROUND 13 BOSS',
+      skillDesc: '8-Barrel Molten Flak Barrage + Seismic Magma Rings + 3 Armored Pylons',
+      names: { dynamo: 'OBSIDIAN JUGGERNAUT', helix: 'THERMAL CARAPACE REX', meteor: 'CALDERA DREAD-BEHEMOTH' },
+      accent: '#ef4444'
+    },
+    14: {
+      bossId: 14, quota: 80, minDurationSec: 60, baseHp: 15000, drawW: 278, hitR: 84, pylonStart: 0, pylonP2: 2,
+      subtitle: 'DUAL-POLARITY ANOMALY · ROUND 14 BOSS',
+      skillDesc: 'Dual-Polarity Cryo/Crimson Crossfire + Angled X-Beam Laser Lattice',
+      names: { dynamo: 'QUANTUM CHIMERA', helix: 'PARADOX SPLIT-STRAND', meteor: 'BINARY FROST-MAGMA' },
+      accent: '#60a5fa'
+    },
+    15: {
+      bossId: 15, quota: 82, minDurationSec: 60, baseHp: 17600, drawW: 296, hitR: 82, pylonStart: 0, pylonP2: 0,
+      subtitle: 'ROSE-STAR BATTLE ANGEL · ROUND 15 BOSS',
+      skillDesc: 'Smooth Figure-8 Lissajous Flight + 8-Shard Starburst Cluster Bombs + Twin Lances',
+      names: { dynamo: 'HYPERNOVA VALKYRIE', helix: 'CRIMSON SERAPH-HELIX', meteor: 'SUPERNOVA VALKYR' },
+      accent: '#fb7185'
+    },
+    16: {
+      bossId: 16, quota: 84, minDurationSec: 62, baseHp: 20500, drawW: 276, hitR: 86, pylonStart: 0, pylonP2: 3,
+      subtitle: 'EVENT-HORIZON ACCRETOR · ROUND 16 BOSS',
+      skillDesc: 'Expanding 360° Void-Ring Gates (with rotating dodgeable safe gap) + 3 P2 Pylons',
+      names: { dynamo: 'VOID DREADCORE', helix: 'NULL-SPACE COLLAPSER', meteor: 'DARK-STAR MAW' },
+      accent: '#c084fc'
+    },
+    17: {
+      bossId: 17, quota: 86, minDurationSec: 62, baseHp: 23800, drawW: 282, hitR: 88, pylonStart: 4, pylonP2: 0,
+      subtitle: 'ORBITAL FOUNDRY COLOSSUS · ROUND 17 BOSS',
+      skillDesc: 'Quad Vertical Anvil Beams + 4 Orbital Forge Pylons + Cascading Star-Rain',
+      names: { dynamo: 'STARFORGE TITAN', helix: 'ASTRAL ANVIL PRIME', meteor: 'WORLD-FORGE COLOSSUS' },
+      accent: '#f59e0b'
+    },
+    18: {
+      bossId: 18, quota: 88, minDurationSec: 64, baseHp: 27500, drawW: 296, hitR: 86, pylonStart: 0, pylonP2: 2,
+      subtitle: 'HYPER-ARC STORM LORD · ROUND 18 BOSS',
+      skillDesc: 'Chain-Lightning Column Strikes (rapid multi-lane bolts) + Hyper-Arc Fans',
+      names: { dynamo: 'THUNDER SOVEREIGN', helix: 'IONIC TEMPEST MONARCH', meteor: 'PLASMA-BOLT EMPEROR' },
+      accent: '#818cf8'
+    },
+    19: {
+      bossId: 19, quota: 90, minDurationSec: 64, baseHp: 31600, drawW: 298, hitR: 88, pylonStart: 0, pylonP2: 3,
+      subtitle: 'BLOOD-CATHEDRAL VANGUARD · ROUND 19 BOSS',
+      skillDesc: 'Tri-Discipline Harbinger: Phase-Blink + Angled Quad-Beams + Counter-Spiral',
+      names: { dynamo: 'ECLIPSE HARBINGER', helix: 'BLOOD-ECLIPSE HERALD', meteor: 'CRIMSON APOCALYPSE' },
+      accent: '#e11d48'
+    },
+    20: {
+      bossId: 20, quota: 92, minDurationSec: 65, baseHp: 36000, drawW: 326, hitR: 92, pylonStart: 0, pylonP2: 4,
+      subtitle: 'FINAL BOSS · ROUND 20 · INFINITY SOVEREIGN',
+      skillDesc: '4-Phase Final Symphony: 4 Apex Pylons + Shadow Dash + Shatter Orbs + Quad X-Beams + Void Gates!',
+      names: { dynamo: 'APEX SOVEREIGN · INFINITY', helix: 'CELESTIAL SOVEREIGN · INFINITY', meteor: 'SOLAR SOVEREIGN · INFINITY' },
+      accent: '#fde047'
     }
   };
 
   const RoundBossEngine = {
+    MAX_ROUNDS: MAX_CAMPAIGN_ROUNDS,
+    getAllSpecs(mode) {
+      const list = [];
+      for (let r = 1; r <= MAX_CAMPAIGN_ROUNDS; r++) list.push(this.getSpec(r, mode));
+      return list;
+    },
     getSpec(roundNum, mode) {
-      const r = Math.max(1, roundNum | 0);
-      const base = ROUND_BOSS_SPECS[Math.min(5, r)] || ROUND_BOSS_SPECS[5];
-      const extraRounds = Math.max(0, r - 5);
+      const r = Math.max(1, Math.min(MAX_CAMPAIGN_ROUNDS, roundNum | 0));
+      const base = ROUND_BOSS_SPECS[r] || ROUND_BOSS_SPECS[MAX_CAMPAIGN_ROUNDS];
       const mKey = (mode === 'helix') ? 'helix' : (mode === 'meteor' ? 'meteor' : 'dynamo');
       return {
         round: r,
         bossId: base.bossId,
-        quota: base.quota + extraRounds * 12,
-        minDurationSec: base.minDurationSec + Math.min(35, extraRounds * 8),
-        maxHp: base.baseHp + extraRounds * 950 + extraRounds * Math.max(0, extraRounds - 1) * 180,
+        quota: base.quota,
+        minDurationSec: base.minDurationSec,
+        maxHp: base.baseHp,
         drawW: base.drawW,
         hitR: base.hitR,
-        pylonCount: base.pylonCount,
-        name: extraRounds > 0 ? `${base.names[mKey]} MK.${extraRounds + 1}` : base.names[mKey],
-        subtitle: extraRounds > 0 ? `ENDLESS APEX SOVEREIGN · ROUND ${r} BOSS` : base.subtitle,
+        pylonStart: base.pylonStart || 0,
+        pylonP2: base.pylonP2 || 0,
+        pylonCount: (base.pylonStart || 0) + (base.pylonP2 || 0),
+        name: base.names[mKey],
+        subtitle: base.subtitle,
+        skillDesc: base.skillDesc,
+        spriteFile: BOSS_SPRITE_FILES[base.bossId] || BOSS_SPRITE_FILES[1],
         accent: base.accent
       };
     },
 
     reset(now) {
+      const tNow = now || performance.now();
       state.currentRound = 1;
-      state.roundPhase = 'gauntlet'; // 'gauntlet' | 'warning' | 'boss' | 'cleared'
+      state.roundPhase = 'gauntlet'; // 'gauntlet' | 'warning' | 'boss' | 'cleared' | 'victory'
       state.roundNodesCaught = 0;
       const spec = this.getSpec(1, state.catcherType);
       state.roundQuota = spec.quota;
@@ -20279,6 +20431,22 @@
       state.maxTierReached = 1;
       state.bossesDefeated = 0;
       state.nodesCaughtTotal = 0;
+      // === v470: Run Telemetry, Achievements & Best Moves Tracking ===
+      state.runStartedAt = tNow;
+      state.bossSpawnedAt = 0;
+      state.bossHitTakenThisBoss = false;
+      state.noHitBossesCount = 0;
+      state.pylonsDestroyedTotal = 0;
+      state.voidbloomsDestroyedTotal = 0;
+      state.ultsCastTotal = 0;
+      state.signaturesCastTotal = 0;
+      state.fluxPulsesCastTotal = 0;
+      state._activeMoveBurst = null;
+      state.bestMove = { name: 'Core Railgun Strike', damage: 0, round: 1 };
+      state.fastestBoss = null;
+      state.bossesClearedList = [];
+      state.campaignVictory = false;
+      state.victoryAt = 0;
       state.offenseMode = false;
       state.pointerFiring = false;
       state.touchFireHeld = false;
@@ -20300,11 +20468,11 @@
       state.playerShots = [];
       state.bossHitSparks = [];
       state.roundBanner = {
-        title: 'ROUND 1 · WAVE 1/3',
-        sub: `${spec.quota} Nodes to Boss (${spec.maxHp} HP)`,
+        title: `ROUND 1 / ${MAX_CAMPAIGN_ROUNDS} · WAVE 1/3`,
+        sub: `${spec.quota} Nodes to Boss (${spec.maxHp} HP) · Conquer All ${MAX_CAMPAIGN_ROUNDS} Bosses!`,
         color: '#38bdf8',
-        startTime: now || performance.now(),
-        duration: 1500
+        startTime: tNow,
+        duration: 1800
       };
     },
 
@@ -20438,7 +20606,10 @@
         phase: skipIntro ? 'fighting' : 'entering', // 'entering' | 'fighting' | 'defeated'
         enraged: false,
         finalEclipse: false,
+        phase2Apex: false,
+        phase4Final: false,
         enterStart: now,
+        spawnedAt: now,
         hitFlashUntil: 0,
         armorBreakUntil: 0,
         recoilY: 0,
@@ -20454,13 +20625,20 @@
         spiralAngle: 0,
         attackStep: 0,
         dashState: null,
+        blinkState: null,
+        gravityPullUntil: 0,
         pylons: [],
-        pylonsSpawnedP2: false
+        pylonsSpawnedP2: false,
+        pylonP2Count: spec.pylonP2 || 0
       };
 
-      // Round 3 starts with 2 Orbiting Shield Pylons immediately!
-      if (spec.bossId === 3 && spec.pylonCount > 0) {
-        this._spawnPylons(boss, spec.pylonCount, 45 + Math.max(0, spec.round - 3) * 28);
+      state.bossSpawnedAt = now;
+      state.bossHitTakenThisBoss = false;
+
+      // Starting Shield Pylons for pylon-armored Sovereign Bosses (R3, R7, R10, R13, R17)
+      if (spec.pylonStart > 0) {
+        const pylonHp = Math.round(45 + Math.max(0, spec.round - 3) * 32);
+        this._spawnPylons(boss, spec.pylonStart, pylonHp);
       }
 
       state.boss = boss;
@@ -20514,6 +20692,7 @@
       if (pyl.hp <= 0) {
         pyl.hp = 0;
         state.score += 800;
+        state.pylonsDestroyedTotal = (state.pylonsDestroyedTotal || 0) + 1;
         this.addAmmo(8);
         if (state.boss) {
           state.boss.armorBreakUntil = now + 2600;
@@ -20524,7 +20703,7 @@
       }
     },
 
-    damageBoss(rawDmg, now, isSpecial = false, hx = null, hy = null, exactDamage = false) {
+    damageBoss(rawDmg, now, isSpecial = false, hx = null, hy = null, exactDamage = false, moveLabel = null) {
       const boss = state.boss;
       if (!boss || boss.phase !== 'fighting') return;
 
@@ -20539,6 +20718,22 @@
       boss.hitFlashUntil = now + (exactDamage ? 180 : 68);
       boss.recoilY = Math.max(-12, boss.recoilY - (exactDamage ? 7.5 : 3.8));
 
+      // === v470: Track Best Moves Telemetry (aggregates multi-tick Ultimates/Signatures & records peak strike!) ===
+      const roundedDmg = Math.max(1, Math.round(finalDmg));
+      if (state._activeMoveBurst && now <= state._activeMoveBurst.expiresAt && (isSpecial || exactDamage)) {
+        state._activeMoveBurst.damage += roundedDmg;
+        if (!state.bestMove || state._activeMoveBurst.damage > (state.bestMove.damage || 0)) {
+          state.bestMove = { name: state._activeMoveBurst.name, damage: state._activeMoveBurst.damage, round: boss.round };
+        }
+      } else {
+        const lbl = moveLabel || (isSpecial
+          ? (exactDamage ? 'Ultimate Core Surge' : 'Homing Seeker / Flux Burst')
+          : (isCrit ? `Tier ${state.coreTier || 1} Critical Cannon` : `Tier ${state.coreTier || 1} Core Cannon`));
+        if (!state.bestMove || roundedDmg > (state.bestMove.damage || 0)) {
+          state.bestMove = { name: lbl, damage: roundedDmg, round: boss.round };
+        }
+      }
+
       const hitX = hx !== null ? hx : boss.x;
       const hitY = hy !== null ? hy : boss.y;
       this._spawnHitSparks(hitX, hitY, (exactDamage || isCrit) ? '#fde047' : '#38bdf8', exactDamage ? 12 : (isCrit ? 5 : 3));
@@ -20547,20 +20742,62 @@
       // Award crisp score tick per hit
       state.score += Math.round(finalDmg * 45);
 
-      // Check Phase 2 Enrage (<50% HP) & Phase 3 Final Eclipse (<33% HP on Round 5+)
+      // Phase Escalations:
+      // - Round 20 Apex Sovereign: 4 Phases (100% -> <=75% Apex Pylons -> <=50% Enraged -> <=25% Final Symphony!)
+      // - All Bosses: Enrage <=50% HP (+ Phase 2 Shield Pylons if spec.pylonP2 > 0)
+      // - Round 5 & 19: Final Eclipse <=33% HP
       const hpRatio = boss.hp / boss.maxHp;
+      if (boss.bossId === 20 && !boss.phase2Apex && hpRatio <= 0.75 && boss.hp > 0) {
+        boss.phase2Apex = true;
+        boss.hitFlashUntil = now + 260;
+        audio.playTier5Ascension();
+        if (!boss.pylonsSpawnedP2 && boss.pylonP2Count > 0) {
+          boss.pylonsSpawnedP2 = true;
+          this._spawnPylons(boss, boss.pylonP2Count, 320);
+        }
+        state.roundBanner = {
+          title: '⚡ PHASE 2 · APEX GUARDIAN PYLONS DEPLOYED',
+          sub: 'Shatter the 4 Orbital Apex Pylons to trigger 1.5× Armor Break!',
+          color: '#38bdf8',
+          startTime: now,
+          duration: 1800
+        };
+      }
       if (!boss.enraged && hpRatio <= 0.50 && boss.hp > 0) {
         boss.enraged = true;
         boss.hitFlashUntil = now + 220;
         audio.playHyperCometRoar();
-        if ((boss.bossId === 4 || boss.bossId === 5) && !boss.pylonsSpawnedP2) {
+        if (boss.pylonP2Count > 0 && !boss.pylonsSpawnedP2) {
           boss.pylonsSpawnedP2 = true;
-          this._spawnPylons(boss, boss.bossId === 5 ? 3 : 2, 14 + (boss.round - 4) * 3);
+          const p2Hp = Math.round(24 + Math.max(0, boss.round - 4) * 26);
+          this._spawnPylons(boss, boss.pylonP2Count, p2Hp);
+        }
+        if (boss.bossId === 20) {
+          state.roundBanner = {
+            title: '🔥 PHASE 3 · QUANTUM X-LATTICE OVERDRIVE',
+            sub: 'APEX SOVEREIGN UNLEASHES FROST-SHATTER & X-BEAMS!',
+            color: '#f97316',
+            startTime: now,
+            duration: 1800
+          };
         }
       }
-      if (boss.bossId === 5 && !boss.finalEclipse && hpRatio <= 0.33 && boss.hp > 0) {
+      if ((boss.bossId === 5 || boss.bossId === 19) && !boss.finalEclipse && hpRatio <= 0.33 && boss.hp > 0) {
         boss.finalEclipse = true;
         audio.playTier5Ascension();
+      }
+      if (boss.bossId === 20 && !boss.phase4Final && hpRatio <= 0.25 && boss.hp > 0) {
+        boss.phase4Final = true;
+        boss.finalEclipse = true;
+        boss.hitFlashUntil = now + 320;
+        audio.playTier5Ascension();
+        state.roundBanner = {
+          title: '👑 PHASE 4 · FINAL SYMPHONY (LAST 25% HP!)',
+          sub: 'FINISH APEX SOVEREIGN TO CONQUER ALL 20 ROUNDS!',
+          color: '#fde047',
+          startTime: now,
+          duration: 2100
+        };
       }
 
       // Check Boss Defeat!
@@ -20578,9 +20815,27 @@
       state.bossBeams = [];
       state.bossShockRings = [];
 
-      const roundBonus = 5000 * boss.round;
+      const isFinalBoss = (boss.round >= MAX_CAMPAIGN_ROUNDS);
+      const roundBonus = isFinalBoss ? 100000 : (5000 * boss.round);
       state.score += roundBonus;
       state.bossesDefeated = (state.bossesDefeated || 0) + 1;
+
+      // Track Fastest Boss Kill & Flawless (No-Hit) Boss Clears
+      const fightSec = Math.max(0.5, (now - (boss.spawnedAt || state.bossSpawnedAt || now)) / 1000);
+      const wasNoHit = !state.bossHitTakenThisBoss;
+      if (wasNoHit) state.noHitBossesCount = (state.noHitBossesCount || 0) + 1;
+      if (!state.fastestBoss || fightSec < state.fastestBoss.sec) {
+        state.fastestBoss = { name: boss.name, round: boss.round, sec: Number(fightSec.toFixed(1)) };
+      }
+      if (!Array.isArray(state.bossesClearedList)) state.bossesClearedList = [];
+      state.bossesClearedList.push({
+        round: boss.round,
+        bossId: boss.bossId,
+        name: boss.name,
+        timeSec: Number(fightSec.toFixed(1)),
+        noHit: wasNoHit
+      });
+
       const prevLives = state.reflexLives;
       state.reflexLives = Math.min(3, state.reflexLives + 1);
       renderReflexShields();
@@ -20588,35 +20843,56 @@
       if (state.pulseMeter >= 100) state.isPulseReady = true;
       this.addAmmo(15);
 
-      // Massive Supernova Shatter Burst (36 Shards)
+      // v470 STABILITY FIX: Auto-checkpoint Personal Best immediately on every Boss Defeat!
+      if (typeof checkpointHighScore === 'function') checkpointHighScore();
+
+      // Massive Supernova Shatter Burst (64 Shards on Final Boss, 36 on Rounds 1-19)
       if (!state.vaporizedShards) state.vaporizedShards = [];
-      for (let i = 0; i < 36; i++) {
-        const ang = (i / 36) * Math.PI * 2 + Math.random() * 0.2;
-        const spd = 4.5 + Math.random() * 10.5;
+      const shardCount = isFinalBoss ? 64 : 36;
+      for (let i = 0; i < shardCount; i++) {
+        const ang = (i / shardCount) * Math.PI * 2 + Math.random() * 0.2;
+        const spd = (isFinalBoss ? 6.0 : 4.5) + Math.random() * (isFinalBoss ? 14.0 : 10.5);
         state.vaporizedShards.push({
           x: boss.x, y: boss.y,
           vx: Math.cos(ang) * spd,
           vy: Math.sin(ang) * spd,
-          size: 3.5 + Math.random() * 4.5,
+          size: (isFinalBoss ? 4.5 : 3.5) + Math.random() * 4.5,
           color: (i % 3 === 0) ? '#fde047' : (i % 3 === 1 ? '#f43f5e' : '#38bdf8'),
           life: 0,
-          maxLife: 34 + Math.floor(Math.random() * 20)
+          maxLife: (isFinalBoss ? 48 : 34) + Math.floor(Math.random() * 20)
         });
       }
-      state.bossShockRings.push({ x: boss.x, y: boss.y, r: 16, maxR: 340, alpha: 1.0, color: '#fde047', harmless: true });
-      state.bossShockRings.push({ x: boss.x, y: boss.y, r: 8, maxR: 250, alpha: 0.9, color: '#38bdf8', harmless: true });
-
+      state.bossShockRings.push({ x: boss.x, y: boss.y, r: 16, maxR: isFinalBoss ? 520 : 340, alpha: 1.0, color: '#fde047', harmless: true });
+      state.bossShockRings.push({ x: boss.x, y: boss.y, r: 8, maxR: isFinalBoss ? 390 : 250, alpha: 0.9, color: '#38bdf8', harmless: true });
+      if (isFinalBoss) {
+        state.bossShockRings.push({ x: boss.x, y: boss.y, r: 4, maxR: 460, alpha: 0.95, color: '#c084fc', harmless: true });
+        audio.playVictoryFanfare();
+      }
       audio.playBossDefeated();
-      state.roundPhase = 'cleared';
-      state.nextRoundAt = now + 2700;
-      const lifeTxt = state.reflexLives > prevLives ? ' · +1 SHIELD' : '';
-      state.roundBanner = {
-        title: `⭐ ROUND ${boss.round} CLEARED!`,
-        sub: `+${roundBonus.toLocaleString()} BONUS${lifeTxt} · +15 AMMO → ADVANCING TO ROUND ${boss.round + 1}`,
-        color: '#34d399',
-        startTime: now,
-        duration: 2700
-      };
+
+      if (isFinalBoss) {
+        state.campaignVictory = true;
+        state.roundPhase = 'victory';
+        state.victoryAt = now + 2600;
+        state.roundBanner = {
+          title: '👑 FINAL ROUND 20 CONQUERED! · CONGRATULATIONS!',
+          sub: `+${roundBonus.toLocaleString()} GRAND CHAMPION BONUS · ALL 20 BOSSES VANQUISHED!`,
+          color: '#fde047',
+          startTime: now,
+          duration: 2600
+        };
+      } else {
+        state.roundPhase = 'cleared';
+        state.nextRoundAt = now + 2700;
+        const lifeTxt = state.reflexLives > prevLives ? ' · +1 SHIELD' : '';
+        state.roundBanner = {
+          title: `⭐ ROUND ${boss.round} / ${MAX_CAMPAIGN_ROUNDS} CLEARED!`,
+          sub: `+${roundBonus.toLocaleString()} BONUS${lifeTxt} · +15 AMMO → ADVANCING TO ROUND ${boss.round + 1}`,
+          color: '#34d399',
+          startTime: now,
+          duration: 2700
+        };
+      }
       updateHeaderUI();
     },
 
@@ -23512,6 +23788,30 @@
           }
         }
 
+        // 1.5. Check Hit on Shootable Boss Bio-Swarmer Drones (Round 12 Bio-Matriarch & R20)
+        if (!consumed && state.bossBullets && state.bossBullets.length > 0) {
+          for (let bIdx = state.bossBullets.length - 1; bIdx >= 0; bIdx--) {
+            const dr = state.bossBullets[bIdx];
+            if (!dr.isDrone || dr.hp <= 0) continue;
+            if (Math.hypot(s.x - dr.x, s.y - dr.y) < (dr.r || 13) + (s.hitRadius || 16)) {
+              dr.hp -= s.dmg;
+              this._spawnHitSparks(dr.x, dr.y, '#4ade80', 5);
+              if (dr.hp <= 0) {
+                state.score += 180;
+                this.addAmmo(1);
+                this._spawnHitSparks(dr.x, dr.y, '#a3e635', 10);
+                audio.playMissileHit();
+                state.bossBullets.splice(bIdx, 1);
+                updateHeaderUI();
+              } else {
+                audio.playBossHit(false);
+              }
+              consumed = true;
+              break;
+            }
+          }
+        }
+
         // 2. Check Hit on Active Boss Body
         if (!consumed && boss && boss.phase === 'fighting') {
           const dx = s.x - boss.x;
@@ -24253,13 +24553,33 @@
       return true;
     },
 
+    // === v470 GLITCH FIX: Synchronize boss.movePhase with boss.x after Dash / Blink so boss NEVER snaps back! ===
+    _syncBossMovePhase(boss, w, span, nextDir = 1) {
+      const safeSpan = Math.max(1, span);
+      const norm = Math.max(-0.96, Math.min(0.96, (boss.x - w * 0.5) / safeSpan));
+      const baseA = Math.asin(norm);
+      // sin(baseA) === sin(PI - baseA) === norm; cos(baseA) >= 0 (moves right), cos(PI - baseA) <= 0 (moves left)
+      boss.movePhase = (nextDir >= 0) ? baseA : (Math.PI - baseA);
+    },
+
     // ─── BOSS AI, ATTACK PATTERNS, BULLETS, BEAMS & RENDERING ───
     updateAndDrawBossSystem(ctx, cx, cy, u, dtScale, now, w, h, spawnSupplyNodeFn) {
-      // 1. Check Transitions (Warning -> Spawn Boss; Cleared -> Advance Round!)
+      const safeDt = Math.max(0.1, Math.min(2.5, dtScale || 1));
+
+      // 1. Check Transitions (Warning -> Spawn Boss; Cleared -> Advance Round; Victory -> Round 20 Grand Finale!)
       if (state.roundPhase === 'warning' && now >= (state.bossWarningUntil || 0)) {
         this.spawnBoss(state.currentRound, now, w, h, false);
+      } else if (state.roundPhase === 'victory' && now >= (state.victoryAt || 0)) {
+        if (typeof handleCampaignVictory === 'function') {
+          handleCampaignVictory();
+        }
+        return;
       } else if (state.roundPhase === 'cleared' && now >= (state.nextRoundAt || 0)) {
-        state.currentRound++;
+        if (state.currentRound >= MAX_CAMPAIGN_ROUNDS) {
+          if (typeof handleCampaignVictory === 'function') handleCampaignVictory();
+          return;
+        }
+        state.currentRound = Math.min(MAX_CAMPAIGN_ROUNDS, state.currentRound + 1);
         state.currentWave = Math.min(10, state.currentRound);
         const nextSpec = this.getSpec(state.currentRound, state.catcherType);
         state.roundPhase = 'gauntlet';
@@ -24271,9 +24591,9 @@
         state.roundOverchargeBonusCount = 0;
         state.boss = null;
         state.roundBanner = {
-          title: `ROUND ${nextSpec.round} · WAVE 1/3 · ${nextSpec.name} SECTOR`,
-          sub: `3 Escalating Waves (${nextSpec.minDurationSec}s) & ${nextSpec.quota} Nodes to Challenge Boss (${nextSpec.maxHp} HP)`,
-          color: '#c084fc',
+          title: `ROUND ${nextSpec.round} / ${MAX_CAMPAIGN_ROUNDS} · WAVE 1/3 · ${nextSpec.name}`,
+          sub: `${nextSpec.minDurationSec}s & ${nextSpec.quota} Nodes to Challenge ${nextSpec.round === MAX_CAMPAIGN_ROUNDS ? 'FINAL BOSS' : 'Boss'} (${nextSpec.maxHp.toLocaleString()} HP)`,
+          color: nextSpec.round === MAX_CAMPAIGN_ROUNDS ? '#fde047' : '#c084fc',
           startTime: now,
           duration: 2700
         };
@@ -24287,12 +24607,16 @@
       if (boss && boss.phase !== 'defeated') {
         // Boss Movement & Entrance
         boss.recoilY *= 0.84;
+        let bossRenderAlpha = 1.0;
+
         if (boss.phase === 'entering') {
           const p = Math.min(1, (now - boss.enterStart) / 1450);
           const ease = 1 - Math.pow(1 - p, 3);
           boss.y = -140 + (boss.targetY + 140) * ease;
           if (p >= 1) {
             boss.phase = 'fighting';
+            boss.spawnedAt = now;
+            state.bossSpawnedAt = now;
             boss.nextAttackAt = now + 750;
           }
         } else if (boss.phase === 'fighting') {
@@ -24303,96 +24627,202 @@
             boss.nextAttackAt = Math.max(boss.nextAttackAt || 0, state.postEvolutionStasisUntil + 280);
             boss.nextHazardAt = Math.max(boss.nextHazardAt || 0, state.postEvolutionStasisUntil + 420);
           } else {
-          const novaSlowMult = SkillSystem.activeNova ? 0.18 : 1.0;
-          const speedMult = (boss.enraged ? 1.32 : 1.0) * (1 + (boss.round - 1) * 0.08) * novaSlowMult;
-          boss.movePhase += 0.015 * dtScale * speedMult;
-
-          const prevBossX = boss.x;
-          // Boss 4 Tempest Dash-Strafe Logic
-          if (boss.dashState) {
-            const ds = boss.dashState;
-            if (now < ds.telegraphEnd) {
-              // Brief pause telegraphing dash target
-            } else {
-              const dp = Math.min(1, (now - ds.telegraphEnd) / 360);
-              boss.x = ds.startX + (ds.endX - ds.startX) * (1 - Math.pow(1 - dp, 2));
-              if (dp >= 1) boss.dashState = null;
-            }
-          } else {
-            const margin = Math.max(boss.drawW * 0.52, w * 0.16);
+            const novaSlowMult = SkillSystem.activeNova ? 0.18 : 1.0;
+            // Smoothly bounded movement speed scaling across all 20 rounds (never erratic!)
+            const roundSpeedFactor = 1 + Math.min(1.15, (boss.round - 1) * 0.055);
+            const speedMult = (boss.enraged ? 1.26 : 1.0) * roundSpeedFactor * novaSlowMult;
+            const margin = Math.max(boss.drawW * 0.50, w * 0.14);
             const span = Math.max(40, (w - margin * 2) * 0.5);
-            boss.x = w * 0.5 + Math.sin(boss.movePhase) * span;
-            boss.y = boss.targetY + Math.sin(boss.movePhase * 1.9) * 14 + boss.recoilY;
-          }
-          // Smooth 3D Velocity-Driven Banking Tilt
-          boss.vx = boss.x - prevBossX;
-          boss.prevX = boss.x;
-          const targetBank = Math.max(-0.15, Math.min(0.15, boss.vx * 0.024));
-          boss.bankAngle = (boss.bankAngle || 0) + (targetBank - (boss.bankAngle || 0)) * Math.min(1, 0.14 * dtScale);
+            const minX = w * 0.5 - span * 0.94;
+            const maxX = w * 0.5 + span * 0.94;
+            const prevBossX = boss.x;
 
-          // Update Orbiting Shield Pylons
-          if (boss.pylons && boss.pylons.length > 0) {
-            const pSpin = (boss.enraged ? 0.026 : 0.018) * dtScale;
-            for (let i = 0; i < boss.pylons.length; i++) {
-              const pyl = boss.pylons[i];
-              if (pyl.hp <= 0) continue;
-              pyl.angle += pSpin;
-              pyl.x = boss.x + Math.cos(pyl.angle) * pyl.orbitR;
-              pyl.y = boss.y + Math.sin(pyl.angle) * (pyl.orbitR * 0.58);
+            // A. GLITCH-FREE GHOST-DASH STRAFE (Round 4 Tempest Arch-Hydra & Round 20 Apex Sovereign)
+            if (boss.dashState) {
+              const ds = boss.dashState;
+              const clampedEndX = Math.max(minX, Math.min(maxX, ds.endX));
+              ds.endX = clampedEndX;
+              if (now < ds.telegraphEnd) {
+                // Brief telegraph lock — hold steady at ds.startX (do NOT increment movePhase!)
+                boss.x = ds.startX;
+              } else {
+                const dur = ds.duration || 400;
+                const dp = Math.min(1, (now - ds.telegraphEnd) / dur);
+                const easeOutCubic = 1 - Math.pow(1 - dp, 3);
+                boss.x = ds.startX + (clampedEndX - ds.startX) * easeOutCubic;
+                if (dp >= 1) {
+                  boss.x = clampedEndX;
+                  // CRITICAL FIX: Sync movePhase to exact post-dash x so next frame continues smoothly with ZERO snap-back!
+                  const nextDir = (boss.x >= w * 0.5) ? -1 : 1;
+                  this._syncBossMovePhase(boss, w, span, nextDir);
+                  boss.dashState = null;
+                }
+              }
+              boss.y = boss.y + ((boss.targetY + boss.recoilY) - boss.y) * Math.min(1, 0.18 * safeDt);
+
+            // B. GLITCH-FREE PHASE-BLINK TELEPORT (Round 11 Phantom Wraith & Round 19 Eclipse Harbinger)
+            } else if (boss.blinkState) {
+              const bs = boss.blinkState;
+              const clampedEndX = Math.max(minX, Math.min(maxX, bs.endX));
+              bs.endX = clampedEndX;
+              if (now < bs.blinkAt) {
+                const fOut = Math.min(1, (now - bs.startAt) / Math.max(1, bs.blinkAt - bs.startAt));
+                bossRenderAlpha = Math.max(0.08, 1 - fOut * 0.92);
+              } else {
+                if (!bs.teleported) {
+                  bs.teleported = true;
+                  boss.x = clampedEndX;
+                  this._syncBossMovePhase(boss, w, span, boss.x >= w * 0.5 ? -1 : 1);
+                  this._spawnHitSparks(boss.x, boss.y, boss.accent || '#34d399', 14);
+                  audio.playQuantumBlink();
+                  // Ambush radial blade burst on materialization
+                  const kCount = boss.enraged ? 10 : 8;
+                  const bSpd = (boss.bossId === 19 ? 6.0 : 5.4) * (boss.enraged ? 1.12 : 1.0);
+                  for (let k = 0; k < kCount; k++) {
+                    const a = (k * Math.PI * 2) / kCount + (boss.attackStep * 0.18);
+                    if (state.bossBullets.length < 115) {
+                      state.bossBullets.push({
+                        x: boss.x, y: boss.y + 16,
+                        vx: Math.cos(a) * bSpd, vy: Math.sin(a) * bSpd,
+                        r: 8.5, glowKey: boss.bossId === 19 ? 'crimson' : 'cyan',
+                        coreColor: boss.bossId === 19 ? '#fda4af' : '#6ee7b7'
+                      });
+                    }
+                  }
+                }
+                const fIn = Math.min(1, (now - bs.blinkAt) / Math.max(1, bs.endAt - bs.blinkAt));
+                bossRenderAlpha = Math.min(1, 0.08 + fIn * 0.92);
+                if (now >= bs.endAt) {
+                  bossRenderAlpha = 1.0;
+                  boss.blinkState = null;
+                }
+              }
+              boss.y = boss.y + ((boss.targetY + boss.recoilY) - boss.y) * Math.min(1, 0.16 * safeDt);
+
+            // C. SMOOTH FIGURE-8 LISSAJOUS FLIGHT (Round 15 Hypernova Valkyrie)
+            } else if (boss.bossId === 15) {
+              boss.movePhase += 0.0155 * safeDt * speedMult;
+              boss.x = w * 0.5 + Math.sin(boss.movePhase) * (span * 0.95);
+              boss.y = boss.targetY + Math.sin(boss.movePhase * 2.0) * 28 + boss.recoilY;
+
+            // D. STANDARD SMOOTH HARMONIC SWEEP (All other Bosses — C-infinity smooth!)
+            } else {
+              boss.movePhase += 0.015 * safeDt * speedMult;
+              boss.x = w * 0.5 + Math.sin(boss.movePhase) * span;
+              boss.y = boss.targetY + Math.sin(boss.movePhase * 1.9) * 14 + boss.recoilY;
             }
-          }
 
-          // Periodic Boss-Phase Good-Node Ammo Supply Drops (Keeps Catch-to-Reload Loop Alive!)
-          if (now >= boss.nextSupplyAt && typeof spawnSupplyNodeFn === 'function') {
-            boss.nextSupplyAt = now + (state.coreAmmo < 18 ? 1900 : 3200);
-            spawnSupplyNodeFn(boss.x);
-          }
+            // Round 9 Maelstrom Kraken Abyssal Gravity Pull (gentle dodgeable pull toward vortex!)
+            if (boss.gravityPullUntil && now < boss.gravityPullUntil && !SkillSystem.activeNova) {
+              const gdx = (boss.x / Math.max(1, w)) - (state.catcherX || 0.5);
+              const gdy = (boss.y / Math.max(1, h)) - (state.catcherY || 0.82);
+              const gDist = Math.hypot(gdx, gdy) || 1;
+              const pullAmt = 0.0014 * safeDt;
+              targetCatcherX = Math.max(0.04, Math.min(0.96, targetCatcherX + (gdx / gDist) * pullAmt));
+              targetCatcherY = Math.max(0.28, Math.min(0.94, targetCatcherY + (gdy / gDist) * pullAmt * 0.7));
+            }
 
-          // === CHANGED (v389): Boss Actively Produces Powered Bad Nodes During Boss Combat! ===
-          if (now >= (boss.nextHazardAt || 0) && !SkillSystem.activeNova) {
-            this._spawnBossPoweredHazard(boss, now, w, h);
-            const hazInterval = boss.enraged
-              ? Math.max(2900, 4300 - boss.round * 220)
-              : Math.max(3900, 5600 - boss.round * 240);
-            boss.nextHazardAt = now + hazInterval;
-          }
+            // Smooth 3D Velocity-Driven Banking Tilt (clamped so blink never spikes bank!)
+            const rawVx = boss.x - prevBossX;
+            boss.vx = Math.max(-24, Math.min(24, rawVx));
+            boss.prevX = boss.x;
+            const targetBank = Math.max(-0.15, Math.min(0.15, boss.vx * 0.022));
+            boss.bankAngle = (boss.bankAngle || 0) + (targetBank - (boss.bankAngle || 0)) * Math.min(1, 0.14 * safeDt);
 
-          // Execute Round-Specific Boss Attack Choreography (pauses cleanly during Caldera Nova eruption)
-          if (now >= boss.nextAttackAt && !SkillSystem.activeNova) {
-            this._executeBossAttack(boss, cx, cy, now, w, h);
-          }
+            // Update Orbiting Shield Pylons
+            if (boss.pylons && boss.pylons.length > 0) {
+              const pSpin = (boss.enraged ? 0.025 : 0.018) * safeDt;
+              for (let i = 0; i < boss.pylons.length; i++) {
+                const pyl = boss.pylons[i];
+                if (pyl.hp <= 0) continue;
+                pyl.angle += pSpin;
+                pyl.x = boss.x + Math.cos(pyl.angle) * pyl.orbitR;
+                pyl.y = boss.y + Math.sin(pyl.angle) * (pyl.orbitR * 0.58);
+              }
+            }
+
+            // Periodic Boss-Phase Good-Node Ammo Supply Drops (Keeps Catch-to-Reload Loop Alive!)
+            if (now >= boss.nextSupplyAt && typeof spawnSupplyNodeFn === 'function') {
+              boss.nextSupplyAt = now + (state.coreAmmo < 18 ? 1850 : 3000);
+              spawnSupplyNodeFn(boss.x);
+            }
+
+            // === CHANGED (v389): Boss Actively Produces Powered Bad Nodes During Boss Combat! ===
+            if (now >= (boss.nextHazardAt || 0) && !SkillSystem.activeNova) {
+              this._spawnBossPoweredHazard(boss, now, w, h);
+              const hazInterval = boss.enraged
+                ? Math.max(2400, 4400 - boss.round * 110)
+                : Math.max(3300, 5600 - boss.round * 120);
+              boss.nextHazardAt = now + hazInterval;
+            }
+
+            // Execute Round-Specific Boss Attack Choreography (pauses cleanly during Caldera Nova eruption)
+            if (now >= boss.nextAttackAt && !SkillSystem.activeNova) {
+              this._executeBossAttack(boss, cx, cy, now, w, h);
+            }
           }
         }
 
-        // ─── RENDER 6-LAYER VOLUMETRIC 3D SOVEREIGN BOSS & LIVE SHADER FX (v389) ───
+        // ─── RENDER 6-LAYER VOLUMETRIC 3D SOVEREIGN BOSS & LIVE SHADER FX (ALL 20 BOSSES!) ───
         const bSpr = LayeredT4Assets.bosses[boss.bossId];
         const bLoaded = LayeredT4Assets.loaded.bosses[boss.bossId];
         const bossPalettes = {
-          1: { ring: 'rgba(244, 63, 94, 0.72)', ring2: 'rgba(56, 189, 248, 0.58)', core: 'crimson', thrust: '#38bdf8' },
-          2: { ring: 'rgba(232, 121, 249, 0.78)', ring2: 'rgba(250, 204, 21, 0.55)', core: 'violet', thrust: '#e879f9' },
-          3: { ring: 'rgba(251, 146, 60, 0.80)', ring2: 'rgba(253, 224, 71, 0.62)', core: 'amber', thrust: '#fb923c' },
-          4: { ring: 'rgba(249, 115, 22, 0.82)', ring2: 'rgba(254, 240, 138, 0.65)', core: 'amber', thrust: '#f97316' },
-          5: { ring: 'rgba(251, 191, 36, 0.88)', ring2: 'rgba(255, 255, 255, 0.72)', core: 'gold', thrust: '#fde047' }
+          1:  { ring: 'rgba(244, 63, 94, 0.72)',  ring2: 'rgba(56, 189, 248, 0.58)', core: 'crimson', thrust: '#38bdf8' },
+          2:  { ring: 'rgba(232, 121, 249, 0.78)', ring2: 'rgba(250, 204, 21, 0.55)', core: 'violet',  thrust: '#e879f9' },
+          3:  { ring: 'rgba(251, 146, 60, 0.80)', ring2: 'rgba(253, 224, 71, 0.62)', core: 'amber',   thrust: '#fb923c' },
+          4:  { ring: 'rgba(249, 115, 22, 0.82)', ring2: 'rgba(254, 240, 138, 0.65)', core: 'amber',  thrust: '#f97316' },
+          5:  { ring: 'rgba(251, 191, 36, 0.88)', ring2: 'rgba(255, 255, 255, 0.72)', core: 'gold',   thrust: '#fde047' },
+          6:  { ring: 'rgba(56, 189, 248, 0.82)', ring2: 'rgba(224, 242, 254, 0.68)', core: 'cyan',   thrust: '#38bdf8' },
+          7:  { ring: 'rgba(244, 114, 182, 0.80)', ring2: 'rgba(192, 132, 252, 0.66)', core: 'violet', thrust: '#f472b6' },
+          8:  { ring: 'rgba(148, 163, 184, 0.78)', ring2: 'rgba(56, 189, 248, 0.65)', core: 'cyan',   thrust: '#60a5fa' },
+          9:  { ring: 'rgba(45, 212, 191, 0.82)', ring2: 'rgba(168, 85, 247, 0.68)', core: 'cyan',    thrust: '#2dd4bf' },
+          10: { ring: 'rgba(250, 204, 21, 0.88)', ring2: 'rgba(251, 146, 60, 0.72)', core: 'gold',    thrust: '#facc15' },
+          11: { ring: 'rgba(52, 211, 153, 0.80)', ring2: 'rgba(110, 231, 183, 0.62)', core: 'cyan',   thrust: '#34d399' },
+          12: { ring: 'rgba(74, 222, 128, 0.82)', ring2: 'rgba(163, 230, 53, 0.68)', core: 'cyan',    thrust: '#4ade80' },
+          13: { ring: 'rgba(239, 68, 68, 0.86)',  ring2: 'rgba(251, 146, 60, 0.72)', core: 'crimson', thrust: '#f97316' },
+          14: { ring: 'rgba(56, 189, 248, 0.84)', ring2: 'rgba(244, 63, 94, 0.78)',  core: 'cyan',    thrust: '#38bdf8' },
+          15: { ring: 'rgba(251, 113, 133, 0.86)', ring2: 'rgba(254, 205, 211, 0.70)', core: 'crimson', thrust: '#fb7185' },
+          16: { ring: 'rgba(192, 132, 252, 0.86)', ring2: 'rgba(126, 34, 206, 0.72)', core: 'violet', thrust: '#c084fc' },
+          17: { ring: 'rgba(245, 158, 11, 0.88)', ring2: 'rgba(253, 224, 71, 0.72)', core: 'gold',    thrust: '#f59e0b' },
+          18: { ring: 'rgba(129, 140, 248, 0.88)', ring2: 'rgba(56, 189, 248, 0.74)', core: 'cyan',   thrust: '#818cf8' },
+          19: { ring: 'rgba(225, 29, 72, 0.90)',  ring2: 'rgba(255, 255, 255, 0.74)', core: 'crimson', thrust: '#f43f5e' },
+          20: { ring: 'rgba(253, 224, 71, 0.94)', ring2: 'rgba(56, 189, 248, 0.84)', core: 'gold',    thrust: '#fde047' }
         };
         const pal = bossPalettes[boss.bossId] || bossPalettes[1];
         const breath = 1.0 + Math.sin(now * 0.0042) * 0.024;
         const aspect = (bSpr && bLoaded && bSpr.naturalWidth > 0) ? (bSpr.naturalHeight / bSpr.naturalWidth) : 1.0;
         const dw = boss.drawW * breath;
         const dh = dw * aspect;
-        const bank = (boss.bankAngle || 0) + Math.sin(boss.movePhase) * 0.032;
+        const bank = (boss.bankAngle || 0) + Math.sin(boss.movePhase) * 0.028;
         const foreshortenX = 1.0 - Math.abs(bank) * 0.18;
         const ringSpin = now * (boss.enraged ? 0.0032 : 0.0017);
         const haloR = boss.drawW * (boss.enraged ? 0.58 : 0.52);
 
         ctx.save();
         ctx.translate(boss.x, boss.y);
+        ctx.globalAlpha = bossRenderAlpha;
+
+        // Abyssal Gravity Vortex Rings (Round 9 Maelstrom Kraken)
+        if (boss.gravityPullUntil && now < boss.gravityPullUntil) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          for (let g = 0; g < 3; g++) {
+            const pR = 230 - (((now * 0.22 + g * 76) % 210));
+            ctx.strokeStyle = `rgba(45, 212, 191, ${(pR / 230) * 0.55})`;
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.arc(0, 0, pR, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
 
         // LAYER 1: Ambient Volumetric Boss Aura Glow (Pre-baked GPU Sprite!)
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
         const auraSpr = QuantumRenderer._getGlowSprite(boss.enraged ? 'crimson' : pal.core);
         const aR = boss.drawW * (boss.enraged ? 0.76 : 0.64);
-        ctx.globalAlpha = boss.enraged ? (0.62 + 0.16 * Math.sin(now * 0.012)) : 0.46;
+        ctx.globalAlpha = bossRenderAlpha * (boss.enraged ? (0.62 + 0.16 * Math.sin(now * 0.012)) : 0.46);
         ctx.drawImage(auraSpr, -aR, -aR * 0.80, aR * 2, aR * 1.60);
         ctx.restore();
 
@@ -24423,11 +24853,13 @@
         const thrustFlicker = 0.86 + 0.14 * Math.sin(now * 0.038) + Math.min(0.24, Math.abs(boss.vx || 0) * 0.035);
         const plumeLen = (boss.enraged ? 38 : 26) * thrustFlicker;
         const nozzleCfg = {
-          1: { ox: 0.145, oy: -0.42 },
-          2: { ox: 0.130, oy: -0.31 },
-          3: { ox: 0.088, oy: -0.42 },
-          4: { ox: 0.065, oy: -0.26 },
-          5: { ox: 0.135, oy: -0.24 }
+          1: { ox: 0.145, oy: -0.42 }, 2: { ox: 0.130, oy: -0.31 }, 3: { ox: 0.088, oy: -0.42 },
+          4: { ox: 0.065, oy: -0.26 }, 5: { ox: 0.135, oy: -0.24 }, 6: { ox: 0.075, oy: -0.44 },
+          7: { ox: 0.110, oy: -0.35 }, 8: { ox: 0.180, oy: -0.44 }, 9: { ox: 0.135, oy: -0.34 },
+          10: { ox: 0.140, oy: -0.28 }, 11: { ox: 0.160, oy: -0.28 }, 12: { ox: 0.120, oy: -0.36 },
+          13: { ox: 0.165, oy: -0.42 }, 14: { ox: 0.130, oy: -0.38 }, 15: { ox: 0.150, oy: -0.30 },
+          16: { ox: 0.125, oy: -0.40 }, 17: { ox: 0.140, oy: -0.40 }, 18: { ox: 0.150, oy: -0.32 },
+          19: { ox: 0.145, oy: -0.36 }, 20: { ox: 0.155, oy: -0.34 }
         }[boss.bossId] || { ox: 0.14, oy: -0.34 };
         const plumeOffX = dw * nozzleCfg.ox;
         const plumeY = dh * nozzleCfg.oy;
@@ -24437,7 +24869,7 @@
           ctx.save();
           ctx.translate(px, plumeY - plumeLen * 0.35);
           ctx.scale(0.42, 1.15);
-          ctx.globalAlpha = 0.65 * thrustFlicker;
+          ctx.globalAlpha = bossRenderAlpha * 0.65 * thrustFlicker;
           ctx.drawImage(jetGlow, -plumeLen * 0.55, -plumeLen * 0.55, plumeLen * 1.1, plumeLen * 1.1);
           ctx.restore();
         }
@@ -24456,12 +24888,12 @@
           ctx.restore();
         }
 
-        // Boss 4 Ghost Dash Telegraph Marker
+        // Ghost Dash / Phase-Blink Telegraph Marker
         if (boss.dashState && now < boss.dashState.telegraphEnd) {
           ctx.save();
           ctx.globalCompositeOperation = 'lighter';
-          ctx.strokeStyle = 'rgba(249, 115, 22, 0.75)';
-          ctx.lineWidth = 2;
+          ctx.strokeStyle = boss.bossId === 20 ? 'rgba(253, 224, 71, 0.85)' : 'rgba(249, 115, 22, 0.80)';
+          ctx.lineWidth = 2.2;
           ctx.setLineDash([6, 6]);
           ctx.beginPath();
           ctx.moveTo(0, 0);
@@ -24469,6 +24901,19 @@
           ctx.stroke();
           ctx.beginPath();
           ctx.arc(boss.dashState.endX - boss.x, 0, 26, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+        if (boss.blinkState && !boss.blinkState.teleported) {
+          ctx.save();
+          ctx.globalAlpha = 0.88;
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.strokeStyle = boss.bossId === 19 ? '#fb7185' : '#34d399';
+          ctx.lineWidth = 2.4;
+          ctx.setLineDash([7, 5]);
+          const bdx = boss.blinkState.endX - boss.x;
+          ctx.beginPath();
+          ctx.arc(bdx, 0, 34, now * 0.01, now * 0.01 + Math.PI * 2);
           ctx.stroke();
           ctx.restore();
         }
@@ -24484,7 +24929,7 @@
           if (now < boss.hitFlashUntil) {
             ctx.save();
             ctx.globalCompositeOperation = 'lighter';
-            ctx.globalAlpha = 0.78;
+            ctx.globalAlpha = bossRenderAlpha * 0.78;
             ctx.drawImage(bSpr, -dw * 0.5, -dh * 0.5, dw, dh);
             ctx.restore();
           }
@@ -24500,8 +24945,8 @@
         ctx.globalCompositeOperation = 'lighter';
         const corePulse = 0.52 + 0.34 * Math.sin(now * (boss.enraged ? 0.014 : 0.007));
         const coreGlow = QuantumRenderer._getGlowSprite(boss.enraged ? 'crimson' : pal.core);
-        const coreR = dw * (boss.bossId === 3 ? 0.24 : 0.18) * (0.92 + 0.14 * corePulse);
-        ctx.globalAlpha = corePulse * (boss.enraged ? 0.78 : 0.55);
+        const coreR = dw * ((boss.bossId === 3 || boss.bossId === 16 || boss.bossId === 20) ? 0.24 : 0.18) * (0.92 + 0.14 * corePulse);
+        ctx.globalAlpha = bossRenderAlpha * corePulse * (boss.enraged ? 0.78 : 0.55);
         ctx.drawImage(coreGlow, -coreR, -coreR, coreR * 2, coreR * 2);
         ctx.restore();
 
@@ -24608,11 +25053,11 @@
             bm.y = boss.y + 22;
           }
           const isFiring = now >= bm.fireAt;
-          const x2 = bm.x + Math.sin(bm.angle || 0) * (h + 100);
-          const y2 = bm.y + Math.cos(bm.angle || 0) * (h + 100);
+          const x2 = bm.x + Math.sin(bm.angle || 0) * (h + 140);
+          const y2 = bm.y + Math.cos(bm.angle || 0) * (h + 140);
 
           if (!isFiring) {
-            // Clear 1.0s Dashed Warning Telegraph Sightline (Zero Cheap Hits!)
+            // Clear Warning Telegraph Sightline (Zero Cheap Hits!)
             const prog = Math.min(1, (now - bm.startAt) / Math.max(1, bm.fireAt - bm.startAt));
             ctx.strokeStyle = `rgba(244, 63, 94, ${0.32 + 0.52 * prog})`;
             ctx.lineWidth = 1.6 + prog * 1.4;
@@ -24653,15 +25098,55 @@
         ctx.restore();
       }
 
-      // 3. Update & Render Boss Projectiles (Pure GPU Blit — Zero Lag!)
+      // 3. Update & Render Boss Projectiles (Pure GPU Blit + Sine Ribbons + Shatter Orbs + Shootable Bio-Drones!)
       if (state.bossBullets && state.bossBullets.length > 0) {
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
         for (let i = state.bossBullets.length - 1; i >= 0; i--) {
           const b = state.bossBullets[i];
-          b.x += b.vx * dtScale;
-          b.y += b.vy * dtScale;
-          if (b.y > h + 40 || b.y < -60 || b.x < -50 || b.x > w + 50) {
+          b.age = (b.age || 0) + safeDt;
+
+          // Round 12 Shootable Homing Bio-Swarmer Drone Steering
+          if (b.homing && b.age < 170) {
+            const desiredAng = Math.atan2(cy - b.y, cx - b.x);
+            const curAng = Math.atan2(b.vy, b.vx);
+            const spd = Math.hypot(b.vx, b.vy) || 4.2;
+            let diff = desiredAng - curAng;
+            while (diff > Math.PI) diff -= Math.PI * 2;
+            while (diff < -Math.PI) diff += Math.PI * 2;
+            const nextAng = curAng + Math.max(-0.032, Math.min(0.032, diff)) * safeDt;
+            b.vx = Math.cos(nextAng) * spd;
+            b.vy = Math.sin(nextAng) * spd;
+          }
+
+          b.x += b.vx * safeDt;
+          b.y += b.vy * safeDt;
+
+          // Round 7 Sinusoidal Silk-Wave Ribbon Oscillations
+          if (b.sineAmp) {
+            b.x += Math.cos(b.age * (b.sineFreq || 0.12) + (b.sinePhase || 0)) * b.sineAmp * safeDt;
+          }
+
+          // Round 6 Frost-Shatter & Round 15 Starburst Cluster Mid-Flight Split!
+          if (b.splitAtY && !b.splitDone && b.y >= b.splitAtY) {
+            b.splitDone = true;
+            const sc = b.splitCount || 6;
+            const ss = b.splitSpeed || 4.8;
+            this._spawnHitSparks(b.x, b.y, b.coreColor || '#38bdf8', 9);
+            for (let k = 0; k < sc; k++) {
+              if (state.bossBullets.length >= 120) break;
+              const a = (k * Math.PI * 2) / sc + 0.25;
+              state.bossBullets.push({
+                x: b.x, y: b.y,
+                vx: Math.cos(a) * ss, vy: Math.sin(a) * ss,
+                r: 7.5, glowKey: b.splitGlow || 'cyan', coreColor: b.splitCore || '#e0f2fe'
+              });
+            }
+            state.bossBullets.splice(i, 1);
+            continue;
+          }
+
+          if (b.y > h + 48 || b.y < -70 || b.x < -60 || b.x > w + 60) {
             state.bossBullets.splice(i, 1);
             continue;
           }
@@ -24669,10 +25154,32 @@
           const spr = QuantumRenderer._getGlowSprite(b.glowKey || 'crimson');
           const r = b.r || 9;
           ctx.drawImage(spr, b.x - r * 2.1, b.y - r * 2.1, r * 4.2, r * 4.2);
-          ctx.fillStyle = b.coreColor || '#ffe4e6';
-          ctx.beginPath();
-          ctx.arc(b.x, b.y, r * 0.58, 0, Math.PI * 2);
-          ctx.fill();
+
+          if (b.isDrone) {
+            // Render glowing emerald shootable Bio-Swarmer Drone + mini HP bar
+            ctx.fillStyle = '#052e16';
+            ctx.strokeStyle = '#4ade80';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            for (let k = 0; k < 6; k++) {
+              const ha = (k * Math.PI) / 3 + now * 0.008;
+              const hx = b.x + Math.cos(ha) * (r * 0.95);
+              const hy = b.y + Math.sin(ha) * (r * 0.95);
+              if (k === 0) ctx.moveTo(hx, hy); else ctx.lineTo(hx, hy);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#bbf7d0';
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, r * 0.36, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillStyle = b.coreColor || '#ffe4e6';
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, r * 0.58, 0, Math.PI * 2);
+            ctx.fill();
+          }
 
           // Player / Outer Armored Shield Perimeter Collision Check
           const dist = Math.hypot(cx - b.x, cy - b.y);
@@ -24693,7 +25200,7 @@
         ctx.globalCompositeOperation = 'lighter';
         for (let i = state.bossShockRings.length - 1; i >= 0; i--) {
           const sr = state.bossShockRings[i];
-          sr.r += (sr.speed || 7.5) * dtScale;
+          sr.r += (sr.speed || 7.5) * safeDt;
           sr.alpha = Math.max(0, 1 - sr.r / sr.maxR);
           if (sr.alpha <= 0.02) {
             state.bossShockRings.splice(i, 1);
@@ -24715,11 +25222,11 @@
         ctx.globalCompositeOperation = 'lighter';
         for (let i = state.bossHitSparks.length - 1; i >= 0; i--) {
           const sp = state.bossHitSparks[i];
-          sp.x += sp.vx * dtScale;
-          sp.y += sp.vy * dtScale;
+          sp.x += sp.vx * safeDt;
+          sp.y += sp.vy * safeDt;
           sp.vx *= 0.94;
           sp.vy *= 0.94;
-          sp.life += dtScale;
+          sp.life += safeDt;
           if (sp.life >= sp.maxLife) {
             state.bossHitSparks.splice(i, 1);
             continue;
@@ -24740,113 +25247,407 @@
     _executeBossAttack(boss, cx, cy, now, w, h) {
       boss.attackStep++;
       const enr = boss.enraged;
-      const spdScale = 1 + (boss.round - 1) * 0.08 + (enr ? 0.14 : 0);
+      // Progressive difficulty curve across all 20 rounds (gentle at R1 -> thrilling & intense at R20!)
+      const spdScale = 1 + Math.min(0.85, (boss.round - 1) * 0.042) + (enr ? 0.13 : 0);
       const aimAng = Math.atan2(cy - boss.y, cx - boss.x);
-      const pushBullet = (x, y, ang, spd, r, glowKey, coreColor) => {
-        if (state.bossBullets.length >= 90) return;
-        state.bossBullets.push({
+      const margin = Math.max(boss.drawW * 0.50, w * 0.14);
+      const span = Math.max(40, (w - margin * 2) * 0.5);
+      const clampX = (tx) => Math.max(w * 0.5 - span * 0.90, Math.min(w * 0.5 + span * 0.90, tx));
+      const pushBullet = (x, y, ang, spd, r, glowKey, coreColor, extra = null) => {
+        if (state.bossBullets.length >= 115) return;
+        const obj = {
           x, y,
           vx: Math.cos(ang) * spd,
           vy: Math.sin(ang) * spd,
           r: r || 8.5,
           glowKey: glowKey || 'crimson',
           coreColor: coreColor || '#ffe4e6'
-        });
+        };
+        if (extra) Object.assign(obj, extra);
+        state.bossBullets.push(obj);
       };
 
-      if (boss.bossId === 1) {
-        // ROUND 1: AEGIS SENTINEL — Aimed 3-way (P1) -> 5-way (P2) + telegraphed center beam!
+      const id = boss.bossId;
+
+      if (id === 1) {
+        // R1: AEGIS SENTINEL — Aimed 3→5-way plasma + Enrage center beam
         const count = enr ? 5 : 3;
         const spread = enr ? 0.22 : 0.26;
         for (let k = 0; k < count; k++) {
-          const a = aimAng + (k - (count - 1) / 2) * spread;
-          pushBullet(boss.x, boss.y + 28, a, 5.2 * spdScale, 9, 'crimson', '#fecdd3');
+          pushBullet(boss.x, boss.y + 28, aimAng + (k - (count - 1) / 2) * spread, 5.0 * spdScale, 9, 'crimson', '#fecdd3');
         }
         if (enr && boss.attackStep % 2 === 0) {
-          state.bossBeams.push({
-            x: boss.x, y: boss.y + 24, offsetX: 0, angle: 0, width: 15, followBoss: true,
-            color: 'rgba(244, 63, 94, 0.78)', startAt: now, fireAt: now + 950, endAt: now + 1550
-          });
+          state.bossBeams.push({ x: boss.x, y: boss.y + 24, offsetX: 0, angle: 0, width: 15, followBoss: true, color: 'rgba(244, 63, 94, 0.78)', startAt: now, fireAt: now + 950, endAt: now + 1550 });
         }
         boss.nextAttackAt = now + (enr ? 1450 : 1850);
 
-      } else if (boss.bossId === 2) {
-        // ROUND 2: CORRUPTOR PRISM SOVEREIGN — Twin/Triple Telegraphed Crimson Beam Lances + Flank Darts!
+      } else if (id === 2) {
+        // R2: CORRUPTOR PRISM SOVEREIGN — Twin/Triple Prism Beams + Flank Darts
         if (boss.attackStep % 2 === 1) {
-          const offsets = enr ? [-64, 0, 64] : [-52, 52];
-          offsets.forEach((ox) => {
-            state.bossBeams.push({
-              x: boss.x + ox, y: boss.y + 28, offsetX: ox, angle: 0, width: 14, followBoss: true,
-              color: 'rgba(232, 121, 249, 0.80)', startAt: now, fireAt: now + 1000, endAt: now + 1650
-            });
+          (enr ? [-64, 0, 64] : [-52, 52]).forEach((ox) => {
+            state.bossBeams.push({ x: boss.x + ox, y: boss.y + 28, offsetX: ox, angle: 0, width: 14, followBoss: true, color: 'rgba(232, 121, 249, 0.80)', startAt: now, fireAt: now + 1000, endAt: now + 1650 });
           });
         } else {
           for (let side = -1; side <= 1; side += 2) {
             const ox = boss.x + side * 56;
             const ang = Math.atan2(cy - boss.y, cx - ox);
-            pushBullet(ox, boss.y + 22, ang - 0.14, 5.8 * spdScale, 8.5, 'crimson', '#f5d0fe');
-            pushBullet(ox, boss.y + 22, ang + 0.14, 5.8 * spdScale, 8.5, 'crimson', '#f5d0fe');
+            pushBullet(ox, boss.y + 22, ang - 0.14, 5.5 * spdScale, 8.5, 'violet', '#f5d0fe');
+            pushBullet(ox, boss.y + 22, ang + 0.14, 5.5 * spdScale, 8.5, 'violet', '#f5d0fe');
           }
         }
-        boss.nextAttackAt = now + (enr ? 1450 : 1750);
+        boss.nextAttackAt = now + (enr ? 1420 : 1720);
 
-      } else if (boss.bossId === 3) {
-        // ROUND 3: SINGULARITY LEVIATHAN — Rotating Spiral Curtain + Gravity Ring Pulse!
+      } else if (id === 3) {
+        // R3: SINGULARITY LEVIATHAN — Rotating Spiral Curtain + Gravity Ring Pulse
         const spokes = enr ? 10 : 8;
         boss.spiralAngle += 0.38;
         for (let s = 0; s < spokes; s++) {
           const a = boss.spiralAngle + (s * Math.PI * 2) / spokes;
-          pushBullet(boss.x, boss.y, a, 4.4 * spdScale, 8.5, (s % 2 === 0) ? 'amber' : 'crimson', '#fef08a');
+          pushBullet(boss.x, boss.y, a, 4.3 * spdScale, 8.5, (s % 2 === 0) ? 'amber' : 'crimson', '#fef08a');
         }
         if (boss.attackStep % 3 === 0) {
           state.bossShockRings.push({ x: boss.x, y: boss.y, r: 22, maxR: 260, alpha: 0.9, speed: 5.5, color: '#a855f7', harmless: true });
         }
         boss.nextAttackAt = now + (enr ? 1150 : 1450);
 
-      } else if (boss.bossId === 4) {
-        // ROUND 4: TEMPEST ARCH-HYDRA — Telegraphed Ghost-Dash Strafe + Tri-Turbine Volleys!
+      } else if (id === 4) {
+        // R4: TEMPEST ARCH-HYDRA — GLITCH-FREE Ghost-Dash Strafe + Tri-Turbine Aimed Volleys
         if (boss.attackStep % 3 === 0 && !boss.dashState) {
-          const targetX = (boss.x < w * 0.5) ? (w * 0.76) : (w * 0.24);
-          boss.dashState = { startX: boss.x, endX: targetX, telegraphEnd: now + 520 };
+          const targetX = clampX((boss.x < w * 0.5) ? (w * 0.76) : (w * 0.24));
+          boss.dashState = { startX: boss.x, endX: targetX, telegraphEnd: now + 500, duration: 400 };
         }
-        const guns = [-68, 0, 68];
-        guns.forEach((gx) => {
+        [-68, 0, 68].forEach((gx) => {
           const sx = boss.x + gx;
           const a = Math.atan2(cy - boss.y, cx - sx);
-          pushBullet(sx, boss.y + 20, a, 6.2 * spdScale, 8.5, 'amber', '#fef08a');
+          pushBullet(sx, boss.y + 20, a, 5.8 * spdScale, 8.5, 'amber', '#fef08a');
           if (enr) {
-            pushBullet(sx, boss.y + 20, a + 0.24, 5.4 * spdScale, 8, 'crimson', '#fed7aa');
-            pushBullet(sx, boss.y + 20, a - 0.24, 5.4 * spdScale, 8, 'crimson', '#fed7aa');
+            pushBullet(sx, boss.y + 20, a + 0.24, 5.1 * spdScale, 8, 'crimson', '#fed7aa');
+            pushBullet(sx, boss.y + 20, a - 0.24, 5.1 * spdScale, 8, 'crimson', '#fed7aa');
           }
         });
-        boss.nextAttackAt = now + (enr ? 1200 : 1500);
+        boss.nextAttackAt = now + (enr ? 1200 : 1480);
 
-      } else {
-        // ROUND 5+: OMEGA ANTICORE · FALLEN CHROME ARCHON — 3-Phase Grand Finale!
+      } else if (id === 5) {
+        // R5: OMEGA ANTICORE — 3-Phase Eclipse Archon
         const pat = boss.attackStep % 3;
         if (pat === 0) {
           const count = boss.finalEclipse ? 7 : 5;
-          for (let k = 0; k < count; k++) {
-            const a = aimAng + (k - (count - 1) / 2) * 0.21;
-            pushBullet(boss.x, boss.y + 26, a, 5.6 * spdScale, 9, 'amber', '#fef08a');
-          }
+          for (let k = 0; k < count; k++) pushBullet(boss.x, boss.y + 26, aimAng + (k - (count - 1) / 2) * 0.20, 5.4 * spdScale, 9, 'amber', '#fef08a');
         } else if (pat === 1) {
-          const offs = boss.finalEclipse ? [-92, 0, 92] : [-72, 72];
-          offs.forEach((ox) => {
-            state.bossBeams.push({
-              x: boss.x + ox, y: boss.y + 26, offsetX: ox, angle: 0, width: 15, followBoss: true,
-              color: 'rgba(249, 115, 22, 0.82)', startAt: now, fireAt: now + 950, endAt: now + 1580
-            });
+          (boss.finalEclipse ? [-92, 0, 92] : [-72, 72]).forEach((ox) => {
+            state.bossBeams.push({ x: boss.x + ox, y: boss.y + 26, offsetX: ox, angle: 0, width: 15, followBoss: true, color: 'rgba(249, 115, 22, 0.82)', startAt: now, fireAt: now + 950, endAt: now + 1580 });
           });
         } else {
           const spokes = boss.finalEclipse ? 12 : 8;
           boss.spiralAngle += 0.42;
-          for (let s = 0; s < spokes; s++) {
-            const a = boss.spiralAngle + (s * Math.PI * 2) / spokes;
-            pushBullet(boss.x, boss.y, a, 4.7 * spdScale, 8.5, (s % 2 === 0) ? 'amber' : 'crimson', '#fde047');
+          for (let s = 0; s < spokes; s++) pushBullet(boss.x, boss.y, boss.spiralAngle + (s * Math.PI * 2) / spokes, 4.6 * spdScale, 8.5, (s % 2 === 0) ? 'amber' : 'crimson', '#fde047');
+        }
+        boss.nextAttackAt = now + (boss.finalEclipse ? 1050 : (enr ? 1200 : 1440));
+
+      } else if (id === 6) {
+        // R6: CRYO-ZERO LEVIATHAN — Frost-Shatter Orbs (split into 6 ice shards mid-flight!) + Cryo Twin Lances
+        const orbCount = enr ? 3 : 2;
+        for (let k = 0; k < orbCount; k++) {
+          const a = aimAng + (k - (orbCount - 1) / 2) * 0.34;
+          pushBullet(boss.x, boss.y + 30, a, 4.2 * spdScale, 13, 'cyan', '#e0f2fe', {
+            splitAtY: Math.min(h * 0.62, Math.max(h * 0.38, cy - 110)),
+            splitCount: enr ? 7 : 6, splitSpeed: 4.6 * spdScale, splitGlow: 'cyan', splitCore: '#bae6fd'
+          });
+        }
+        if (boss.attackStep % 2 === 0) {
+          [-38, 38].forEach((ox) => {
+            state.bossBeams.push({ x: boss.x + ox, y: boss.y + 34, offsetX: ox, angle: 0, width: 13, followBoss: true, color: 'rgba(56, 189, 248, 0.82)', startAt: now, fireAt: now + 920, endAt: now + 1500 });
+          });
+        }
+        boss.nextAttackAt = now + (enr ? 1220 : 1500);
+
+      } else if (id === 7) {
+        // R7: NEBULA SILK-WEAVER — Sinusoidal Silk-Wave Ribbons + Flutter Fans
+        const strands = enr ? 5 : 4;
+        for (let k = 0; k < strands; k++) {
+          const a = Math.PI * 0.5 + (k - (strands - 1) / 2) * 0.28;
+          pushBullet(boss.x, boss.y + 22, a, 4.4 * spdScale, 8.5, 'violet', '#fbcfe8', {
+            sineAmp: enr ? 4.4 : 3.4, sineFreq: 0.14, sinePhase: k * 1.1 + boss.attackStep * 0.7
+          });
+        }
+        if (boss.attackStep % 2 === 1) {
+          for (let k = -1; k <= 1; k++) pushBullet(boss.x + k * 54, boss.y + 18, aimAng + k * 0.16, 5.2 * spdScale, 8, 'crimson', '#f5d0fe');
+        }
+        boss.nextAttackAt = now + (enr ? 1050 : 1320);
+
+      } else if (id === 8) {
+        // R8: AEGIS RAIL-COLOSSUS — Horizontal Artillery Wall Curtain (with moving safe corridor!) + Heavy Twin Rail Beams
+        if (boss.attackStep % 2 === 1) {
+          const cols = enr ? 11 : 9;
+          const safeCol = (boss.attackStep * 3) % cols;
+          for (let c = 0; c < cols; c++) {
+            if (Math.abs(c - safeCol) <= 0) continue; // guaranteed dodge corridor!
+            const bx = (w / (cols + 1)) * (c + 1);
+            pushBullet(bx, boss.y + 34, Math.PI * 0.5, 4.9 * spdScale, 9.5, 'cyan', '#e2e8f0');
+          }
+        } else {
+          [-56, 56].forEach((ox) => {
+            state.bossBeams.push({ x: boss.x + ox, y: boss.y + 42, offsetX: ox, angle: 0, width: enr ? 22 : 18, followBoss: true, color: 'rgba(148, 163, 184, 0.86)', startAt: now, fireAt: now + 900, endAt: now + 1580 });
+          });
+        }
+        boss.nextAttackAt = now + (enr ? 1180 : 1450);
+
+      } else if (id === 9) {
+        // R9: ABYSSAL MAELSTROM KRAKEN — Counter-Rotating Double-Helix Vortex + Abyssal Gravity Pull
+        const spokes = enr ? 8 : 6;
+        boss.spiralAngle += 0.34;
+        for (let s = 0; s < spokes; s++) {
+          const a1 = boss.spiralAngle + (s * Math.PI * 2) / spokes;
+          const a2 = -boss.spiralAngle * 1.15 + (s * Math.PI * 2) / spokes;
+          pushBullet(boss.x, boss.y, a1, 4.1 * spdScale, 8.5, 'cyan', '#99f6e4');
+          pushBullet(boss.x, boss.y, a2, 3.6 * spdScale, 8, 'violet', '#d8b4fe');
+        }
+        if (boss.attackStep % 4 === 0) {
+          boss.gravityPullUntil = now + 2200;
+          state.bossShockRings.push({ x: boss.x, y: boss.y, r: 20, maxR: 320, alpha: 0.9, speed: 6.2, color: '#2dd4bf', harmless: true });
+        }
+        boss.nextAttackAt = now + (enr ? 1050 : 1320);
+
+      } else if (id === 10) {
+        // R10: SOLAR SERAPHIM — Angled Sunburst Tri-Beams + Solar Ring-Nova
+        if (boss.attackStep % 2 === 1) {
+          const beamAngles = enr ? [-0.42, -0.15, 0.15, 0.42] : [-0.34, 0, 0.34];
+          beamAngles.forEach((ang) => {
+            state.bossBeams.push({ x: boss.x, y: boss.y + 20, offsetX: 0, angle: ang, width: 14, followBoss: true, color: 'rgba(250, 204, 21, 0.86)', startAt: now, fireAt: now + 950, endAt: now + 1550 });
+          });
+        } else {
+          const n = enr ? 14 : 11;
+          for (let k = 0; k < n; k++) {
+            const a = (k * Math.PI * 2) / n + boss.attackStep * 0.25;
+            pushBullet(boss.x, boss.y + 12, a, 4.7 * spdScale, 9, 'gold', '#fef9c3');
           }
         }
-        boss.nextAttackAt = now + (boss.finalEclipse ? 1050 : (enr ? 1220 : 1480));
+        boss.nextAttackAt = now + (enr ? 1120 : 1380);
+
+      } else if (id === 11) {
+        // R11: PHANTOM WRAITH — Smooth Phase-Blink Teleport + Emerald Knife Ambush
+        if (boss.attackStep % 2 === 0 && !boss.blinkState) {
+          const targetX = clampX((boss.x < w * 0.5) ? (w * (0.64 + Math.random() * 0.18)) : (w * (0.18 + Math.random() * 0.18)));
+          boss.blinkState = { startAt: now, blinkAt: now + 280, endAt: now + 520, endX: targetX, teleported: false };
+        } else {
+          const count = enr ? 6 : 4;
+          for (let k = 0; k < count; k++) {
+            pushBullet(boss.x, boss.y + 20, aimAng + (k - (count - 1) / 2) * 0.17, 6.2 * spdScale, 8.5, 'cyan', '#a7f3d0');
+          }
+        }
+        boss.nextAttackAt = now + (enr ? 1020 : 1280);
+
+      } else if (id === 12) {
+        // R12: VENOM BIO-MATRIARCH — Shootable Homing Bio-Swarmer Drones + Toxic Spread
+        const droneCount = enr ? 3 : 2;
+        const activeDrones = state.bossBullets.filter(b => b.isDrone).length;
+        if (activeDrones < 6) {
+          for (let d = 0; d < droneCount; d++) {
+            const ox = (d - (droneCount - 1) / 2) * 72;
+            pushBullet(boss.x + ox, boss.y + 26, Math.PI * 0.5 + ox * 0.004, 3.7 * spdScale, 13, 'cyan', '#4ade80', {
+              isDrone: true, homing: true, hp: enr ? 16 : 11, maxHp: enr ? 16 : 11
+            });
+          }
+        }
+        const fan = enr ? 5 : 3;
+        for (let k = 0; k < fan; k++) {
+          pushBullet(boss.x, boss.y + 24, aimAng + (k - (fan - 1) / 2) * 0.24, 5.2 * spdScale, 8.5, 'cyan', '#bef264');
+        }
+        boss.nextAttackAt = now + (enr ? 1150 : 1420);
+
+      } else if (id === 13) {
+        // R13: OBSIDIAN JUGGERNAUT — 8-Barrel Molten Flak Barrage + Seismic Rings
+        for (let k = -3; k <= 3; k++) {
+          if (!enr && Math.abs(k) === 3) continue;
+          const ox = k * 24;
+          pushBullet(boss.x + ox, boss.y + 38, Math.PI * 0.5 + k * 0.11, (4.8 + Math.abs(k) * 0.22) * spdScale, 10, 'crimson', '#fdba74');
+        }
+        if (boss.attackStep % 2 === 0) {
+          state.bossShockRings.push({ x: boss.x, y: boss.y + 18, r: 24, maxR: 320, alpha: 0.95, speed: 7.0, color: '#ef4444', harmless: true });
+          for (let s = 0; s < (enr ? 10 : 8); s++) {
+            pushBullet(boss.x, boss.y + 18, (s * Math.PI * 2) / (enr ? 10 : 8) + 0.2, 4.3 * spdScale, 9, 'amber', '#fde047');
+          }
+        }
+        boss.nextAttackAt = now + (enr ? 1080 : 1340);
+
+      } else if (id === 14) {
+        // R14: QUANTUM CHIMERA — Dual-Polarity Cryo/Crimson Crossfire + Angled X-Beam Lattice
+        if (boss.attackStep % 2 === 1) {
+          // Left Cryo streams aim angled right, Right Crimson streams aim angled left!
+          const n = enr ? 5 : 4;
+          for (let k = 0; k < n; k++) {
+            pushBullet(boss.x - 54, boss.y + 22, Math.PI * 0.36 + k * 0.13, 5.2 * spdScale, 8.5, 'cyan', '#bae6fd');
+            pushBullet(boss.x + 54, boss.y + 22, Math.PI * 0.64 - k * 0.13, 5.2 * spdScale, 8.5, 'crimson', '#fecdd3');
+          }
+        } else {
+          // Crisp X-Beam Lattice
+          state.bossBeams.push({ x: boss.x - 42, y: boss.y + 20, offsetX: -42, angle: 0.34, width: 14, followBoss: true, color: 'rgba(56, 189, 248, 0.85)', startAt: now, fireAt: now + 900, endAt: now + 1500 });
+          state.bossBeams.push({ x: boss.x + 42, y: boss.y + 20, offsetX: 42, angle: -0.34, width: 14, followBoss: true, color: 'rgba(244, 63, 94, 0.85)', startAt: now, fireAt: now + 900, endAt: now + 1500 });
+          if (enr) {
+            state.bossBeams.push({ x: boss.x, y: boss.y + 26, offsetX: 0, angle: 0, width: 14, followBoss: true, color: 'rgba(250, 204, 21, 0.85)', startAt: now, fireAt: now + 940, endAt: now + 1520 });
+          }
+        }
+        boss.nextAttackAt = now + (enr ? 1020 : 1280);
+
+      } else if (id === 15) {
+        // R15: HYPERNOVA VALKYRIE — Figure-8 Flight + Starburst Cluster Bombs + Sweeping Twin Lances
+        const bombs = enr ? 3 : 2;
+        for (let k = 0; k < bombs; k++) {
+          const a = aimAng + (k - (bombs - 1) / 2) * 0.38;
+          pushBullet(boss.x, boss.y + 24, a, 4.4 * spdScale, 12.5, 'crimson', '#ffe4e6', {
+            splitAtY: Math.min(h * 0.64, Math.max(h * 0.36, cy - 95)),
+            splitCount: 8, splitSpeed: 4.8 * spdScale, splitGlow: 'amber', splitCore: '#fecdd3'
+          });
+        }
+        if (boss.attackStep % 2 === 0) {
+          [-78, 78].forEach((ox) => {
+            state.bossBeams.push({ x: boss.x + ox, y: boss.y + 18, offsetX: ox, angle: ox > 0 ? -0.14 : 0.14, width: 14, followBoss: true, color: 'rgba(251, 113, 133, 0.84)', startAt: now, fireAt: now + 880, endAt: now + 1480 });
+          });
+        }
+        boss.nextAttackAt = now + (enr ? 1020 : 1280);
+
+      } else if (id === 16) {
+        // R16: VOID DREADCORE — Expanding 360° Void-Ring Gates (with rotating safe gap!) + Dark Orbs
+        const ringCount = enr ? 18 : 15;
+        const gapIdx = (boss.attackStep * 3) % ringCount;
+        for (let s = 0; s < ringCount; s++) {
+          const distGap = Math.min(Math.abs(s - gapIdx), ringCount - Math.abs(s - gapIdx));
+          if (distGap <= 1) continue; // 3-slot guaranteed dodgeable gate!
+          const a = (s * Math.PI * 2) / ringCount + boss.attackStep * 0.22;
+          pushBullet(boss.x, boss.y, a, 4.3 * spdScale, 9, 'violet', '#f0abfc');
+        }
+        if (boss.attackStep % 2 === 0) {
+          for (let k = -1; k <= 1; k++) pushBullet(boss.x, boss.y + 22, aimAng + k * 0.18, 5.6 * spdScale, 9.5, 'crimson', '#e9d5ff');
+        }
+        boss.nextAttackAt = now + (enr ? 980 : 1220);
+
+      } else if (id === 17) {
+        // R17: STARFORGE TITAN — Quad Vertical Anvil Beams + Cascading Star-Rain
+        if (boss.attackStep % 2 === 1) {
+          [-104, -36, 36, 104].forEach((ox) => {
+            state.bossBeams.push({ x: boss.x + ox, y: boss.y + 34, offsetX: ox, angle: 0, width: 15, followBoss: true, color: 'rgba(245, 158, 11, 0.86)', startAt: now, fireAt: now + 900, endAt: now + 1500 });
+          });
+        } else {
+          const drops = enr ? 11 : 8;
+          for (let k = 0; k < drops; k++) {
+            const rx = Math.max(40, Math.min(w - 40, (w / (drops + 1)) * (k + 1) + (Math.random() - 0.5) * 40));
+            pushBullet(rx, boss.y + 20, Math.PI * 0.5 + (Math.random() - 0.5) * 0.14, (4.6 + Math.random() * 1.4) * spdScale, 9, 'gold', '#fef08a');
+          }
+        }
+        boss.nextAttackAt = now + (enr ? 960 : 1200);
+
+      } else if (id === 18) {
+        // R18: THUNDER SOVEREIGN — Multi-Column Chain-Lightning Strikes (fixed arena lanes!) + Hyper-Arc Fans
+        if (boss.attackStep % 2 === 1) {
+          const bolts = enr ? 5 : 4;
+          const phaseOff = (boss.attackStep % 4 === 1) ? 0.08 : 0.16;
+          for (let k = 0; k < bolts; k++) {
+            const lx = w * (phaseOff + (k / bolts) * 0.82);
+            state.bossBeams.push({ x: lx, y: boss.y, offsetX: 0, angle: 0, width: 16, followBoss: false, color: 'rgba(129, 140, 248, 0.90)', startAt: now, fireAt: now + 780, endAt: now + 1280 });
+          }
+        } else {
+          const arcs = enr ? 7 : 5;
+          for (let k = 0; k < arcs; k++) {
+            pushBullet(boss.x, boss.y + 24, aimAng + (k - (arcs - 1) / 2) * 0.18, 6.4 * spdScale, 8.5, 'cyan', '#c7d2fe');
+          }
+        }
+        boss.nextAttackAt = now + (enr ? 920 : 1160);
+
+      } else if (id === 19) {
+        // R19: ECLIPSE HARBINGER — Tri-Discipline Harbinger: Phase-Blink + Angled Quad-Beams + Counter-Spiral
+        const pat = boss.attackStep % 3;
+        if (pat === 0 && !boss.blinkState) {
+          const targetX = clampX((boss.x < w * 0.5) ? (w * 0.74) : (w * 0.26));
+          boss.blinkState = { startAt: now, blinkAt: now + 260, endAt: now + 480, endX: targetX, teleported: false };
+        } else if (pat === 1) {
+          [-0.38, -0.12, 0.12, 0.38].forEach((ang) => {
+            state.bossBeams.push({ x: boss.x, y: boss.y + 26, offsetX: 0, angle: ang, width: 15, followBoss: true, color: 'rgba(225, 29, 72, 0.88)', startAt: now, fireAt: now + 860, endAt: now + 1440 });
+          });
+        } else {
+          const spokes = boss.finalEclipse ? 10 : 8;
+          boss.spiralAngle += 0.38;
+          for (let s = 0; s < spokes; s++) {
+            pushBullet(boss.x, boss.y, boss.spiralAngle + (s * Math.PI * 2) / spokes, 4.7 * spdScale, 8.5, 'crimson', '#fecdd3');
+            pushBullet(boss.x, boss.y, -boss.spiralAngle + (s * Math.PI * 2) / spokes, 4.1 * spdScale, 8, 'gold', '#ffffff');
+          }
+        }
+        boss.nextAttackAt = now + (boss.finalEclipse ? 860 : (enr ? 960 : 1150));
+
+      } else {
+        // R20 FINAL BOSS: APEX SOVEREIGN · INFINITY — 4-PHASE GRAND SYMPHONY!
+        const pat = boss.attackStep % 4;
+        if (boss.phase4Final) {
+          // PHASE 4 (<=25% HP): FINAL SYMPHONY — 12-Spoke Double Spiral + Void-Ring Gates + Quad X-Beams!
+          if (pat === 0) {
+            const ringCount = 20;
+            const gapIdx = (boss.attackStep * 4) % ringCount;
+            for (let s = 0; s < ringCount; s++) {
+              const dg = Math.min(Math.abs(s - gapIdx), ringCount - Math.abs(s - gapIdx));
+              if (dg <= 1) continue;
+              pushBullet(boss.x, boss.y, (s * Math.PI * 2) / ringCount + boss.attackStep * 0.25, 4.6 * spdScale, 9, (s % 2 === 0) ? 'gold' : 'cyan', '#ffffff');
+            }
+          } else if (pat === 1) {
+            [-0.42, -0.14, 0.14, 0.42].forEach((ang, idx) => {
+              state.bossBeams.push({ x: boss.x, y: boss.y + 24, offsetX: 0, angle: ang, width: 16, followBoss: true, color: idx % 2 === 0 ? 'rgba(253, 224, 71, 0.90)' : 'rgba(56, 189, 248, 0.88)', startAt: now, fireAt: now + 820, endAt: now + 1380 });
+            });
+          } else if (pat === 2) {
+            boss.spiralAngle += 0.44;
+            for (let s = 0; s < 12; s++) {
+              pushBullet(boss.x, boss.y, boss.spiralAngle + (s * Math.PI * 2) / 12, 4.9 * spdScale, 8.5, s % 2 ? 'violet' : 'gold', '#fef08a');
+            }
+            if (!boss.dashState) {
+              boss.dashState = { startX: boss.x, endX: clampX(boss.x < w * 0.5 ? w * 0.76 : w * 0.24), telegraphEnd: now + 420, duration: 360 };
+            }
+          } else {
+            for (let k = -3; k <= 3; k++) {
+              pushBullet(boss.x, boss.y + 26, aimAng + k * 0.16, 6.2 * spdScale, 9, k % 2 ? 'cyan' : 'crimson', '#ffffff');
+            }
+          }
+          boss.nextAttackAt = now + 820;
+
+        } else if (boss.enraged) {
+          // PHASE 3 (<=50% HP): Shatter Orbs + X-Beam Lattice + 7-Way Fan
+          if (pat === 0) {
+            for (let k = -1; k <= 1; k++) {
+              pushBullet(boss.x, boss.y + 28, aimAng + k * 0.34, 4.5 * spdScale, 13, 'cyan', '#fef08a', {
+                splitAtY: Math.min(h * 0.62, Math.max(h * 0.36, cy - 100)),
+                splitCount: 7, splitSpeed: 4.8 * spdScale, splitGlow: 'gold', splitCore: '#e0f2fe'
+              });
+            }
+          } else if (pat === 1) {
+            state.bossBeams.push({ x: boss.x - 54, y: boss.y + 22, offsetX: -54, angle: 0.32, width: 15, followBoss: true, color: 'rgba(56, 189, 248, 0.88)', startAt: now, fireAt: now + 860, endAt: now + 1440 });
+            state.bossBeams.push({ x: boss.x + 54, y: boss.y + 22, offsetX: 54, angle: -0.32, width: 15, followBoss: true, color: 'rgba(253, 224, 71, 0.90)', startAt: now, fireAt: now + 860, endAt: now + 1440 });
+            state.bossBeams.push({ x: boss.x, y: boss.y + 26, offsetX: 0, angle: 0, width: 15, followBoss: true, color: 'rgba(192, 132, 252, 0.88)', startAt: now, fireAt: now + 860, endAt: now + 1440 });
+          } else {
+            for (let k = -3; k <= 3; k++) pushBullet(boss.x, boss.y + 26, aimAng + k * 0.17, 5.8 * spdScale, 9, 'gold', '#ffffff');
+          }
+          boss.nextAttackAt = now + 920;
+
+        } else if (boss.phase2Apex) {
+          // PHASE 2 (<=75% HP): Shadow Dash + Prismatic 5-Way + Twin Beams
+          if (pat === 0 && !boss.dashState) {
+            boss.dashState = { startX: boss.x, endX: clampX(boss.x < w * 0.5 ? w * 0.74 : w * 0.26), telegraphEnd: now + 460, duration: 380 };
+          }
+          if (pat === 1) {
+            [-74, 74].forEach((ox) => {
+              state.bossBeams.push({ x: boss.x + ox, y: boss.y + 24, offsetX: ox, angle: 0, width: 15, followBoss: true, color: 'rgba(253, 224, 71, 0.86)', startAt: now, fireAt: now + 880, endAt: now + 1460 });
+            });
+          } else {
+            for (let k = -2; k <= 2; k++) pushBullet(boss.x, boss.y + 26, aimAng + k * 0.20, 5.6 * spdScale, 9, k % 2 ? 'cyan' : 'gold', '#fef08a');
+          }
+          boss.nextAttackAt = now + 1000;
+
+        } else {
+          // PHASE 1 (100%..75% HP): Regal Prismatic Fan + Angled Sun-Lances
+          if (pat === 1) {
+            [-0.28, 0, 0.28].forEach((ang) => {
+              state.bossBeams.push({ x: boss.x, y: boss.y + 24, offsetX: 0, angle: ang, width: 14, followBoss: true, color: 'rgba(56, 189, 248, 0.84)', startAt: now, fireAt: now + 920, endAt: now + 1500 });
+            });
+          } else {
+            for (let k = -2; k <= 2; k++) pushBullet(boss.x, boss.y + 26, aimAng + k * 0.22, 5.4 * spdScale, 9, 'gold', '#e0f2fe');
+          }
+          boss.nextAttackAt = now + 1080;
+        }
       }
     },
 
@@ -24859,6 +25660,7 @@
       }
       if (state.playerInvulnUntil && now < state.playerInvulnUntil) return;
       state.playerInvulnUntil = now + 1350;
+      state.bossHitTakenThisBoss = true;
 
       demoteCoreTierOneStep();
       state.reflexLives--;
@@ -24946,10 +25748,10 @@
         ctx.textBaseline = 'middle';
         const timeStr = `${Math.floor(remSec / 60)}:${String(remSec % 60).padStart(2, '0')}`;
         const labelTxt = isOvercharge
-          ? `⚡ R${state.currentRound} OVERCHARGE · BOSS IN ${remSec}s!`
+          ? `⚡ R${state.currentRound}/${MAX_CAMPAIGN_ROUNDS} OVERCHARGE · BOSS IN ${remSec}s!`
           : (remSec > 0
-            ? `R${state.currentRound} · WAVE ${subWave}/3 · ${caught}/${quota} · ${timeStr}`
-            : `R${state.currentRound} · WAVE 3/3 · ${caught}/${quota} TO BOSS`);
+            ? `R${state.currentRound}/${MAX_CAMPAIGN_ROUNDS} · WAVE ${subWave}/3 · ${caught}/${quota} · ${timeStr}`
+            : `R${state.currentRound}/${MAX_CAMPAIGN_ROUNDS} · WAVE 3/3 · ${caught}/${quota} TO BOSS`);
         ctx.lineWidth = 3;
         ctx.strokeStyle = 'rgba(4, 6, 16, 0.85)';
         ctx.strokeText(labelTxt, w * 0.5, by + bh * 0.5 + 0.5);
@@ -24971,11 +25773,11 @@
         ctx.fillStyle = isBroken ? '#fde047' : '#f8fafc';
         ctx.textAlign = 'left';
         ctx.textBaseline = 'bottom';
-        ctx.fillText(`ROUND ${boss.round} BOSS · ${boss.name}${boss.enraged ? ' [ENRAGED]' : ''}`, bx, by + 11, Math.max(120, bw - 84));
+        ctx.fillText(`R${boss.round}/${MAX_CAMPAIGN_ROUNDS}${boss.round === MAX_CAMPAIGN_ROUNDS ? ' FINAL' : ''} BOSS · ${boss.name}${boss.enraged ? ' [ENRAGED]' : ''}`, bx, by + 11, Math.max(120, bw - 96));
 
         ctx.textAlign = 'right';
         ctx.fillStyle = '#fda4af';
-        ctx.fillText(`${Math.ceil(boss.hp)} / ${boss.maxHp} HP`, bx + bw, by + 11, 78);
+        ctx.fillText(`${Math.ceil(boss.hp).toLocaleString()} / ${boss.maxHp.toLocaleString()} HP`, bx + bw, by + 11, 92);
 
         // Bar Track
         const barY = by + 15;
@@ -24999,10 +25801,15 @@
           ctx.fillRect(bx + 4, barY + 3, Math.max(0, fillW - 4), 4);
         }
 
-        // Phase 2 Enrage Notch (50%) & Phase 3 Notch (33% for R5)
+        // Phase 2 Enrage Notch (50%), Phase 3 Notch (33% for R5/R19), and 4-Phase Notches (75%/50%/25% for R20 Final Boss!)
         ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
         ctx.fillRect(bx + bw * 0.50, barY + 1, 2, bh - 2);
-        if (boss.bossId === 5) ctx.fillRect(bx + bw * 0.33, barY + 1, 2, bh - 2);
+        if (boss.bossId === 5 || boss.bossId === 19) ctx.fillRect(bx + bw * 0.33, barY + 1, 2, bh - 2);
+        if (boss.bossId === 20) {
+          ctx.fillStyle = '#fde047';
+          ctx.fillRect(bx + bw * 0.75, barY + 1, 2, bh - 2);
+          ctx.fillRect(bx + bw * 0.25, barY + 1, 2, bh - 2);
+        }
       }
 
       // C. DRAMATIC ROUND / WARNING / VICTORY TELEMETRY BANNER
@@ -25155,15 +25962,402 @@
     playerSequence: [],
     isAcceptingInput: false,
 
-    bestScores: {
-      math: parseInt(localStorage.getItem('oc_best_math') || '0', 10),
-      reflex: parseInt(localStorage.getItem('oc_best_reflex') || '0', 10),
-      realm: parseInt(localStorage.getItem('oc_best_realm') || '0', 10),
-      helix: parseInt(localStorage.getItem('oc_best_helix') || '0', 10),
-      meteor: parseInt(localStorage.getItem('oc_best_meteor') || '0', 10),
-      memory: parseInt(localStorage.getItem('oc_best_memory') || '0', 10)
+    bestScores: (() => {
+      const safeInt = (k) => {
+        try { return parseInt(localStorage.getItem(k) || '0', 10) || 0; } catch (_) { return 0; }
+      };
+      const dynBest = Math.max(safeInt('oc_best_dynamo'), safeInt('oc_best_realm'));
+      return {
+        math: safeInt('oc_best_math'),
+        reflex: safeInt('oc_best_reflex'),
+        dynamo: dynBest,
+        realm: dynBest,
+        helix: safeInt('oc_best_helix'),
+        meteor: safeInt('oc_best_meteor'),
+        memory: safeInt('oc_best_memory')
+      };
+    })()
+  };
+
+  // === v470: SAFE HIGH-SCORE CHECKPOINT (Never throws on Storage Quota; keeps dynamo & realm synced) ===
+  function checkpointHighScore() {
+    const gt = state.gameType || 'dynamo';
+    const curScore = Math.max(0, Math.floor(state.score || 0));
+    const prevBest = state.bestScores[gt] || 0;
+    const isNewRecord = (curScore > prevBest && curScore > 0);
+    if (isNewRecord) {
+      state.bestScores[gt] = curScore;
+      if (gt === 'dynamo' || gt === 'realm') {
+        state.bestScores.dynamo = Math.max(state.bestScores.dynamo || 0, curScore);
+        state.bestScores.realm = state.bestScores.dynamo;
+      }
+      try {
+        localStorage.setItem(`oc_best_${gt}`, String(curScore));
+        if (gt === 'dynamo' || gt === 'realm') {
+          localStorage.setItem('oc_best_dynamo', String(state.bestScores.dynamo));
+          localStorage.setItem('oc_best_realm', String(state.bestScores.dynamo));
+        }
+      } catch (_) {}
+    }
+    return isNewRecord;
+  }
+
+  // === v470: TOP 10 HALL OF FAME LEADERBOARD MANAGER (With Player Callsign Entry & Persistence) ===
+  const LeaderboardManager = {
+    STORAGE_KEY: 'oc_leaderboard_v1',
+    CALLSIGN_KEY: 'oc_last_callsign',
+    _currentRunSavedId: null,
+    _activeFilter: 'all',
+
+    _normRealm(gt) {
+      if (gt === 'helix') return 'helix';
+      if (gt === 'meteor') return 'meteor';
+      if (gt === 'dynamo' || gt === 'realm') return 'dynamo';
+      return gt || 'dynamo';
+    },
+
+    _realmLabel(r) {
+      return { dynamo: '⚡ DYNAMO', helix: '🧬 HELIX', meteor: '☄️ METEOR', math: '📐 MATH', reflex: '🎯 REFLEX', memory: '🧠 MEMORY' }[r] || String(r || 'ARCADE').toUpperCase();
+    },
+
+    _esc(str) {
+      return String(str || '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    },
+
+    getLastCallsign() {
+      try { return localStorage.getItem(this.CALLSIGN_KEY) || ''; } catch (_) { return ''; }
+    },
+
+    setLastCallsign(name) {
+      try { localStorage.setItem(this.CALLSIGN_KEY, String(name || '').trim().slice(0, 18)); } catch (_) {}
+    },
+
+    loadAll() {
+      try {
+        const raw = localStorage.getItem(this.STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    },
+
+    _saveAll(list) {
+      try { localStorage.setItem(this.STORAGE_KEY, JSON.stringify(list)); } catch (_) {}
+    },
+
+    getTop10(realmFilter = 'all') {
+      const all = this.loadAll();
+      const filtered = (realmFilter && realmFilter !== 'all')
+        ? all.filter((e) => this._normRealm(e.realm) === this._normRealm(realmFilter))
+        : all.slice();
+      filtered.sort((a, b) => (b.score - a.score) || ((b.champion ? 1 : 0) - (a.champion ? 1 : 0)) || (b.round - a.round) || (b.ts - a.ts));
+      return filtered.slice(0, 10);
+    },
+
+    recordScore(rawName, runMeta = {}) {
+      const cleanName = String(rawName || '').trim().replace(/\s+/g, ' ').slice(0, 18) || 'AGENT';
+      this.setLastCallsign(cleanName);
+      const rKey = this._normRealm(runMeta.realm || state.gameType);
+      const entry = {
+        id: 'lb_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name: cleanName.toUpperCase(),
+        score: Math.max(0, Math.floor(runMeta.score !== undefined ? runMeta.score : (state.score || 0))),
+        round: Math.max(1, Math.min(MAX_CAMPAIGN_ROUNDS, Math.floor(runMeta.round || state.currentRound || 1))),
+        tier: Math.max(1, Math.min(10, Math.floor(runMeta.tier || Math.max(state.maxTierReached || 1, state.coreTier || 1)))),
+        combo: Math.max(1, Math.floor(runMeta.combo || Math.max(state.maxComboReached || 1, state.combo || 1))),
+        realm: rKey,
+        champion: Boolean(runMeta.champion || state.campaignVictory),
+        bestMove: (state.bestMove && state.bestMove.damage > 0) ? `${state.bestMove.name} (${state.bestMove.damage} DMG)` : '',
+        ts: Date.now()
+      };
+
+      const all = this.loadAll();
+      // Replace previous save from this exact finished run if player updates callsign
+      const filteredPrev = this._currentRunSavedId ? all.filter((e) => e.id !== this._currentRunSavedId) : all;
+      filteredPrev.push(entry);
+
+      // Keep Top 10 per realm so every realm preserves its own Top 10 cleanly
+      const byRealm = {};
+      for (let i = 0; i < filteredPrev.length; i++) {
+        const it = filteredPrev[i];
+        const rk = this._normRealm(it.realm);
+        if (!byRealm[rk]) byRealm[rk] = [];
+        byRealm[rk].push(it);
+      }
+      const compacted = [];
+      Object.keys(byRealm).forEach((rk) => {
+        byRealm[rk].sort((a, b) => (b.score - a.score) || ((b.champion ? 1 : 0) - (a.champion ? 1 : 0)) || (b.ts - a.ts));
+        compacted.push(...byRealm[rk].slice(0, 10));
+      });
+      this._saveAll(compacted);
+      this._currentRunSavedId = entry.id;
+
+      const realmTop = this.getTop10(rKey);
+      const rankIdx = realmTop.findIndex((e) => e.id === entry.id);
+      return { entry, rank: rankIdx >= 0 ? (rankIdx + 1) : 0, inTop10: rankIdx >= 0, list: realmTop };
+    },
+
+    renderTableHtml(list, highlightId = null, showRealmCol = false) {
+      if (!list || list.length === 0) {
+        return '<div class="oc-lb-empty">No champions recorded yet — enter your Name / Code Name above to claim Rank #1!</div>';
+      }
+      const roman = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V', 6: 'VI', 7: 'VII', 8: 'VIII', 9: 'IX', 10: 'X' };
+      const rows = list.map((e, idx) => {
+        const rNum = idx + 1;
+        const rCls = rNum === 1 ? 'r1' : (rNum === 2 ? 'r2' : (rNum === 3 ? 'r3' : ''));
+        const hiCls = (highlightId && e.id === highlightId) ? ' class="oc-lb-row-highlight"' : '';
+        const champBadge = e.champion ? '<span class="oc-lb-champ-tag">👑 R20 CLEAR</span>' : '';
+        const realmTd = showRealmCol ? `<td>${this._esc(this._realmLabel(e.realm))}</td>` : '';
+        return `<tr${hiCls}><td><span class="oc-lb-rank ${rCls}">#${rNum}</span></td><td>${this._esc(e.name)}${champBadge}</td><td><strong>${(e.score || 0).toLocaleString()}</strong></td><td>R${e.round || 1}/${MAX_CAMPAIGN_ROUNDS}</td><td>T-${roman[e.tier || 1] || 'I'} · ${e.combo || 1}x</td>${realmTd}</tr>`;
+      }).join('');
+      const realmTh = showRealmCol ? '<th>REALM</th>' : '';
+      return `<table class="oc-lb-table"><thead><tr><th>RANK</th><th>CALLSIGN</th><th>SCORE</th><th>ROUND</th><th>TIER / COMBO</th>${realmTh}</tr></thead><tbody>${rows}</tbody></table>`;
+    },
+
+    openModal(filter = null) {
+      const modal = document.getElementById('cgLeaderboardModal');
+      if (!modal) return;
+      if (state.active && !state.paused) pauseGame();
+      this._activeFilter = filter || this._activeFilter || 'all';
+      this.refreshModal();
+      modal.style.display = 'flex';
+    },
+
+    closeModal() {
+      const modal = document.getElementById('cgLeaderboardModal');
+      if (modal) modal.style.display = 'none';
+    },
+
+    refreshModal() {
+      const tableWrap = document.getElementById('cgLbModalTable');
+      const tabs = document.querySelectorAll('#cgLbFilterTabs .oc-lb-tab');
+      tabs.forEach((t) => t.classList.toggle('active', t.getAttribute('data-lb-filter') === this._activeFilter));
+      if (tableWrap) {
+        const list = this.getTop10(this._activeFilter);
+        tableWrap.innerHTML = this.renderTableHtml(list, this._currentRunSavedId, this._activeFilter === 'all');
+      }
     }
   };
+
+  // === v470: RUN ACHIEVEMENTS & ROUND 20 GRAND VICTORY + INTERACTIVE CREDITS CONTROLLER ===
+  let _creditsScrollRaf = null;
+  let _creditsAutoPlaying = false;
+
+  function _stopCreditsScroll() {
+    _creditsAutoPlaying = false;
+    if (_creditsScrollRaf) {
+      cancelAnimationFrame(_creditsScrollRaf);
+      _creditsScrollRaf = null;
+    }
+  }
+
+  function _startCreditsScroll() {
+    _stopCreditsScroll();
+    const vp = document.getElementById('cgCreditsViewport');
+    const btn = document.getElementById('cgCreditsAutoBtn');
+    if (!vp) return;
+    _creditsAutoPlaying = true;
+    if (btn) btn.textContent = '⏸ PAUSE SCROLL';
+    let lastT = performance.now();
+    const step = (now) => {
+      if (!_creditsAutoPlaying) return;
+      const dt = Math.min(50, Math.max(0, now - lastT));
+      lastT = now;
+      if (vp.scrollTop + vp.clientHeight < vp.scrollHeight - 2) {
+        vp.scrollTop += (dt * 0.036);
+        _creditsScrollRaf = requestAnimationFrame(step);
+      } else {
+        _creditsAutoPlaying = false;
+        if (btn) btn.textContent = '↻ REPLAY CREDITS';
+      }
+    };
+    _creditsScrollRaf = requestAnimationFrame(step);
+  }
+
+  function computeRunAchievements(isVictory) {
+    const peakTier = Math.max(state.maxTierReached || 1, state.coreTier || 1);
+    const peakCombo = Math.max(state.maxComboReached || 1, state.combo || 1);
+    const achs = [];
+    if (isVictory) {
+      achs.push({ icon: '👑', name: 'APEX SOVEREIGN VANQUISHER', desc: 'Conquered all 20 Unique Sovereign Bosses and completed the Final Round!' });
+    }
+    if (peakCombo >= 700) {
+      achs.push({ icon: '🔥', name: '700x+ INFINITY STREAK', desc: `Sustained an astonishing ${peakCombo.toLocaleString()}x Quantum Combo!` });
+    } else if (peakCombo >= 200) {
+      achs.push({ icon: '⚡', name: 'HYPER COMBO MASTER', desc: `Chained a relentless ${peakCombo.toLocaleString()}x combo streak.` });
+    }
+    if (peakTier >= 10) {
+      achs.push({ icon: '💎', name: 'TIER X FINAL EVOLUTION', desc: 'Awakened your Chrome Core to its Supreme Tier X Final Form.' });
+    } else if (peakTier >= 6) {
+      achs.push({ icon: '✨', name: 'MYTHIC ASCENSION', desc: `Evolved your Chrome Core up to Tier ${peakTier}.` });
+    }
+    if ((state.noHitBossesCount || 0) >= 5) {
+      achs.push({ icon: '🛡️', name: 'UNTOUCHABLE GRANDMASTER', desc: `Defeated ${state.noHitBossesCount} Bosses without taking a single hit!` });
+    } else if ((state.noHitBossesCount || 0) >= 1) {
+      achs.push({ icon: '🛡️', name: 'FLAWLESS BOSS SLAYER', desc: `Cleared ${state.noHitBossesCount} Boss encounter${state.noHitBossesCount > 1 ? 's' : ''} with zero damage taken.` });
+    }
+    if (state.fastestBoss && state.fastestBoss.sec <= 15) {
+      achs.push({ icon: '⏱️', name: 'LIGHTSPEED EXECUTIONER', desc: `Shattered ${state.fastestBoss.name} (R${state.fastestBoss.round}) in just ${state.fastestBoss.sec}s!` });
+    }
+    if ((state.pylonsDestroyedTotal || 0) >= 4) {
+      achs.push({ icon: '🔷', name: 'SHIELD BREAKER', desc: `Shattered ${state.pylonsDestroyedTotal} orbiting Boss Shield Pylons for Armor Break.` });
+    }
+    if ((state.voidbloomsDestroyedTotal || 0) >= 2) {
+      achs.push({ icon: '☄️', name: 'VOIDBLOOM PURGER', desc: `Vaporized ${state.voidbloomsDestroyedTotal} hostile Voidbloom anomalies.` });
+    }
+    if (((state.ultsCastTotal || 0) + (state.signaturesCastTotal || 0) + (state.fluxPulsesCastTotal || 0)) >= 1) {
+      achs.push({ icon: '🌟', name: 'QUANTUM ARSENAL VIRTUOSO', desc: `Unleashed ${state.ultsCastTotal || 0} Ultimates · ${state.signaturesCastTotal || 0} Signatures · ${state.fluxPulsesCastTotal || 0} Flux Pulses.` });
+    }
+    if (achs.length === 0) {
+      achs.push({ icon: '🚀', name: 'VANGUARD PIONEER', desc: 'Completed your inaugural OrlandoChrome Quantum Arcade sortie.' });
+    }
+    return achs;
+  }
+
+  function handleCampaignVictory() {
+    state.active = false;
+    state.paused = false;
+    state._pauseStartedAt = 0;
+    state.campaignVictory = true;
+    syncPauseUI();
+    if (typeof Tier6HatchSystem !== 'undefined') Tier6HatchSystem.reset();
+    if (typeof Tier10DynamoReveal !== 'undefined') Tier10DynamoReveal.reset();
+    if (typeof SkillSystem !== 'undefined') SkillSystem.reset();
+    if (typeof CoreKinematics !== 'undefined') CoreKinematics.reset();
+    RealmMusicEngine.stop();
+    TouchFireControls.releaseAllPointers();
+    TouchFireControls.clearHeldKeys();
+    TouchFireControls.syncUI();
+    if (animFrameId) {
+      cancelAnimationFrame(animFrameId);
+      animFrameId = null;
+    }
+
+    checkpointHighScore();
+    audio.playVictoryFanfare();
+    updateHeaderUI();
+
+    const vicOverlay = document.getElementById('cgVictoryOverlay');
+    if (!vicOverlay) return;
+    if (dom.screenOverlay) dom.screenOverlay.style.display = 'none';
+
+    const rKey = (state.gameType === 'helix') ? 'helix' : (state.gameType === 'meteor' ? 'meteor' : 'dynamo');
+    const realmNames = { dynamo: 'CHROME DYNAMO', helix: 'CHROME HELIX', meteor: 'CHROME METEOR' };
+    const peakTier = Math.max(state.maxTierReached || 1, state.coreTier || 1);
+    const peakCombo = Math.max(state.maxComboReached || 1, state.combo || 1);
+    const roman = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V', 6: 'VI', 7: 'VII', 8: 'VIII', 9: 'IX', 10: 'X' };
+    const runSec = Math.max(1, Math.round((performance.now() - (state.runStartedAt || performance.now())) / 1000));
+    const runTimeStr = `${String(Math.floor(runSec / 60)).padStart(2, '0')}:${String(runSec % 60).padStart(2, '0')}`;
+
+    const setEl = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+    setEl('cgVicScore', (state.score || 0).toLocaleString());
+    setEl('cgVicRealmName', realmNames[rKey]);
+    setEl('cgVicTier', `TIER ${roman[peakTier] || 'I'}`);
+    setEl('cgVicCombo', `MAX ${peakCombo.toLocaleString()}x`);
+    setEl('cgVicTime', runTimeStr);
+    setEl('cgVicRank', 'RANK S+++');
+
+    // Best Moves Grid
+    const bmWrap = document.getElementById('cgVicBestMoves');
+    if (bmWrap) {
+      const bm = state.bestMove || { name: 'Core Railgun Strike', damage: 0, round: 20 };
+      const fb = state.fastestBoss || { name: 'VOLTAIC WARDEN', round: 1, sec: 12.0 };
+      const moveCards = [
+        { k: 'HIGHEST BURST MOVE', v: bm.damage > 0 ? `${bm.damage.toLocaleString()} DMG` : 'SOVEREIGN STRIKE', s: `${bm.name} (Round ${bm.round || 20})` },
+        { k: 'FASTEST BOSS TAKEDOWN', v: `${fb.sec}s`, s: `R${fb.round} · ${fb.name}` },
+        { k: 'FLAWLESS BOSS CLEARS', v: `${state.noHitBossesCount || 0} / ${MAX_CAMPAIGN_ROUNDS}`, s: `${state.pylonsDestroyedTotal || 0} Shield Pylons Shattered` },
+        { k: 'COMBAT MASTERY', v: `${(state.nodesCaughtTotal || 0).toLocaleString()} NODES`, s: `${state.ultsCastTotal || 0} Ults · ${state.signaturesCastTotal || 0} Sigs · ${state.fluxPulsesCastTotal || 0} Pulses` }
+      ];
+      bmWrap.innerHTML = moveCards.map((c) =>
+        `<div class="oc-move-card"><div class="mk">${LeaderboardManager._esc(c.k)}</div><div class="mv">${LeaderboardManager._esc(c.v)}</div><div class="ms">${LeaderboardManager._esc(c.s)}</div></div>`
+      ).join('');
+    }
+
+    // Achievements Grid
+    const achWrap = document.getElementById('cgVicAchievements');
+    if (achWrap) {
+      const achs = computeRunAchievements(true);
+      achWrap.innerHTML = achs.map((a) =>
+        `<div class="oc-ach-card"><div class="oc-ach-icon">${a.icon}</div><div><div class="oc-ach-name">${LeaderboardManager._esc(a.name)}</div><div class="oc-ach-desc">${LeaderboardManager._esc(a.desc)}</div></div></div>`
+      ).join('');
+    }
+
+    // Populate ALL 20 Sovereign Bosses in Interactive Credits Roll!
+    const bossGrid = document.getElementById('cgCreditsBossGrid');
+    if (bossGrid) {
+      const allSpecs = RoundBossEngine.getAllSpecs(rKey);
+      bossGrid.innerHTML = allSpecs.map((sp) => {
+        const finalCls = sp.round === MAX_CAMPAIGN_ROUNDS ? ' is-final' : '';
+        return `
+          <div class="oc-credits-boss-card${finalCls}">
+            <div class="oc-credits-boss-rnd">${sp.round === MAX_CAMPAIGN_ROUNDS ? '👑 FINAL ROUND 20' : `ROUND ${sp.round}`}</div>
+            <img class="oc-credits-boss-img" src="${sp.spriteFile}" alt="${LeaderboardManager._esc(sp.name)}" loading="eager" />
+            <div class="oc-credits-boss-name">${LeaderboardManager._esc(sp.name)}</div>
+            <div class="oc-credits-boss-hp">${sp.maxHp.toLocaleString()} HP</div>
+            <div class="oc-credits-boss-skill">${LeaderboardManager._esc(sp.skillDesc)}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Callsign entry & TOP 10 table inside Victory Credits
+    LeaderboardManager._currentRunSavedId = null;
+    const vicInput = document.getElementById('cgVicCallsignInput');
+    const vicSaveBtn = document.getElementById('cgVicSaveScoreBtn');
+    const vicStatus = document.getElementById('cgVicSaveStatus');
+    const vicTop10 = document.getElementById('cgVicTop10List');
+    if (vicInput) vicInput.value = LeaderboardManager.getLastCallsign();
+    if (vicStatus) { vicStatus.style.display = 'none'; vicStatus.textContent = ''; }
+    if (vicSaveBtn) { vicSaveBtn.disabled = false; vicSaveBtn.textContent = 'CLAIM TOP 10 SPOT'; }
+    if (vicTop10) vicTop10.innerHTML = LeaderboardManager.renderTableHtml(LeaderboardManager.getTop10(rKey), null, false);
+
+    const submitVictoryScore = () => {
+      const res = LeaderboardManager.recordScore(vicInput ? vicInput.value : 'CHAMPION', {
+        realm: rKey, score: state.score, round: MAX_CAMPAIGN_ROUNDS, tier: peakTier, combo: peakCombo, champion: true
+      });
+      if (vicStatus) {
+        vicStatus.style.display = 'block';
+        vicStatus.textContent = res.inTop10
+          ? `👑 IMMORTALIZED! ${res.entry.name} CLAIMED RANK #${res.rank} ON TOP 10 (${realmNames[rKey]})!`
+          : `✓ Champion score saved for ${res.entry.name}!`;
+      }
+      if (vicSaveBtn) vicSaveBtn.textContent = 'UPDATE CALLSIGN';
+      if (vicTop10) vicTop10.innerHTML = LeaderboardManager.renderTableHtml(res.list, res.entry.id, false);
+    };
+    if (vicSaveBtn) vicSaveBtn.onclick = submitVictoryScore;
+    if (vicInput) {
+      vicInput.onkeydown = (ev) => {
+        if (ev.key === 'Enter') { ev.preventDefault(); ev.stopPropagation(); submitVictoryScore(); }
+      };
+    }
+
+    // Wire Victory buttons & Credits auto-scroll
+    const replayBtn = document.getElementById('cgVicReplayBtn');
+    const lbBtn = document.getElementById('cgVicLbBtn');
+    const exitBtn = document.getElementById('cgVicExitBtn');
+    const autoBtn = document.getElementById('cgCreditsAutoBtn');
+    const vp = document.getElementById('cgCreditsViewport');
+    if (replayBtn) replayBtn.onclick = () => { _stopCreditsScroll(); vicOverlay.style.display = 'none'; startGame(state.gameType); };
+    if (lbBtn) lbBtn.onclick = () => LeaderboardManager.openModal(rKey);
+    if (exitBtn) exitBtn.onclick = () => { _stopCreditsScroll(); closeGame(); };
+    if (autoBtn) {
+      autoBtn.onclick = () => {
+        if (_creditsAutoPlaying) {
+          _stopCreditsScroll();
+          autoBtn.textContent = '▶ RESUME SCROLL';
+        } else {
+          if (vp && vp.scrollTop + vp.clientHeight >= vp.scrollHeight - 4) vp.scrollTop = 0;
+          _startCreditsScroll();
+        }
+      };
+    }
+
+    vicOverlay.style.display = 'flex';
+    vicOverlay.scrollTop = 0;
+    if (vp) vp.scrollTop = 0;
+    setTimeout(() => { _startCreditsScroll(); }, 650);
+  }
 
   let animFrameId = null;
   let dom = {};
@@ -25232,6 +26426,8 @@
       pauseOverlay: document.getElementById('cgPauseOverlay'),
       btnPauseResume: document.getElementById('cgPauseResumeBtn'),
       btnPauseRestart: document.getElementById('cgPauseRestartBtn'),
+      btnPauseQuit: document.getElementById('cgPauseQuitBtn'),
+      btnLeaderboard: document.getElementById('cgLeaderboardBtn'),
       btnFullscreen: document.getElementById('cgFullscreenBtn'),
       btnMute: document.getElementById('cgMuteBtn'),
       tierVal: document.getElementById('cgTierVal'),
@@ -25450,7 +26646,20 @@
       if (state.overdriveEndTime) state.overdriveEndTime += delta;
       if (state.postEvolutionStasisUntil) state.postEvolutionStasisUntil += delta;
       if (state.nextRoundAt) state.nextRoundAt += delta;
+      if (state.victoryAt) state.victoryAt += delta;
+      if (state.runStartedAt) state.runStartedAt += delta;
+      if (state.bossSpawnedAt) state.bossSpawnedAt += delta;
+      if (state.roundBanner && state.roundBanner.startTime) state.roundBanner.startTime += delta;
       if (state.roundBanner && state.roundBanner.startAt) state.roundBanner.startAt += delta;
+      if (Array.isArray(state.bossBeams)) {
+        for (let i = 0; i < state.bossBeams.length; i++) {
+          const bm = state.bossBeams[i];
+          if (!bm) continue;
+          if (bm.startAt) bm.startAt += delta;
+          if (bm.fireAt) bm.fireAt += delta;
+          if (bm.endAt) bm.endAt += delta;
+        }
+      }
       if (Array.isArray(state.activeBuffs)) {
         for (let i = 0; i < state.activeBuffs.length; i++) {
           if (state.activeBuffs[i] && state.activeBuffs[i].expiresAt) state.activeBuffs[i].expiresAt += delta;
@@ -25462,14 +26671,23 @@
       }
       if (state.activeBuff && state.activeBuff.expiresAt) state.activeBuff.expiresAt += delta;
       if (state.boss) {
+        if (state.boss.enterStart) state.boss.enterStart += delta;
         if (state.boss.enterAt) state.boss.enterAt += delta;
+        if (state.boss.spawnedAt) state.boss.spawnedAt += delta;
         if (state.boss.nextAttackAt) state.boss.nextAttackAt += delta;
         if (state.boss.nextSupplyAt) state.boss.nextSupplyAt += delta;
         if (state.boss.nextHazardAt) state.boss.nextHazardAt += delta;
         if (state.boss.flashUntil) state.boss.flashUntil += delta;
         if (state.boss.hitFlashUntil) state.boss.hitFlashUntil += delta;
+        if (state.boss.armorBreakUntil) state.boss.armorBreakUntil += delta;
+        if (state.boss.gravityPullUntil) state.boss.gravityPullUntil += delta;
         if (state.boss.defeatedAt) state.boss.defeatedAt += delta;
         if (state.boss.dashState && state.boss.dashState.telegraphEnd) state.boss.dashState.telegraphEnd += delta;
+        if (state.boss.blinkState) {
+          if (state.boss.blinkState.startAt) state.boss.blinkState.startAt += delta;
+          if (state.boss.blinkState.blinkAt) state.boss.blinkState.blinkAt += delta;
+          if (state.boss.blinkState.endAt) state.boss.blinkState.endAt += delta;
+        }
       }
       if (typeof SkillSystem !== 'undefined') {
         if (SkillSystem._lastSigCastWallAt) SkillSystem._lastSigCastWallAt += delta;
@@ -25581,6 +26799,15 @@
   }
 
   function closeGame() {
+    // v470 STABILITY FIX: Always checkpoint high score safely before closing!
+    checkpointHighScore();
+    _stopCreditsScroll();
+    const vicOv = document.getElementById('cgVictoryOverlay');
+    if (vicOv) vicOv.style.display = 'none';
+    LeaderboardManager.closeModal();
+    if (dom.btnPauseQuit) dom.btnPauseQuit.classList.remove('is-highlighted');
+    const pSub = document.getElementById('cgPauseSub');
+    if (pSub) pSub.textContent = 'All timers, cooldowns, spawns, projectiles & attacks suspended';
     state.active = false;
     state.paused = false;
     state._pauseStartedAt = 0;
@@ -25943,9 +27170,11 @@
         c.roundAlert = isBossAlert;
         dom.roundPill.classList.toggle('boss-alert', isBossAlert);
       }
-      const rTxt = isBossAlert ? `R${state.currentRound || 1} BOSS` : `R${state.currentRound || 1} · W${state.roundSubWave || 1}`;
+      const rTxt = state.campaignVictory
+        ? `👑 R${MAX_CAMPAIGN_ROUNDS} CLEAR`
+        : (isBossAlert ? `R${state.currentRound || 1}/${MAX_CAMPAIGN_ROUNDS} BOSS` : `R${state.currentRound || 1}/${MAX_CAMPAIGN_ROUNDS} · W${state.roundSubWave || 1}`);
       setText('roundTxt', dom.roundVal, rTxt);
-      setColor('roundCol', dom.roundVal, isBossAlert ? '#fda4af' : ((state.roundSubWave === 3) ? '#fb923c' : '#c084fc'));
+      setColor('roundCol', dom.roundVal, state.campaignVictory ? '#fde047' : (isBossAlert ? '#fda4af' : ((state.roundSubWave === 3) ? '#fb923c' : '#c084fc')));
     }
     if (dom.offensePill) {
       const showO = isCoreArcade ? '' : 'none';
@@ -26214,6 +27443,11 @@
 
   function startGame(type) {
     OverlayRealmFX.stop();
+    _stopCreditsScroll();
+    const vicOv = document.getElementById('cgVictoryOverlay');
+    if (vicOv) vicOv.style.display = 'none';
+    LeaderboardManager.closeModal();
+    if (dom.btnPauseQuit) dom.btnPauseQuit.classList.remove('is-highlighted');
     TouchFireControls.releaseAllPointers();
     TouchFireControls.clearHeldKeys();
     state.active = true;
@@ -26299,12 +27533,9 @@
       animFrameId = null;
     }
 
-    // Track whether player beat their Personal Best before overwriting!
-    const prevBest = state.bestScores[state.gameType] || 0;
-    const isNewRecord = (state.score > prevBest && state.score > 0);
+    // v470 STABILITY FIX: Quota-safe high-score persistence (NEVER throws before Game Over overlay renders!)
+    const isNewRecord = checkpointHighScore();
     if (isNewRecord) {
-      state.bestScores[state.gameType] = state.score;
-      localStorage.setItem(`oc_best_${state.gameType}`, state.score.toString());
       audio.playVictoryFanfare();
     }
 
@@ -26486,6 +27717,53 @@
       dom.screenOverlay.style.display = 'flex';
       dom.btnStartAction.textContent = 'RE-ENGAGE (TRY AGAIN)';
       dom.btnStartAction.onclick = () => startGame(state.gameType);
+    }
+
+    // === v470: TOP 10 LEADERBOARD CALLSIGN ENTRY ON EVERY GAME OVER ===
+    const lbWrap = document.getElementById('cgGoLeaderboardWrap');
+    if (lbWrap) {
+      LeaderboardManager._currentRunSavedId = null;
+      const rKey = LeaderboardManager._normRealm(state.gameType);
+      const pillEl = document.getElementById('cgGoLbRealmPill');
+      const inputEl = document.getElementById('cgGoCallsignInput');
+      const saveBtn = document.getElementById('cgGoSaveScoreBtn');
+      const statusEl = document.getElementById('cgGoSaveStatus');
+      const listEl = document.getElementById('cgGoTop10List');
+      lbWrap.style.display = 'block';
+      if (pillEl) pillEl.textContent = LeaderboardManager._realmLabel(rKey);
+      if (inputEl) inputEl.value = LeaderboardManager.getLastCallsign();
+      if (statusEl) { statusEl.style.display = 'none'; statusEl.textContent = ''; }
+      if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'SAVE SCORE'; }
+      if (listEl) listEl.innerHTML = LeaderboardManager.renderTableHtml(LeaderboardManager.getTop10(rKey), null, false);
+
+      const submitGoScore = () => {
+        const res = LeaderboardManager.recordScore(inputEl ? inputEl.value : 'AGENT', {
+          realm: rKey,
+          score: state.score || 0,
+          round: state.currentRound || 1,
+          tier: Math.max(state.maxTierReached || 1, state.coreTier || 1),
+          combo: Math.max(state.maxComboReached || 1, state.combo || 1),
+          champion: false
+        });
+        if (statusEl) {
+          statusEl.style.display = 'block';
+          statusEl.textContent = res.inTop10
+            ? `★ SAVED! ${res.entry.name} IS RANK #${res.rank} IN TOP 10 (${LeaderboardManager._realmLabel(rKey)})!`
+            : `✓ Score recorded for ${res.entry.name} (outside current Top 10).`;
+        }
+        if (saveBtn) saveBtn.textContent = 'UPDATE CALLSIGN';
+        if (listEl) listEl.innerHTML = LeaderboardManager.renderTableHtml(res.list, res.entry.id, false);
+      };
+      if (saveBtn) saveBtn.onclick = submitGoScore;
+      if (inputEl) {
+        inputEl.onkeydown = (ev) => {
+          if (ev.key === 'Enter') {
+            ev.preventDefault();
+            ev.stopPropagation();
+            submitGoScore();
+          }
+        };
+      }
     }
   }
 
@@ -27902,7 +29180,7 @@
           const distBoss = Math.hypot(state.boss.x - fp.x, state.boss.y - fp.y);
           if (distBoss <= fp.radius + (state.boss.hitR || 72)) {
             fp.hitBoss = true;
-            RoundBossEngine.damageBoss(15, now, true, state.boss.x, state.boss.y);
+            RoundBossEngine.damageBoss(15, now, true, state.boss.x, state.boss.y, false, 'Flux Pulse Shockwave');
           }
         }
 
@@ -29534,11 +30812,25 @@
     // === CHANGED (v385): Initialize STEP 1 touch-primary detector & matchMedia change listeners ===
     TouchFireControls.init();
 
-    // Close & Pause / Resume / Restart buttons
-    if (dom.btnClose) dom.btnClose.onclick = closeGame;
+    // Close & Pause / Resume / Restart / Quit / TOP 10 Leaderboard buttons
+    if (dom.btnClose) {
+      dom.btnClose.onclick = (e) => {
+        if (e && e.currentTarget && e.currentTarget.blur) e.currentTarget.blur();
+        // v470 ACCIDENTAL EXIT GUARD: Never instantly wipe an active unpaused run on stray top-right click!
+        if (state.active && !state.paused) {
+          pauseGame();
+          const pSub = document.getElementById('cgPauseSub');
+          if (pSub) pSub.textContent = 'Run safely paused! Click QUIT TO WORKSPACE below to exit, or RESUME to keep playing.';
+          if (dom.btnPauseQuit) dom.btnPauseQuit.classList.add('is-highlighted');
+          return;
+        }
+        closeGame();
+      };
+    }
     if (dom.btnPause) {
       dom.btnPause.onclick = (e) => {
         if (e && e.currentTarget && e.currentTarget.blur) e.currentTarget.blur();
+        if (dom.btnPauseQuit) dom.btnPauseQuit.classList.remove('is-highlighted');
         toggleGamePause();
       };
     }
@@ -29546,6 +30838,7 @@
       dom.btnPauseResumeBtn = dom.btnPauseResume;
       dom.btnPauseResume.onclick = (e) => {
         if (e && e.currentTarget && e.currentTarget.blur) e.currentTarget.blur();
+        if (dom.btnPauseQuit) dom.btnPauseQuit.classList.remove('is-highlighted');
         resumeGame();
       };
     }
@@ -29554,6 +30847,29 @@
         if (e && e.currentTarget && e.currentTarget.blur) e.currentTarget.blur();
         startGame(state.gameType);
       };
+    }
+    if (dom.btnPauseQuit) {
+      dom.btnPauseQuit.onclick = (e) => {
+        if (e && e.currentTarget && e.currentTarget.blur) e.currentTarget.blur();
+        closeGame();
+      };
+    }
+    if (dom.btnLeaderboard) {
+      dom.btnLeaderboard.onclick = (e) => {
+        if (e && e.currentTarget && e.currentTarget.blur) e.currentTarget.blur();
+        LeaderboardManager.openModal('all');
+      };
+    }
+    const lbCloseBtn = document.getElementById('cgLbModalCloseBtn');
+    if (lbCloseBtn) lbCloseBtn.onclick = () => LeaderboardManager.closeModal();
+    const lbTabs = document.getElementById('cgLbFilterTabs');
+    if (lbTabs) {
+      lbTabs.addEventListener('click', (ev) => {
+        const tBtn = ev.target.closest('.oc-lb-tab');
+        if (!tBtn) return;
+        LeaderboardManager._activeFilter = tBtn.getAttribute('data-lb-filter') || 'all';
+        LeaderboardManager.refreshModal();
+      });
     }
 
     // Fullscreen toggle
@@ -29564,6 +30880,7 @@
       if (!state.active || state.paused || (!state.isPulseReady && !force && !window.location.search.includes('pulse=1'))) return;
       state.isPulseReady = false;
       state.pulseMeter = 0;
+      state.fluxPulsesCastTotal = (state.fluxPulsesCastTotal || 0) + 1;
       const mode = state.catcherType || 'dynamo';
       audio.playFluxPulseUnleashed(mode);
 
@@ -30302,6 +31619,18 @@
       if (!state.active) return;
       window.chromeSynapseGame.addCombo(delta, allowHatch);
     },
+    spawnBossForRound: function(r, skipIntro = true) {
+      if (!state.active) return null;
+      const rr = Math.max(1, Math.min(MAX_CAMPAIGN_ROUNDS, Number(r) || 1));
+      state.currentRound = rr;
+      const effDpr = cachedCanvasDpr || getRenderDpr();
+      const w = dom.canvasReflex ? (dom.canvasReflex.width / effDpr) : window.innerWidth;
+      const h = dom.canvasReflex ? (dom.canvasReflex.height / effDpr) : window.innerHeight;
+      RoundBossEngine.spawnBoss(rr, performance.now(), w, h, skipIntro);
+      return state.boss;
+    },
+    getAllBossSpecs: function(mode) { return RoundBossEngine.getAllSpecs(mode || state.catcherType || 'dynamo'); },
+    getLeaderboard: function(filter = 'all') { return LeaderboardManager.getTop10(filter); },
     getState: function() { return state; }
   };
 
@@ -30352,7 +31681,8 @@
     getParticles: () => []
   };
 
-  // Dedicated Escape Key Listener: exit Fullscreen if active, otherwise close any active game
+  // v470 SAFE ESCAPE GUARD: Exit Fullscreen -> Close Leaderboard -> Safe Pause/Resume during active play!
+  // NEVER instantly wipes a long arcade run on accidental Escape press!
   window.addEventListener('keydown', function(e) {
     if (e.key === 'Escape' || e.keyCode === 27) {
       const fsNow = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
@@ -30360,7 +31690,34 @@
         if (fsNow) toggleAppFullscreen();
         return;
       }
-      if (state.active || (dom.modal && dom.modal.classList.contains('active'))) {
+      const lbModal = document.getElementById('cgLeaderboardModal');
+      if (lbModal && lbModal.style.display === 'flex') {
+        e.preventDefault();
+        LeaderboardManager.closeModal();
+        return;
+      }
+      const activeTag = (document.activeElement && document.activeElement.tagName || '').toUpperCase();
+      if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') {
+        document.activeElement.blur();
+        e.preventDefault();
+        return;
+      }
+      if (state.active) {
+        e.preventDefault();
+        if (state.paused) {
+          resumeGame();
+        } else {
+          pauseGame();
+        }
+        return;
+      }
+      const vicOv = document.getElementById('cgVictoryOverlay');
+      if (vicOv && vicOv.style.display === 'flex') {
+        // Require explicit button click on Grand Finale Victory / Credits screen so players never accidentally lose it
+        e.preventDefault();
+        return;
+      }
+      if (dom.modal && dom.modal.classList.contains('active')) {
         e.preventDefault();
         closeGame();
       }

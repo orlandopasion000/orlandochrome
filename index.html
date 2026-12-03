@@ -21,7 +21,7 @@
   <link rel="apple-touch-icon" sizes="167x167" href="apple-touch-icon-167x167.png?v=oc310">
   <link rel="apple-touch-icon" sizes="152x152" href="apple-touch-icon-152x152.png?v=oc310">
   <link rel="apple-touch-icon" sizes="120x120" href="apple-touch-icon-120x120.png?v=oc310">
-  <link rel="stylesheet" href="styles.css?v=v462_inline_timer">
+  <link rel="stylesheet" href="styles.css?v=arcade470_20boss_leaderboard">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800;900&family=Lexend:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -4265,13 +4265,19 @@
               <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
             </svg>
           </button>
-          <button type="button" class="game-btn-icon" id="cgPauseBtn" title="Pause / Resume (Space)" aria-label="Pause or Resume Game" aria-pressed="false">
+          <button type="button" class="game-btn-icon" id="cgLeaderboardBtn" title="TOP 10 Hall of Fame Leaderboard" aria-label="Open Top 10 Leaderboard">
+            <svg viewBox="0 0 24 24" fill="none" width="15" height="15">
+              <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3" stroke="#fde047" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <button type="button" class="game-btn-icon" id="cgPauseBtn" title="Pause / Resume (Space or Esc)" aria-label="Pause or Resume Game" aria-pressed="false">
             <svg id="cgPauseIconSvg" viewBox="0 0 24 24" fill="none" width="15" height="15">
               <rect x="6" y="5" width="4" height="14" rx="1" fill="#67e8f9"/>
               <rect x="14" y="5" width="4" height="14" rx="1" fill="#67e8f9"/>
             </svg>
           </button>
-          <button type="button" class="game-btn-close" id="cgCloseBtn" title="Return to OrlandoChrome (Esc)">
+          <button type="button" class="game-btn-close" id="cgCloseBtn" title="Pause / Exit to OrlandoChrome Workspace">
             <svg viewBox="0 0 24 24" fill="none" width="16" height="16">
               <path d="M18 6L6 18M6 6l12 12" stroke="#f1f5f9" stroke-width="2.2" stroke-linecap="round"/>
             </svg>
@@ -4403,8 +4409,8 @@
               <div class="cg-pause-key-row"><kbd>D</kbd><span id="cgPauseKeyD">Ultimate</span></div>
               <div class="cg-pause-key-row"><kbd>F</kbd><span id="cgPauseKeyF">Tier IX &amp; X Signature</span></div>
               <div class="cg-pause-key-row"><kbd>Q</kbd><span id="cgPauseKeyQ">Flux Pulse</span></div>
-              <div class="cg-pause-key-row"><kbd>SPACE</kbd><span>Pause / Resume</span></div>
-              <div class="cg-pause-key-row"><kbd>Z</kbd><span>Fullscreen (Esc Exits)</span></div>
+              <div class="cg-pause-key-row"><kbd>SPACE / ESC</kbd><span>Safe Pause / Resume</span></div>
+              <div class="cg-pause-key-row"><kbd>Z</kbd><span>Fullscreen Toggle</span></div>
             </div>
             <div class="cg-pause-sec-hdr good">Powered-Up Good Nodes (Catch These!)</div>
             <div class="cg-pause-legend-grid" id="cgPauseGoodLegend"></div>
@@ -4413,6 +4419,7 @@
             <div class="cg-pause-actions">
               <button type="button" class="cg-pause-btn-primary" id="cgPauseResumeBtn">RESUME [SPACE]</button>
               <button type="button" class="cg-pause-btn-sec" id="cgPauseRestartBtn">RESTART</button>
+              <button type="button" class="cg-pause-btn-danger" id="cgPauseQuitBtn">QUIT TO WORKSPACE</button>
             </div>
           </div>
         </div>
@@ -4476,6 +4483,20 @@
 
               <div class="oc-go-tip" id="cgGoTip" style="display:none;"></div>
 
+              <!-- TOP 10 LEADERBOARD CALLSIGN ENTRY & LIVE BOARD -->
+              <div class="oc-lb-panel" id="cgGoLeaderboardWrap" style="display:none;">
+                <div class="oc-lb-header">
+                  <span class="oc-lb-title">🏆 TOP 10 HALL OF FAME</span>
+                  <span class="oc-lb-realm-pill" id="cgGoLbRealmPill">CHROME DYNAMO</span>
+                </div>
+                <div class="oc-lb-entry-row" id="cgGoCallsignRow">
+                  <input type="text" id="cgGoCallsignInput" class="oc-lb-input" maxlength="18" placeholder="Enter Name / Code Name..." autocomplete="off" spellcheck="false" />
+                  <button type="button" id="cgGoSaveScoreBtn" class="oc-lb-save-btn">SAVE SCORE</button>
+                </div>
+                <div class="oc-lb-save-status" id="cgGoSaveStatus" style="display:none;"></div>
+                <div class="oc-lb-table-wrap" id="cgGoTop10List"></div>
+              </div>
+
               <div class="screen-actions oc-go-btn-row">
                 <button type="button" class="screen-btn-primary" id="cgBtnStartAction">ENGAGE</button>
                 <div class="oc-go-quick-row" id="cgGoQuickRow" style="display:none;">
@@ -4513,6 +4534,103 @@
           </div>
         </div>
 
+        <!-- ROUND 20 GRAND FINALE VICTORY + ACHIEVEMENTS + BEST MOVES + 20-BOSS INTERACTIVE CREDITS -->
+        <div class="oc-victory-overlay" id="cgVictoryOverlay" style="display:none;" role="dialog" aria-modal="true" aria-label="Round 20 Grand Victory &amp; Credits">
+          <div class="oc-victory-shell">
+            <div class="oc-victory-hero">
+              <div class="oc-vic-crown-badge">👑 FINAL ROUND 20 CONQUERED · CAMPAIGN COMPLETE</div>
+              <h1 class="oc-vic-title" id="cgVicTitle">CONGRATULATIONS, CHAMPION!</h1>
+              <p class="oc-vic-sub" id="cgVicSub">You defeated all 20 Unique Sovereign Bosses and vanquished APEX SOVEREIGN · INFINITY — the final boss of OrlandoChrome Quantum Arcade!</p>
+
+              <div class="oc-vic-stats-grid" id="cgVicStatsGrid">
+                <div class="oc-vic-stat"><span class="lbl">FINAL SCORE</span><strong id="cgVicScore">0</strong><small id="cgVicRealmName">CHROME DYNAMO</small></div>
+                <div class="oc-vic-stat"><span class="lbl">CAMPAIGN</span><strong>20 / 20</strong><small>FINAL ROUND CLEAR</small></div>
+                <div class="oc-vic-stat"><span class="lbl">PEAK TIER</span><strong id="cgVicTier">TIER X</strong><small id="cgVicCombo">MAX 999x</small></div>
+                <div class="oc-vic-stat"><span class="lbl">RUN TIME</span><strong id="cgVicTime">00:00</strong><small id="cgVicRank">RANK S+++</small></div>
+              </div>
+
+              <!-- Callsign Registration for TOP 10 Hall of Fame -->
+              <div class="oc-lb-panel oc-vic-lb-entry">
+                <div class="oc-lb-header">
+                  <span class="oc-lb-title">🏆 IMMORTALIZE YOUR CHAMPION RUN IN TOP 10</span>
+                  <span class="oc-lb-realm-pill">👑 R20 CHAMPION</span>
+                </div>
+                <div class="oc-lb-entry-row" id="cgVicCallsignRow">
+                  <input type="text" id="cgVicCallsignInput" class="oc-lb-input" maxlength="18" placeholder="Enter Champion Name / Code Name..." autocomplete="off" spellcheck="false" />
+                  <button type="button" id="cgVicSaveScoreBtn" class="oc-lb-save-btn">CLAIM #1 SPOT</button>
+                </div>
+                <div class="oc-lb-save-status" id="cgVicSaveStatus" style="display:none;"></div>
+              </div>
+            </div>
+
+            <!-- Best Moves & Achievements Split Showcase -->
+            <div class="oc-vic-columns">
+              <section class="oc-vic-section">
+                <h2 class="oc-vic-sec-title">⚡ BEST MOVES &amp; COMBAT HIGHLIGHTS</h2>
+                <div class="oc-best-moves-grid" id="cgVicBestMoves"></div>
+              </section>
+              <section class="oc-vic-section">
+                <h2 class="oc-vic-sec-title">🎖️ ACHIEVEMENTS UNLOCKED</h2>
+                <div class="oc-achievements-grid" id="cgVicAchievements"></div>
+              </section>
+            </div>
+
+            <!-- Interactive Credits Roll: All 20 Unique Bosses + TOP 10 + Creator Credits -->
+            <section class="oc-vic-section oc-credits-section">
+              <div class="oc-credits-topbar">
+                <h2 class="oc-vic-sec-title" style="margin:0;">🎬 GRAND FINALE CREDITS · ALL 20 SOVEREIGN BOSSES</h2>
+                <button type="button" class="oc-credits-toggle-btn" id="cgCreditsAutoBtn">⏸ PAUSE SCROLL</button>
+              </div>
+              <div class="oc-credits-viewport" id="cgCreditsViewport">
+                <div class="oc-credits-track" id="cgCreditsTrack">
+                  <div class="oc-credits-intro">
+                    <div class="oc-credits-kicker">ORLANDOCHROME QUANTUM ARCADE</div>
+                    <h3>THE 20 SOVEREIGN BOSSES YOU CONQUERED</h3>
+                    <p>Every guardian from Round 1 Sentinel to Round 20 Apex Sovereign — vanquished.</p>
+                  </div>
+                  <div class="oc-credits-boss-grid" id="cgCreditsBossGrid"></div>
+                  <div class="oc-credits-hall">
+                    <h3>🏆 TOP 10 HALL OF FAME</h3>
+                    <div class="oc-lb-table-wrap" id="cgVicTop10List"></div>
+                  </div>
+                  <div class="oc-credits-finale">
+                    <div class="oc-credits-kicker">CREATED &amp; DIRECTED BY</div>
+                    <h3>SIR ORLANDO V. PASION, JR.</h3>
+                    <p>OrlandoChrome Quantum Arcade · Chrome Dynamo · Chrome Helix · Chrome Meteor</p>
+                    <p class="oc-credits-thanks">THANK YOU FOR PLAYING ALL 20 ROUNDS!</p>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <div class="oc-vic-actions">
+              <button type="button" class="cg-pause-btn-primary" id="cgVicReplayBtn">PLAY NEW CAMPAIGN (ROUND 1)</button>
+              <button type="button" class="cg-pause-btn-sec" id="cgVicLbBtn">🏆 VIEW TOP 10 BOARD</button>
+              <button type="button" class="cg-pause-btn-danger" id="cgVicExitBtn">RETURN TO WORKSPACE</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STANDALONE TOP 10 LEADERBOARD MODAL (Accessible anytime via Topbar Trophy Button) -->
+        <div class="oc-lb-modal" id="cgLeaderboardModal" style="display:none;" role="dialog" aria-modal="true" aria-label="Top 10 Leaderboard">
+          <div class="oc-lb-modal-card">
+            <div class="oc-lb-modal-head">
+              <div>
+                <div class="oc-lb-modal-kicker">ORLANDOCHROME QUANTUM ARCADE</div>
+                <h2 class="oc-lb-modal-title">🏆 TOP 10 HALL OF FAME</h2>
+              </div>
+              <button type="button" class="oc-lb-modal-close" id="cgLbModalCloseBtn" aria-label="Close Leaderboard">✕</button>
+            </div>
+            <div class="oc-lb-tabs" id="cgLbFilterTabs">
+              <button type="button" class="oc-lb-tab active" data-lb-filter="all">ALL REALMS</button>
+              <button type="button" class="oc-lb-tab" data-lb-filter="dynamo">⚡ DYNAMO</button>
+              <button type="button" class="oc-lb-tab" data-lb-filter="helix">🧬 HELIX</button>
+              <button type="button" class="oc-lb-tab" data-lb-filter="meteor">☄️ METEOR</button>
+            </div>
+            <div class="oc-lb-table-wrap oc-lb-modal-table" id="cgLbModalTable"></div>
+          </div>
+        </div>
+
       </div>
     </div>
   </div>
@@ -4520,7 +4638,7 @@
   <script src="assets/relative-time.js"></script>
   <script src="sound.js?v=pure240"></script>
   <script src="qrcode.min.js"></script>
-  <script src="app.js?v=v462_inline_timer"></script>
+  <script src="app.js?v=arcade470_20boss_leaderboard"></script>
 
   <!-- BACKUP & RESTORE WORKSPACE MODAL -->
   <div class="modal-wrap" id="backupRestoreModal" role="dialog" aria-modal="true" aria-label="Backup & Restore Workspace" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);z-index:9999;align-items:center;justify-content:center;">
@@ -4579,7 +4697,7 @@
       </div>
     </div>
   </div>
-  <script src="game.js?v=arcade452_sovereign_final"></script>
+  <script src="game.js?v=arcade470_20boss_leaderboard"></script>
   <!-- BuildStamp: 2026-11-17T13:55:00.000Z - Quantum Chromatic Monogram v314 -->
 
 </body>

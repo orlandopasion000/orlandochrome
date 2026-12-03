@@ -10655,6 +10655,7 @@ const manualBtn = backdrop.querySelector('#btnCreateManualSnapshot');
 
     // Enhancement #6: Global Keyboard Shortcuts (Alt+Space Dictation, Alt+↑/↓ Profile Nav, Alt+N Next Ready)
     document.addEventListener('keydown', (e) => {
+      if (document.body.classList.contains('arcade-active')) return;
       // Keyboard Hover Delete: Press Delete key while mouse hovers over a note card
       if (e.key === 'Delete') {
         const tag = (document.activeElement && document.activeElement.tagName) || '';
@@ -11721,6 +11722,7 @@ const manualBtn = backdrop.querySelector('#btnCreateManualSnapshot');
 
     // Global Key Listener for Ctrl+K, ⌘K, or /
     window.addEventListener('keydown', (e) => {
+      if (document.body.classList.contains('arcade-active')) return;
       const activeEl = document.activeElement;
       const isInput = activeEl && ['INPUT', 'TEXTAREA'].includes(activeEl.tagName) && activeEl.id !== 'cmdPaletteInput' && activeEl.id !== 'profileSearch';
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
