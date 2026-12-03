@@ -5574,11 +5574,28 @@ const Icons = {
         </button>
 
         <div class="chat-header-profile chat-header-profile-compact">
-          <!-- Quick Prev / Next Profile Stepper Buttons -->
-          <div class="header-profile-stepper" title="Tap to switch profiles (‹ previous / › next)">
-            <button type="button" class="btn-step-profile" id="btnPrevProfile" title="Previous Chrome Profile">‹</button>
-            <button type="button" class="btn-step-profile" id="btnNextProfile" title="Next Chrome Profile">›</button>
+          <div class="header-inline-timer-bar" id="headerInlineTimerBar" title="1-Click Cooldown Timer">
+            <span class="inline-timer-icon">${Icons.timer(12)}</span>
+            <button type="button" class="timer-chip ${isTimer && p.timerDurationMs === 15 * 60000 ? 'active' : ''}" data-min="15" data-label="15m">15m</button>
+            <button type="button" class="timer-chip ${isTimer && p.timerDurationMs === 30 * 60000 ? 'active' : ''}" data-min="30" data-label="30m">30m</button>
+            <button type="button" class="timer-chip ${isTimer && p.timerDurationMs === 45 * 60000 ? 'active' : ''}" data-min="45" data-label="45m">45m</button>
+            <button type="button" class="timer-chip ${isTimer && p.timerDurationMs === 60 * 60000 ? 'active' : ''}" data-min="60" data-label="1h">1h</button>
+            <button type="button" class="timer-chip ${isTimer && p.timerDurationMs === 120 * 60000 ? 'active' : ''}" data-min="120" data-label="2h">2h</button>
+            <button type="button" class="timer-chip ${isTimer && p.timerDurationMs === 180 * 60000 ? 'active' : ''}" data-min="180" data-label="3h">3h</button>
+            <button type="button" class="timer-chip ${isTimer && p.timerDurationMs === 300 * 60000 ? 'active' : ''}" data-min="300" data-label="5h">5h</button>
+            <button type="button" class="timer-chip ${isTimer && p.timerDurationMs === 720 * 60000 ? 'active' : ''}" data-min="720" data-label="12h">12h</button>
+            <button type="button" class="timer-chip ${isTimer && p.timerDurationMs === 1440 * 60000 ? 'active' : ''}" data-min="1440" data-label="1d">1d</button>
+            <button type="button" class="timer-chip ${isTimer && p.timerDurationMs === 2880 * 60000 ? 'active' : ''}" data-min="2880" data-label="2d">2d</button>
+            <button type="button" class="timer-chip ${isTimer && p.timerDurationMs === 4320 * 60000 ? 'active' : ''}" data-min="4320" data-label="3d">3d</button>
+            <button type="button" class="timer-chip ${isTimer && p.timerDurationMs === 10080 * 60000 ? 'active' : ''}" data-min="10080" data-label="1w">1w</button>
+            <div class="timer-custom-wrap inline-custom-wrap">
+              <input type="number" id="customMinInput" class="timer-custom-input" placeholder="min" min="1" max="20160" inputmode="numeric" pattern="[0-9]*" value="">
+              <button type="button" class="btn-start-custom" id="btnStartCustomTimer" title="Start custom minutes">Go</button>
+            </div>
           </div>
+        </div>
+
+        <div class="chat-header-actions-col">
           ${statusNote ? `
             <button type="button" class="chat-header-note-chip" id="headerNoteBubble" title="24h Note: ${esc(statusNote.text)} · Tap to edit or clear">
               <span>💭 ${esc(statusNote.text)}</span>
@@ -5588,16 +5605,7 @@ const Icons = {
               <span>💭+ Note</span>
             </button>
           `}
-        </div>
-
-        <div class="chat-header-actions-col">
-          <!-- Suggestion 1: Smart Dynamic Command Capsule (Apple & Linear Standard) -->
           <div class="command-capsule">
-            <button type="button" class="capsule-pill ${isTimer ? 'timer-running' : ''} ${state.commandDrawer === 'timer' ? 'active' : ''}" id="btnCapsuleTimer" title="Quick Timer Presets">
-              ${Icons.timer(13)}
-              <span class="capsule-pill-text">${isTimer ? rem + ' left' : 'Timer'}</span>
-              <span class="capsule-arrow">${state.commandDrawer === 'timer' ? '▴' : '▾'}</span>
-            </button>
             <button type="button" class="capsule-pill ${state.commandDrawer === 'tools' ? 'active' : ''}" id="btnCapsuleTools" title="Profile Actions &amp; Tools">
               ${Icons.settings(13)}
               <span class="capsule-pill-text">Tools</span>
@@ -5613,30 +5621,6 @@ const Icons = {
           ` : ''}
         </div>
       </header>
-
-      <!-- Suggestion 1: Collapsible Translucent Frosted Glass Drawers -->
-      ${state.commandDrawer === 'timer' ? `
-        <div class="command-capsule-drawer" id="capsuleTimerDrawer">
-          <div class="drawer-header-row">
-            <span class="drawer-title">${Icons.timer(13)} Quick Cooldown Timer</span>
-            <button type="button" class="btn-drawer-close" id="btnCloseDrawer" title="Close Drawer">✕</button>
-          </div>
-          <div class="quick-timer-bar in-drawer">
-            <button class="timer-chip" data-min="15" data-label="15m">15m</button>
-            <button class="timer-chip" data-min="30" data-label="30m">30m</button>
-            <button class="timer-chip" data-min="45" data-label="45m">45m</button>
-            <button class="timer-chip" data-min="60" data-label="1h">1h</button>
-            <button class="timer-chip" data-min="120" data-label="2h">2h</button>
-            <button class="timer-chip" data-min="180" data-label="3h">3h</button>
-            <button class="timer-chip" data-min="300" data-label="5h">5h</button>
-            <button class="timer-chip" data-min="720" data-label="12h">12h</button>
-            <div class="timer-custom-wrap">
-              <input type="number" id="customMinInput" class="timer-custom-input" placeholder="min" min="1" max="10000" inputmode="numeric" pattern="[0-9]*" value="">
-              <button class="btn-start-custom" id="btnStartCustomTimer">Start <span style="display:inline-flex; vertical-align:middle; margin-left:3px;">${Icons.timer(12)}</span></button>
-            </div>
-          </div>
-        </div>
-      ` : ''}
 
       ${state.commandDrawer === 'tools' ? `
         <div class="command-capsule-drawer" id="capsuleToolsDrawer">

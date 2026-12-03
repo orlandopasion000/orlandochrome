@@ -119,6 +119,8 @@ async function run() {
       const namePill = document.querySelector('.chat-header-name-pill');
       const slotPill = document.querySelector('.chat-header-slot-pill');
       const stepper = document.querySelector('.header-profile-stepper');
+      const inlineTimer = document.getElementById('headerInlineTimerBar');
+      const timerMins = Array.from(document.querySelectorAll('#headerInlineTimerBar .timer-chip')).map(el => el.dataset.min);
       const p3Name = document.querySelector('#profileList .profile-item[data-id="p_tb_3"] .profile-name')?.textContent?.trim();
       const telemetry = document.getElementById('topTelemetryPill');
       const comp = document.getElementById('composerInput');
@@ -129,6 +131,8 @@ async function run() {
         hasNamePill: Boolean(namePill),
         hasSlotPill: Boolean(slotPill),
         hasStepper: Boolean(stepper),
+        hasInlineTimer: Boolean(inlineTimer),
+        hasLongPresets: ['1440', '2880', '4320', '10080'].every(m => timerMins.includes(m)),
         p3Name,
         hasTelemetry: Boolean(telemetry),
         composerTag: comp ? comp.tagName : null
@@ -138,7 +142,8 @@ async function run() {
     if (layoutCheck.dockH > 64) failures.push(`Executive Suite too tall: ${layoutCheck.dockH}px`);
     if (layoutCheck.hasRightAvatar) failures.push('Right-side profile picture still present');
     if (layoutCheck.hasNamePill || layoutCheck.hasSlotPill) failures.push('Header name/slot pill still present');
-    if (!layoutCheck.hasStepper) failures.push('Header profile stepper (< >) missing');
+    if (layoutCheck.hasStepper) failures.push('Header profile stepper (< >) still present');
+    if (!layoutCheck.hasInlineTimer || !layoutCheck.hasLongPresets) failures.push(`Inline timer bar or 1d/2d/3d/1w presets missing: ${JSON.stringify(layoutCheck)}`);
     if (layoutCheck.p3Name !== 'A0 1994') failures.push(`Expected p_tb_3 name A0 1994, got ${layoutCheck.p3Name}`);
     if (!layoutCheck.hasTelemetry) failures.push('Top telemetry pill missing');
     if (layoutCheck.composerTag !== 'TEXTAREA') failures.push(`Composer is ${layoutCheck.composerTag}, expected TEXTAREA`);
@@ -148,10 +153,9 @@ async function run() {
       const getOrder = () => Array.from(document.querySelectorAll('#profileList .profile-item')).map(el => el.dataset.id);
       const before = getOrder();
       const targetId = before[2];
-      // Click 3rd profile, open timer drawer, start 15m timer
+      // Click 3rd profile, click inline 15m timer chip
       document.querySelector('#profileList .profile-item[data-id="' + targetId + '"]')?.click();
-      document.getElementById('btnCapsuleTimer')?.click();
-      document.querySelector('#capsuleTimerDrawer .timer-chip[data-min="15"]')?.click();
+      document.querySelector('#headerInlineTimerBar .timer-chip[data-min="15"]')?.click();
       const after = getOrder();
       const hasActiveTimersSection = document.getElementById('profileList')?.innerText.includes('ACTIVE TIMERS');
       return {
@@ -200,8 +204,9 @@ async function run() {
     }
 
     // 4. Shift+Enter newline vs Enter send
+    await cdp.send('Page.bringToFront');
     await sleep(150);
-    const compBox = await cdp.evalExpr(`(() => { const r = document.getElementById('composerInput').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
+    const compBox = await cdp.evalExpr(`(() => { const r = document.getElementById('composerInput').getBoundingClientRect(); return { x: r.left + 80, y: r.top + r.height / 2 }; })()`);
     await cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: compBox.x, y: compBox.y, button: 'left', clickCount: 1 });
     await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: compBox.x, y: compBox.y, button: 'left', clickCount: 1 });
     await cdp.evalExpr(`document.getElementById('composerInput').focus();`);
