@@ -1,10 +1,10 @@
 /* OrlandoChrome · Offline-First Service Worker (PWA Ready) */
-const CACHE_NAME = 'orlandochrome-v478_boss_practice_mode';
+const CACHE_NAME = 'orlandochrome-v479_clean_aura_compact_menus';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css?v=arcade470_20boss_leaderboard',
-  './game.js?v=arcade478_boss_practice_mode',
+  './styles.css?v=arcade479_clean_aura_compact_menus',
+  './game.js?v=arcade479_clean_aura_compact_menus',
   './assets/seasonal-snow.js?v=seasonal2026',
   './assets/core-geometry-db.json?v=arcade452_sovereign_final',
   './assets/core-dynamo-t1.png?v=arcade452_sovereign_final',

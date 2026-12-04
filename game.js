@@ -11202,48 +11202,36 @@
         ctx.stroke();
       }
 
-      // Inscribed counter-rotating Sacred Star Polygons (Octagram for Tier X, Hexagram for Tier IX)
-      const pts = isTier10 ? 8 : 6;
-      const drawPoly = (sides, step, rPoly, col, lw) => {
-        ctx.strokeStyle = col;
-        ctx.lineWidth = lw;
-        ctx.beginPath();
-        for (let k = 0; k <= sides; k++) {
-          const ang = ((k * step) % sides) * ((Math.PI * 2) / sides) - Math.PI * 0.5;
-          const px = Math.cos(ang) * rPoly;
-          const py = Math.sin(ang) * rPoly;
-          if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-        }
-        ctx.stroke();
-      };
-      if (isTier10) {
-        // Two overlapping rotated squares = Sacred Octagram Star
-        drawPoly(4, 1, radius * 0.88, `${pal.gold}${0.78 * alpha})`, Math.max(1.4, radius * 0.015));
-        ctx.save();
-        ctx.rotate(Math.PI / 4);
-        drawPoly(4, 1, radius * 0.88, `${pal.main}${0.74 * alpha})`, Math.max(1.4, radius * 0.015));
-        ctx.restore();
-        // Inner counter-rotating star + jewel nodes
-        ctx.save();
-        ctx.rotate(-rot * 1.8);
-        drawPoly(8, 3, radius * 0.64, `${pal.hot}${0.56 * alpha})`, Math.max(1.0, radius * 0.011));
-        ctx.restore();
-      } else {
-        drawPoly(3, 1, radius * 0.86, `${pal.gold}${0.72 * alpha})`, Math.max(1.3, radius * 0.014));
-        ctx.save();
-        ctx.rotate(Math.PI);
-        drawPoly(3, 1, radius * 0.86, `${pal.main}${0.68 * alpha})`, Math.max(1.3, radius * 0.014));
-        ctx.restore();
-      }
+      // Counter-rotating concentric celestial astrolabe rings & orbital pearls (no star polygons)
+      ctx.save();
+      ctx.rotate(-rot * 1.45);
+      ctx.strokeStyle = `${pal.gold}${0.74 * alpha})`;
+      ctx.lineWidth = Math.max(1.3, radius * 0.014);
+      ctx.setLineDash([radius * 0.28, radius * 0.14]);
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 0.80, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
 
-      // Luminous star gems at outer vertices
+      ctx.rotate(rot * 2.25);
+      ctx.strokeStyle = `${pal.main}${0.70 * alpha})`;
+      ctx.lineWidth = Math.max(1.2, radius * 0.013);
+      ctx.setLineDash([radius * 0.18, radius * 0.12]);
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * (isTier10 ? 0.67 : 0.64), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      // Luminous orbital beads along outer ring
+      const pts = isTier10 ? 8 : 6;
       for (let v = 0; v < pts; v++) {
         const va = (v / pts) * Math.PI * 2 - Math.PI * 0.5;
         const vx = Math.cos(va) * radius * 0.88;
         const vy = Math.sin(va) * radius * 0.88;
-        ctx.fillStyle = (v % 2 === 0) ? `${pal.gold}${0.92 * alpha})` : `${pal.hot}${0.90 * alpha})`;
+        ctx.fillStyle = (v % 2 === 0) ? `${pal.gold}${0.90 * alpha})` : `${pal.hot}${0.86 * alpha})`;
         ctx.beginPath();
-        ctx.arc(vx, vy, Math.max(1.8, radius * 0.022), 0, Math.PI * 2);
+        ctx.arc(vx, vy, Math.max(1.8, radius * 0.021), 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.restore();
@@ -14347,6 +14335,7 @@
   // === CHANGED (v387): STEP 5 — UNLIMITED AMMO SAFE FORMATTER ===
   // Exact comma-formatted integer up to 9,999; compact 12.4K / 1.2M / 1.2B above; never NaN or scientific notation.
   function formatAmmoCount(rawVal) {
+    if (rawVal === Infinity || (typeof state !== 'undefined' && state.isPracticeMode && (rawVal === undefined || Number(rawVal) > 0))) return '∞';
     if (!Number.isFinite(rawVal) || rawVal <= 0) return '0';
     const n = Math.floor(rawVal);
     if (n <= 9999) return n.toLocaleString('en-US');
@@ -15566,13 +15555,14 @@
     syncSkillCooldownUI() {
       this._syncRealmLabels();
       const cache = this._cdCache || (this._cdCache = {});
-      const s2Rem = Math.max(0, SkillSystem.skill2CdMs || 0);
+      const isPrac = Boolean(typeof state !== 'undefined' && state.isPracticeMode);
+      const s2Rem = isPrac ? 0 : Math.max(0, SkillSystem.skill2CdMs || 0);
       const s2Max = CONFIG.skill2.cooldownMs;
-      const uRem = Math.max(0, SkillSystem.ultCdMs || 0);
+      const uRem = isPrac ? 0 : Math.max(0, SkillSystem.ultCdMs || 0);
       const uMax = CONFIG.ult.cooldownMs;
       const sigVisible = Boolean(typeof SkillSystem !== 'undefined' && SkillSystem.isSignatureUnlocked && SkillSystem.isSignatureUnlocked());
       const sigActiveNow = Boolean(typeof SkillSystem !== 'undefined' && SkillSystem.activeSignature);
-      const sigRem = Math.max(0, (typeof SkillSystem !== 'undefined' && SkillSystem.signatureCdMs) ? SkillSystem.signatureCdMs : 0);
+      const sigRem = isPrac ? 0 : Math.max(0, (typeof SkillSystem !== 'undefined' && SkillSystem.signatureCdMs) ? SkillSystem.signatureCdMs : 0);
       const sigMax = (CONFIG.signature && CONFIG.signature.cooldownMs) || 34000;
 
       if (this.sigWrap && cache.tSigVis !== sigVisible) {
@@ -15847,7 +15837,9 @@
         cluster.classList.remove('oc-touch-hidden');
       }
 
-      const ammoCnt = Number.isFinite(state.coreAmmo) ? Math.max(0, Math.floor(state.coreAmmo)) : 0;
+      const ammoCnt = (state.isPracticeMode || state.coreAmmo === Infinity)
+        ? Infinity
+        : (Number.isFinite(state.coreAmmo) ? Math.max(0, Math.floor(state.coreAmmo)) : 0);
       const ammoStr = formatAmmoCount(ammoCnt);
       if (this._cachedAmmoStr !== ammoStr) {
         this._cachedAmmoStr = ammoStr;
@@ -16032,7 +16024,7 @@
       if (!state.active || state.paused) return false;
       const isCore = (state.gameType === 'dynamo' || state.gameType === 'realm' || state.gameType === 'helix' || state.gameType === 'meteor');
       if (!isCore) return false;
-      if (this.skill2CdMs > 0) {
+      if (!state.isPracticeMode && this.skill2CdMs > 0) {
         audio.playCooldownReject();
         TouchFireControls.triggerSkillFeedback('skill2', 'shake');
         return false;
@@ -16047,7 +16039,7 @@
 
       const mMode = (state.catcherType === 'helix') ? 'helix' : (state.catcherType === 'meteor' ? 'meteor' : 'dynamo');
       const ars = getRealmArsenal(mMode);
-      this.skill2CdMs = CONFIG.skill2.cooldownMs;
+      this.skill2CdMs = state.isPracticeMode ? 0 : CONFIG.skill2.cooldownMs;
       if ((state.coreTier || 1) >= 6) {
         state.tier6Skill2CastUntil = now + 560;
       }
@@ -16142,7 +16134,7 @@
       if (!state.active || state.paused) return false;
       const isCore = (state.gameType === 'dynamo' || state.gameType === 'realm' || state.gameType === 'helix' || state.gameType === 'meteor');
       if (!isCore) return false;
-      if (this.ultCdMs > 0) {
+      if (!state.isPracticeMode && this.ultCdMs > 0) {
         audio.playCooldownReject();
         TouchFireControls.triggerSkillFeedback('ult', 'shake');
         return false;
@@ -16155,7 +16147,7 @@
       const cx = Math.max(20, Math.min(w - 20, rawCx));
       const cy = Math.max(20, Math.min(h - 20, rawCy));
 
-      this.ultCdMs = CONFIG.ult.cooldownMs;
+      this.ultCdMs = state.isPracticeMode ? 0 : CONFIG.ult.cooldownMs;
       state.ultsCastTotal = (state.ultsCastTotal || 0) + 1;
       state._activeMoveBurst = {
         name: (state.catcherType === 'helix') ? 'Genesis Tide Ultimate' : (state.catcherType === 'meteor' ? 'Caldera Cataclysm Ultimate' : 'Storm Nova Ultimate'),
@@ -16297,7 +16289,7 @@
     castSignature(now = performance.now()) {
       if (!state.active || state.paused) return false;
       if (!this.isSignatureUnlocked()) return false;
-      if ((now - (this._lastSigCastWallAt || 0)) < 90) return false;
+      if ((now - (this._lastSigCastWallAt || 0)) < (state.isPracticeMode ? 40 : 90)) return false;
       const _sigMap = { dynamo: 'Tempest Array Signature', helix: 'Ocean Prism Signature', meteor: 'World Forge Signature' };
       const _mKey = (state.catcherType === 'helix') ? 'helix' : (state.catcherType === 'meteor' ? 'meteor' : 'dynamo');
       const _prevCd = this.signatureCdMs;
@@ -16318,7 +16310,7 @@
     // === ADDED (v442): TIER IX SIGNATURE MOVES ([F] Unlocked at Tier IX & X across Dynamo/Helix/Meteor) ===
     castTier9Signature(modeKey, now = performance.now()) {
       const m = (modeKey === 'helix') ? 'helix' : (modeKey === 'meteor' ? 'meteor' : 'dynamo');
-      if (this.signatureCdMs > 0 || this.activeSignature) {
+      if (!state.isPracticeMode && (this.signatureCdMs > 0 || this.activeSignature)) {
         audio.playCooldownReject();
         TouchFireControls.triggerSkillFeedback('sig', 'shake');
         return false;
@@ -16328,7 +16320,7 @@
       const h = Math.max(240, cachedCanvasRect.height || window.innerHeight || 600);
       const cx = Math.max(20, Math.min(w - 20, (Number.isFinite(state.catcherX) ? state.catcherX : 0.5) * w));
       const cy = Math.max(20, Math.min(h - 20, (Number.isFinite(state.catcherY) ? state.catcherY : 0.82) * h));
-      this.signatureCdMs = (CONFIG.signature && CONFIG.signature.cooldownMs) || 34000;
+      this.signatureCdMs = state.isPracticeMode ? 0 : ((CONFIG.signature && CONFIG.signature.cooldownMs) || 34000);
       state.playerInvulnUntil = Math.max(state.playerInvulnUntil || 0, now + 3300);
       state.globalScreenShake = Math.max(state.globalScreenShake || 0, _prefersReducedMotion ? 4 : 16);
 
@@ -16381,8 +16373,8 @@
     // === ADDED (v438): TIER X HELIX SIGNATURE — OCEAN THROUGH THE PRISM ===
     castOceanPrism(now = performance.now()) {
       if (!this.isHelixTier10Active()) return false;
-      if ((now - (this._lastSigCastWallAt || 0)) < 90 && !this.activeSignature && this.signatureCdMs > 0) return false;
-      if (this.signatureCdMs > 0 || this.activeSignature) {
+      if (!state.isPracticeMode && (now - (this._lastSigCastWallAt || 0)) < 90 && !this.activeSignature && this.signatureCdMs > 0) return false;
+      if (!state.isPracticeMode && (this.signatureCdMs > 0 || this.activeSignature)) {
         audio.playCooldownReject();
         TouchFireControls.triggerSkillFeedback('sig', 'shake');
         return false;
@@ -16392,7 +16384,7 @@
       const h = Math.max(240, cachedCanvasRect.height || window.innerHeight || 600);
       const cx = Math.max(20, Math.min(w - 20, (Number.isFinite(state.catcherX) ? state.catcherX : 0.5) * w));
       const cy = Math.max(20, Math.min(h - 20, (Number.isFinite(state.catcherY) ? state.catcherY : 0.82) * h));
-      this.signatureCdMs = (CONFIG.signature && CONFIG.signature.cooldownMs) || 34000;
+      this.signatureCdMs = state.isPracticeMode ? 0 : ((CONFIG.signature && CONFIG.signature.cooldownMs) || 34000);
       state.playerInvulnUntil = Math.max(state.playerInvulnUntil || 0, now + 3700);
       state.globalScreenShake = Math.max(state.globalScreenShake || 0, _prefersReducedMotion ? 4 : 15);
 
@@ -16440,8 +16432,8 @@
     // === ADDED (v437): TIER X METEOR SIGNATURE — WORLD FORGE ===
     castWorldForge(now = performance.now()) {
       if (!this.isMeteorTier10Active()) return false;
-      if ((now - (this._lastSigCastWallAt || 0)) < 90 && !this.activeSignature && this.signatureCdMs > 0) return false;
-      if (this.signatureCdMs > 0 || this.activeSignature) {
+      if (!state.isPracticeMode && (now - (this._lastSigCastWallAt || 0)) < 90 && !this.activeSignature && this.signatureCdMs > 0) return false;
+      if (!state.isPracticeMode && (this.signatureCdMs > 0 || this.activeSignature)) {
         audio.playCooldownReject();
         TouchFireControls.triggerSkillFeedback('sig', 'shake');
         return false;
@@ -16451,7 +16443,7 @@
       const h = Math.max(240, cachedCanvasRect.height || window.innerHeight || 600);
       const cx = Math.max(20, Math.min(w - 20, (Number.isFinite(state.catcherX) ? state.catcherX : 0.5) * w));
       const cy = Math.max(20, Math.min(h - 20, (Number.isFinite(state.catcherY) ? state.catcherY : 0.82) * h));
-      this.signatureCdMs = (CONFIG.signature && CONFIG.signature.cooldownMs) || 34000;
+      this.signatureCdMs = state.isPracticeMode ? 0 : ((CONFIG.signature && CONFIG.signature.cooldownMs) || 34000);
       state.playerInvulnUntil = Math.max(state.playerInvulnUntil || 0, now + 3850);
       state.globalScreenShake = Math.max(state.globalScreenShake || 0, _prefersReducedMotion ? 5 : 18);
 
@@ -16497,7 +16489,7 @@
     // === ADDED (v436): TIER X DYNAMO SIGNATURE — TEMPEST ARRAY (KeyF / Touch #ocTouchSigBtn / Desk #ocDeskSigChip) ===
     castTempestArray(now = performance.now()) {
       if (!this.isDynamoTier10Active()) return false;
-      if (this.signatureCdMs > 0 || this.activeSignature) {
+      if (!state.isPracticeMode && (this.signatureCdMs > 0 || this.activeSignature)) {
         audio.playCooldownReject();
         TouchFireControls.triggerSkillFeedback('sig', 'shake');
         return false;
@@ -16507,7 +16499,7 @@
       const h = Math.max(240, cachedCanvasRect.height || window.innerHeight || 600);
       const cx = Math.max(20, Math.min(w - 20, (Number.isFinite(state.catcherX) ? state.catcherX : 0.5) * w));
       const cy = Math.max(20, Math.min(h - 20, (Number.isFinite(state.catcherY) ? state.catcherY : 0.82) * h));
-      this.signatureCdMs = (CONFIG.signature && CONFIG.signature.cooldownMs) || 34000;
+      this.signatureCdMs = state.isPracticeMode ? 0 : ((CONFIG.signature && CONFIG.signature.cooldownMs) || 34000);
       state.playerInvulnUntil = Math.max(state.playerInvulnUntil || 0, now + 3480);
       state.globalScreenShake = Math.max(state.globalScreenShake || 0, _prefersReducedMotion ? 6 : 22);
       state.tier10PodFlashUntil = Math.max(state.tier10PodFlashUntil || 0, now + 520);
@@ -17466,7 +17458,9 @@
     },
 
     _tickSignature(clampedDt, ctx, cx, cy, u, dtScale, now, w, h) {
-      if (this.signatureCdMs > 0) {
+      if (state.isPracticeMode) {
+        this.signatureCdMs = 0;
+      } else if (this.signatureCdMs > 0) {
         this.signatureCdMs = Math.max(0, this.signatureCdMs - clampedDt);
         if (this.signatureCdMs === 0) {
           audio.playSkillReady();
@@ -18523,18 +18517,27 @@
         this.activeNova.gameElapsedMs = (this.activeNova.gameElapsedMs || 0) + clampedDt;
       }
       // 1. Tick Cooldowns cleanly using clamped frame dt (auto-pauses on tab hide / pause!)
-      if (this.skill2CdMs > 0) {
-        this.skill2CdMs = Math.max(0, this.skill2CdMs - dt);
-        if (this.skill2CdMs === 0) {
-          audio.playSkillReady();
-          TouchFireControls.triggerSkillFeedback('skill2', 'ready');
+      if (state.isPracticeMode) {
+        this.skill2CdMs = 0;
+        this.ultCdMs = 0;
+        this.signatureCdMs = 0;
+        state.coreAmmo = Infinity;
+        state.pulseMeter = 100;
+        state.isPulseReady = true;
+      } else {
+        if (this.skill2CdMs > 0) {
+          this.skill2CdMs = Math.max(0, this.skill2CdMs - dt);
+          if (this.skill2CdMs === 0) {
+            audio.playSkillReady();
+            TouchFireControls.triggerSkillFeedback('skill2', 'ready');
+          }
         }
-      }
-      if (this.ultCdMs > 0) {
-        this.ultCdMs = Math.max(0, this.ultCdMs - dt);
-        if (this.ultCdMs === 0) {
-          audio.playSkillReady();
-          TouchFireControls.triggerSkillFeedback('ult', 'ready');
+        if (this.ultCdMs > 0) {
+          this.ultCdMs = Math.max(0, this.ultCdMs - dt);
+          if (this.ultCdMs === 0) {
+            audio.playSkillReady();
+            TouchFireControls.triggerSkillFeedback('ult', 'ready');
+          }
         }
       }
       TouchFireControls.syncSkillCooldownUI();
@@ -21145,10 +21148,14 @@
       state.playerInvulnUntil = now + 1350;
       state.globalScreenShake = Math.max(state.globalScreenShake || 0, 18);
 
-      // Deduct 1 Shield + drain configurable % of current ammo (never below 0!)
-      const curAmmo = Number.isFinite(state.coreAmmo) ? Math.max(0, Math.floor(state.coreAmmo)) : 0;
-      const drained = Math.floor(curAmmo * CONFIG.voidbloom.ammoDrainPct);
-      state.coreAmmo = Math.max(0, curAmmo - drained);
+      // Deduct 1 Shield + drain configurable % of current ammo (unlimited in Practice Mode!)
+      if (state.isPracticeMode) {
+        state.coreAmmo = Infinity;
+      } else {
+        const curAmmo = Number.isFinite(state.coreAmmo) ? Math.max(0, Math.floor(state.coreAmmo)) : 0;
+        const drained = Math.floor(curAmmo * CONFIG.voidbloom.ammoDrainPct);
+        state.coreAmmo = Math.max(0, curAmmo - drained);
+      }
 
       demoteCoreTierOneStep();
       state.reflexLives--;
@@ -21682,6 +21689,10 @@
 
     // === CHANGED (v387): STEP 5 — Unlimited ammo accumulation (no 150 cap, safe integer handling) ===
     addAmmo(amount) {
+      if (state.isPracticeMode || state.coreAmmo === Infinity) {
+        state.coreAmmo = Infinity;
+        return;
+      }
       const add = Number.isFinite(amount) ? Math.max(0, Math.floor(amount)) : 0;
       const cur = Number.isFinite(state.coreAmmo) ? Math.max(0, Math.floor(state.coreAmmo)) : 0;
       state.coreAmmo = Math.min(Number.MAX_SAFE_INTEGER, cur + add);
@@ -22084,8 +22095,10 @@
         state.nextRoundAt = now + 2700;
         const lifeTxt = state.reflexLives > prevLives ? ' · +1 SHIELD' : '';
         state.roundBanner = {
-          title: `⭐ ROUND ${boss.round} / ${MAX_CAMPAIGN_ROUNDS} CLEARED!`,
-          sub: `+${roundBonus.toLocaleString()} BONUS${lifeTxt} · +15 AMMO → ADVANCING TO ROUND ${boss.round + 1}`,
+          title: `👑 ROUND ${boss.round} / ${MAX_CAMPAIGN_ROUNDS} CLEARED!`,
+          sub: state.isPracticeMode
+            ? `+${roundBonus.toLocaleString()} BONUS${lifeTxt} · ∞ AMMO → ADVANCING TO ROUND ${boss.round + 1}`
+            : `+${roundBonus.toLocaleString()} BONUS${lifeTxt} · +15 AMMO → ADVANCING TO ROUND ${boss.round + 1}`,
           color: '#34d399',
           startTime: now,
           duration: 2700
@@ -22166,7 +22179,11 @@
 
       if (wantsFire && (now - (state.lastShotTime || 0)) >= fireInterval) {
         state.lastShotTime = now;
-        state.coreAmmo = Math.max(0, (Number.isFinite(state.coreAmmo) ? Math.floor(state.coreAmmo) : 0) - CONFIG.gun.ammoPerShot);
+        if (state.isPracticeMode || state.coreAmmo === Infinity) {
+          state.coreAmmo = Infinity;
+        } else {
+          state.coreAmmo = Math.max(0, (Number.isFinite(state.coreAmmo) ? Math.floor(state.coreAmmo) : 0) - CONFIG.gun.ammoPerShot);
+        }
         state.shotCounter = (state.shotCounter || 0) + 1;
         state.muzzleFlashUntil = now + 65;
         audio.playCoreCannonShot(mode, tier);
@@ -22581,8 +22598,9 @@
       const showTurrets = (tier >= 6) ? isFiringActive : (tVis > 0.02 || gunT > 0.02);
       if (showTurrets) {
         const arcR = ((mode === 'dynamo') ? 76 : 70) * u;
-        const ammoFrac = Math.min(1, (state.coreAmmo || 0) / 150);
-        const lowAmmo = (state.coreAmmo || 0) < 6;
+        const isInfAmmoDraw = (state.isPracticeMode || state.coreAmmo === Infinity);
+        const ammoFrac = isInfAmmoDraw ? 1.0 : Math.min(1, (state.coreAmmo || 0) / 150);
+        const lowAmmo = isInfAmmoDraw ? false : ((state.coreAmmo || 0) < 6);
         const gaugeCol = lowAmmo ? '#f43f5e' : (mode === 'meteor' ? '#fb923c' : (mode === 'helix' ? '#22d3ee' : '#38bdf8'));
         const isHot = isFiringActive || (state.muzzleFlashUntil && now < state.muzzleFlashUntil + 140);
         const mfActive = Boolean(state.muzzleFlashUntil && now < state.muzzleFlashUntil);
@@ -26059,7 +26077,9 @@
           state.roundMinDurationMs = nextSpec.minDurationSec * 1000;
           state.roundSubWave = 1;
           state.roundOverchargeBonusCount = 0;
-          state.coreAmmo = Math.max(state.coreAmmo || 0, 40);
+          state.coreAmmo = Infinity;
+          state.pulseMeter = 100;
+          state.isPulseReady = true;
           this.spawnBoss(nextSpec.round, now, w, h, false);
           state.roundBanner = {
             title: `PRACTICE · ROUND ${nextSpec.round} / ${MAX_CAMPAIGN_ROUNDS} BOSS`,
@@ -28125,6 +28145,12 @@
       if (isP) _renderPauseNodeLegend(state.catcherType || state.gameType);
       dom.pauseOverlay.classList.toggle('is-visible', isP);
     }
+    const pSubEl = document.getElementById('cgPauseSub');
+    if (pSubEl && isP) {
+      pSubEl.textContent = state.isPracticeMode
+        ? 'Practice paused · Unlimited weapons & 0s cooldowns active · Press Esc to exit'
+        : 'All timers, cooldowns, spawns, projectiles & attacks suspended';
+    }
     if (dom.btnPausePracticeSetup) {
       dom.btnPausePracticeSetup.style.display = state.isPracticeMode ? 'inline-flex' : 'none';
     }
@@ -28785,7 +28811,8 @@
         c.offAct = isActive;
         dom.offensePill.classList.toggle('offense-active', isActive);
       }
-      const ammoCnt = Number.isFinite(state.coreAmmo) ? Math.max(0, Math.floor(state.coreAmmo)) : 0;
+      const isInfAmmoHdr = (state.isPracticeMode || state.coreAmmo === Infinity);
+      const ammoCnt = isInfAmmoHdr ? Infinity : (Number.isFinite(state.coreAmmo) ? Math.max(0, Math.floor(state.coreAmmo)) : 0);
       const ammoStr = formatAmmoCount(ammoCnt);
       const oTxt = isActive ? `🔥 ${ammoStr}` : ammoStr;
       setText('offTxt', dom.offenseVal, oTxt);
@@ -29220,7 +29247,7 @@
         bossSubTxt = `BOSS ${remHp}/${maxHp} HP`;
         if (remHp <= Math.ceil(maxHp * 0.30)) {
           tacticalTipHtml = `<strong>SO CLOSE!</strong> Only <strong>${remHp} HP</strong> left on ${state.boss.name} — save Flux Pulse <strong>[Q]</strong> to clear bullets &amp; deal 15 burst damage!`;
-        } else if ((state.coreAmmo || 0) >= 12) {
+        } else if (!state.isPracticeMode && (state.coreAmmo || 0) >= 12) {
           const arsTip = getRealmArsenal(state.catcherType);
           tacticalTipHtml = `<strong>UNUSED ARSENAL:</strong> You fell with <strong>${formatAmmoCount(state.coreAmmo)} shots</strong> loaded — fire <strong>${arsTip.gun}</strong> and unleash <strong>${arsTip.skill2}</strong> / <strong>${arsTip.ult}</strong>!`;
         } else if (state.boss.pylons && state.boss.pylons.some(p => p.hp > 0)) {
@@ -29460,7 +29487,14 @@
       state.tier9HatchLock = (pTier >= 9);
       state.tier10HatchLock = (pTier >= 10);
       if (typeof CoreKinematics !== 'undefined') CoreKinematics.continuousTier = pTier;
-      state.coreAmmo = 80;
+      state.coreAmmo = Infinity;
+      state.pulseMeter = 100;
+      state.isPulseReady = true;
+      if (typeof SkillSystem !== 'undefined') {
+        SkillSystem.skill2CdMs = 0;
+        SkillSystem.ultCdMs = 0;
+        SkillSystem.signatureCdMs = 0;
+      }
       const cw = (cachedCanvasRect && cachedCanvasRect.width > 10) ? cachedCanvasRect.width : window.innerWidth;
       const ch = (cachedCanvasRect && cachedCanvasRect.height > 10) ? cachedCanvasRect.height : Math.max(400, window.innerHeight - 56);
       RoundBossEngine.spawnBoss(1, nowP, cw, ch, false);
@@ -30898,7 +30932,7 @@
           const distSwCore = Math.hypot(catcherPixelX - sw.x, catcherPixelY - sw.y);
           if (!sw.hitPlayer && Math.abs(distSwCore - sw.r) < 38) {
             sw.hitPlayer = true;
-            if (!state.hasBuff('shield', now)) {
+            if (!state.hasBuff('shield', now) && !state.isPracticeMode) {
               state.pulseMeter = Math.max(0, (state.pulseMeter || 0) - 45);
               if (state.pulseMeter < 100) state.isPulseReady = false;
               state.empSlowUntil = now + 1850;
@@ -31666,7 +31700,7 @@
               continue;
             }
 
-            if (p.nodeClass === 'emp_detonator' || p.nodeClass === 'emp_glitch' || p.nodeClass === 'pulsar_mine') {
+            if (!state.isPracticeMode && (p.nodeClass === 'emp_detonator' || p.nodeClass === 'emp_glitch' || p.nodeClass === 'pulsar_mine')) {
               state.pulseMeter = 0;
               state.isPulseReady = false;
             }
@@ -32270,9 +32304,9 @@
 
     // FEATURE 4: Unleash Supreme Destructive Flux Pulse (Planet / Universe Destroyer)
     function triggerFluxPulse(force = false) {
-      if (!state.active || state.paused || (!state.isPulseReady && !force && !window.location.search.includes('pulse=1'))) return;
-      state.isPulseReady = false;
-      state.pulseMeter = 0;
+      if (!state.active || state.paused || (!state.isPracticeMode && !state.isPulseReady && !force && !window.location.search.includes('pulse=1'))) return;
+      state.isPulseReady = !!state.isPracticeMode;
+      state.pulseMeter = state.isPracticeMode ? 100 : 0;
       state.fluxPulsesCastTotal = (state.fluxPulsesCastTotal || 0) + 1;
       const mode = state.catcherType || 'dynamo';
       audio.playFluxPulseUnleashed(mode);
@@ -33049,9 +33083,19 @@
   };
 
   // v470 SAFE ESCAPE GUARD: Exit Fullscreen -> Close Leaderboard -> Safe Pause/Resume during active play!
-  // NEVER instantly wipes a long arcade run on accidental Escape press!
+  // Practice Mode: Esc immediately ends Practice and returns to Main OrlandoChrome!
   window.addEventListener('keydown', function(e) {
     if (e.key === 'Escape' || e.keyCode === 27) {
+      if (state.isPracticeMode && dom.modal && dom.modal.classList.contains('active')) {
+        const fsNowP = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
+        if (fsNowP) {
+          try { toggleAppFullscreen(); } catch (_) {}
+        }
+        e.preventDefault();
+        if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+        closeGame();
+        return;
+      }
       const fsNow = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
       if (fsNow || (performance.now() - _lastFullscreenExitAt) < 250) {
         if (fsNow) toggleAppFullscreen();
