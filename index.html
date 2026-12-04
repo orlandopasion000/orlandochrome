@@ -2059,6 +2059,25 @@
     .oc-desk-chip.oc-desk-sig-hidden {
       display: none !important;
     }
+    /* Luxury Gilded Sovereign Highlight for Tier IX & Tier X [D] Ultimate and [F] Signature Buttons */
+    .oc-desk-chip.oc-tier9-luxury {
+      border-color: rgba(251, 191, 36, 0.88) !important;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.90), rgba(30, 27, 75, 0.86)) !important;
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.34), inset 0 0 10px rgba(254, 240, 138, 0.16) !important;
+    }
+    .oc-desk-chip.oc-tier10-apex {
+      border-color: #fef08a !important;
+      background: linear-gradient(135deg, rgba(18, 14, 34, 0.94), rgba(45, 28, 12, 0.86)) !important;
+      box-shadow: 0 0 22px rgba(254, 240, 138, 0.56), inset 0 0 12px rgba(254, 240, 138, 0.28) !important;
+    }
+    .oc-desk-chip.oc-tier10-apex .oc-desk-name {
+      color: #fef9c3 !important;
+      text-shadow: 0 0 8px rgba(254, 240, 138, 0.65) !important;
+    }
+    .oc-touch-pad.oc-tier10-apex {
+      box-shadow: 0 0 24px rgba(254, 240, 138, 0.62), inset 0 0 14px rgba(254, 240, 138, 0.30) !important;
+      border-color: #fef08a !important;
+    }
     .oc-desk-chip.is-active {
       transform: scale(0.96) !important;
       border-color: #fde047 !important;
@@ -4898,8 +4917,8 @@
               <button type="button" class="oc-prac-tier-btn is-elite" data-tier="6"><span class="t-roman">TIER VI</span><span class="t-sub">200× Wings</span></button>
               <button type="button" class="oc-prac-tier-btn is-elite" data-tier="7"><span class="t-roman">TIER VII</span><span class="t-sub">300× Hand</span></button>
               <button type="button" class="oc-prac-tier-btn is-elite" data-tier="8"><span class="t-roman">TIER VIII</span><span class="t-sub">400× Pods</span></button>
-              <button type="button" class="oc-prac-tier-btn is-apex" data-tier="9"><span class="t-roman">TIER IX</span><span class="t-sub">500× [F] Sig</span></button>
-              <button type="button" class="oc-prac-tier-btn is-apex active" data-tier="10"><span class="t-roman">TIER X</span><span class="t-sub">700× Omega</span></button>
+              <button type="button" class="oc-prac-tier-btn is-apex" data-tier="9"><span class="t-roman">TIER IX</span><span class="t-sub">500× Royal</span></button>
+              <button type="button" class="oc-prac-tier-btn is-apex active" data-tier="10"><span class="t-roman">TIER X</span><span class="t-sub">700× Apex</span></button>
             </div>
 
             <div class="oc-prac-summary-bar" id="cgPracticeSummaryBar">
@@ -4925,7 +4944,7 @@
               <div class="cg-pause-key-row"><kbd>A</kbd><span id="cgPauseKeyA">Gun (Hold / Click)</span></div>
               <div class="cg-pause-key-row"><kbd>S</kbd><span id="cgPauseKeyS">Missile Swarm</span></div>
               <div class="cg-pause-key-row"><kbd>D</kbd><span id="cgPauseKeyD">Ultimate</span></div>
-              <div class="cg-pause-key-row"><kbd>F</kbd><span id="cgPauseKeyF">Tier IX &amp; X Signature</span></div>
+              <div class="cg-pause-key-row"><kbd>F</kbd><span id="cgPauseKeyF">Tier Signature Move (All Tiers I–X)</span></div>
               <div class="cg-pause-key-row"><kbd>Q</kbd><span id="cgPauseKeyQ">Flux Pulse</span></div>
               <div class="cg-pause-key-row"><kbd>SPACE</kbd><span>Pause / Resume (Esc: Exit Practice)</span></div>
               <div class="cg-pause-key-row"><kbd>Z</kbd><span>Fullscreen Toggle</span></div>
@@ -5226,7 +5245,7 @@
       </div>
     </div>
   </div>
-  <script src="game.js?v=arcade480_target_real_balance_vfx"></script>
+  <script src="game.js?v=arcade481_30_signatures_luxury_t9_t10"></script>
   <!-- Seasonal Winter Snow & Frost Engine -->
   <script src="assets/seasonal-snow.js?v=seasonal2026" data-seasonal-app="chrome" defer></script>
   <!-- BuildStamp: 2026-11-17T13:55:00.000Z - Quantum Chromatic Monogram v314 -->

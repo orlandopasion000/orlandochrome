@@ -11416,6 +11416,176 @@
       ctx.restore();
     },
 
+    // === ADDED (v481): HAUTE-LUXURY SOVEREIGN STAGE VFX FOR TIER IX (ROYAL) & TIER X (BEST OF THE BEST) ===
+    // Zero star polygons — pure haute-horlogerie circular filigree, precision degree dials, jewel-cut diamond petals,
+    // opalescent pearl beads, velvet-obsidian HDR cinema vignette, and Boss sanctuary convergence astrolabe!
+    _drawLuxurySovereignStage(ctx, mode, isTier10, originX, originY, targetX, targetY, hasBossImpact, elapsed, alphaEnv, w, h, u = 1.0) {
+      if (alphaEnv <= 0.015) return;
+      const m = (mode === 'helix' || mode === 'meteor') ? mode : 'dynamo';
+      const a = Math.max(0, Math.min(1, alphaEnv));
+      const motion = _prefersReducedMotion ? 0.22 : 1.0;
+
+      // Luxury Metal & Jewel Palette (Champagne 24k Gold / Platinum Rose-Pearl / Molten Obsidian Gold)
+      const goldA = (m === 'helix') ? 'rgba(251, 207, 232, ' : 'rgba(254, 240, 138, ';   // Rose-gold pearl vs 24k champagne gold
+      const goldB = (m === 'helix') ? 'rgba(165, 243, 252, ' : (m === 'meteor' ? 'rgba(245, 158, 11, ' : 'rgba(56, 189, 248, ');
+      const jewel = (m === 'helix') ? 'rgba(244, 114, 182, ' : (m === 'meteor' ? 'rgba(251, 146, 60, ' : 'rgba(192, 132, 252, ');
+
+      ctx.save();
+      // 1. Cinematic Velvet-Obsidian Contrast Vignette (deepens outer corners so Tier IX/X gold & plasma gleam like HDR cinema!)
+      ctx.globalCompositeOperation = 'source-over';
+      const vigR = Math.hypot(w, h) * 0.62;
+      const vigG = ctx.createRadialGradient(w * 0.5, h * 0.48, Math.min(w, h) * 0.24, w * 0.5, h * 0.48, vigR);
+      vigG.addColorStop(0.0, 'rgba(0, 0, 0, 0)');
+      vigG.addColorStop(0.68, m === 'meteor' ? `rgba(18, 6, 4, ${(isTier10 ? 0.28 : 0.16) * a})` : `rgba(4, 7, 20, ${(isTier10 ? 0.28 : 0.16) * a})`);
+      vigG.addColorStop(1.0, m === 'meteor' ? `rgba(10, 3, 2, ${(isTier10 ? 0.52 : 0.30) * a})` : `rgba(2, 4, 14, ${(isTier10 ? 0.50 : 0.28) * a})`);
+      ctx.fillStyle = vigG;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      // 2. Haute-Horlogerie Filigree Sovereign Halo framing the Tier IX / Tier X Avatar
+      const baseR = (isTier10 ? 156 : 118) * u;
+      const rot1 = elapsed * 0.00055 * motion;
+      const rot2 = -elapsed * 0.00085 * motion;
+      ctx.save();
+      ctx.translate(originX, originY - (isTier10 ? 8 : 4) * u);
+
+      // Outer gilded dial rim + hairline inner track
+      ctx.strokeStyle = `${goldA}${(isTier10 ? 0.54 : 0.36) * a})`;
+      ctx.lineWidth = Math.max(1.2, (isTier10 ? 2.2 : 1.5) * u);
+      ctx.beginPath();
+      ctx.arc(0, 0, baseR, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = `${goldB}${(isTier10 ? 0.44 : 0.28) * a})`;
+      ctx.lineWidth = Math.max(1.0, 1.4 * u);
+      ctx.beginPath();
+      ctx.arc(0, 0, baseR * 0.87, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Precision watchmaking graduation ticks (36 on Tier X, 24 on Tier IX — pure circular geometry!)
+      const tickN = isTier10 ? 36 : 24;
+      ctx.strokeStyle = `${goldA}${(isTier10 ? 0.62 : 0.42) * a})`;
+      ctx.lineWidth = Math.max(1.0, 1.4 * u);
+      ctx.beginPath();
+      for (let ti = 0; ti < tickN; ti++) {
+        const ang = rot1 + (ti / tickN) * Math.PI * 2;
+        const innerF = (ti % 3 === 0) ? 0.84 : 0.91;
+        ctx.moveTo(Math.cos(ang) * baseR * innerF, Math.sin(ang) * baseR * innerF);
+        ctx.lineTo(Math.cos(ang) * baseR * 0.99, Math.sin(ang) * baseR * 0.99);
+      }
+      ctx.stroke();
+
+      // Counter-rotating gilded imperial crescent brackets + glowing pearl-cut gemstone beads
+      const arcSegs = isTier10 ? 4 : 2;
+      for (let ai = 0; ai < arcSegs; ai++) {
+        const a0 = rot2 + (ai / arcSegs) * Math.PI * 2;
+        const span = isTier10 ? 0.92 : 1.25;
+        ctx.strokeStyle = (ai % 2 === 0) ? `${goldA}${0.76 * a})` : `${jewel}${0.64 * a})`;
+        ctx.lineWidth = Math.max(2.0, (isTier10 ? 3.4 : 2.4) * u);
+        ctx.beginPath();
+        ctx.arc(0, 0, baseR * 1.07, a0, a0 + span);
+        ctx.stroke();
+
+        // Twin gemstone pearl nodes capping each luxury crescent
+        [a0, a0 + span].forEach((capA) => {
+          const px = Math.cos(capA) * baseR * 1.07;
+          const py = Math.sin(capA) * baseR * 1.07;
+          ctx.fillStyle = `rgba(255, 255, 255, ${0.92 * a})`;
+          ctx.beginPath();
+          ctx.arc(px, py, Math.max(2.2, (isTier10 ? 3.8 : 2.8) * u), 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      // Tier X Exclusive: Ornate Faceted Diamond-Petal Sovereign Crown Ring (8 delicate oval/diamond jewel petals!)
+      if (isTier10 && !_prefersReducedMotion) {
+        const petalN = 8;
+        for (let pi = 0; pi < petalN; pi++) {
+          const pa = rot1 * 1.3 + (pi / petalN) * Math.PI * 2;
+          const pr = baseR * 1.15;
+          const px = Math.cos(pa) * pr;
+          const py = Math.sin(pa) * pr;
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.rotate(pa + Math.PI * 0.5);
+          ctx.fillStyle = (pi % 2 === 0) ? `${goldA}${0.72 * a})` : `${goldB}${0.68 * a})`;
+          ctx.beginPath();
+          ctx.moveTo(0, -10 * u);
+          ctx.lineTo(4.5 * u, 0);
+          ctx.lineTo(0, 10 * u);
+          ctx.lineTo(-4.5 * u, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+      ctx.restore();
+
+      // 3. Imperial Sanctuary Convergence Astrolabe framing the Boss Hull when directly impacting!
+      if (hasBossImpact && Number.isFinite(targetX) && Number.isFinite(targetY)) {
+        const lockR = (isTier10 ? 116 : 86) * u;
+        const lockRot = elapsed * 0.0014 * motion;
+        ctx.save();
+        ctx.translate(targetX, targetY);
+        ctx.strokeStyle = `${goldA}${(isTier10 ? 0.62 : 0.42) * a})`;
+        ctx.lineWidth = Math.max(1.4, (isTier10 ? 2.4 : 1.7) * u);
+        for (let si = 0; si < 4; si++) {
+          const sa = lockRot + si * (Math.PI * 0.5);
+          ctx.beginPath();
+          ctx.arc(0, 0, lockR, sa + 0.14, sa + Math.PI * 0.5 - 0.14);
+          ctx.stroke();
+        }
+        // Subtle inner foreshortened luxury horizon ring
+        ctx.strokeStyle = `${goldB}${(isTier10 ? 0.56 : 0.36) * a})`;
+        ctx.lineWidth = Math.max(1.2, 1.8 * u);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, lockR * 1.24, lockR * 0.36, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        if (isTier10) {
+          // 4 delicate cardinal caliper chevrons pointing inward onto Boss impact core (no star!)
+          ctx.strokeStyle = `rgba(255, 255, 255, ${0.78 * a})`;
+          ctx.lineWidth = Math.max(1.5, 2.2 * u);
+          for (let ci = 0; ci < 4; ci++) {
+            const ca = -lockRot * 0.8 + ci * (Math.PI * 0.5);
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(ca) * (lockR * 1.16), Math.sin(ca) * (lockR * 1.16));
+            ctx.lineTo(Math.cos(ca) * (lockR * 0.92), Math.sin(ca) * (lockR * 0.92));
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
+      // 4. Tier X Exclusive Drifting Luxury Ambience Motes (24k Gold Leaf / Opalescent Diamond Flakes / Molten Embers)
+      if (isTier10 && !_prefersReducedMotion) {
+        const moteN = 28;
+        for (let mi = 0; mi < moteN; mi++) {
+          const prog = ((elapsed * (0.00045 + (mi % 5) * 0.00012) + mi / moteN) % 1.0);
+          const side = (mi % 2 === 0) ? -1 : 1;
+          const mx = w * (0.10 + ((mi * 37) % 80) / 100) + Math.sin(prog * Math.PI * 3 + mi) * 32 * u * side;
+          const my = h * (0.94 - prog * 0.88);
+          const mA = Math.sin(prog * Math.PI) * a * 0.78;
+          const mSz = (2.4 + (mi % 4) * 1.2) * u;
+          ctx.save();
+          ctx.translate(mx, my);
+          ctx.rotate(elapsed * 0.002 + mi);
+          ctx.fillStyle = (mi % 3 === 0) ? `${goldA}${mA})` : (mi % 3 === 1 ? `${goldB}${mA})` : `rgba(255, 255, 255, ${mA})`);
+          ctx.beginPath();
+          ctx.moveTo(0, -mSz * 1.4);
+          ctx.lineTo(mSz * 0.65, 0);
+          ctx.lineTo(0, mSz * 1.4);
+          ctx.lineTo(-mSz * 0.65, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+      ctx.restore();
+    },
+
     // Front-plane photorealistic armor impact plume, ballistic deflection sparks, and surface-crawl FX (drawn ABOVE Boss/Core!)
     _drawBossImpactPlume(ctx, mode, impX, impY, beamHalfW, intensity, elapsed, alphaEnv, u = 1.0) {
       if (alphaEnv <= 0.015 || !Number.isFinite(impX) || !Number.isFinite(impY)) return;
@@ -15196,8 +15366,9 @@
               ? `assets/core-${curMode}-t6-showcase.png?v=arcade452_sovereign_final`
               : `assets/core-${curMode}-t5.png?v=arcade452_sovereign_final`))));
 
-      const sigLabel = (curMode === 'meteor') ? 'WORLD FORGE' : (curMode === 'helix' ? 'OCEAN PRISM' : 'TEMPEST ARRAY');
-      const sigShownInit = ((curMode === 'dynamo' || curMode === 'meteor' || curMode === 'helix') && curTier >= 10);
+      const sigMetaInit = (typeof SkillSystem !== 'undefined' && SkillSystem.getSignatureMeta) ? SkillSystem.getSignatureMeta(curMode, curTier) : { hudName: 'TEMPEST ARRAY' };
+      const sigLabel = sigMetaInit.hudName;
+      const sigShownInit = (curMode === 'dynamo' || curMode === 'meteor' || curMode === 'helix');
       cluster.innerHTML =
         '<div id="ocTouchModePill" role="group" aria-label="Touch Movement Mode">' +
           '<button type="button" class="oc-mode-seg' + (this.moveMode === 'joystick' ? ' is-active' : '') + '" id="ocModeSegStick" data-mode="joystick">STICK</button>' +
@@ -15349,10 +15520,9 @@
       const hud = document.createElement('div');
       hud.id = 'ocDesktopSkillHud';
       hud.className = 'oc-desk-hidden';
-      const sigDeskLabel = (curTier >= 10)
-        ? ((curMode === 'meteor') ? 'WORLD FORGE' : (curMode === 'helix' ? 'OCEAN PRISM' : 'TEMPEST ARRAY'))
-        : ((curMode === 'meteor') ? 'CALDERA ANVIL' : (curMode === 'helix' ? 'PRISM CONVERGENCE' : 'VALKYRIE SURGE'));
-      const sigDeskShown = ((curMode === 'dynamo' || curMode === 'meteor' || curMode === 'helix') && curTier >= 9);
+      const sigDeskMeta = (typeof SkillSystem !== 'undefined' && SkillSystem.getSignatureMeta) ? SkillSystem.getSignatureMeta(curMode, curTier) : { hudName: 'TEMPEST ARRAY' };
+      const sigDeskLabel = sigDeskMeta.hudName;
+      const sigDeskShown = (curMode === 'dynamo' || curMode === 'meteor' || curMode === 'helix');
       hud.innerHTML =
         '<div class="oc-desk-chip" data-skill="gun" id="ocDeskGunChip">' +
           '<span class="oc-desk-keycap">A</span>' +
@@ -15657,8 +15827,9 @@
       const raw = (typeof state !== 'undefined' && (state.catcherType || state.gameType)) || 'dynamo';
       const curMode = (raw === 'helix') ? 'helix' : (raw === 'meteor' ? 'meteor' : 'dynamo');
       const curT = ((typeof state !== 'undefined' && state.coreTier) || 1);
-      const tierBucket = curT >= 10 ? 10 : (curT >= 9 ? 9 : (curT >= 8 ? 8 : (curT >= 7 ? 7 : (curT >= 6 ? 6 : 5))));
-      const visualKey = `${curMode}:t${tierBucket}`;
+      const exactTier = Math.max(1, Math.min(10, Math.floor(curT || 1)));
+      const tierBucket = exactTier >= 10 ? 10 : (exactTier >= 9 ? 9 : (exactTier >= 8 ? 8 : (exactTier >= 7 ? 7 : (exactTier >= 6 ? 6 : 5))));
+      const visualKey = `${curMode}:t${exactTier}`;
       if (this._cachedRealmMode === curMode && this._cachedVisualTier === visualKey) return;
       this._cachedRealmMode = curMode;
       this._cachedVisualTier = visualKey;
@@ -15697,13 +15868,20 @@
       if (this.gunCrestEl) this.gunCrestEl.innerHTML = this._buildTouchPadArtwork(curMode, 'gun', tierNum);
       if (this.gunCapEl) this.gunCapEl.textContent = ars.gun;
       if (this.gunBtn) this.gunBtn.setAttribute('aria-label', ars.gun);
-      const sigNameNow = (curT >= 10)
-        ? ((curMode === 'meteor') ? 'WORLD FORGE' : (curMode === 'helix' ? 'OCEAN PRISM' : 'TEMPEST ARRAY'))
-        : ((curMode === 'meteor') ? 'CALDERA ANVIL' : (curMode === 'helix' ? 'PRISM CONVERGENCE' : 'VALKYRIE SURGE'));
+      const sigMetaNow = (typeof SkillSystem !== 'undefined' && SkillSystem.getSignatureMeta) ? SkillSystem.getSignatureMeta(curMode, exactTier) : { hudName: 'TEMPEST ARRAY' };
+      const sigNameNow = sigMetaNow.hudName;
+      const isT9Lux = exactTier === 9;
+      const isT10Apex = exactTier >= 10;
       if (this.sigBtn) {
         this.sigBtn.classList.toggle('oc-sig-meteor', curMode === 'meteor');
         this.sigBtn.classList.toggle('oc-sig-helix', curMode === 'helix');
+        this.sigBtn.classList.toggle('oc-tier9-luxury', isT9Lux);
+        this.sigBtn.classList.toggle('oc-tier10-apex', isT10Apex);
         this.sigBtn.setAttribute('aria-label', sigNameNow);
+      }
+      if (this.ultBtn) {
+        this.ultBtn.classList.toggle('oc-tier9-luxury', isT9Lux);
+        this.ultBtn.classList.toggle('oc-tier10-apex', isT10Apex);
       }
       if (this.sigIconEl) this.sigIconEl.innerHTML = this._buildTouchPadArtwork(curMode, 'sig', tierNum);
       if (this.sigCapEl) this.sigCapEl.textContent = sigNameNow;
@@ -15713,9 +15891,15 @@
       if (this.deskGunEmb) this.deskGunEmb.innerHTML = this._buildTouchPadArtwork(curMode, 'gun', tierNum);
       if (this.deskSkill2Emb) this.deskSkill2Emb.innerHTML = this._buildTouchPadArtwork(curMode, 'skill2', tierNum);
       if (this.deskUltEmb) this.deskUltEmb.innerHTML = this._buildTouchPadArtwork(curMode, 'ult', tierNum);
+      if (this.deskUltChip) {
+        this.deskUltChip.classList.toggle('oc-tier9-luxury', isT9Lux);
+        this.deskUltChip.classList.toggle('oc-tier10-apex', isT10Apex);
+      }
       if (this.deskSigChip) {
         this.deskSigChip.classList.toggle('oc-sig-meteor', curMode === 'meteor');
         this.deskSigChip.classList.toggle('oc-sig-helix', curMode === 'helix');
+        this.deskSigChip.classList.toggle('oc-tier9-luxury', isT9Lux);
+        this.deskSigChip.classList.toggle('oc-tier10-apex', isT10Apex);
       }
       if (this.deskSigName) this.deskSigName.textContent = sigNameNow;
       if (this.deskSigEmb) this.deskSigEmb.innerHTML = this._buildTouchPadArtwork(curMode, 'sig', tierNum);
@@ -15732,7 +15916,9 @@
       const sigVisible = Boolean(typeof SkillSystem !== 'undefined' && SkillSystem.isSignatureUnlocked && SkillSystem.isSignatureUnlocked());
       const sigActiveNow = Boolean(typeof SkillSystem !== 'undefined' && SkillSystem.activeSignature);
       const sigRem = isPrac ? 0 : Math.max(0, (typeof SkillSystem !== 'undefined' && SkillSystem.signatureCdMs) ? SkillSystem.signatureCdMs : 0);
-      const sigMax = (CONFIG.signature && CONFIG.signature.cooldownMs) || 34000;
+      const sigMax = (typeof SkillSystem !== 'undefined' && SkillSystem.getSignatureMeta && typeof state !== 'undefined')
+        ? (SkillSystem.getSignatureMeta(state.catcherType || 'dynamo', state.coreTier || 1).cooldownMs || 28000)
+        : ((CONFIG.signature && CONFIG.signature.cooldownMs) || 34000);
 
       if (this.sigWrap && cache.tSigVis !== sigVisible) {
         cache.tSigVis = sigVisible;
@@ -16140,8 +16326,55 @@
       return Boolean(state.active && state.gameType === 'helix' && isHel && (state.coreTier || 1) >= 9);
     },
 
+    SIGNATURE_CATALOG: {
+      dynamo: {
+        1:  { id: 'dynamo_t1_spark_lance',       name: 'Spark Arc Lance',       hudName: 'SPARK LANCE',     archetype: 't1_precision_lance',   directPct: 0.12, splashPct: 0.040, pylonDmg: 5,  durationMs: 1450, cooldownMs: 22000 },
+        2:  { id: 'dynamo_t2_volt_barrage',      name: 'Volt Coil Barrage',     hudName: 'VOLT BARRAGE',    archetype: 't2_tri_orbit_salvo',   directPct: 0.14, splashPct: 0.045, pylonDmg: 6,  durationMs: 1600, cooldownMs: 23000 },
+        3:  { id: 'dynamo_t3_tesla_cage',        name: 'Tesla Cage Surge',      hudName: 'TESLA CAGE',      archetype: 't3_twin_pinch_cage',   directPct: 0.16, splashPct: 0.050, pylonDmg: 7,  durationMs: 1750, cooldownMs: 24000 },
+        4:  { id: 'dynamo_t4_faraday_volley',    name: 'Faraday Rail Volley',   hudName: 'FARADAY VOLLEY',  archetype: 't4_accelerator_rings', directPct: 0.18, splashPct: 0.050, pylonDmg: 8,  durationMs: 1850, cooldownMs: 25000 },
+        5:  { id: 'dynamo_t5_aegis_ring',        name: 'Aegis Thunder Ring',    hudName: 'AEGIS THUNDER',   archetype: 't5_awakened_halo',     directPct: 0.20, splashPct: 0.055, pylonDmg: 9,  durationMs: 1950, cooldownMs: 26000 },
+        6:  { id: 'dynamo_t6_seraph_spears',     name: 'Seraph Arc Spears',     hudName: 'SERAPH SPEARS',   archetype: 't6_winged_spears',     directPct: 0.22, splashPct: 0.060, pylonDmg: 11, durationMs: 2050, cooldownMs: 28000 },
+        7:  { id: 'dynamo_t7_ion_cascade',       name: 'Sovereign Ion Cascade', hudName: 'ION CASCADE',     archetype: 't7_orbital_cascade',   directPct: 0.24, splashPct: 0.060, pylonDmg: 13, durationMs: 2150, cooldownMs: 29000 },
+        8:  { id: 'dynamo_t8_storm_crown',       name: 'Astral Storm Crown',    hudName: 'STORM CROWN',     archetype: 't8_imperial_crown',    directPct: 0.26, splashPct: 0.065, pylonDmg: 15, durationMs: 2250, cooldownMs: 30000 },
+        9:  { id: 'dynamo_t9_valkyrie_overdrive',name: 'Valkyrie Surge',        hudName: 'VALKYRIE SURGE',  archetype: 't9_sovereign',         directPct: 0.30, splashPct: 0.070, pylonDmg: 18, durationMs: 2400, cooldownMs: 32000 },
+        10: { id: 'dynamo_t10_tempest_array',    name: 'Tempest Array',         hudName: 'TEMPEST ARRAY',   archetype: 't10_apex',             directPct: 0.36, splashPct: 0.080, pylonDmg: 24, durationMs: 2580, cooldownMs: 34000 }
+      },
+      helix: {
+        1:  { id: 'helix_t1_prism_needle',       name: 'Prism Needle Burst',    hudName: 'PRISM NEEDLE',    archetype: 't1_precision_lance',   directPct: 0.12, splashPct: 0.040, pylonDmg: 5,  durationMs: 1450, cooldownMs: 22000 },
+        2:  { id: 'helix_t2_chiral_lash',        name: 'Chiral Ribbon Lash',    hudName: 'CHIRAL LASH',     archetype: 't2_tri_orbit_salvo',   directPct: 0.14, splashPct: 0.045, pylonDmg: 6,  durationMs: 1600, cooldownMs: 23000 },
+        3:  { id: 'helix_t3_lotus_bloom',        name: 'Crystal Lotus Bloom',   hudName: 'CRYSTAL LOTUS',   archetype: 't3_twin_pinch_cage',   directPct: 0.16, splashPct: 0.050, pylonDmg: 7,  durationMs: 1750, cooldownMs: 24000 },
+        4:  { id: 'helix_t4_glacial_crest',      name: 'Glacial Wave Crest',    hudName: 'GLACIAL CREST',   archetype: 't4_accelerator_rings', directPct: 0.18, splashPct: 0.050, pylonDmg: 8,  durationMs: 1850, cooldownMs: 25000 },
+        5:  { id: 'helix_t5_aurora_veil',        name: 'Genesis Aurora Veil',   hudName: 'AURORA VEIL',     archetype: 't5_awakened_halo',     directPct: 0.20, splashPct: 0.055, pylonDmg: 9,  durationMs: 1950, cooldownMs: 26000 },
+        6:  { id: 'helix_t6_pegasus_spears',     name: 'Pegasus Prism Spears',  hudName: 'PEGASUS SPEARS',  archetype: 't6_winged_spears',     directPct: 0.22, splashPct: 0.060, pylonDmg: 11, durationMs: 2050, cooldownMs: 28000 },
+        7:  { id: 'helix_t7_tide_spire',         name: 'Opalescent Tide Spire', hudName: 'TIDE SPIRE',      archetype: 't7_orbital_cascade',   directPct: 0.24, splashPct: 0.060, pylonDmg: 13, durationMs: 2150, cooldownMs: 29000 },
+        8:  { id: 'helix_t8_refraction',         name: 'Celestial Refraction',  hudName: 'REFRACTION',      archetype: 't8_imperial_crown',    directPct: 0.26, splashPct: 0.065, pylonDmg: 15, durationMs: 2250, cooldownMs: 30000 },
+        9:  { id: 'helix_t9_prism_convergence',  name: 'Prism Convergence',     hudName: 'PRISM CONVERGE',  archetype: 't9_sovereign',         directPct: 0.30, splashPct: 0.070, pylonDmg: 18, durationMs: 2500, cooldownMs: 32000 },
+        10: { id: 'helix_t10_ocean_prism',       name: 'Ocean Prism',           hudName: 'OCEAN PRISM',     archetype: 't10_apex',             directPct: 0.36, splashPct: 0.080, pylonDmg: 24, durationMs: 2740, cooldownMs: 34000 }
+      },
+      meteor: {
+        1:  { id: 'meteor_t1_ember_dart',        name: 'Ember Flare Dart',      hudName: 'EMBER DART',      archetype: 't1_precision_lance',   directPct: 0.12, splashPct: 0.040, pylonDmg: 5,  durationMs: 1450, cooldownMs: 22000 },
+        2:  { id: 'meteor_t2_magma_salvo',       name: 'Magma Orb Salvo',       hudName: 'MAGMA SALVO',     archetype: 't2_tri_orbit_salvo',   directPct: 0.14, splashPct: 0.045, pylonDmg: 6,  durationMs: 1600, cooldownMs: 23000 },
+        3:  { id: 'meteor_t3_solar_scythe',      name: 'Solar Scythe Arc',      hudName: 'SOLAR SCYTHE',    archetype: 't3_twin_pinch_cage',   directPct: 0.16, splashPct: 0.050, pylonDmg: 7,  durationMs: 1750, cooldownMs: 24000 },
+        4:  { id: 'meteor_t4_crucible_ring',     name: 'Crucible Ring Blast',   hudName: 'CRUCIBLE RING',   archetype: 't4_accelerator_rings', directPct: 0.18, splashPct: 0.050, pylonDmg: 8,  durationMs: 1850, cooldownMs: 25000 },
+        5:  { id: 'meteor_t5_caldera_eruption',  name: 'Caldera Eruption',      hudName: 'CALDERA SURGE',   archetype: 't5_awakened_halo',     directPct: 0.20, splashPct: 0.055, pylonDmg: 9,  durationMs: 1950, cooldownMs: 26000 },
+        6:  { id: 'meteor_t6_wyrm_fan',          name: 'Wyrm Breath Fan',       hudName: 'WYRM BREATH',     archetype: 't6_winged_spears',     directPct: 0.22, splashPct: 0.060, pylonDmg: 11, durationMs: 2050, cooldownMs: 28000 },
+        7:  { id: 'meteor_t7_meteor_shower',     name: 'Obsidian Meteor Shower',hudName: 'METEOR SHOWER',   archetype: 't7_orbital_cascade',   directPct: 0.24, splashPct: 0.060, pylonDmg: 13, durationMs: 2150, cooldownMs: 29000 },
+        8:  { id: 'meteor_t8_solar_crown',       name: 'Solar Crown Inferno',   hudName: 'SOLAR CROWN',     archetype: 't8_imperial_crown',    directPct: 0.26, splashPct: 0.065, pylonDmg: 15, durationMs: 2250, cooldownMs: 30000 },
+        9:  { id: 'meteor_t9_caldera_anvil',     name: 'Caldera Anvil',         hudName: 'CALDERA ANVIL',   archetype: 't9_sovereign',         directPct: 0.30, splashPct: 0.070, pylonDmg: 18, durationMs: 2550, cooldownMs: 32000 },
+        10: { id: 'meteor_t10_world_forge',      name: 'World Forge',           hudName: 'WORLD FORGE',     archetype: 't10_apex',             directPct: 0.36, splashPct: 0.080, pylonDmg: 24, durationMs: 2740, cooldownMs: 34000 }
+      }
+    },
+
+    getSignatureMeta(mode = 'dynamo', tier = 1) {
+      const m = (mode === 'helix') ? 'helix' : (mode === 'meteor' ? 'meteor' : 'dynamo');
+      const t = Math.max(1, Math.min(10, Math.floor(Number(tier) || 1)));
+      const bucket = this.SIGNATURE_CATALOG[m] || this.SIGNATURE_CATALOG.dynamo;
+      return bucket[t] || bucket[1];
+    },
+
     isSignatureUnlocked() {
-      return this.isDynamoTier9PlusActive() || this.isMeteorTier9PlusActive() || this.isHelixTier9PlusActive();
+      const isCore = (state.gameType === 'dynamo' || state.gameType === 'realm' || state.gameType === 'helix' || state.gameType === 'meteor');
+      return Boolean(state.active && isCore);
     },
 
     getTierCombatProfile(tier, mode = 'dynamo') {
@@ -16525,26 +16758,88 @@
       };
     },
 
-    // === CHANGED (v442): Unified Tier IX & Tier X Signature Router + 90ms Input Deduplication ===
+    // === CHANGED (v481): Unified Tier I..X Signature Router — 30 Distinct Game × Tier Signatures ===
     castSignature(now = performance.now()) {
       if (!state.active || state.paused) return false;
       if (!this.isSignatureUnlocked()) return false;
       if ((now - (this._lastSigCastWallAt || 0)) < (state.isPracticeMode ? 40 : 90)) return false;
-      const _sigMap = { dynamo: 'Tempest Array Signature', helix: 'Ocean Prism Signature', meteor: 'World Forge Signature' };
       const _mKey = (state.catcherType === 'helix') ? 'helix' : (state.catcherType === 'meteor' ? 'meteor' : 'dynamo');
+      const _curTier = Math.max(1, Math.min(10, Math.floor(state.coreTier || 1)));
+      const _meta = this.getSignatureMeta(_mKey, _curTier);
       const _prevCd = this.signatureCdMs;
       let _castOk = false;
       if (this.isHelixTier10Active()) _castOk = this.castOceanPrism(now);
       else if (this.isMeteorTier10Active()) _castOk = this.castWorldForge(now);
       else if (this.isDynamoTier10Active()) _castOk = this.castTempestArray(now);
-      else if (this.isHelixTier9PlusActive()) _castOk = this.castTier9Signature('helix', now);
-      else if (this.isMeteorTier9PlusActive()) _castOk = this.castTier9Signature('meteor', now);
-      else if (this.isDynamoTier9PlusActive()) _castOk = this.castTier9Signature('dynamo', now);
+      else if (_curTier >= 9) _castOk = this.castTier9Signature(_mKey, now);
+      else _castOk = this.castTier1to8Signature(_mKey, _curTier, now);
       if (_castOk || this.signatureCdMs > _prevCd) {
         state.signaturesCastTotal = (state.signaturesCastTotal || 0) + 1;
-        state._activeMoveBurst = { name: _sigMap[_mKey], damage: 0, expiresAt: now + 3800 };
+        state._activeMoveBurst = { name: `${_meta.name} (Tier ${_curTier} Signature)`, damage: 0, expiresAt: now + (_meta.durationMs || 2400) + 900 };
       }
       return _castOk;
+    },
+
+    // === ADDED (v481): TIER I..VIII BESPOKE SIGNATURE MOVES (24 Unique Moves Across Dynamo / Helix / Meteor) ===
+    castTier1to8Signature(modeKey, tierNum, now = performance.now()) {
+      const m = (modeKey === 'helix') ? 'helix' : (modeKey === 'meteor' ? 'meteor' : 'dynamo');
+      const t = Math.max(1, Math.min(8, Math.floor(Number(tierNum) || 1)));
+      if (!state.isPracticeMode && (this.signatureCdMs > 0 || this.activeSignature)) {
+        audio.playCooldownReject();
+        TouchFireControls.triggerSkillFeedback('sig', 'shake');
+        return false;
+      }
+      const meta = this.getSignatureMeta(m, t);
+      this._lastSigCastWallAt = now;
+      const w = Math.max(320, cachedCanvasRect.width || window.innerWidth || 800);
+      const h = Math.max(240, cachedCanvasRect.height || window.innerHeight || 600);
+      const cx = Math.max(20, Math.min(w - 20, (Number.isFinite(state.catcherX) ? state.catcherX : 0.5) * w));
+      const cy = Math.max(20, Math.min(h - 20, (Number.isFinite(state.catcherY) ? state.catcherY : 0.82) * h));
+      this.signatureCdMs = state.isPracticeMode ? 0 : (meta.cooldownMs || 24000);
+      state.playerInvulnUntil = Math.max(state.playerInvulnUntil || 0, now + meta.durationMs + 450);
+      state.globalScreenShake = Math.max(state.globalScreenShake || 0, _prefersReducedMotion ? 3 : (8 + t));
+
+      const sig = {
+        activationId: ++this._sigSeq,
+        variant: meta.id,
+        archetype: meta.archetype,
+        sigName: meta.name,
+        mode: m,
+        tier: t,
+        directPct: meta.directPct,
+        splashPct: meta.splashPct,
+        pylonDmg: meta.pylonDmg,
+        x: cx,
+        y: cy,
+        targetX: (state.boss && state.boss.phase === 'fighting') ? state.boss.x : cx,
+        targetY: (state.boss && state.boss.phase === 'fighting') ? state.boss.y : Math.max(96, h * 0.24),
+        startAt: now,
+        gameElapsedMs: 0,
+        durationMs: meta.durationMs || 1800,
+        phase: 'charge',
+        hitWavesDone: [],
+        splashApplied: false,
+        appliedBossDamage: 0,
+        appliedPylonHits: 0,
+        totalUniqueHits: 0,
+        hitIds: new Set()
+      };
+      this.activeSignature = sig;
+      // Clear immediate local threat & Voidblooms in launch radius
+      VoidbloomEngine.hitByWavefront(cx, cy, 185 + t * 28, now, 'signature');
+      if (m === 'helix' && audio.playOceanPrismSignature) audio.playOceanPrismSignature();
+      else if (m === 'meteor' && audio.playWorldForgeSignature) audio.playWorldForgeSignature();
+      else if (audio.playTempestArraySignature) audio.playTempestArraySignature();
+      updateHeaderUI();
+      TouchFireControls.syncSkillCooldownUI();
+      return {
+        activated: true,
+        activationId: sig.activationId,
+        variant: sig.variant,
+        name: meta.name,
+        tier: t,
+        cooldownMs: this.signatureCdMs
+      };
     },
 
     // === ADDED (v442): TIER IX SIGNATURE MOVES ([F] Unlocked at Tier IX & X across Dynamo/Helix/Meteor) ===
@@ -16970,6 +17265,7 @@
       const sigProg = Math.max(0, Math.min(1, el / Math.max(1, dur)));
       const wingEnvH10 = Math.min(1, el / 220) * fadeOut;
       const wingAnchH10 = CoreGeometryDB.getWingSignatureAnchors('helix', 10, u10, sig.x, sigDrawY, railBank);
+      QuantumRenderer._drawLuxurySovereignStage(ctx, 'helix', true, sig.x, sigDrawY, tgtX, tgtY, Boolean(state.boss && state.boss.phase === 'fighting'), el, wingEnvH10, w, h, u10);
       QuantumRenderer._drawHelixWingRainbowSignature(ctx, wingAnchH10.left, wingAnchH10.right, true, el, sigProg, wingEnvH10, w, h, u10, convX, convY, tgtX, tgtY);
 
       ctx.save();
@@ -17040,21 +17336,31 @@
         }
       }
 
-      // 2B: Rotating Glacial Diamond Prism Lens + Optical Lens Flare + Caustic Tidal Crest
+      // 2B: Sculpted Rotating Royal Diamond Prism Lens + Rose-Gold Filigree Crown + Optical Lens Flare
       if (el >= 420) {
         const pEnv = Math.min(1, (el - 420) / 220) * fadeOut;
-        const pRad = (34 + 18 * Math.sin(el * 0.008)) * u10 * pEnv;
+        const pRad = (36 + 18 * Math.sin(el * 0.008)) * u10 * pEnv;
         ctx.save();
         ctx.translate(convX, convY);
+        // Rose-gold & platinum luxury filigree ring framing the Sovereign Diamond Prism
+        ctx.strokeStyle = `rgba(251, 207, 232, ${0.78 * pEnv})`;
+        ctx.lineWidth = Math.max(1.8, 2.8 * u10);
+        ctx.beginPath();
+        ctx.arc(0, 0, pRad * 1.72, -el * 0.003, -el * 0.003 + Math.PI * 1.45);
+        ctx.stroke();
+        ctx.strokeStyle = `rgba(165, 243, 252, ${0.72 * pEnv})`;
+        ctx.beginPath();
+        ctx.arc(0, 0, pRad * 1.98, el * 0.0025, el * 0.0025 + Math.PI * 1.35);
+        ctx.stroke();
         ctx.rotate(el * 0.0022 * (_prefersReducedMotion ? 0.25 : 1.0));
-        ctx.strokeStyle = `rgba(224, 242, 254, ${0.94 * pEnv})`;
-        ctx.fillStyle = `rgba(103, 232, 249, ${0.38 * pEnv})`;
+        ctx.strokeStyle = `rgba(224, 242, 254, ${0.96 * pEnv})`;
+        ctx.fillStyle = `rgba(103, 232, 249, ${0.42 * pEnv})`;
         ctx.lineWidth = Math.max(2.2, 3.2 * u10);
         ctx.beginPath();
-        ctx.moveTo(0, -pRad * 1.45);
-        ctx.lineTo(pRad * 0.95, 0);
-        ctx.lineTo(0, pRad * 1.45);
-        ctx.lineTo(-pRad * 0.95, 0);
+        ctx.moveTo(0, -pRad * 1.48);
+        ctx.lineTo(pRad * 0.98, 0);
+        ctx.lineTo(0, pRad * 1.48);
+        ctx.lineTo(-pRad * 0.98, 0);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
@@ -17256,6 +17562,7 @@
       const coolT = el > 2420 ? Math.max(0, 1.0 - (el - 2420) / Math.max(1, dur - 2420)) : 1.0;
       const wingEnvM10 = Math.min(1, el / 220) * coolT;
       const wingAnchM10 = CoreGeometryDB.getWingSignatureAnchors('meteor', 10, u10, sig.x, sig.y, bank);
+      QuantumRenderer._drawLuxurySovereignStage(ctx, 'meteor', true, sig.x, sig.y, wfTgtX, wfTgtY, Boolean(state.boss && state.boss.phase === 'fighting'), el, wingEnvM10, w, h, u10);
       QuantumRenderer._drawMeteorWingFireSignature(ctx, wingAnchM10.left, wingAnchM10.right, true, el, Math.max(0, Math.min(1, el / Math.max(1, dur))), wingEnvM10, w, h, u10, wfTgtX, wfTgtY);
 
       ctx.save();
@@ -17367,6 +17674,7 @@
       const tgtY = (state.boss && state.boss.phase === 'fighting') ? state.boss.y : Math.max(92, h * 0.22);
       const fadeOut = el > (dur - 420) ? Math.max(0, 1.0 - (el - (dur - 420)) / 420) : 1.0;
       const sigProg9 = Math.max(0, Math.min(1, el / Math.max(1, dur)));
+      QuantumRenderer._drawLuxurySovereignStage(ctx, sig.mode, false, sig.x, sig.y, tgtX, tgtY, Boolean(state.boss && state.boss.phase === 'fighting'), el, Math.min(1, el / 220) * fadeOut, w, h, u9);
       if (el >= 220 && el < dur - 220) {
         this._purgeAllBadEntities(now, false);
       }
@@ -17592,6 +17900,387 @@
       ctx.restore();
     },
 
+    // === ADDED (v481): TIER I..VIII BESPOKE SIGNATURE EXECUTION & VISUAL ENGINE (24 Unique Game × Tier Signatures) ===
+    _tickTier1to8Signature(sig, clampedDt, el, dur, ctx, cx, cy, u, dtScale, now, w, h) {
+      const syncLowSummary = () => {
+        this.lastSignatureSummary = {
+          activationId: sig.activationId,
+          variant: sig.variant,
+          name: sig.sigName,
+          tier: sig.tier,
+          mode: sig.mode,
+          phase: sig.phase,
+          appliedBossDamage: sig.appliedBossDamage,
+          appliedPylonHits: sig.appliedPylonHits,
+          totalUniqueHits: sig.totalUniqueHits
+        };
+      };
+      if (el >= dur) {
+        sig.phase = 'complete';
+        syncLowSummary();
+        this.activeSignature = null;
+        return;
+      }
+
+      const safeCx = Number.isFinite(cx) ? Math.max(20, Math.min(w - 20, cx)) : w * 0.5;
+      const safeCy = Number.isFinite(cy) ? Math.max(20, Math.min(h - 20, cy)) : h * 0.82;
+      sig.x += (safeCx - sig.x) * Math.min(1, 0.88 * dtScale);
+      sig.y += (safeCy - sig.y) * Math.min(1, 0.88 * dtScale);
+
+      const m = sig.mode || 'dynamo';
+      const t = sig.tier || 1;
+      const isMob = w < 600;
+      const scU = CoreGeometryDB.computeCoreMetrics(w, h, t, isMob, null).u;
+      const pal = QuantumRenderer._getSovereignPalette(m);
+      const boss = (state.boss && state.boss.phase === 'fighting') ? state.boss : null;
+      const halfHitLane = 66 + t * 8;
+      const bossHit = this._computeBeamBossHit(sig.x, halfHitLane, sig.y);
+      const hasDirectBoss = Boolean(boss && bossHit.direct);
+      const tgtX = hasDirectBoss ? bossHit.impactX : (boss ? boss.x : sig.x);
+      const tgtY = hasDirectBoss ? bossHit.impactY : (boss ? (boss.y + (boss.hitR || 72) * 0.24) : Math.max(76, h * 0.22));
+      const stopY = hasDirectBoss ? Math.max(0, bossHit.impactY - 4) : 0;
+      const p = Math.max(0, Math.min(1, el / Math.max(1, dur)));
+      const fadeIn = Math.min(1, el / 160);
+      const fadeOut = el > (dur - 320) ? Math.max(0, 1 - (el - (dur - 320)) / 320) : 1.0;
+      const aEnv = fadeIn * fadeOut;
+
+      // Clear hostile nodes, Voidblooms & bullets swept by the Signature corridor/radius
+      const clearHazards = (inFn, sparkHex) => {
+        for (let pi = state.particles.length - 1; pi >= 0; pi--) {
+          const pt = state.particles[pi];
+          if (!pt || !(isHazardNode(pt.nodeClass) || pt.isShard)) continue;
+          if (!inFn(pt.x, pt.y, pt.headR || 26)) continue;
+          RoundBossEngine._spawnHitSparks(pt.x, pt.y, sparkHex, 10);
+          if (state.bossShockRings && state.bossShockRings.length < 30) {
+            state.bossShockRings.push({ x: pt.x, y: pt.y, r: 8, maxR: 52, alpha: 0.85, speed: 6.4, color: sparkHex, harmless: true });
+          }
+          sig.totalUniqueHits++;
+          state.score += 240 + t * 20;
+          state.particles.splice(pi, 1);
+          this.onEnemyDestroyed();
+        }
+        if (state.bossBullets && state.bossBullets.length) {
+          state.bossBullets = state.bossBullets.filter(bb => !(bb && inFn(bb.x, bb.y, 16)));
+        }
+        VoidbloomEngine.hitByWavefront(sig.x, (sig.y + tgtY) * 0.5, Math.max(220, Math.hypot(tgtX - sig.x, tgtY - sig.y) * 0.72), now, 'signature');
+      };
+
+      // Staggered multi-wave target-real damage schedule (3..5 pulses depending on Tier!)
+      const waveCount = t <= 2 ? 3 : (t <= 5 ? 4 : 5);
+      const startFireMs = 180;
+      const endFireMs = Math.max(startFireMs + 260, dur - 460);
+      const waveSpan = (endFireMs - startFireMs) / Math.max(1, waveCount - 1);
+      const sparkHex = (m === 'helix') ? '#67e8f9' : (m === 'meteor' ? '#fde047' : '#38bdf8');
+      sig.phase = el < startFireMs ? 'charge' : (el < endFireMs + 120 ? 'strike' : 'recover');
+
+      for (let wi = 0; wi < waveCount; wi++) {
+        if (!sig.hitWavesDone[wi] && el >= startFireMs + wi * waveSpan) {
+          sig.hitWavesDone[wi] = true;
+          clearHazards((hx, hy, hr) => Math.abs(hx - sig.x) <= (hr + halfHitLane + 70) || Math.hypot(hx - tgtX, hy - tgtY) <= (hr + 135), sparkHex);
+          if (boss) {
+            // Check live alignment on each wave — target-real!
+            const liveHit = this._computeBeamBossHit(sig.x, halfHitLane + 24, sig.y);
+            if (boss.pylons) {
+              const pDmg = Math.max(1, Math.round((sig.pylonDmg || 6) / waveCount));
+              for (let i = 0; i < boss.pylons.length; i++) {
+                const pyl = boss.pylons[i];
+                if (pyl && pyl.hp > 0 && (liveHit.direct || Math.abs(pyl.x - sig.x) <= (pyl.r || 28) + halfHitLane + 45)) {
+                  sig.appliedPylonHits++;
+                  RoundBossEngine.damagePylon(pyl, pDmg, now, pyl.x, pyl.y);
+                }
+              }
+            }
+            if (liveHit.direct) {
+              // Direct aim deals full scaled Signature damage distributed across waves!
+              const wavePct = (sig.directPct || 0.14) / waveCount;
+              const dmg = Math.max(6, Math.round(boss.maxHp * wavePct));
+              sig.appliedBossDamage += dmg;
+              RoundBossEngine.damageBoss(dmg, now, true, liveHit.impactX, liveHit.impactY, true);
+              this._recordImpactSplash(liveHit.impactX, liveHit.impactY, m, 0.85 + t * 0.055, dmg, now);
+            } else if (!sig.splashApplied && wi === 0) {
+              // Off-axis deals only light ambient splash once!
+              sig.splashApplied = true;
+              const dmg = Math.max(4, Math.round(boss.maxHp * (sig.splashPct || 0.045)));
+              sig.appliedBossDamage += dmg;
+              RoundBossEngine.damageBoss(dmg, now, true, boss.x, boss.y + 18, true);
+              this._recordImpactSplash(boss.x, boss.y + 18, m, 0.65, dmg, now);
+            }
+          }
+          syncLowSummary();
+        }
+      }
+
+      // ── VISUAL RENDERING: 8 DISTINCT TIER ARCHETYPES × 3 BESPOKE REALM IDENTITIES (24 Unique Visual Signatures!) ──
+      const seedT = Math.floor(el / 48);
+      const fireP = Math.max(0, Math.min(1, (el - 160) / Math.max(1, dur - 340)));
+      const endPointX = hasDirectBoss ? bossHit.impactX : sig.x;
+      const endPointY = hasDirectBoss ? bossHit.impactY : Math.max(24, stopY);
+      const ftLow = (m === 'meteor' && QuantumRenderer._getDragonFlameTextures) ? QuantumRenderer._getDragonFlameTextures() : null;
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      if (t === 1) {
+        // TIER I: Precision Elemental Piercing Lance / 3-Crystal Needle Burst / Blazing Ember Flare Dart
+        const reachY = sig.y - (sig.y - endPointY) * Math.min(1, fireP * 2.4);
+        if (m === 'dynamo') {
+          // SPARK ARC LANCE: Twin-filament razor electric spear + crackling bolt core
+          ctx.strokeStyle = `${pal.main}${0.64 * aEnv})`;
+          ctx.lineWidth = Math.max(8, 16 * scU);
+          ctx.beginPath(); ctx.moveTo(sig.x, sig.y - 26 * scU); ctx.lineTo(endPointX, reachY); ctx.stroke();
+          ctx.strokeStyle = `rgba(255,255,255,${0.95 * aEnv})`;
+          ctx.lineWidth = Math.max(2.4, 4.2 * scU);
+          ctx.stroke();
+          QuantumRenderer._drawJaggedPlasmaArc(ctx, sig.x, sig.y - 26 * scU, endPointX, reachY, 15 * scU, seedT, pal.gold, 'rgba(255,255,255,', 0.92 * aEnv, 0.95);
+        } else if (m === 'helix') {
+          // PRISM NEEDLE BURST: 3 angled crystalline aquamarine-rose needles converging cleanly onto target
+          [-1, 0, 1].forEach((lane, idx) => {
+            const ox = sig.x + lane * 26 * scU;
+            const tx = endPointX + lane * (hasDirectBoss ? 14 : 20) * scU;
+            ctx.strokeStyle = idx === 1 ? `rgba(103,232,249,${0.86 * aEnv})` : `rgba(244,114,182,${0.76 * aEnv})`;
+            ctx.lineWidth = Math.max(4, (idx === 1 ? 10 : 6) * scU);
+            ctx.beginPath(); ctx.moveTo(ox, sig.y - 22 * scU); ctx.lineTo(tx, reachY); ctx.stroke();
+            ctx.strokeStyle = `rgba(255,255,255,${0.92 * aEnv})`;
+            ctx.lineWidth = Math.max(1.5, 2.6 * scU);
+            ctx.stroke();
+          });
+        } else {
+          // EMBER FLARE DART: Blazing solar spearhead streaking upward with molten flame plume
+          ctx.strokeStyle = `rgba(249,115,22,${0.72 * aEnv})`;
+          ctx.lineWidth = Math.max(10, 18 * scU);
+          ctx.beginPath(); ctx.moveTo(sig.x, sig.y - 24 * scU); ctx.lineTo(endPointX, reachY); ctx.stroke();
+          ctx.strokeStyle = `rgba(254,240,138,${0.96 * aEnv})`;
+          ctx.lineWidth = Math.max(3.5, 6.2 * scU);
+          ctx.stroke();
+          if (ftLow && ftLow.length) {
+            const fImg = ftLow[seedT % ftLow.length];
+            ctx.globalAlpha = 0.85 * aEnv;
+            ctx.drawImage(fImg, endPointX - 48 * scU, reachY - 48 * scU, 96 * scU, 96 * scU);
+            ctx.globalAlpha = 1.0;
+          }
+        }
+        QuantumRenderer._drawOpticalLensFlare(ctx, endPointX, reachY, 26 * scU, pal.mainHex, '#ffffff', aEnv);
+      } else if (t === 2) {
+        // TIER II: 3 Orbiting Emitters launching Staggered Curved Volleys (Volt Coils / Chiral Lashes / Magma Orbs)
+        for (let oi = 0; oi < 3; oi++) {
+          const ang = -Math.PI * 0.5 + (oi - 1) * 0.68 + Math.sin(el * 0.006 + oi) * 0.14;
+          const ox = sig.x + Math.cos(ang) * 74 * scU;
+          const oy = sig.y + Math.sin(ang) * 52 * scU - 18 * scU;
+          const cpx = ox + (oi - 1) * 65 * scU;
+          const cpy = (oy + endPointY) * 0.52;
+          const prog = ((fireP * 2.2 + oi * 0.28) % 1.0);
+          ctx.fillStyle = `${pal.gold}${0.90 * aEnv})`;
+          ctx.beginPath(); ctx.arc(ox, oy, 7 * scU, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = (oi === 1) ? `${pal.main}${0.78 * aEnv})` : `${pal.accent}${0.72 * aEnv})`;
+          ctx.lineWidth = Math.max(4, 9 * scU);
+          ctx.beginPath(); ctx.moveTo(ox, oy); ctx.quadraticCurveTo(cpx, cpy, endPointX, endPointY); ctx.stroke();
+          ctx.strokeStyle = `rgba(255,255,255,${0.90 * aEnv})`;
+          ctx.lineWidth = Math.max(1.5, 2.8 * scU);
+          ctx.stroke();
+          // Traveling orb/pulse bead along each curved stream
+          const omt = 1 - prog;
+          const bx = omt * omt * ox + 2 * omt * prog * cpx + prog * prog * endPointX;
+          const by = omt * omt * oy + 2 * omt * prog * cpy + prog * prog * endPointY;
+          if (m === 'meteor' && ftLow && ftLow.length) {
+            ctx.globalAlpha = 0.85 * aEnv;
+            ctx.drawImage(ftLow[(oi + seedT) % ftLow.length], bx - 28 * scU, by - 28 * scU, 56 * scU, 56 * scU);
+            ctx.globalAlpha = 1.0;
+          } else {
+            QuantumRenderer._drawOpticalLensFlare(ctx, bx, by, 16 * scU, pal.mainHex, '#ffffff', aEnv);
+          }
+        }
+      } else if (t === 3) {
+        // TIER III: Flanking Geometric Pincer (Tesla Cage / 6-Petal Crystal Lotus / Twin Solar Scythe Arcs)
+        const pinch = Math.sin(Math.min(1, fireP * 1.45) * Math.PI * 0.5);
+        const spreadX = (185 - pinch * 135) * scU;
+        if (m === 'helix') {
+          // CRYSTAL LOTUS BLOOM: 6 faceted petals blooming around Core + converging caustic blades onto Boss
+          for (let k = 0; k < 6; k++) {
+            const ka = (k / 6) * Math.PI * 2 + el * 0.003;
+            const px = sig.x + Math.cos(ka) * 86 * scU * fadeIn;
+            const py = sig.y + Math.sin(ka) * 44 * scU - 14 * scU;
+            ctx.fillStyle = (k % 2 === 0) ? `rgba(103,232,249,${0.48 * aEnv})` : `rgba(244,114,182,${0.48 * aEnv})`;
+            ctx.beginPath();
+            ctx.moveTo(px, py - 18 * scU); ctx.lineTo(px + 9 * scU, py); ctx.lineTo(px, py + 18 * scU); ctx.lineTo(px - 9 * scU, py);
+            ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = (k % 2 === 0) ? `rgba(103,232,249,${0.76 * aEnv})` : `rgba(244,114,182,${0.72 * aEnv})`;
+            ctx.lineWidth = Math.max(2.5, 5.2 * scU);
+            ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(endPointX, endPointY); ctx.stroke();
+          }
+        } else {
+          [-1, 1].forEach((side) => {
+            const px = endPointX + side * spreadX;
+            const py = endPointY + 26 * scU;
+            ctx.strokeStyle = `${pal.main}${0.78 * aEnv})`;
+            ctx.lineWidth = Math.max(6, 13 * scU);
+            ctx.beginPath();
+            ctx.moveTo(sig.x + side * 42 * scU, sig.y - 12 * scU);
+            ctx.quadraticCurveTo(sig.x + side * (spreadX + 65 * scU), (sig.y + endPointY) * 0.52, endPointX, endPointY);
+            ctx.stroke();
+            ctx.strokeStyle = `rgba(255,255,255,${0.92 * aEnv})`;
+            ctx.lineWidth = Math.max(2.0, 3.8 * scU);
+            ctx.stroke();
+            if (m === 'dynamo') {
+              QuantumRenderer._drawJaggedPlasmaArc(ctx, px, py, endPointX, endPointY, 16 * scU, seedT + side, pal.gold, 'rgba(255,255,255,', 0.92 * aEnv, 1.0);
+            }
+          });
+        }
+        QuantumRenderer._drawOpticalLensFlare(ctx, endPointX, endPointY, 30 * scU, pal.mainHex, '#ffffff', aEnv);
+      } else if (t === 4) {
+        // TIER IV: Sequential Accelerator Rings / Glacial Wave Crests / Tightening Crucible Lock Ring
+        const spanY = Math.max(100, sig.y - endPointY);
+        for (let ri = 0; ri < 4; ri++) {
+          const rf = (ri + 0.6) / 4.2;
+          const ry = sig.y - rf * spanY;
+          const rx = (52 + (1 - rf) * 34) * scU;
+          ctx.strokeStyle = (ri % 2 === 0) ? `${pal.gold}${0.82 * aEnv})` : `${pal.main}${0.78 * aEnv})`;
+          ctx.lineWidth = Math.max(2.2, 4.0 * scU);
+          ctx.beginPath();
+          if (m === 'helix') {
+            ctx.moveTo(sig.x - rx * 1.4, ry + 18 * scU);
+            ctx.quadraticCurveTo(sig.x, ry - 26 * scU, sig.x + rx * 1.4, ry + 18 * scU);
+          } else {
+            ctx.ellipse(sig.x, ry, rx, rx * 0.28, 0, 0, Math.PI * 2);
+          }
+          ctx.stroke();
+        }
+        // Focused accelerator slug column stopping at endPointY
+        const colW = Math.max(22, 34 * scU);
+        const cg = ctx.createLinearGradient(sig.x - colW, 0, sig.x + colW, 0);
+        cg.addColorStop(0.0, `${pal.deep}0)`);
+        cg.addColorStop(0.30, `${pal.main}${0.66 * aEnv})`);
+        cg.addColorStop(0.50, `rgba(255,255,255,${0.96 * aEnv})`);
+        cg.addColorStop(0.70, `${pal.main}${0.66 * aEnv})`);
+        cg.addColorStop(1.0, `${pal.deep}0)`);
+        ctx.fillStyle = cg;
+        ctx.fillRect(sig.x - colW, endPointY, colW * 2, Math.max(20, sig.y - endPointY));
+        QuantumRenderer._drawOpticalLensFlare(ctx, endPointX, endPointY, 32 * scU, pal.mainHex, '#ffffff', aEnv);
+      } else if (t === 5) {
+        // TIER V: Awakened Egg Resonance Nova (Aegis Thunder Ring / Aurora Veil / Twin Caldera Geyser)
+        const haloR = (68 + 115 * Math.sin(fireP * Math.PI)) * scU;
+        QuantumRenderer._drawAstrolabeMuzzleRings(ctx, sig.x, sig.y - 16 * scU, Math.max(36, haloR * 0.55), 18 * scU, el * 0.004, pal, aEnv * 0.90);
+        if (m === 'helix') {
+          for (let cur = 0; cur < 2; cur++) {
+            const by = (sig.y + endPointY) * (0.42 + cur * 0.16);
+            ctx.strokeStyle = cur === 0 ? `rgba(34,211,238,${0.66 * aEnv})` : `rgba(244,114,182,${0.62 * aEnv})`;
+            ctx.lineWidth = Math.max(12, 22 * scU);
+            ctx.beginPath();
+            for (let s = 0; s <= 12; s++) {
+              const sx = (sig.x - 240 * scU) + (s / 12) * 480 * scU;
+              const sy = by + Math.sin(s * 0.9 + el * 0.01 + cur) * 24 * scU;
+              if (s === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+            }
+            ctx.stroke();
+          }
+        }
+        [-1, 1].forEach((side) => {
+          const sx = sig.x + side * 44 * scU;
+          ctx.strokeStyle = `${pal.main}${0.74 * aEnv})`;
+          ctx.lineWidth = Math.max(9, 16 * scU);
+          ctx.beginPath();
+          ctx.moveTo(sx, sig.y - 20 * scU);
+          ctx.quadraticCurveTo(sig.x + side * 125 * scU, (sig.y + endPointY) * 0.55, endPointX, endPointY);
+          ctx.stroke();
+          ctx.strokeStyle = `rgba(255,255,255,${0.92 * aEnv})`;
+          ctx.lineWidth = Math.max(2.4, 4.4 * scU);
+          ctx.stroke();
+        });
+        if (m === 'dynamo') {
+          QuantumRenderer._drawJaggedPlasmaArc(ctx, sig.x, sig.y - 24 * scU, endPointX, endPointY, 22 * scU, seedT, pal.gold, 'rgba(255,255,255,', 0.95 * aEnv, 1.15);
+        } else if (m === 'meteor' && ftLow && ftLow.length) {
+          ctx.globalAlpha = 0.84 * aEnv;
+          ctx.drawImage(ftLow[seedT % ftLow.length], endPointX - 78 * scU, endPointY - 78 * scU, 156 * scU, 156 * scU);
+          ctx.globalAlpha = 1.0;
+        }
+        QuantumRenderer._drawOpticalLensFlare(ctx, endPointX, endPointY, 34 * scU, pal.mainHex, '#ffffff', aEnv);
+      } else if (t === 6) {
+        // TIER VI: Hatched 4-Spear Winged Volley (Seraph Arc Spears / Pegasus Prism Spears / Wyrm Breath Fan)
+        const wingAnch6 = CoreGeometryDB.getWingSignatureAnchors(m, 6, scU, sig.x, sig.y, 0);
+        const anchors = [wingAnch6.left[0], wingAnch6.left[wingAnch6.left.length - 1], wingAnch6.right[0], wingAnch6.right[wingAnch6.right.length - 1]].filter(Boolean);
+        anchors.forEach((pt, idx) => {
+          const side = idx < 2 ? -1 : 1;
+          const cpx = pt.x + side * 88 * scU;
+          const cpy = (pt.y + endPointY) * 0.52;
+          ctx.strokeStyle = (idx % 2 === 0) ? `${pal.main}${0.76 * aEnv})` : `${pal.gold}${0.74 * aEnv})`;
+          ctx.lineWidth = Math.max(6, 12 * scU);
+          ctx.beginPath(); ctx.moveTo(pt.x, pt.y); ctx.quadraticCurveTo(cpx, cpy, endPointX, endPointY); ctx.stroke();
+          ctx.strokeStyle = `rgba(255,255,255,${0.94 * aEnv})`;
+          ctx.lineWidth = Math.max(2.0, 3.6 * scU);
+          ctx.stroke();
+          if (m === 'meteor' && ftLow && ftLow.length) {
+            const pF = ((fireP * 2.4 + idx * 0.25) % 1.0);
+            const omt = 1 - pF;
+            const fx = omt * omt * pt.x + 2 * omt * pF * cpx + pF * pF * endPointX;
+            const fy = omt * omt * pt.y + 2 * omt * pF * cpy + pF * pF * endPointY;
+            ctx.globalAlpha = 0.80 * aEnv;
+            ctx.drawImage(ftLow[(idx + seedT) % ftLow.length], fx - 42 * scU, fy - 42 * scU, 84 * scU, 84 * scU);
+            ctx.globalAlpha = 1.0;
+          }
+          QuantumRenderer._drawOpticalLensFlare(ctx, pt.x, pt.y, 14 * scU, pal.mainHex, '#ffffff', aEnv * 0.85);
+        });
+        QuantumRenderer._drawOpticalLensFlare(ctx, endPointX, endPointY, 36 * scU, pal.mainHex, '#ffffff', aEnv);
+      } else if (t === 7) {
+        // TIER VII: 5-Strike Orbital Cascade (Ion Sky-Bolts / Helical Tide Spires / Diagonal Obsidian Meteor Shower)
+        QuantumRenderer._drawAstrolabeMuzzleRings(ctx, sig.x, sig.y - 26 * scU, 46 * scU, 18 * scU, el * 0.0042, pal, aEnv * 0.90);
+        for (let ci = 0; ci < 5; ci++) {
+          const cf = (ci - 2) / 2; // -1 .. +1
+          const stP = ((fireP * 2.2 + ci * 0.19) % 1.0);
+          if (m === 'meteor') {
+            const sx = endPointX + cf * 145 * scU + 85 * scU;
+            const sy = -35;
+            const mx = sx + (endPointX + cf * 36 * scU - sx) * stP;
+            const my = sy + (endPointY - sy) * stP;
+            ctx.strokeStyle = `rgba(249,115,22,${0.82 * aEnv})`;
+            ctx.lineWidth = Math.max(8, 16 * scU);
+            ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx + 38 * scU, my - 72 * scU); ctx.stroke();
+            ctx.fillStyle = `rgba(255,251,235,${0.96 * aEnv})`;
+            ctx.beginPath(); ctx.arc(mx, my, 9 * scU, 0, Math.PI * 2); ctx.fill();
+          } else if (m === 'dynamo') {
+            const sx = endPointX + cf * 155 * scU;
+            QuantumRenderer._drawJaggedPlasmaArc(ctx, sx, 0, endPointX + cf * 26 * scU, endPointY, 20 * scU, seedT + ci * 3.1, ci % 2 === 0 ? pal.main : pal.gold, 'rgba(255,255,255,', 0.92 * aEnv, 1.15);
+          } else {
+            const ox = sig.x + cf * 92 * scU;
+            ctx.strokeStyle = ci % 2 === 0 ? `rgba(34,211,238,${0.80 * aEnv})` : `rgba(244,114,182,${0.76 * aEnv})`;
+            ctx.lineWidth = Math.max(4, 8 * scU);
+            ctx.beginPath();
+            for (let s = 0; s <= 12; s++) {
+              const frac = s / 12;
+              const bx = ox + (endPointX - ox) * frac + Math.sin(frac * Math.PI * 4 + el * 0.02 + ci) * 18 * scU * (1 - frac);
+              const by = sig.y - (sig.y - endPointY) * frac;
+              if (s === 0) ctx.moveTo(bx, by); else ctx.lineTo(bx, by);
+            }
+            ctx.stroke();
+          }
+        }
+        QuantumRenderer._drawOpticalLensFlare(ctx, endPointX, endPointY, 38 * scU, pal.mainHex, '#ffffff', aEnv);
+      } else {
+        // TIER VIII: 6-Node Imperial Semicircle Crown (Storm Crown / Celestial Refraction / Solar Crown Inferno)
+        const crownR = 138 * scU;
+        for (let ni = 0; ni < 6; ni++) {
+          const ang = Math.PI + ((ni + 0.5) / 6) * Math.PI;
+          const nx = sig.x + Math.cos(ang) * crownR;
+          const ny = sig.y - 24 * scU + Math.sin(ang) * crownR * 0.58;
+          ctx.strokeStyle = (ni % 2 === 0) ? `${pal.gold}${0.82 * aEnv})` : `${pal.main}${0.80 * aEnv})`;
+          ctx.lineWidth = Math.max(5.5, 10.5 * scU);
+          ctx.beginPath(); ctx.moveTo(nx, ny); ctx.lineTo(endPointX + (ni - 2.5) * 14 * scU, endPointY); ctx.stroke();
+          ctx.strokeStyle = `rgba(255,255,255,${0.94 * aEnv})`;
+          ctx.lineWidth = Math.max(1.8, 3.2 * scU);
+          ctx.stroke();
+          // Faceted diamond crown sigil (zero star shapes!)
+          ctx.fillStyle = (ni % 2 === 0) ? `${pal.gold}${0.95 * aEnv})` : `${pal.hot}${0.95 * aEnv})`;
+          ctx.beginPath();
+          ctx.moveTo(nx, ny - 13 * scU); ctx.lineTo(nx + 8 * scU, ny); ctx.lineTo(nx, ny + 13 * scU); ctx.lineTo(nx - 8 * scU, ny);
+          ctx.closePath(); ctx.fill();
+        }
+        // Central focused imperial lance connecting crown apex to Boss hull
+        QuantumRenderer._drawSupernovaLatticePillar(ctx, sig.x, sig.y - 42 * scU, endPointY, 44 * scU, el, pal, aEnv * 0.82, false, hasDirectBoss);
+        QuantumRenderer._drawOpticalLensFlare(ctx, endPointX, endPointY, 40 * scU, pal.mainHex, '#ffffff', aEnv);
+      }
+      ctx.restore();
+    },
+
     _tickSignature(clampedDt, ctx, cx, cy, u, dtScale, now, w, h) {
       if (state.isPracticeMode) {
         this.signatureCdMs = 0;
@@ -17620,6 +18309,10 @@
       }
       if (sig.tier === 9) {
         this._tickTier9Signature(sig, clampedDt, el, dur, ctx, cx, cy, u, dtScale, now, w, h);
+        return;
+      }
+      if (sig.tier >= 1 && sig.tier <= 8) {
+        this._tickTier1to8Signature(sig, clampedDt, el, dur, ctx, cx, cy, u, dtScale, now, w, h);
         return;
       }
 
@@ -17820,6 +18513,7 @@
       // FULL-WINGSPAN SERAPHIM 12-FEATHER WING LASER BARRAGE + 6 ORBITAL SKY-LASERS (Tier X Strongest Dynamo Signature!)
       const wingEnvD10 = (el < 2080 ? Math.min(1, el / 180) : deployT);
       const wingAnchD10 = CoreGeometryDB.getWingSignatureAnchors('dynamo', 10, u10, sig.x, sig.y, bank);
+      QuantumRenderer._drawLuxurySovereignStage(ctx, 'dynamo', true, sig.x, sig.y, diamondX, diamondY, Boolean(state.boss && state.boss.phase === 'fighting'), el, wingEnvD10, w, h, u10);
       QuantumRenderer._drawDynamoWingLaserSignature(ctx, wingAnchD10.left, wingAnchD10.right, true, el, Math.max(0, Math.min(1, el / Math.max(1, dur))), wingEnvD10, w, h, u10, diamondX, diamondY);
 
       ctx.save();
@@ -17887,17 +18581,20 @@
             ctx.fill();
           }
         }
-        // Electric lattice arcs linking adjacent prisms into a full Tempest Array
+        // Electric lattice + 24k champagne-gold filigree arcs linking all 6 Imperial Sapphire Prisms
         if (!_prefersReducedMotion) {
-          ctx.strokeStyle = `rgba(103, 232, 249, ${0.52 * markerAlpha})`;
-          ctx.lineWidth = Math.max(1.4, 2.2 * u10);
           for (let i = 0; i < 5; i++) {
             const aP = prismPos[i], bP = prismPos[i + 1];
             const mx = (aP.x + bP.x) * 0.5 + Math.sin(el * 0.03 + i) * 8 * u10;
-            const my = (aP.y + bP.y) * 0.5 - 12 * u10;
+            const my = (aP.y + bP.y) * 0.5 - 14 * u10;
+            ctx.strokeStyle = `rgba(254, 240, 138, ${0.68 * markerAlpha})`;
+            ctx.lineWidth = Math.max(1.8, 2.8 * u10);
             ctx.beginPath();
             ctx.moveTo(aP.x, aP.y);
             ctx.quadraticCurveTo(mx, my, bP.x, bP.y);
+            ctx.stroke();
+            ctx.strokeStyle = `rgba(103, 232, 249, ${0.62 * markerAlpha})`;
+            ctx.lineWidth = Math.max(1.1, 1.6 * u10);
             ctx.stroke();
           }
         }
@@ -19258,7 +19955,8 @@
                 nv._bossImpact = beamHitM.direct ? { x: beamHitM.impactX, y: beamHitM.impactY, mode: 'meteor', intensity: 1.55 } : null;
                 const beamTopM = beamHitM.direct ? Math.max(0, beamHitM.impactY - 6) : 0;
 
-                // Full-Arena Widespread Destruction Field across EVERY quadrant!
+                // Luxury Tier X Sovereign Stage + Full-Arena Widespread Destruction Field!
+                QuantumRenderer._drawLuxurySovereignStage(ctx, 'meteor', true, nv.x, nv.y, beamHitM.direct ? beamHitM.impactX : nv.x, beamHitM.direct ? beamHitM.impactY : Math.max(72, h * 0.22), beamHitM.direct, elapsed, alphaEnv, w, h, u10);
                 QuantumRenderer._drawTier10ApocalypseField(ctx, 'meteor', nv, elapsed, p, alphaEnv, w, h, u10, nv._bossImpact);
 
                 ctx.save();
@@ -19402,7 +20100,8 @@
                 nv._bossImpact = beamHitH.direct ? { x: beamHitH.impactX, y: beamHitH.impactY, mode: 'helix', intensity: 1.50 } : null;
                 const beamTop = beamHitH.direct ? Math.max(0, beamHitH.impactY - 6) : 0;
 
-                // Full-Arena Widespread Destruction Field across EVERY quadrant!
+                // Luxury Tier X Sovereign Stage + Full-Arena Widespread Destruction Field!
+                QuantumRenderer._drawLuxurySovereignStage(ctx, 'helix', true, nv.x, nv.y, beamHitH.direct ? beamHitH.impactX : cmz.x, beamHitH.direct ? beamHitH.impactY : Math.max(72, h * 0.22), beamHitH.direct, elapsed, alphaEnv, w, h, u10);
                 QuantumRenderer._drawTier10ApocalypseField(ctx, 'helix', nv, elapsed, p, alphaEnv, w, h, u10, nv._bossImpact);
 
                 ctx.save();
@@ -19471,7 +20170,8 @@
                 const impX = beamHitD.direct ? beamHitD.impactX : cmz.x;
                 const impY = beamHitD.direct ? beamHitD.impactY : 32;
 
-                // Full-Arena Widespread Destruction Field across EVERY quadrant!
+                // Luxury Tier X Sovereign Stage + Full-Arena Widespread Destruction Field!
+                QuantumRenderer._drawLuxurySovereignStage(ctx, 'dynamo', true, nv.x, nv.y, impX, impY, beamHitD.direct, elapsed, alphaEnv, w, h, u10);
                 QuantumRenderer._drawTier10ApocalypseField(ctx, 'dynamo', nv, elapsed, p, alphaEnv, w, h, u10, nv._bossImpact);
 
                 ctx.save();
@@ -19979,6 +20679,8 @@
               const t9Muz = CoreGeometryDB.getTier9Muzzles(mKey, u9, nv.x, nv.y + levY9 + recY9, (CoreKinematics && CoreKinematics.bodyBank) ? CoreKinematics.bodyBank * ((mKey === 'dynamo') ? 0.50 : (mKey === 'helix' ? 0.44 : 0.36)) : 0);
               const cmz = t9Muz.center || { x: nv.x, y: nv.y - 90 };
               nv._beamX = cmz.x;
+              const t9StageHit = this._computeBeamBossHit(cmz.x, 82, cmz.y);
+              QuantumRenderer._drawLuxurySovereignStage(ctx, mKey, false, nv.x, nv.y, t9StageHit.direct ? t9StageHit.impactX : cmz.x, t9StageHit.direct ? t9StageHit.impactY : Math.max(72, h * 0.22), t9StageHit.direct, elapsed, alphaEnv, w, h, u9);
               if (mKey === 'meteor') {
                 const beamHit9m = this._computeBeamBossHit(cmz.x, 82, cmz.y);
                 nv._bossImpact = beamHit9m.direct ? { x: beamHit9m.impactX, y: beamHit9m.impactY, mode: 'meteor', intensity: 1.38 } : null;
@@ -28422,10 +29124,12 @@
     const guideEl = document.getElementById('cgPauseGuideBanner');
     const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
     if (badgeEl) badgeEl.textContent = `${meta.badge} · ROUND ${state.currentRound || 1} · TIER ${state.coreTier || 1}`;
+    const curTierNow = Math.max(1, Math.min(10, Math.floor(state.coreTier || 1)));
+    const curSigMeta = (typeof SkillSystem !== 'undefined' && SkillSystem.getSignatureMeta) ? SkillSystem.getSignatureMeta(m, curTierNow) : { name: meta.keyF };
     setTxt('cgPauseKeyA', meta.keyA);
     setTxt('cgPauseKeyS', meta.keyS);
     setTxt('cgPauseKeyD', meta.keyD);
-    setTxt('cgPauseKeyF', meta.keyF);
+    setTxt('cgPauseKeyF', `${curSigMeta.name} (Tier ${curTierNow} Signature)`);
     setTxt('cgPauseKeyQ', meta.keyQ);
 
     if (guideEl) {
@@ -33359,6 +34063,7 @@
       targetCatcherX = nx; currentCatcherX = nx; state.catcherX = nx;
       if (ny !== undefined) { targetCatcherY = ny; currentCatcherY = ny; state.catcherY = ny; }
     },
+    getSignatureCatalog: () => (typeof SkillSystem !== 'undefined' ? SkillSystem.SIGNATURE_CATALOG : null),
     pause: () => pauseGame(),
     resume: () => resumeGame(),
     togglePause: () => toggleGamePause(),
