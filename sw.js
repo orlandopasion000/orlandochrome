@@ -1,10 +1,11 @@
 /* OrlandoChrome · Offline-First Service Worker (PWA Ready) */
-const CACHE_NAME = 'orlandochrome-v473_tier10_omega_gameover';
+const CACHE_NAME = 'orlandochrome-v475_wing_signatures_t9_t10';
 const ASSETS = [
   './',
   './index.html',
   './styles.css?v=arcade470_20boss_leaderboard',
-  './game.js?v=arcade473_tier10_omega_gameover',
+  './game.js?v=arcade475_wing_signatures_t9_t10',
+  './assets/seasonal-snow.js?v=winter2026',
   './assets/core-geometry-db.json?v=arcade452_sovereign_final',
   './assets/core-dynamo-t1.png?v=arcade452_sovereign_final',
   './assets/core-dynamo-t2.png?v=arcade452_sovereign_final',
