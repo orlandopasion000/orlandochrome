@@ -1,5 +1,5 @@
 /*!
- * OVPJ Seasonal Winter Engine — Antigravity-Inspired Snowfall, Organic Snowdrifts & Corner Frost
+ * OVPJ Seasonal Touch Engine — Calendar Multi-Season Rotation (Winter, Spring, Summer, Autumn)
  * Zero-dependency, HiDPI pre-baked sprites (zero shadowBlur), auto-pauses in background & arcade games.
  * Shared across orlandopasion000.github.io, OrlandoRecharge, OrlandoChrome, Orlando Timer, and OrlandoVault.
  */
@@ -10,6 +10,8 @@
   window.__OVPJ_SEASONAL_SNOW_INIT__ = true;
 
   var STORAGE_KEY = 'ovpj_seasonal_snow_hidden';
+  var MODE_STORAGE_KEY = 'ovpj_seasonal_mode';
+  var VALID_SEASONS = { winter: true, spring: true, summer: true, autumn: true };
   var SVG_NS = 'http://www.w3.org/2000/svg';
   var MAX_CAPS = 10;
 
@@ -35,6 +37,62 @@
   }
 
   var APP_ID = detectAppId();
+
+  // Calendar schedule (Meteorological Seasons):
+  // Dec–Feb -> Winter | Mar–May -> Spring | Jun–Aug -> Summer | Sep–Nov -> Autumn
+  function getCalendarSeason(dateObj) {
+    var d = dateObj || new Date();
+    var m = d.getMonth(); // 0..11
+    if (m === 11 || m === 0 || m === 1) return 'winter';
+    if (m >= 2 && m <= 4) return 'spring';
+    if (m >= 5 && m <= 7) return 'summer';
+    return 'autumn';
+  }
+
+  function getSavedSeasonMode() {
+    try {
+      var v = window.localStorage.getItem(MODE_STORAGE_KEY);
+      if (v && VALID_SEASONS[v]) return v;
+    } catch (e) {}
+    return 'auto';
+  }
+
+  function saveSeasonMode(mode) {
+    try {
+      if (!mode || mode === 'auto' || !VALID_SEASONS[mode]) {
+        window.localStorage.removeItem(MODE_STORAGE_KEY);
+      } else {
+        window.localStorage.setItem(MODE_STORAGE_KEY, mode);
+      }
+    } catch (e) {}
+  }
+
+  function getQuerySeasonPreview() {
+    try {
+      if (window.location && window.location.search && typeof URLSearchParams !== 'undefined') {
+        var qs = new URLSearchParams(window.location.search).get('season');
+        if (qs) {
+          qs = qs.toLowerCase();
+          if (VALID_SEASONS[qs]) return qs;
+        }
+      }
+    } catch (e) {}
+    return '';
+  }
+
+  function resolveActiveSeason(mode) {
+    if (mode && VALID_SEASONS[mode]) return mode;
+    var preview = getQuerySeasonPreview();
+    if (preview) return preview;
+    return getCalendarSeason();
+  }
+
+  var SEASON_LABELS = {
+    winter: 'Winter',
+    spring: 'Spring',
+    summer: 'Summer',
+    autumn: 'Autumn'
+  };
 
   var APP_CONFIGS = {
     portfolio: {
@@ -138,7 +196,6 @@
   function isBlockingGameOrModalActive() {
     var b = document.body;
     if (!b) return false;
-    // Active full-screen arcade games: pause snow completely for native 60/120fps gameplay
     if (b.classList.contains('arcade-active') || b.classList.contains('universe-game-active')) {
       return true;
     }
@@ -161,7 +218,6 @@
   }
 
   function isOverlayModalOpen() {
-    // Check if an interactive modal backdrop is covering normal page cards
     var selectors = [
       '.cmd-palette-backdrop.open',
       '.cmd-palette-backdrop.active',
@@ -210,8 +266,8 @@
     };
   }
 
-  // Generate organic snowdrift cap + delicate inner corner frost SVG matching Antigravity's aesthetic
-  function buildCapSvgMarkup(w, h, rTL, rTR, seed, isPrimary, isLight) {
+  // Winter organic snowdrift cap + delicate inner corner frost SVG
+  function buildWinterCapSvg(w, h, rTL, rTR, seed, isPrimary, isLight) {
     var padTop = 10;
     var frostH = Math.max(12, Math.min(h, 54));
     var totalH = padTop + frostH;
@@ -223,7 +279,6 @@
     var isPillL = leftR >= h * 0.36;
     var isPillR = rightR >= h * 0.36;
 
-    // Where the snow ridge starts and ends along the top rim (snug on pill roofs, curved on rounded cards)
     var startX = isPillL ? Math.max(4, leftR * 0.88) : Math.max(2, leftR * 0.36);
     var endX = w - (isPillR ? Math.max(4, rightR * 0.88) : Math.max(2, rightR * 0.36));
     var span = Math.max(24, endX - startX);
@@ -242,12 +297,10 @@
       var t = i / segCount;
       var x = startX + t * span;
 
-      // Smooth cosine-tapered envelope at left & right edges so snow melts organically onto rounded corners
       var edgeDist = Math.min(t, 1 - t);
       var edgeFactor = Math.min(1, edgeDist / 0.085);
       edgeFactor = edgeFactor * edgeFactor * (3 - 2 * edgeFactor);
 
-      // Multi-octave organic pillowy drift profile
       var wave =
         Math.sin(t * Math.PI * (3.2 + (seed % 3)) + phase1) * 0.34 +
         Math.sin(t * Math.PI * (7.5 + (seed % 5)) + phase2) * 0.28 +
@@ -257,11 +310,9 @@
       var ridgeHeight = (2.9 + (wave + 0.65) * 2.45) * peakScale * edgeFactor;
       ridgeHeight = Math.max(0.4, Math.min(8.2, ridgeHeight));
 
-      // Slight downward dip at the very tips to follow the curved top corner
       var cornerDrop = (1 - edgeFactor) * Math.min(3.5, (t < 0.5 ? leftR : rightR) * 0.16);
       var yTop = padTop - ridgeHeight + cornerDrop;
 
-      // Soft slightly uneven lower overhang hugging the top border
       var overhang = (0.85 + Math.sin(t * Math.PI * 9.0 + phase2) * 0.45 + rand() * 0.35) * edgeFactor;
       var yBot = padTop + overhang + cornerDrop;
 
@@ -287,7 +338,6 @@
       return d;
     }
 
-    // Closed organic snowdrift silhouette
     var topStart = topPts[0];
     var driftD = 'M ' + topStart[0].toFixed(1) + ' ' + (padTop + 1.2).toFixed(1);
     driftD += smoothOpenPath(topPts, false);
@@ -296,10 +346,8 @@
     driftD += smoothOpenPath(botPts, true);
     driftD += ' Z';
 
-    // Top specular highlight path
     var specD = 'M ' + topStart[0].toFixed(1) + ' ' + topStart[1].toFixed(1) + smoothOpenPath(topPts, false).replace(/^ L [^ ]+ [^ ]+/, '');
 
-    // Rounded box clip path for inner corner frost cracks (starting at y = padTop)
     var crL = leftR;
     var crR = rightR;
     var boxClipD =
@@ -311,12 +359,11 @@
       ' L 0 ' + (padTop + crL).toFixed(1) +
       ' Q 0 ' + padTop + ' ' + crL.toFixed(1) + ' ' + padTop + ' Z';
 
-    // Delicate inner crystalline frost filigree on taller rounded cards (skip compact pill bars & bright white buttons)
     var frostMarkup = '';
     if (w >= 180 && h >= 48 && !isPillL && !isPillR && !isLight) {
-      var frColor = isLight ? 'rgba(110, 155, 205, 0.34)' : 'rgba(226, 240, 255, 0.34)';
-      var frSubColor = isLight ? 'rgba(120, 165, 215, 0.22)' : 'rgba(214, 234, 255, 0.20)';
-      var glazeStart = isLight ? 'rgba(147, 197, 253, 0.14)' : 'rgba(220, 238, 255, 0.11)';
+      var frColor = 'rgba(226, 240, 255, 0.34)';
+      var frSubColor = 'rgba(214, 234, 255, 0.20)';
+      var glazeStart = 'rgba(220, 238, 255, 0.11)';
       var rx = w - 1;
       var ry = padTop + 1;
       var reach = Math.min(isPrimary ? 88 : 58, w * 0.26);
@@ -327,16 +374,15 @@
         '<clipPath id="' + uid + '-clip"><path d="' + boxClipD + '"/></clipPath>' +
         '<radialGradient id="' + uid + '-fgr" cx="98%" cy="4%" r="96%">' +
         '<stop offset="0%" stop-color="' + glazeStart + '"/>' +
-        '<stop offset="55%" stop-color="' + (isLight ? 'rgba(147,197,253,0.04)' : 'rgba(210,232,255,0.03)') + '"/>' +
+        '<stop offset="55%" stop-color="rgba(210,232,255,0.03)"/>' +
         '<stop offset="100%" stop-color="rgba(255,255,255,0)"/>' +
         '</radialGradient>' +
         '<radialGradient id="' + uid + '-fgl" cx="2%" cy="4%" r="95%">' +
-        '<stop offset="0%" stop-color="' + (isLight ? 'rgba(147,197,253,0.10)' : 'rgba(220,238,255,0.075)') + '"/>' +
+        '<stop offset="0%" stop-color="rgba(220,238,255,0.075)"/>' +
         '<stop offset="100%" stop-color="rgba(255,255,255,0)"/>' +
         '</radialGradient>' +
         '</defs>' +
         '<g clip-path="url(#' + uid + '-clip)">' +
-        // Top-right icy glaze + branching hairline frost fractures
         '<rect x="' + (w - reach - 12).toFixed(1) + '" y="' + padTop + '" width="' + (reach + 14).toFixed(1) + '" height="' + (drop + 10).toFixed(1) + '" fill="url(#' + uid + '-fgr)"/>' +
         '<g fill="none" stroke-linecap="round" stroke-linejoin="round">' +
         '<path d="M ' + rx.toFixed(1) + ' ' + (ry + 3).toFixed(1) +
@@ -360,7 +406,6 @@
           ' M ' + (rx - reach * 0.06).toFixed(1) + ' ' + (ry + drop * 0.34).toFixed(1) +
           ' L ' + (rx - reach * 0.02).toFixed(1) + ' ' + (ry + drop * 0.78).toFixed(1) +
           '" stroke="' + frSubColor + '" stroke-width="0.48"/>' +
-        // Subtle balanced top-left frost whisper
         '<rect x="0" y="' + padTop + '" width="' + (reach * 0.62).toFixed(1) + '" height="' + (drop * 0.72).toFixed(1) + '" fill="url(#' + uid + '-fgl)"/>' +
         '<path d="M 1 ' + (ry + 3).toFixed(1) +
           ' L ' + (reach * 0.18).toFixed(1) + ' ' + (ry + drop * 0.24).toFixed(1) +
@@ -389,11 +434,97 @@
       '<linearGradient id="' + uid + '-g" x1="0" y1="0" x2="0" y2="1">' + gradStops + '</linearGradient>' +
       '</defs>' +
       frostMarkup +
-      // Whisper-soft contact edge + main snowdrift ridge
       '<path d="' + driftD + '" fill="url(#' + uid + '-g)" stroke="' + contactStroke + '" stroke-width="0.6" stroke-linejoin="round"/>' +
       '<path d="' + specD + '" stroke="' + highlightStroke + '" stroke-width="0.85" stroke-linecap="round" opacity="0.85"/>' +
       '</svg>'
     );
+  }
+
+  // Spring / Summer / Autumn delicate top-rim seasonal accents
+  function buildSeasonalRimSvg(season, w, h, rTL, rTR, seed, isPrimary, isLight) {
+    var padTop = 10;
+    var accentH = 18;
+    var totalH = padTop + accentH;
+    var uid = 'ovpj-' + season + '-' + seed + '-' + Math.round(w);
+
+    var maxR = Math.min(h * 0.5, w * 0.25, 28);
+    var leftR = Math.max(0, Math.min(rTL, maxR));
+    var rightR = Math.max(0, Math.min(rTR, maxR));
+    var isPillL = leftR >= h * 0.36;
+    var isPillR = rightR >= h * 0.36;
+
+    var startX = isPillL ? Math.max(6, leftR * 0.92) : Math.max(4, leftR * 0.45);
+    var endX = w - (isPillR ? Math.max(6, rightR * 0.92) : Math.max(4, rightR * 0.45));
+    var span = Math.max(24, endX - startX);
+    var rand = createSeededRand(seed);
+
+    var rimStart, rimMid, rimEnd;
+    if (season === 'spring') {
+      rimStart = isLight ? 'rgba(236, 72, 153, 0)' : 'rgba(249, 168, 212, 0)';
+      rimMid = isLight ? 'rgba(236, 72, 153, 0.35)' : 'rgba(251, 207, 232, 0.52)';
+      rimEnd = isLight ? 'rgba(236, 72, 153, 0)' : 'rgba(249, 168, 212, 0)';
+    } else if (season === 'summer') {
+      rimStart = isLight ? 'rgba(217, 119, 6, 0)' : 'rgba(253, 224, 71, 0)';
+      rimMid = isLight ? 'rgba(217, 119, 6, 0.34)' : 'rgba(254, 240, 138, 0.54)';
+      rimEnd = isLight ? 'rgba(217, 119, 6, 0)' : 'rgba(253, 224, 71, 0)';
+    } else {
+      rimStart = isLight ? 'rgba(180, 83, 9, 0)' : 'rgba(245, 158, 11, 0)';
+      rimMid = isLight ? 'rgba(194, 65, 12, 0.38)' : 'rgba(251, 146, 60, 0.54)';
+      rimEnd = isLight ? 'rgba(180, 83, 9, 0)' : 'rgba(245, 158, 11, 0)';
+    }
+
+    var motifs = '';
+    var count = isPrimary ? Math.min(5, Math.max(2, Math.round(span / 160))) : Math.min(3, Math.max(1, Math.round(span / 200)));
+
+    for (var i = 0; i < count; i++) {
+      var frac = (i + 0.35 + rand() * 0.45) / (count + 0.25);
+      var px = startX + frac * span;
+      var py = padTop - 1.0 + rand() * 1.4;
+      var rot = Math.round((rand() - 0.5) * 64);
+
+      if (season === 'spring') {
+        var pFill = rand() > 0.4 ? (isLight ? '#f472b6' : '#fbcfe8') : (isLight ? '#f9a8d4' : '#fff1f2');
+        motifs +=
+          '<path d="M 0 -3.2 C 2.4 -3.2 3.1 -0.6 1.5 1.8 C 0.6 2.8 -0.6 2.8 -1.5 1.8 C -3.1 -0.6 -2.4 -3.2 0 -3.2 Z" ' +
+          'transform="translate(' + px.toFixed(1) + ',' + py.toFixed(1) + ') rotate(' + rot + ')" ' +
+          'fill="' + pFill + '" fill-opacity="0.82"/>';
+      } else if (season === 'summer') {
+        var sRad = 1.6 + rand() * 1.2;
+        var sCol = isLight ? '#d97706' : '#fef08a';
+        motifs +=
+          '<circle cx="' + px.toFixed(1) + '" cy="' + (py - 0.8).toFixed(1) + '" r="' + (sRad * 2.2).toFixed(1) + '" fill="' + sCol + '" fill-opacity="0.18"/>' +
+          '<circle cx="' + px.toFixed(1) + '" cy="' + (py - 0.8).toFixed(1) + '" r="' + (sRad * 0.85).toFixed(1) + '" fill="' + (isLight ? '#f59e0b' : '#ffffff') + '" fill-opacity="0.88"/>';
+      } else {
+        var lColors = isLight ? ['#c2410c', '#d97706', '#b45309'] : ['#fb923c', '#f59e0b', '#fbbf24'];
+        var lCol = lColors[Math.floor(rand() * lColors.length)];
+        motifs +=
+          '<path d="M 0 -3.6 C 2.3 -1.8 2.6 1.1 0 3.0 C -2.6 1.1 -2.3 -1.8 0 -3.6 Z" ' +
+          'transform="translate(' + px.toFixed(1) + ',' + py.toFixed(1) + ') rotate(' + rot + ')" ' +
+          'fill="' + lCol + '" fill-opacity="0.84"/>';
+      }
+    }
+
+    return (
+      '<svg xmlns="' + SVG_NS + '" width="' + w.toFixed(1) + '" height="' + totalH.toFixed(1) + '" viewBox="0 0 ' + w.toFixed(1) + ' ' + totalH.toFixed(1) + '" fill="none">' +
+      '<defs>' +
+      '<linearGradient id="' + uid + '-rim" x1="0%" y1="0%" x2="100%" y2="0%">' +
+      '<stop offset="0%" stop-color="' + rimStart + '"/>' +
+      '<stop offset="22%" stop-color="' + rimMid + '"/>' +
+      '<stop offset="78%" stop-color="' + rimMid + '"/>' +
+      '<stop offset="100%" stop-color="' + rimEnd + '"/>' +
+      '</linearGradient>' +
+      '</defs>' +
+      '<path d="M ' + startX.toFixed(1) + ' ' + padTop + ' L ' + endX.toFixed(1) + ' ' + padTop + '" stroke="url(#' + uid + '-rim)" stroke-width="1.35" stroke-linecap="round"/>' +
+      motifs +
+      '</svg>'
+    );
+  }
+
+  function buildCapSvgMarkup(season, w, h, rTL, rTR, seed, isPrimary, isLight) {
+    if (season === 'winter') {
+      return buildWinterCapSvg(w, h, rTL, rTR, seed, isPrimary, isLight);
+    }
+    return buildSeasonalRimSvg(season, w, h, rTL, rTR, seed, isPrimary, isLight);
   }
 
   function injectStyles() {
@@ -444,88 +575,78 @@
       '  0% { opacity: 0; }',
       '  100% { opacity: 1; }',
       '}',
+      /* Ultra-compact, almost-transparent tap toggle for seasonal touches */
       '#ovpj-snow-toggle {',
       '  position: fixed;',
-      '  right: 20px;',
-      '  bottom: 18px;',
+      '  right: 14px;',
+      '  bottom: 14px;',
       '  z-index: 2147483002;',
       '  display: inline-flex;',
       '  align-items: center;',
       '  justify-content: center;',
-      '  gap: 7px;',
-      '  height: 32px;',
-      '  padding: 0 12px 0 14px;',
+      '  width: 22px;',
+      '  height: 22px;',
+      '  padding: 0;',
       '  border-radius: 9999px;',
-      '  background: rgba(16, 18, 22, 0.80);',
-      '  color: rgba(242, 245, 250, 0.92);',
-      '  border: 1px solid rgba(255, 255, 255, 0.14);',
-      '  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.06);',
-      '  backdrop-filter: blur(12px) saturate(140%);',
-      '  -webkit-backdrop-filter: blur(12px) saturate(140%);',
-      '  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;',
-      '  font-size: 12.5px;',
-      '  font-weight: 500;',
-      '  line-height: 1;',
-      '  letter-spacing: 0.01em;',
+      '  background: rgba(16, 18, 24, 0.16);',
+      '  color: rgba(242, 246, 252, 0.78);',
+      '  border: 1px solid rgba(255, 255, 255, 0.10);',
+      '  backdrop-filter: blur(6px);',
+      '  -webkit-backdrop-filter: blur(6px);',
+      '  opacity: 0.28;',
       '  cursor: pointer;',
       '  user-select: none;',
       '  -webkit-tap-highlight-color: transparent;',
-      '  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.28s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), right 0.28s cubic-bezier(0.16, 1, 0.3, 1), bottom 0.28s cubic-bezier(0.16, 1, 0.3, 1), width 0.24s ease, padding 0.24s ease;',
+      '  transition: opacity 0.22s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), right 0.28s cubic-bezier(0.16, 1, 0.3, 1), bottom 0.28s cubic-bezier(0.16, 1, 0.3, 1);',
       '}',
-      '#ovpj-snow-toggle:hover {',
-      '  background: rgba(26, 30, 38, 0.94);',
-      '  border-color: rgba(255, 255, 255, 0.26);',
+      /* Invisible expanded 40x40 touch hit-area around the tiny visual 22x22 dot */
+      '#ovpj-snow-toggle::after {',
+      '  content: "";',
+      '  position: absolute;',
+      '  inset: -9px;',
+      '  border-radius: 9999px;',
+      '}',
+      '#ovpj-snow-toggle:hover, #ovpj-snow-toggle:focus-visible {',
+      '  opacity: 0.88;',
+      '  background: rgba(18, 22, 30, 0.72);',
+      '  border-color: rgba(255, 255, 255, 0.28);',
       '  color: #ffffff;',
-      '  transform: translateY(-1px);',
+      '  transform: scale(1.08);',
+      '  outline: none;',
       '}',
       '#ovpj-snow-toggle:active {',
-      '  transform: translateY(0) scale(0.97);',
+      '  transform: scale(0.94);',
       '}',
       '#ovpj-snow-toggle.is-light-theme {',
-      '  background: rgba(255, 255, 255, 0.84);',
-      '  color: rgba(22, 32, 48, 0.90);',
-      '  border-color: rgba(15, 23, 42, 0.14);',
-      '  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12);',
+      '  background: rgba(255, 255, 255, 0.22);',
+      '  color: rgba(30, 41, 59, 0.75);',
+      '  border-color: rgba(15, 23, 42, 0.12);',
       '}',
-      '#ovpj-snow-toggle.is-light-theme:hover {',
-      '  background: rgba(255, 255, 255, 0.96);',
-      '  border-color: rgba(15, 23, 42, 0.24);',
+      '#ovpj-snow-toggle.is-light-theme:hover, #ovpj-snow-toggle.is-light-theme:focus-visible {',
+      '  background: rgba(255, 255, 255, 0.88);',
+      '  border-color: rgba(15, 23, 42, 0.26);',
       '  color: #0f172a;',
       '}',
       '#ovpj-snow-toggle.is-hidden-state {',
-      '  width: 32px;',
-      '  height: 32px;',
-      '  padding: 0;',
-      '  gap: 0;',
-      '  opacity: 0.46;',
+      '  opacity: 0.18;',
       '}',
-      '#ovpj-snow-toggle.is-hidden-state:hover {',
-      '  opacity: 0.96;',
+      '#ovpj-snow-toggle.is-hidden-state:hover, #ovpj-snow-toggle.is-hidden-state:focus-visible {',
+      '  opacity: 0.82;',
       '}',
       '#ovpj-snow-toggle.is-suspended {',
       '  opacity: 0 !important;',
       '  pointer-events: none !important;',
       '}',
-      '#ovpj-snow-toggle .ovpj-st-x {',
-      '  opacity: 0.78;',
-      '  transition: opacity 0.15s ease;',
-      '  flex-shrink: 0;',
-      '}',
-      '#ovpj-snow-toggle:hover .ovpj-st-x {',
-      '  opacity: 1;',
+      '#ovpj-snow-toggle svg {',
+      '  display: block;',
+      '  pointer-events: none;',
       '}',
       '@media (max-width: 640px) {',
       '  #ovpj-snow-toggle {',
-      '    right: 12px;',
-      '    bottom: max(12px, env(safe-area-inset-bottom, 12px));',
-      '    height: 30px;',
-      '    padding: 0 10px 0 12px;',
-      '    font-size: 11.5px;',
-      '  }',
-      '  #ovpj-snow-toggle.is-hidden-state {',
-      '    width: 30px;',
-      '    height: 30px;',
-      '    padding: 0;',
+      '    right: 10px;',
+      '    bottom: max(10px, env(safe-area-inset-bottom, 10px));',
+      '    width: 22px;',
+      '    height: 22px;',
       '  }',
       '}',
       '@media print {',
@@ -554,6 +675,170 @@
     return c;
   }
 
+  function createPetalSprite(radiusPx, mainColor, tipColor) {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var size = Math.ceil((radiusPx * 2.8 + 4) * dpr);
+    var c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    var g = c.getContext('2d');
+    var half = size / 2;
+    var s = radiusPx * dpr;
+    g.translate(half, half);
+    var grad = g.createLinearGradient(0, -s, 0, s);
+    grad.addColorStop(0, tipColor);
+    grad.addColorStop(1, mainColor);
+    g.fillStyle = grad;
+    g.beginPath();
+    g.moveTo(0, -s);
+    g.bezierCurveTo(s * 0.9, -s * 0.45, s * 0.78, s * 0.55, 0, s * 0.85);
+    g.bezierCurveTo(-s * 0.78, s * 0.55, -s * 0.9, -s * 0.45, 0, -s);
+    g.closePath();
+    g.fill();
+    return c;
+  }
+
+  function createLeafSprite(radiusPx, fillColor, veinColor) {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var size = Math.ceil((radiusPx * 3.0 + 4) * dpr);
+    var c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    var g = c.getContext('2d');
+    var half = size / 2;
+    var s = radiusPx * dpr;
+    g.translate(half, half);
+    g.fillStyle = fillColor;
+    g.beginPath();
+    g.moveTo(0, -s * 1.05);
+    g.bezierCurveTo(s * 0.85, -s * 0.35, s * 0.75, s * 0.55, 0, s * 1.0);
+    g.bezierCurveTo(-s * 0.75, s * 0.55, -s * 0.85, -s * 0.35, 0, -s * 1.05);
+    g.closePath();
+    g.fill();
+    g.strokeStyle = veinColor;
+    g.lineWidth = Math.max(0.8, s * 0.14);
+    g.beginPath();
+    g.moveTo(0, -s * 0.72);
+    g.lineTo(0, s * 0.85);
+    g.stroke();
+    return c;
+  }
+
+  function buildAllSeasonSprites() {
+    return {
+      winter: {
+        dark: [
+          createFlakeSprite(3, 'rgba(255,255,255,0.98)', 'rgba(232,243,255,0.52)', 'rgba(220,238,255,0)'),
+          createFlakeSprite(5, 'rgba(255,255,255,0.95)', 'rgba(218,236,255,0.44)', 'rgba(205,230,255,0)'),
+          createFlakeSprite(7, 'rgba(255,255,255,1.0)', 'rgba(226,242,255,0.55)', 'rgba(210,235,255,0)')
+        ],
+        light: [
+          createFlakeSprite(3, 'rgba(130,175,222,0.92)', 'rgba(155,196,238,0.46)', 'rgba(180,215,248,0)'),
+          createFlakeSprite(5, 'rgba(115,165,218,0.90)', 'rgba(148,192,236,0.42)', 'rgba(175,212,248,0)'),
+          createFlakeSprite(7, 'rgba(105,158,215,0.95)', 'rgba(142,188,235,0.48)', 'rgba(170,210,248,0)')
+        ],
+        photo: [
+          createFlakeSprite(3.4, 'rgba(255,255,255,1.0)', 'rgba(220,235,250,0.68)', 'rgba(100,130,165,0)'),
+          createFlakeSprite(5.4, 'rgba(255,255,255,1.0)', 'rgba(210,230,248,0.62)', 'rgba(90,120,158,0)'),
+          createFlakeSprite(7.4, 'rgba(255,255,255,1.0)', 'rgba(224,240,255,0.70)', 'rgba(85,115,155,0)')
+        ]
+      },
+      spring: {
+        dark: [
+          createPetalSprite(3.4, 'rgba(251,207,232,0.86)', 'rgba(255,241,242,0.96)'),
+          createPetalSprite(4.8, 'rgba(249,168,212,0.88)', 'rgba(253,230,241,0.96)'),
+          createPetalSprite(6.2, 'rgba(244,114,182,0.82)', 'rgba(252,231,243,0.98)')
+        ],
+        light: [
+          createPetalSprite(3.4, 'rgba(236,72,153,0.72)', 'rgba(249,168,212,0.88)'),
+          createPetalSprite(4.8, 'rgba(219,39,119,0.74)', 'rgba(244,114,182,0.90)'),
+          createPetalSprite(6.2, 'rgba(219,39,119,0.78)', 'rgba(249,168,212,0.92)')
+        ],
+        photo: [
+          createPetalSprite(3.6, 'rgba(244,114,182,0.88)', 'rgba(255,241,242,0.98)'),
+          createPetalSprite(5.0, 'rgba(236,72,153,0.88)', 'rgba(253,230,241,0.98)'),
+          createPetalSprite(6.4, 'rgba(236,72,153,0.92)', 'rgba(252,231,243,1.0)')
+        ]
+      },
+      summer: {
+        dark: [
+          createFlakeSprite(3.2, 'rgba(255,251,235,0.95)', 'rgba(253,224,71,0.46)', 'rgba(245,158,11,0)'),
+          createFlakeSprite(5.2, 'rgba(254,249,195,0.96)', 'rgba(251,191,36,0.48)', 'rgba(245,158,11,0)'),
+          createFlakeSprite(7.2, 'rgba(255,255,255,0.98)', 'rgba(253,224,71,0.52)', 'rgba(217,119,6,0)')
+        ],
+        light: [
+          createFlakeSprite(3.2, 'rgba(217,119,6,0.92)', 'rgba(245,158,11,0.46)', 'rgba(251,191,36,0)'),
+          createFlakeSprite(5.2, 'rgba(180,83,9,0.90)', 'rgba(217,119,6,0.44)', 'rgba(245,158,11,0)'),
+          createFlakeSprite(7.2, 'rgba(217,119,6,0.95)', 'rgba(245,158,11,0.48)', 'rgba(251,191,36,0)')
+        ],
+        photo: [
+          createFlakeSprite(3.6, 'rgba(255,251,235,1.0)', 'rgba(245,158,11,0.68)', 'rgba(180,83,9,0)'),
+          createFlakeSprite(5.6, 'rgba(254,240,138,1.0)', 'rgba(217,119,6,0.65)', 'rgba(146,64,14,0)'),
+          createFlakeSprite(7.4, 'rgba(255,251,235,1.0)', 'rgba(245,158,11,0.70)', 'rgba(146,64,14,0)')
+        ]
+      },
+      autumn: {
+        dark: [
+          createLeafSprite(3.5, 'rgba(251,191,36,0.88)', 'rgba(180,83,9,0.55)'),
+          createLeafSprite(4.8, 'rgba(251,146,60,0.88)', 'rgba(154,52,18,0.55)'),
+          createLeafSprite(6.1, 'rgba(234,88,12,0.84)', 'rgba(254,215,170,0.45)')
+        ],
+        light: [
+          createLeafSprite(3.5, 'rgba(217,119,6,0.82)', 'rgba(146,64,14,0.55)'),
+          createLeafSprite(4.8, 'rgba(194,65,12,0.82)', 'rgba(124,45,18,0.55)'),
+          createLeafSprite(6.1, 'rgba(180,83,9,0.84)', 'rgba(253,186,116,0.45)')
+        ],
+        photo: [
+          createLeafSprite(3.7, 'rgba(245,158,11,0.92)', 'rgba(120,53,15,0.65)'),
+          createLeafSprite(5.0, 'rgba(234,88,12,0.92)', 'rgba(124,45,18,0.65)'),
+          createLeafSprite(6.3, 'rgba(217,119,6,0.92)', 'rgba(254,215,170,0.55)')
+        ]
+      }
+    };
+  }
+
+  function getSeasonToggleSvg(season, isHidden) {
+    if (season === 'spring') {
+      return (
+        '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+        '<circle cx="12" cy="12" r="2.6"/>' +
+        '<path d="M12 4a2.8 2.8 0 0 1 2.4 4.2A2.8 2.8 0 0 1 19 10.6a2.8 2.8 0 0 1-3 4.2A2.8 2.8 0 0 1 12 20a2.8 2.8 0 0 1-4-5.2 2.8 2.8 0 0 1-3-4.2 2.8 2.8 0 0 1 4.6-2.4A2.8 2.8 0 0 1 12 4z"/>' +
+        (isHidden ? '<line x1="4" y1="20" x2="20" y2="4" stroke-width="2.2"/>' : '') +
+        '</svg>'
+      );
+    }
+    if (season === 'summer') {
+      return (
+        '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+        '<circle cx="12" cy="12" r="4"/>' +
+        '<line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/>' +
+        '<line x1="4.9" y1="4.9" x2="7.1" y2="7.1"/><line x1="16.9" y1="16.9" x2="19.1" y2="19.1"/>' +
+        '<line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/>' +
+        '<line x1="4.9" y1="19.1" x2="7.1" y2="16.9"/><line x1="16.9" y1="7.1" x2="19.1" y2="4.9"/>' +
+        (isHidden ? '<line x1="4" y1="20" x2="20" y2="4" stroke-width="2.2"/>' : '') +
+        '</svg>'
+      );
+    }
+    if (season === 'autumn') {
+      return (
+        '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+        '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/>' +
+        '<path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>' +
+        (isHidden ? '<line x1="4" y1="20" x2="20" y2="4" stroke-width="2.2"/>' : '') +
+        '</svg>'
+      );
+    }
+    return (
+      '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+      '<line x1="12" y1="2" x2="12" y2="22"/>' +
+      '<line x1="2" y1="12" x2="22" y2="12"/>' +
+      '<line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>' +
+      '<line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/>' +
+      (isHidden ? '<circle cx="12" cy="12" r="9" stroke-width="1.6" stroke-dasharray="2.5 2.5"/>' : '') +
+      '</svg>'
+    );
+  }
+
   function init() {
     if (!document.body) return;
     injectStyles();
@@ -561,6 +846,8 @@
     var isHidden = getHiddenPref();
     var isSuspended = false;
     var isLight = detectLightTheme();
+    var seasonMode = getSavedSeasonMode();
+    var currentSeason = resolveActiveSeason(seasonMode);
 
     // 1. Canvas Layer
     var canvas = document.createElement('canvas');
@@ -569,82 +856,112 @@
     document.body.appendChild(canvas);
     var ctx = canvas.getContext('2d', { alpha: true });
 
-    // 2. Organic Snowdrift & Corner Frost Overlay Layer
+    // 2. Seasonal Card-Edge Cap & Frost Layer
     var capsHost = document.createElement('div');
     capsHost.id = 'ovpj-snow-caps';
     capsHost.setAttribute('aria-hidden', 'true');
     document.body.appendChild(capsHost);
 
-    // 3. Signature "Hide snow ×" Floating Pill Button
+    // 3. Almost-Transparent Mini Toggle Button
     var toggleBtn = document.createElement('button');
     toggleBtn.type = 'button';
     toggleBtn.id = 'ovpj-snow-toggle';
     document.body.appendChild(toggleBtn);
 
-    var X_ICON =
-      '<svg class="ovpj-st-x" width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">' +
-      '<line x1="2.5" y1="2.5" x2="9.5" y2="9.5"/>' +
-      '<line x1="9.5" y1="2.5" x2="2.5" y2="9.5"/>' +
-      '</svg>';
-
-    var FLAKE_ICON =
-      '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
-      '<line x1="12" y1="2" x2="12" y2="22"/>' +
-      '<line x1="2" y1="12" x2="22" y2="12"/>' +
-      '<line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>' +
-      '<line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/>' +
-      '</svg>';
-
     function renderToggleButton() {
+      var label = SEASON_LABELS[currentSeason] || 'Seasonal';
       toggleBtn.classList.toggle('is-hidden-state', isHidden);
       toggleBtn.classList.toggle('is-light-theme', isLight);
+      toggleBtn.innerHTML = getSeasonToggleSvg(currentSeason, isHidden);
       if (isHidden) {
-        toggleBtn.innerHTML = FLAKE_ICON;
-        toggleBtn.setAttribute('aria-label', 'Show snow');
-        toggleBtn.title = 'Show snow';
+        toggleBtn.setAttribute('aria-label', 'Enable ' + label.toLowerCase() + ' seasonal touches');
+        toggleBtn.title = label + ' (Off) · Tap to enable';
       } else {
-        toggleBtn.innerHTML = '<span>Hide snow</span>' + X_ICON;
-        toggleBtn.setAttribute('aria-label', 'Hide snow');
-        toggleBtn.title = 'Hide seasonal snow';
+        toggleBtn.setAttribute('aria-label', 'Disable ' + label.toLowerCase() + ' seasonal touches');
+        toggleBtn.title = label + ' · Tap to disable';
       }
     }
 
-    // Pre-baked HiDPI sprites (dark theme & light theme sets)
-    var spritesDark = [
-      createFlakeSprite(3, 'rgba(255,255,255,0.98)', 'rgba(232,243,255,0.52)', 'rgba(220,238,255,0)'),
-      createFlakeSprite(5, 'rgba(255,255,255,0.95)', 'rgba(218,236,255,0.44)', 'rgba(205,230,255,0)'),
-      createFlakeSprite(7, 'rgba(255,255,255,1.0)', 'rgba(226,242,255,0.55)', 'rgba(210,235,255,0)')
-    ];
-    var spritesLight = [
-      createFlakeSprite(3, 'rgba(130,175,222,0.92)', 'rgba(155,196,238,0.46)', 'rgba(180,215,248,0)'),
-      createFlakeSprite(5, 'rgba(115,165,218,0.90)', 'rgba(148,192,236,0.42)', 'rgba(175,212,248,0)'),
-      createFlakeSprite(7, 'rgba(105,158,215,0.95)', 'rgba(142,188,235,0.48)', 'rgba(170,210,248,0)')
-    ];
-    // Luminous white snow with subtle cool-slate edge contrast for bright photo lock screens
-    var spritesPhoto = [
-      createFlakeSprite(3.4, 'rgba(255,255,255,1.0)', 'rgba(220,235,250,0.68)', 'rgba(100,130,165,0)'),
-      createFlakeSprite(5.4, 'rgba(255,255,255,1.0)', 'rgba(210,230,248,0.62)', 'rgba(90,120,158,0)'),
-      createFlakeSprite(7.4, 'rgba(255,255,255,1.0)', 'rgba(224,240,255,0.70)', 'rgba(85,115,155,0)')
-    ];
+    var spriteCatalog = buildAllSeasonSprites();
 
-    // Flake pool
+    // Particle pool
     var vw = window.innerWidth;
     var vh = window.innerHeight;
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var flakes = [];
+    var particles = [];
     var activeCapRects = [];
 
-    function computeFlakeCount() {
+    function computeParticleCount() {
       var area = vw * vh;
-      var base = Math.round(area / 21500);
-      if (vw <= 640) return Math.max(28, Math.min(46, base));
-      return Math.max(46, Math.min(86, base));
+      var divisor = currentSeason === 'winter' ? 21500 : currentSeason === 'summer' ? 29000 : 28000;
+      var base = Math.round(area / divisor);
+      if (vw <= 640) return Math.max(22, Math.min(44, base));
+      if (currentSeason === 'winter') return Math.max(46, Math.min(86, base));
+      return Math.max(30, Math.min(58, base));
     }
 
-    function spawnFlake(randomY) {
+    function spawnParticle(randomY) {
       var r = Math.random();
       var layer = r < 0.46 ? 0 : r < 0.83 ? 1 : 2;
-      var radius, vy, baseAlpha, swayAmp, swayFreq;
+      var radius, vy, vx, baseAlpha, swayAmp, swayFreq, rotSpeed;
+
+      if (currentSeason === 'summer') {
+        // Warm rising fireflies / sun-motes
+        radius = layer === 0 ? 1.1 + Math.random() * 0.6 : layer === 1 ? 1.6 + Math.random() * 0.8 : 2.3 + Math.random() * 1.1;
+        vy = -(7 + Math.random() * 13 + layer * 3);
+        vx = (Math.random() - 0.5) * 9;
+        baseAlpha = 0.25 + layer * 0.2 + Math.random() * 0.25;
+        swayAmp = 8 + Math.random() * 11;
+        swayFreq = 0.45 + Math.random() * 0.45;
+        rotSpeed = 0;
+        return {
+          layer: layer,
+          x: Math.random() * (vw + 40) - 20,
+          y: randomY ? Math.random() * vh : vh + 10 + Math.random() * 30,
+          r: radius,
+          vy: vy,
+          vx: vx,
+          alpha: baseAlpha,
+          fade: 1,
+          settling: false,
+          swayAmp: swayAmp,
+          swayFreq: swayFreq,
+          phase: Math.random() * Math.PI * 2,
+          rot: 0,
+          rotSpeed: rotSpeed,
+          canSettle: false
+        };
+      }
+
+      if (currentSeason === 'spring' || currentSeason === 'autumn') {
+        // Drifting petals or autumn leaves
+        radius = layer === 0 ? 1.5 + Math.random() * 0.6 : layer === 1 ? 2.1 + Math.random() * 0.7 : 2.7 + Math.random() * 0.9;
+        vy = (currentSeason === 'spring' ? 16 : 20) + layer * 9 + Math.random() * 11;
+        vx = 5 + Math.random() * 11;
+        baseAlpha = 0.34 + layer * 0.18 + Math.random() * 0.22;
+        swayAmp = 12 + Math.random() * 14;
+        swayFreq = 0.6 + Math.random() * 0.5;
+        rotSpeed = (Math.random() - 0.5) * 1.7;
+        return {
+          layer: layer,
+          x: Math.random() * (vw + 40) - 20,
+          y: randomY ? Math.random() * vh : -12 - Math.random() * 35,
+          r: radius,
+          vy: vy,
+          vx: vx,
+          alpha: baseAlpha,
+          fade: 1,
+          settling: false,
+          swayAmp: swayAmp,
+          swayFreq: swayFreq,
+          phase: Math.random() * Math.PI * 2,
+          rot: Math.random() * Math.PI * 2,
+          rotSpeed: rotSpeed,
+          canSettle: Math.random() < 0.28
+        };
+      }
+
+      // Winter snowfall
       if (layer === 0) {
         radius = 0.85 + Math.random() * 0.7;
         vy = 11 + Math.random() * 13;
@@ -677,8 +994,18 @@
         swayAmp: swayAmp,
         swayFreq: swayFreq,
         phase: Math.random() * Math.PI * 2,
+        rot: 0,
+        rotSpeed: 0,
         canSettle: Math.random() < 0.36
       };
+    }
+
+    function resetParticles() {
+      particles = [];
+      var target = computeParticleCount();
+      for (var i = 0; i < target; i++) {
+        particles.push(spawnParticle(true));
+      }
     }
 
     function resizeCanvas() {
@@ -689,24 +1016,13 @@
       canvas.height = Math.max(1, Math.floor(vh * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      var target = computeFlakeCount();
-      while (flakes.length < target) flakes.push(spawnFlake(true));
-      if (flakes.length > target) flakes.length = target;
+      var target = computeParticleCount();
+      while (particles.length < target) particles.push(spawnParticle(true));
+      if (particles.length > target) particles.length = target;
     }
 
-    // Tracked cap entries keyed by DOM Element
     var capMap = new Map();
     var capOrderSeed = 1;
-
-    function clearAllCaps() {
-      capMap.forEach(function (entry) {
-        if (entry.node && entry.node.parentNode) {
-          entry.node.parentNode.removeChild(entry.node);
-        }
-      });
-      capMap.clear();
-      activeCapRects = [];
-    }
 
     function getTopClipBound() {
       var cfg = APP_CONFIGS[APP_ID] || APP_CONFIGS.portfolio;
@@ -722,12 +1038,10 @@
     }
 
     function positionTogglePill() {
-      // Clear any dynamic inline overrides first
       var customRight = null;
       var customBottom = null;
 
       if (APP_ID === 'chrome') {
-        // Stay cleanly above both the composer bar and the Quick Task templates bar (+ Template button)
         var bottomDockEls = document.querySelectorAll('.composer-bar, .quick-templates-bar, .mobile-thumb-actions');
         var highestTop = vh;
         var foundDock = false;
@@ -740,7 +1054,7 @@
         }
         if (foundDock) {
           customBottom = Math.round(vh - highestTop + 10) + 'px';
-          customRight = (vw <= 640 ? 12 : 22) + 'px';
+          customRight = (vw <= 640 ? 10 : 16) + 'px';
         }
       } else if (APP_ID === 'portfolio') {
         var toTop = document.querySelector('.to-top.show');
@@ -748,7 +1062,7 @@
           var tr = toTop.getBoundingClientRect();
           if (tr.width > 10 && tr.height > 10) {
             customRight = Math.round(vw - tr.left + 12) + 'px';
-            customBottom = Math.round(vh - tr.bottom + (tr.height - 32) / 2) + 'px';
+            customBottom = Math.round(vh - tr.bottom + (tr.height - 22) / 2) + 'px';
           }
         }
       } else if (APP_ID === 'vault' && !isVaultLocked()) {
@@ -759,7 +1073,7 @@
             var mr = mobileBar.getBoundingClientRect();
             if (mr.height > 10 && mr.top < vh) {
               customBottom = Math.round(vh - mr.top + 10) + 'px';
-              customRight = '14px';
+              customRight = '12px';
             }
           }
         }
@@ -772,11 +1086,21 @@
     function updateCaps() {
       positionTogglePill();
 
+      // Check calendar midnight rollover when in 'auto' mode
+      var nextSeason = resolveActiveSeason(seasonMode);
+      if (nextSeason !== currentSeason) {
+        currentSeason = nextSeason;
+        renderToggleButton();
+        resetParticles();
+        capMap.forEach(function (entry) {
+          entry.lastKey = '';
+        });
+      }
+
       var lightNow = detectLightTheme();
       if (lightNow !== isLight) {
         isLight = lightNow;
         renderToggleButton();
-        // Force SVG rebuild for theme palette shift
         capMap.forEach(function (entry) {
           entry.lastKey = '';
         });
@@ -790,7 +1114,6 @@
       var cfg = APP_CONFIGS[APP_ID] || APP_CONFIGS.portfolio;
       var locked = isVaultLocked();
 
-      // Adjust cap z-index cleanly (above lock overlay when Vault is locked, below navbars/modals otherwise)
       capsHost.style.zIndex = String(locked && cfg.lockCapZIndex ? cfg.lockCapZIndex : cfg.capZIndex);
 
       var topClip = getTopClipBound();
@@ -800,7 +1123,6 @@
         capsHost.style.clipPath = '';
       }
 
-      // Hide background caps cleanly when an overlay modal covers normal page cards
       if (!locked && isOverlayModalOpen()) {
         capMap.forEach(function (entry) {
           entry.node.style.display = 'none';
@@ -830,7 +1152,6 @@
           var rect = el.getBoundingClientRect();
           if (rect.width < 110 || rect.height < 22) continue;
           if (rect.bottom <= topClip + 12 || rect.top >= vh - 8 || rect.right <= 8 || rect.left >= vw - 8) continue;
-          // Skip cards whose top edge is clipped above header/viewport
           if (rect.top < topClip - 4) continue;
 
           var cs = window.getComputedStyle(el);
@@ -851,7 +1172,6 @@
         }
       }
 
-      // Remove stale caps
       capMap.forEach(function (entry, el) {
         if (!seenEls.has(el)) {
           if (entry.node && entry.node.parentNode) {
@@ -889,11 +1209,11 @@
         var hRound = Math.min(54, Math.round(r.height));
         var useLightCap = isLight || item.lightSurface;
         var rKey =
-          wRound + ':' + hRound + ':' + Math.round(rTL) + ':' + Math.round(rTR) + ':' + (item.primary ? 1 : 0) + ':' + (useLightCap ? 1 : 0);
+          currentSeason + ':' + wRound + ':' + hRound + ':' + Math.round(rTL) + ':' + Math.round(rTR) + ':' + (item.primary ? 1 : 0) + ':' + (useLightCap ? 1 : 0);
 
         if (entry.lastKey !== rKey) {
           entry.lastKey = rKey;
-          entry.node.innerHTML = buildCapSvgMarkup(r.width, r.height, rTL, rTR, entry.seed, item.primary, useLightCap);
+          entry.node.innerHTML = buildCapSvgMarkup(currentSeason, r.width, r.height, rTL, rTR, entry.seed, item.primary, useLightCap);
         }
 
         entry.node.style.display = 'block';
@@ -921,26 +1241,33 @@
     }
 
     function activeSpriteSet() {
-      if (isLight) return spritesLight;
-      if (APP_ID === 'vault' && isVaultLocked()) return spritesPhoto;
-      return spritesDark;
+      var bucket = spriteCatalog[currentSeason] || spriteCatalog.winter;
+      if (isLight) return bucket.light;
+      if (APP_ID === 'vault' && isVaultLocked()) return bucket.photo;
+      return bucket.dark;
     }
 
-    // Render one static frame (used when prefers-reduced-motion is active)
-    function drawStaticFlakes() {
+    function drawStaticFrame() {
       ctx.clearRect(0, 0, vw, vh);
       var set = activeSpriteSet();
-      for (var i = 0; i < flakes.length; i++) {
-        var f = flakes[i];
+      for (var i = 0; i < particles.length; i++) {
+        var f = particles[i];
         var sprite = set[f.layer];
-        var d = f.r * 3.1;
+        var d = f.r * 3.15;
         ctx.globalAlpha = f.alpha * 0.78;
-        ctx.drawImage(sprite, f.x - d * 0.5, f.y - d * 0.5, d, d);
+        if (f.rot) {
+          ctx.save();
+          ctx.translate(f.x, f.y);
+          ctx.rotate(f.rot);
+          ctx.drawImage(sprite, -d * 0.5, -d * 0.5, d, d);
+          ctx.restore();
+        } else {
+          ctx.drawImage(sprite, f.x - d * 0.5, f.y - d * 0.5, d, d);
+        }
       }
       ctx.globalAlpha = 1;
     }
 
-    // Main animation loop
     var animRaf = null;
     var lastTime = 0;
     var stateCheckAccum = 0;
@@ -961,7 +1288,6 @@
       var dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
 
-      // Periodically re-check arcade-game suspension & dynamic layout
       stateCheckAccum += dt;
       if (stateCheckAccum >= 0.45) {
         stateCheckAccum = 0;
@@ -986,19 +1312,21 @@
       var wind = Math.sin(now * 0.00028) * 7.5;
       var tSec = now * 0.001;
 
-      for (var i = 0; i < flakes.length; i++) {
-        var f = flakes[i];
+      for (var i = 0; i < particles.length; i++) {
+        var f = particles[i];
         if (f.settling) {
           f.fade -= dt * 2.4;
           if (f.fade <= 0) {
-            flakes[i] = spawnFlake(false);
+            particles[i] = spawnParticle(false);
             continue;
           }
         } else {
           f.y += f.vy * dt;
           f.x += (f.vx + wind * (0.45 + f.layer * 0.35) + Math.sin(tSec * f.swayFreq + f.phase) * f.swayAmp * 0.6) * dt;
+          if (f.rotSpeed) {
+            f.rot += f.rotSpeed * dt;
+          }
 
-          // Subtle settling when a flake touches the top snowdrift of a visible card
           if (f.canSettle && activeCapRects.length) {
             for (var c = 0; c < activeCapRects.length; c++) {
               var cr = activeCapRects[c];
@@ -1009,8 +1337,11 @@
             }
           }
 
-          if (f.y > vh + 12) {
-            flakes[i] = spawnFlake(false);
+          if (f.vy < 0 && f.y < -16) {
+            particles[i] = spawnParticle(false);
+            continue;
+          } else if (f.vy >= 0 && f.y > vh + 14) {
+            particles[i] = spawnParticle(false);
             continue;
           }
           if (f.x < -24) f.x = vw + 20;
@@ -1019,9 +1350,20 @@
 
         var sprite = set[f.layer];
         var drawSize = f.r * 3.15;
-        var twinkle = 0.88 + 0.12 * Math.sin(tSec * 1.4 + f.phase);
-        ctx.globalAlpha = f.alpha * f.fade * twinkle;
-        ctx.drawImage(sprite, f.x - drawSize * 0.5, f.y - drawSize * 0.5, drawSize, drawSize);
+        var pulse = currentSeason === 'summer'
+          ? 0.55 + 0.45 * Math.sin(tSec * 2.1 + f.phase)
+          : 0.88 + 0.12 * Math.sin(tSec * 1.4 + f.phase);
+        ctx.globalAlpha = f.alpha * f.fade * pulse;
+
+        if (f.rot) {
+          ctx.save();
+          ctx.translate(f.x, f.y);
+          ctx.rotate(f.rot);
+          ctx.drawImage(sprite, -drawSize * 0.5, -drawSize * 0.5, drawSize, drawSize);
+          ctx.restore();
+        } else {
+          ctx.drawImage(sprite, f.x - drawSize * 0.5, f.y - drawSize * 0.5, drawSize, drawSize);
+        }
       }
       ctx.globalAlpha = 1;
 
@@ -1031,7 +1373,7 @@
     function startLoop() {
       if (isHidden) return;
       if (reducedMotionMQ.matches) {
-        drawStaticFlakes();
+        drawStaticFrame();
         return;
       }
       if (animRaf === null && !document.hidden) {
@@ -1063,16 +1405,30 @@
       }
     }
 
+    function applySeasonMode(mode) {
+      seasonMode = mode && VALID_SEASONS[mode] ? mode : 'auto';
+      saveSeasonMode(seasonMode);
+      currentSeason = resolveActiveSeason(seasonMode);
+      renderToggleButton();
+      resetParticles();
+      capMap.forEach(function (entry) {
+        entry.lastKey = '';
+      });
+      scheduleCapsUpdate();
+      if (!isHidden && reducedMotionMQ.matches) {
+        drawStaticFrame();
+      }
+    }
+
     toggleBtn.addEventListener('click', function (e) {
       e.stopPropagation();
       setHidden(!isHidden);
     });
 
-    // React to layout, scroll, resize, visibility, and DOM/theme mutations
     window.addEventListener('resize', function () {
       resizeCanvas();
       scheduleCapsUpdate();
-      if (!isHidden && reducedMotionMQ.matches) drawStaticFlakes();
+      if (!isHidden && reducedMotionMQ.matches) drawStaticFrame();
     }, { passive: true });
 
     window.addEventListener('scroll', scheduleCapsUpdate, { passive: true, capture: true });
@@ -1102,7 +1458,6 @@
         subtree: false
       });
 
-      // Also watch app-specific dynamic containers (OrlandoChrome chat pane, Vault lock overlay, Timer tabs)
       var dynamicWatchIds = [
         'chatMain',
         'vaultLockOverlay',
@@ -1131,33 +1486,35 @@
       reducedMotionMQ.addEventListener('change', function () {
         if (reducedMotionMQ.matches) {
           stopLoop();
-          if (!isHidden) drawStaticFlakes();
+          if (!isHidden) drawStaticFrame();
         } else if (!isHidden) {
           startLoop();
         }
       });
     }
 
-    // Initial bootstrap
     resizeCanvas();
     isSuspended = isBlockingGameOrModalActive();
     renderToggleButton();
     syncVisibilityClasses();
     scheduleCapsUpdate();
-    // Second pass after web fonts / dynamic JS render settle
     setTimeout(scheduleCapsUpdate, 320);
     setTimeout(scheduleCapsUpdate, 1100);
     if (!isHidden) {
       startLoop();
     }
 
-    // Public control API
+    // Public control & calendar season API
     window.ovpjSeasonalSnow = {
       appId: APP_ID,
       show: function () { setHidden(false); },
       hide: function () { setHidden(true); },
       toggle: function () { setHidden(!isHidden); },
       isEnabled: function () { return !isHidden; },
+      getSeason: function () { return currentSeason; },
+      getSeasonMode: function () { return seasonMode; },
+      getCalendarSeason: function (d) { return getCalendarSeason(d); },
+      setSeason: function (mode) { applySeasonMode(mode); },
       refreshCaps: function () { updateCaps(); }
     };
   }
