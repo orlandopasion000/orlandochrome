@@ -12134,6 +12134,87 @@
       this._drawCelestialMandala(ctx, cx, cy - 22 * u, rad, rot, pal, auraAlpha, isT10);
     },
 
+    // === ADDED (v476): PRIORITY TARGET ACQUISITION FOR MOVABLE SOVEREIGN PRISM DRONES ===
+    // Strictly targets Hostiles ONLY (Boss > Boss Pylons > Voidblooms > Shootable Drones > Volatile Hazards) — NEVER touches Good Nodes!
+    _acquirePrismTargets(cx, cy, count, isT10) {
+      const targets = [];
+      const boss = (typeof state !== 'undefined') ? state.boss : null;
+      const bossAlive = Boolean(boss && boss.phase === 'fighting' && Number.isFinite(boss.x) && Number.isFinite(boss.y));
+
+      // 1. Always reserve top priority slots for the Active Boss & its Shield Pylons ("target enemies especially the boss!")
+      const pylonList = [];
+      if (bossAlive && boss.pylons && boss.pylons.length > 0) {
+        for (let i = 0; i < boss.pylons.length; i++) {
+          const pyl = boss.pylons[i];
+          if (pyl && pyl.hp > 0 && Number.isFinite(pyl.x) && Number.isFinite(pyl.y)) {
+            pylonList.push({ kind: 'pylon', ref: pyl, x: pyl.x, y: pyl.y, r: pyl.r || 28 });
+          }
+        }
+      }
+
+      // 2. Active Voidblooms & Hostile Falling Hazards
+      const otherThreats = [];
+      if (typeof VoidbloomEngine !== 'undefined' && VoidbloomEngine.nodes && VoidbloomEngine.nodes.length > 0) {
+        for (let i = 0; i < VoidbloomEngine.nodes.length; i++) {
+          const vb = VoidbloomEngine.nodes[i];
+          if (vb && vb.active && Number.isFinite(vb.x) && Number.isFinite(vb.y)) {
+            otherThreats.push({ kind: 'voidbloom', ref: vb, x: vb.x, y: vb.y, r: vb.r || 30, dist: Math.hypot(vb.x - cx, vb.y - cy) });
+          }
+        }
+      }
+      if (typeof state !== 'undefined' && state.particles && state.particles.length > 0) {
+        for (let i = 0; i < state.particles.length; i++) {
+          const pt = state.particles[i];
+          if (pt && (isHazardNode(pt.nodeClass) || pt.isShard) && pt.y > -40 && Number.isFinite(pt.x) && Number.isFinite(pt.y)) {
+            otherThreats.push({ kind: 'hazard', ref: pt, x: pt.x, y: pt.y, r: pt.headR || 26, dist: Math.hypot(pt.x - cx, pt.y - cy) });
+          }
+        }
+      }
+      if (typeof state !== 'undefined' && state.bossBullets && state.bossBullets.length > 0) {
+        for (let i = 0; i < state.bossBullets.length; i++) {
+          const bb = state.bossBullets[i];
+          if (bb && bb.isDrone && bb.hp > 0 && Number.isFinite(bb.x) && Number.isFinite(bb.y)) {
+            otherThreats.push({ kind: 'drone', ref: bb, x: bb.x, y: bb.y, r: bb.r || 14, dist: Math.hypot(bb.x - cx, bb.y - cy) });
+          }
+        }
+      }
+      otherThreats.sort((a, b) => a.dist - b.dist);
+
+      // Assign at least half of Prism Drones directly to Boss / Boss Pylons when fighting a Boss!
+      const bossQuota = bossAlive ? Math.max(1, Math.ceil(count * (otherThreats.length > 0 ? 0.5 : 1.0))) : 0;
+      for (let bi = 0; bi < bossQuota && targets.length < count; bi++) {
+        if (pylonList.length > 0 && (bi % 3 === 2)) {
+          const p = pylonList[bi % pylonList.length];
+          targets.push({ ...p });
+        } else {
+          targets.push({ kind: 'boss', ref: boss, x: boss.x, y: boss.y, r: boss.hitR || 46 });
+        }
+      }
+      for (let ti = 0; ti < otherThreats.length && targets.length < count; ti++) {
+        targets.push(otherThreats[ti]);
+      }
+      // Fill remaining drones back onto Boss / Pylons / sorted threats
+      if (bossAlive) {
+        let idx = 0;
+        while (targets.length < count) {
+          if (pylonList.length > 0 && idx % 2 === 1) {
+            const p = pylonList[idx % pylonList.length];
+            targets.push({ ...p });
+          } else {
+            targets.push({ kind: 'boss', ref: boss, x: boss.x, y: boss.y, r: boss.hitR || 46 });
+          }
+          idx++;
+        }
+      } else if (otherThreats.length > 0) {
+        let idx = 0;
+        while (targets.length < count) {
+          targets.push(otherThreats[idx % otherThreats.length]);
+          idx++;
+        }
+      }
+      return targets;
+    },
+
     _drawSovereignFrontPrisms(ctx, mode, tierIdx, cx, cy, u, now, isPortalPreview) {
       if (tierIdx < 9 || isPortalPreview) return;
       const isT10 = tierIdx >= 10;
@@ -12145,10 +12226,12 @@
       const gunT = (typeof state !== 'undefined' && state.gunDeployT) ? Math.max(0, Math.min(1, state.gunDeployT)) : 0;
       const intensity = Math.max(gunT, isUlt ? 1.0 : 0, isSig ? 1.0 : 0);
 
-      // Tier X shows orbiting prism blades even at idle (0.72), flaring to 1.0 when firing/ult! Tier IX deploys 2 bold flanking prism funnels
+      // Tier X shows orbiting prism blades even at idle (0.72), flaring to 1.0 when firing/ult/sig!
       const prismAlpha = isT10 ? (0.72 + intensity * 0.28) : Math.max(0.55, intensity);
       if (prismAlpha <= 0.04) return;
 
+      const canvasW = Math.max(320, (typeof cachedCanvasRect !== 'undefined' && cachedCanvasRect && cachedCanvasRect.width) ? cachedCanvasRect.width : (window.innerWidth || 800));
+      const canvasH = Math.max(240, (typeof cachedCanvasRect !== 'undefined' && cachedCanvasRect.height) ? cachedCanvasRect.height : (window.innerHeight || 600));
       const bank = (CoreKinematics && CoreKinematics.bodyBank) ? (CoreKinematics.bodyBank * 0.44) : 0;
       const mzs = isT10
         ? CoreGeometryDB.getTier10Muzzles(mode, u, cx, cy, bank, 0)
@@ -12180,31 +12263,65 @@
         }
       }
 
-      // 2. Floating Crystalline Prism Blades arrayed GRANDLY OUTSIDE the full wingspan (6 symmetrical orbital blades for Tier X, 2 flanking prism funnels for Tier IX)
+      // 2. MOVABLE, FLEXIBLE, TARGET-SEEKING FLOATING PRISM WEAPON DRONES (6 Drones for Tier X, 2 Drones for Tier IX!)
       const bladeDefs = isT10
         ? [
-            { ox: -332, oy:  -12, tilt: -0.36, sz: 34 },
-            { ox:  332, oy:  -12, tilt:  0.36, sz: 34 },
-            { ox: -286, oy: -124, tilt: -0.24, sz: 36 },
-            { ox:  286, oy: -124, tilt:  0.24, sz: 36 },
-            { ox: -196, oy: -214, tilt: -0.14, sz: 32 },
-            { ox:  196, oy: -214, tilt:  0.14, sz: 32 }
+            { ox: -328, oy:  -18, tilt: -0.36, sz: 34, flankDir: -1, ringBias: 0.95 },
+            { ox:  328, oy:  -18, tilt:  0.36, sz: 34, flankDir:  1, ringBias: 0.95 },
+            { ox: -278, oy: -128, tilt: -0.24, sz: 36, flankDir: -1, ringBias: 0.68 },
+            { ox:  278, oy: -128, tilt:  0.24, sz: 36, flankDir:  1, ringBias: 0.68 },
+            { ox: -188, oy: -214, tilt: -0.14, sz: 33, flankDir: -1, ringBias: 0.42 },
+            { ox:  188, oy: -214, tilt:  0.14, sz: 33, flankDir:  1, ringBias: 0.42 }
           ]
         : [
-            { ox: -268, oy: -108, tilt: -0.18, sz: 34 },
-            { ox:  268, oy: -108, tilt:  0.18, sz: 34 }
+            { ox: -264, oy: -110, tilt: -0.18, sz: 34, flankDir: -1, ringBias: 0.72 },
+            { ox:  264, oy: -110, tilt:  0.18, sz: 34, flankDir:  1, ringBias: 0.72 }
           ];
 
-      const spread = 0.92 + intensity * 0.12;
+      const targets = (intensity > 0.08) ? this._acquirePrismTargets(cx, cy, bladeDefs.length, isT10) : [];
+      if (!this._prismDronePos) this._prismDronePos = {};
+      const stateKeyBase = `${mode}_${isT10 ? 10 : 9}`;
+      const spread = 0.92 + intensity * 0.14;
       const seedTick = Math.floor(now / 45);
-      const bladePts = bladeDefs.map((bd, bi) => ({
-        x: cx + bd.ox * u * spread,
-        y: cy + bd.oy * u + Math.sin(now * 0.0055 + bi * 1.15) * 5.0 * u + bob * 0.35,
-        bd,
-        bi
-      }));
+      const reducedM = (typeof _prefersReducedMotion !== 'undefined' && _prefersReducedMotion);
 
-      // On Tier X, chain adjacent prism blades along each wing arc with crackling golden-cyan lightning!
+      const bladePts = bladeDefs.map((bd, bi) => {
+        const tgt = targets[bi] || null;
+        // Home idle wingspan coordinate
+        const idleX = cx + bd.ox * u * spread;
+        const idleY = cy + bd.oy * u + Math.sin(now * 0.0055 + bi * 1.15) * 5.0 * u + bob * 0.35;
+
+        let goalX = idleX;
+        let goalY = idleY;
+        if (intensity > 0.08) {
+          // Move forward & dynamically orbit/flank toward locked enemy so drones hunt instead of sitting static!
+          const orbitW = reducedM ? 0 : Math.sin(now * 0.0042 + bi * 1.35) * (isT10 ? 34 : 24) * u;
+          const orbitH = reducedM ? 0 : Math.cos(now * 0.0038 + bi * 1.05) * (isT10 ? 22 : 16) * u;
+          if (tgt) {
+            const pullX = (tgt.x - idleX) * (isT10 ? 0.24 : 0.18);
+            const advY = -Math.min(135 * u, Math.max(48 * u, (cy - tgt.y) * (isT10 ? 0.24 : 0.18)));
+            goalX = Math.max(26, Math.min(canvasW - 26, idleX + pullX + orbitW));
+            goalY = Math.max(58, Math.min(canvasH - 42, idleY + advY + orbitH));
+          } else {
+            goalX = Math.max(26, Math.min(canvasW - 26, idleX + orbitW * 0.8));
+            goalY = Math.max(58, Math.min(canvasH - 42, idleY - 46 * u + orbitH * 0.8));
+          }
+        }
+
+        const key = `${stateKeyBase}_${bi}`;
+        let prev = this._prismDronePos[key];
+        if (!prev || !Number.isFinite(prev.x) || Math.hypot(goalX - prev.x, goalY - prev.y) > Math.max(canvasW, canvasH) * 0.45) {
+          prev = { x: goalX, y: goalY };
+          this._prismDronePos[key] = prev;
+        } else {
+          const lerp = intensity > 0.08 ? 0.24 : 0.18;
+          prev.x += (goalX - prev.x) * lerp;
+          prev.y += (goalY - prev.y) * lerp;
+        }
+        return { x: prev.x, y: prev.y, bd, bi, tgt };
+      });
+
+      // Chain adjacent moving Prism Drones along each flank arc with crackling energy conduits
       if (isT10 && intensity > 0.08) {
         [[0, 2], [2, 4], [1, 3], [3, 5]].forEach(([a, b], ci) => {
           this._drawJaggedPlasmaArc(
@@ -12218,41 +12335,167 @@
         });
       }
 
-      bladePts.forEach(({ x: bx, y: by, bd, bi }) => {
-        const aimAng = (intensity > 0.10)
-          ? (Math.atan2((cmz.y - 165 * u) - by, cmz.x - bx) + Math.PI * 0.5)
+      // Continuous Live Homing Damage & Homing Prism Missiles while actively firing/casting
+      const activeGame = Boolean(typeof state !== 'undefined' && state.active && !state.paused && state.roundPhase !== 'cleared');
+      const canDealLivePrismDmg = Boolean(activeGame && intensity > 0.5 && (typeof state.gunDeployT !== 'undefined' && state.gunDeployT > 0.4 && (state.coreAmmo || 0) > 0 || isUlt || isSig));
+      const doDmgTick = canDealLivePrismDmg && ((now - (this._lastPrismBeamHitAt || 0)) >= 95);
+      const doMissileVolley = canDealLivePrismDmg && ((now - (this._lastPrismMissileAt || 0)) >= (isT10 ? 185 : 260));
+      if (doDmgTick) this._lastPrismBeamHitAt = now;
+      if (doMissileVolley) this._lastPrismMissileAt = now;
+
+      const bossHitOnce = { done: false };
+      bladePts.forEach(({ x: bx, y: by, bd, bi, tgt }) => {
+        // Compute true target endpoint: EITHER locked enemy (Boss/Pylon/Voidbloom/Hazard/Drone) OR full-screen sweep!
+        let tx, ty;
+        if (tgt) {
+          tx = tgt.x;
+          ty = tgt.y;
+        } else {
+          // Empty sky sweep: sweep smoothly forward all the way across top of screen (NEVER stops mid-air in a short triangle!)
+          const sweepX = bx + bd.flankDir * (Math.sin(now * 0.004 + bi) * 90 - 35) * u;
+          tx = Math.max(24, Math.min(canvasW - 24, sweepX));
+          ty = -16;
+        }
+
+        const aimAng = (intensity > 0.08)
+          ? (Math.atan2(ty - by, tx - bx) + Math.PI * 0.5)
           : bd.tilt;
 
-        // Live crackling lightning tether linking each Prism Blade to the cannon core
+        // Live energy feed tether linking core muzzle -> agile Prism Weapon Drone
         if (intensity > 0.08) {
           this._drawJaggedPlasmaArc(
-            ctx, bx, by, cmz.x, cmz.y - 10 * u,
-            (isT10 ? 13 : 9) * u, seedTick + bi * 7.3,
+            ctx, cmz.x, cmz.y - 10 * u, bx, by,
+            (isT10 ? 11 : 8) * u, seedTick + bi * 7.3,
             (bi % 2 === 0) ? pal.gold : pal.main,
             'rgba(255, 255, 255, ',
-            intensity * (isT10 ? 0.90 : 0.78),
-            isT10 ? 1.05 : 0.88
+            intensity * (isT10 ? 0.72 : 0.62),
+            isT10 ? 0.95 : 0.80
           );
-          // Bold converging golden-cyan laser beams firing from each Prism Blade into the apex lane!
+
+          // STRONG TARGET-SEEKING ASSAULT BEAM / DRAGON-FIRE / PRISMATIC LASER DIRECTLY INTO ENEMY / BOSS!
           ctx.save();
           ctx.globalCompositeOperation = 'lighter';
           ctx.lineCap = 'round';
-          const apexX = isUlt ? cmz.x : (cmz.x + Math.sign(bx - cmz.x) * (isT10 ? 34 : 42) * u);
-          const apexY = isUlt ? Math.max(24, cmz.y - 120 * u) : Math.max(0, by - (isT10 ? 360 : 280) * u);
-          const bGrad = ctx.createLinearGradient(bx, by, apexX, apexY);
+          const beamOuterW = Math.max(10, (isT10 ? (isUlt || isSig ? 22 : 16) : (isUlt || isSig ? 15 : 11)) * u);
+          const muzzleX = bx + Math.sin(aimAng) * (bd.sz * 0.65 * u);
+          const muzzleY = by - Math.cos(aimAng) * (bd.sz * 0.65 * u);
+
+          const bGrad = ctx.createLinearGradient(muzzleX, muzzleY, tx, ty);
           bGrad.addColorStop(0.0, `rgba(255, 255, 255, ${0.98 * intensity})`);
-          bGrad.addColorStop(0.42, `${(bi % 2 === 0) ? pal.gold : pal.main}${0.88 * intensity})`);
-          bGrad.addColorStop(1.0, `${pal.main}${isUlt ? 0.82 * intensity : 0}`);
+          bGrad.addColorStop(0.35, `${(bi % 2 === 0) ? pal.gold : pal.main}${0.94 * intensity})`);
+          bGrad.addColorStop(0.75, `${pal.accent}${0.90 * intensity})`);
+          bGrad.addColorStop(1.0, `rgba(255, 255, 255, ${tgt ? 0.98 * intensity : 0.55 * intensity})`);
+
           ctx.strokeStyle = bGrad;
-          ctx.lineWidth = Math.max(3.6, (isUlt ? 8.5 : 5.8) * u);
+          ctx.lineWidth = beamOuterW;
           ctx.beginPath();
-          ctx.moveTo(bx, by - bd.sz * 0.65 * u);
-          ctx.lineTo(apexX, apexY);
+          ctx.moveTo(muzzleX, muzzleY);
+          ctx.lineTo(tx, ty);
           ctx.stroke();
-          ctx.strokeStyle = `rgba(255, 255, 255, ${0.96 * intensity})`;
-          ctx.lineWidth = Math.max(1.5, (isUlt ? 3.0 : 2.1) * u);
+
+          // Mode-specific texture overlay along the target-seeking strike!
+          if (mode === 'meteor' && !reducedM) {
+            // Blazing magma flame core + jagged thermal pulse along the beam into the Boss/target!
+            this._drawJaggedPlasmaArc(ctx, muzzleX, muzzleY, tx, ty, 11 * u, seedTick + bi * 4.9, 'rgba(249, 115, 22, ', 'rgba(254, 240, 138, ', 0.92 * intensity, isT10 ? 1.3 : 1.0);
+          } else if (mode === 'helix' && !reducedM) {
+            // Braided chromatic aqua-rose crystal ribbon spiraling straight into the Boss/target!
+            const steps = 12;
+            const dx = tx - muzzleX, dy = ty - muzzleY;
+            const len = Math.hypot(dx, dy) || 1;
+            const nx = -dy / len, ny = dx / len;
+            ctx.strokeStyle = (bi % 2 === 0) ? `rgba(244, 114, 182, ${0.90 * intensity})` : `rgba(34, 211, 238, ${0.90 * intensity})`;
+            ctx.lineWidth = Math.max(2.2, 3.6 * u);
+            ctx.beginPath();
+            for (let si = 0; si <= steps; si++) {
+              const f = si / steps;
+              const off = Math.sin(f * Math.PI * 5 - now * 0.032 + bi) * 11 * u * Math.sin(f * Math.PI);
+              const px = muzzleX + dx * f + nx * off;
+              const py = muzzleY + dy * f + ny * off;
+              if (si === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+          } else if (!reducedM) {
+            // Dynamo high-voltage homing lightning coiled along the Sapphire-Gold Rail-Laser!
+            this._drawJaggedPlasmaArc(ctx, muzzleX, muzzleY, tx, ty, 12 * u, seedTick + bi * 3.7, 'rgba(103, 232, 249, ', 'rgba(254, 240, 138, ', 0.90 * intensity, isT10 ? 1.25 : 1.0);
+          }
+
+          // Piercing pure-white hot laser spine all the way into the enemy!
+          ctx.strokeStyle = `rgba(255, 255, 255, ${0.98 * intensity})`;
+          ctx.lineWidth = Math.max(2.4, (isT10 ? 4.8 : 3.4) * u);
+          ctx.beginPath();
+          ctx.moveTo(muzzleX, muzzleY);
+          ctx.lineTo(tx, ty);
           ctx.stroke();
+
+          // Visible Impact Detonation Flare + Target Lock Ring directly on locked Enemy / Boss!
+          if (tgt) {
+            const impR = (isT10 ? 28 : 20) * u * (0.85 + 0.25 * Math.sin(now * 0.025 + bi));
+            ctx.strokeStyle = `${pal.gold}${0.88 * intensity})`;
+            ctx.lineWidth = Math.max(2.0, 3.0 * u);
+            ctx.beginPath();
+            ctx.arc(tx, ty, impR, 0, Math.PI * 2);
+            ctx.stroke();
+            CoreKinematics._drawStarGlint(ctx, tx, ty, impR * 1.15, '#ffffff');
+          }
           ctx.restore();
+
+          // Apply Real Target-Seeking Beam Damage on locked Enemy / Boss / Pylon!
+          if (doDmgTick && tgt && typeof RoundBossEngine !== 'undefined') {
+            const beamDmg = isT10 ? 6.5 : 3.8;
+            if (tgt.kind === 'pylon' && tgt.ref && tgt.ref.hp > 0) {
+              RoundBossEngine.damagePylon(tgt.ref, isT10 ? 2.6 : 1.5, now, tgt.x, tgt.y);
+            } else if (tgt.kind === 'boss' && !bossHitOnce.done && state.boss && state.boss.phase === 'fighting') {
+              bossHitOnce.done = true;
+              const bossBeamDmg = isT10 ? 18 : 10;
+              RoundBossEngine.damageBoss(bossBeamDmg, now, false, tgt.x, tgt.y);
+            } else if (tgt.kind === 'voidbloom' && tgt.ref && tgt.ref.active && typeof VoidbloomEngine !== 'undefined') {
+              VoidbloomEngine.hitByShot(tgt.x, tgt.y, beamDmg, now, 'shot');
+            } else if (tgt.kind === 'hazard' && tgt.ref) {
+              const pIdx = state.particles.indexOf(tgt.ref);
+              if (pIdx >= 0) {
+                const pt = tgt.ref;
+                if (pt.shotHp === undefined) pt.shotHp = getHazardBaseShotHp(pt.nodeClass, state.currentRound);
+                pt.shotHp -= beamDmg;
+                if (pt.shotHp <= 0) {
+                  state.score += 300;
+                  RoundBossEngine._spawnHitSparks(pt.x, pt.y, pal.mainHex, 10);
+                  state.particles.splice(pIdx, 1);
+                  if (typeof SkillSystem !== 'undefined') SkillSystem.onEnemyDestroyed();
+                }
+              }
+            }
+          }
+
+          // Launch Real Target-Seeking Homing Prism Missiles/Bolts from each Prism Drone!
+          if (doMissileVolley && typeof state.playerShots !== 'undefined') {
+            const shotCap = isT10 ? 120 : 80;
+            if (state.playerShots.length < shotCap && (bi % (isT10 ? 1 : 1) === 0)) {
+              const spd = isT10 ? 24.5 : 21.0;
+              const angM = Math.atan2(ty - by, tx - bx);
+              state.playerShots.push({
+                x: bx,
+                y: by,
+                vx: Math.cos(angM) * spd,
+                vy: Math.sin(angM) * spd,
+                dmg: isT10 ? 8.5 : 5.2,
+                mode: mode,
+                heavy: true,
+                homing: true,
+                homingSpeed: spd,
+                homingTurn: isT10 ? 0.24 : 0.18,
+                targetKind: tgt ? tgt.kind : 'boss',
+                targetRef: tgt ? tgt.ref : null,
+                bornAt: now,
+                phase: bi * 0.9,
+                isFifth: true,
+                isTier10Scepter: true,
+                isTier10: isT10,
+                pierce: isT10 ? 3 : 2,
+                hitRadius: isT10 ? 44 : 34,
+                splashR: isT10 ? 130 : 85
+              });
+            }
+          }
         }
 
         this._drawFloatingPrismBlade(ctx, bx, by, aimAng, bd.sz * u, pal, prismAlpha);
@@ -24842,10 +25085,42 @@
 
       for (let i = state.playerShots.length - 1; i >= 0; i--) {
         const s = state.playerShots[i];
+        if (s.homing) {
+          let tx = null, ty = null;
+          if (s.targetKind === 'pylon' && s.targetRef && s.targetRef.hp > 0) {
+            tx = s.targetRef.x; ty = s.targetRef.y;
+          } else if (s.targetKind === 'voidbloom' && s.targetRef && s.targetRef.active) {
+            tx = s.targetRef.x; ty = s.targetRef.y;
+          } else if (s.targetKind === 'hazard' && s.targetRef && state.particles.includes(s.targetRef)) {
+            tx = s.targetRef.x; ty = s.targetRef.y;
+          } else if (boss && boss.phase === 'fighting') {
+            tx = boss.x; ty = boss.y;
+          } else {
+            let bestD = Infinity;
+            for (let hi = 0; hi < state.particles.length; hi++) {
+              const hp = state.particles[hi];
+              if (!hp || !isHazardNode(hp.nodeClass)) continue;
+              const d = Math.hypot(hp.x - s.x, hp.y - s.y);
+              if (d < bestD) { bestD = d; tx = hp.x; ty = hp.y; }
+            }
+          }
+          if (tx !== null && ty !== null) {
+            const wantAng = Math.atan2(ty - s.y, tx - s.x);
+            const curAng = Math.atan2(s.vy, s.vx);
+            let diff = wantAng - curAng;
+            while (diff > Math.PI) diff -= Math.PI * 2;
+            while (diff < -Math.PI) diff += Math.PI * 2;
+            const turn = Math.max(- (s.homingTurn || 0.20), Math.min(s.homingTurn || 0.20, diff * dtScale));
+            const spd = s.homingSpeed || Math.hypot(s.vx, s.vy) || 22;
+            const nextAng = curAng + turn;
+            s.vx = Math.cos(nextAng) * spd;
+            s.vy = Math.sin(nextAng) * spd;
+          }
+        }
         s.x += s.vx * dtScale;
         s.y += s.vy * dtScale;
 
-        if (s.y < -60 || s.x < -60 || s.x > w + 60) {
+        if (s.y < -80 || s.y > h + 80 || s.x < -80 || s.x > w + 80) {
           state.playerShots.splice(i, 1);
           continue;
         }
