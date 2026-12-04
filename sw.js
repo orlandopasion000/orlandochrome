@@ -1,11 +1,11 @@
 /* OrlandoChrome · Offline-First Service Worker (PWA Ready) */
-const CACHE_NAME = 'orlandochrome-v476_homing_prism_weapons';
+const CACHE_NAME = 'orlandochrome-v478_boss_practice_mode';
 const ASSETS = [
   './',
   './index.html',
   './styles.css?v=arcade470_20boss_leaderboard',
-  './game.js?v=arcade476_homing_prism_weapons',
-  './assets/seasonal-snow.js?v=winter2026',
+  './game.js?v=arcade478_boss_practice_mode',
+  './assets/seasonal-snow.js?v=seasonal2026',
   './assets/core-geometry-db.json?v=arcade452_sovereign_final',
   './assets/core-dynamo-t1.png?v=arcade452_sovereign_final',
   './assets/core-dynamo-t2.png?v=arcade452_sovereign_final',

@@ -26052,23 +26052,43 @@
         state.currentRound = Math.min(MAX_CAMPAIGN_ROUNDS, state.currentRound + 1);
         state.currentWave = Math.min(10, state.currentRound);
         const nextSpec = this.getSpec(state.currentRound, state.catcherType);
-        state.roundPhase = 'gauntlet';
-        state.roundNodesCaught = 0;
-        state.roundQuota = nextSpec.quota;
-        state.roundGauntletMs = 0;
-        state.roundMinDurationMs = nextSpec.minDurationSec * 1000;
-        state.roundSubWave = 1;
-        state.roundOverchargeBonusCount = 0;
-        state.boss = null;
-        state.roundBanner = {
-          title: `ROUND ${nextSpec.round} / ${MAX_CAMPAIGN_ROUNDS} · WAVE 1/3 · ${nextSpec.name}`,
-          sub: `${nextSpec.minDurationSec}s & ${nextSpec.quota} Nodes to Challenge ${nextSpec.round === MAX_CAMPAIGN_ROUNDS ? 'FINAL BOSS' : 'Boss'} (${nextSpec.maxHp.toLocaleString()} HP)`,
-          color: nextSpec.round === MAX_CAMPAIGN_ROUNDS ? '#fde047' : '#c084fc',
-          startTime: now,
-          duration: 2700
-        };
-        audio.playPhaseSwitch();
-        updateHeaderUI();
+        if (state.isPracticeMode) {
+          state.roundNodesCaught = 0;
+          state.roundQuota = nextSpec.quota;
+          state.roundGauntletMs = 0;
+          state.roundMinDurationMs = nextSpec.minDurationSec * 1000;
+          state.roundSubWave = 1;
+          state.roundOverchargeBonusCount = 0;
+          state.coreAmmo = Math.max(state.coreAmmo || 0, 40);
+          this.spawnBoss(nextSpec.round, now, w, h, false);
+          state.roundBanner = {
+            title: `PRACTICE · ROUND ${nextSpec.round} / ${MAX_CAMPAIGN_ROUNDS} BOSS`,
+            sub: `${nextSpec.name} · ${nextSpec.maxHp.toLocaleString()} HP`,
+            color: nextSpec.round === MAX_CAMPAIGN_ROUNDS ? '#fde047' : '#f43f5e',
+            startTime: now,
+            duration: 2400
+          };
+          audio.playBossWarningSiren();
+          updateHeaderUI();
+        } else {
+          state.roundPhase = 'gauntlet';
+          state.roundNodesCaught = 0;
+          state.roundQuota = nextSpec.quota;
+          state.roundGauntletMs = 0;
+          state.roundMinDurationMs = nextSpec.minDurationSec * 1000;
+          state.roundSubWave = 1;
+          state.roundOverchargeBonusCount = 0;
+          state.boss = null;
+          state.roundBanner = {
+            title: `ROUND ${nextSpec.round} / ${MAX_CAMPAIGN_ROUNDS} · WAVE 1/3 · ${nextSpec.name}`,
+            sub: `${nextSpec.minDurationSec}s & ${nextSpec.quota} Nodes to Challenge ${nextSpec.round === MAX_CAMPAIGN_ROUNDS ? 'FINAL BOSS' : 'Boss'} (${nextSpec.maxHp.toLocaleString()} HP)`,
+            color: nextSpec.round === MAX_CAMPAIGN_ROUNDS ? '#fde047' : '#c084fc',
+            startTime: now,
+            duration: 2700
+          };
+          audio.playPhaseSwitch();
+          updateHeaderUI();
+        }
       }
 
       const boss = state.boss;
@@ -27354,7 +27374,10 @@
     active: false,
     paused: false,
     _pauseStartedAt: 0,
-    gameType: 'math',
+    gameType: 'dynamo',
+    isPracticeMode: false,
+    practiceModel: 'dynamo',
+    practiceStartTier: 10,
     score: 0,
     combo: 1,
     prevEvaluatedCombo: 1,
@@ -27363,8 +27386,6 @@
     tier8HatchLock: false,
     tier9HatchLock: false,
     tier10HatchLock: false,
-    targetMultiple: 7, // Chosen multiple for Reflex Numbers Blitz (1 to 9)
-    isChoosingMultiple: false, // True until player chooses 1-9
     floatingTexts: [],
     hazardLasers: [],
     empShockwaves: [],
@@ -27451,6 +27472,7 @@
 
   // === v470: SAFE HIGH-SCORE CHECKPOINT (Never throws on Storage Quota; keeps dynamo & realm synced) ===
   function checkpointHighScore() {
+    if (state.isPracticeMode) return false;
     const gt = state.gameType || 'dynamo';
     const curScore = Math.max(0, Math.floor(state.score || 0));
     const prevBest = state.bestScores[gt] || 0;
@@ -27721,12 +27743,23 @@
     const runTimeStr = `${String(Math.floor(runSec / 60)).padStart(2, '0')}:${String(runSec % 60).padStart(2, '0')}`;
 
     const setEl = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+    const isPrac = Boolean(state.isPracticeMode);
+    const vicBadge = vicOverlay.querySelector('.oc-vic-crown-badge');
+    if (vicBadge) {
+      vicBadge.textContent = isPrac
+        ? `⚔️ BOSS PRACTICE COMPLETE · TIER ${roman[Math.max(1, Math.min(10, state.practiceStartTier || 1))] || 'X'} START`
+        : '👑 FINAL ROUND 20 CONQUERED · CAMPAIGN COMPLETE';
+    }
+    setEl('cgVicTitle', isPrac ? 'PRACTICE COMPLETE, SOVEREIGN!' : 'CONGRATULATIONS, CHAMPION!');
+    setEl('cgVicSub', isPrac
+      ? `You conquered all 20 Sovereign Bosses in Practice Mode starting at Tier ${roman[Math.max(1, Math.min(10, state.practiceStartTier || 1))] || 'X'} with ${realmNames[rKey]}!`
+      : 'You defeated all 20 Unique Sovereign Bosses and vanquished APEX SOVEREIGN · INFINITY — the final boss of OrlandoChrome Quantum Arcade!');
     setEl('cgVicScore', (state.score || 0).toLocaleString());
-    setEl('cgVicRealmName', realmNames[rKey]);
+    setEl('cgVicRealmName', isPrac ? `${realmNames[rKey]} · PRACTICE` : realmNames[rKey]);
     setEl('cgVicTier', `TIER ${roman[peakTier] || 'I'}`);
     setEl('cgVicCombo', `MAX ${peakCombo.toLocaleString()}x`);
     setEl('cgVicTime', runTimeStr);
-    setEl('cgVicRank', 'RANK S+++');
+    setEl('cgVicRank', isPrac ? 'PRACTICE S+++' : 'RANK S+++');
 
     // Best Moves Grid
     const bmWrap = document.getElementById('cgVicBestMoves');
@@ -27772,6 +27805,8 @@
     }
 
     // Callsign entry & TOP 10 table inside Victory Credits
+    const vicLbPanel = vicOverlay.querySelector('.oc-vic-lb-entry');
+    if (vicLbPanel) vicLbPanel.style.display = isPrac ? 'none' : '';
     LeaderboardManager._currentRunSavedId = null;
     const vicInput = document.getElementById('cgVicCallsignInput');
     const vicSaveBtn = document.getElementById('cgVicSaveScoreBtn');
@@ -27804,11 +27839,28 @@
 
     // Wire Victory buttons & Credits auto-scroll
     const replayBtn = document.getElementById('cgVicReplayBtn');
+    const vicPracticeSetupBtn = document.getElementById('cgVicPracticeSetupBtn');
     const lbBtn = document.getElementById('cgVicLbBtn');
     const exitBtn = document.getElementById('cgVicExitBtn');
     const autoBtn = document.getElementById('cgCreditsAutoBtn');
     const vp = document.getElementById('cgCreditsViewport');
-    if (replayBtn) replayBtn.onclick = () => { _stopCreditsScroll(); vicOverlay.style.display = 'none'; startGame(state.gameType); };
+    if (replayBtn) {
+      replayBtn.textContent = isPrac ? '⚔️ REPLAY BOSS PRACTICE (R1 → R20)' : 'PLAY NEW CAMPAIGN (ROUND 1)';
+      replayBtn.onclick = () => {
+        _stopCreditsScroll();
+        vicOverlay.style.display = 'none';
+        if (state.isPracticeMode) startPracticeSession(state.practiceModel, state.practiceStartTier);
+        else startGame(state.gameType);
+      };
+    }
+    if (vicPracticeSetupBtn) {
+      vicPracticeSetupBtn.style.display = isPrac ? 'inline-flex' : 'none';
+      vicPracticeSetupBtn.onclick = () => {
+        _stopCreditsScroll();
+        vicOverlay.style.display = 'none';
+        openPracticeSetup(state.practiceModel, state.practiceStartTier);
+      };
+    }
     if (lbBtn) lbBtn.onclick = () => LeaderboardManager.openModal(rKey);
     if (exitBtn) exitBtn.onclick = () => { _stopCreditsScroll(); closeGame(); };
     if (autoBtn) {
@@ -27895,6 +27947,7 @@
       pauseIconSvg: document.getElementById('cgPauseIconSvg'),
       pauseOverlay: document.getElementById('cgPauseOverlay'),
       btnPauseResume: document.getElementById('cgPauseResumeBtn'),
+      btnPausePracticeSetup: document.getElementById('cgPausePracticeSetupBtn'),
       btnPauseRestart: document.getElementById('cgPauseRestartBtn'),
       btnPauseQuit: document.getElementById('cgPauseQuitBtn'),
       btnLeaderboard: document.getElementById('cgLeaderboardBtn'),
@@ -27915,32 +27968,16 @@
       gameTitle: document.getElementById('cgGameTitle'),
       gameSub: document.getElementById('cgGameSub'),
 
-      // Game Views
-      viewMath: document.getElementById('cgViewMath'),
+      // Game Views & Boss Practice Setup
       viewReflex: document.getElementById('cgViewReflex'),
-      viewMemory: document.getElementById('cgViewMemory'),
       canvasReflex: document.getElementById('cgCanvasReflex'),
+      practiceOverlay: document.getElementById('cgPracticeOverlay'),
+      practiceCloseBtn: document.getElementById('cgPracticeCloseBtn'),
+      practiceStartBtn: document.getElementById('cgPracticeStartBtn'),
+      practiceSummaryText: document.getElementById('cgPracticeSummaryText'),
 
-      // Math View Elements
-      mathLevelTabs: document.querySelectorAll('.math-level-tab'),
-      mathProgressLabel: document.getElementById('mathProgressLabel'),
-      mathShields: document.getElementById('mathShields'),
-      mathEquation: document.getElementById('mathEquation'),
-      mathTimeBar: document.getElementById('mathTimeBar'),
-      mathOptions: document.querySelectorAll('.math-opt-btn'),
-
-      // Reflex View Elements
+      // Arena Shields HUD
       reflexShields: document.getElementById('reflexShields'),
-      transmuteIndicator: document.getElementById('transmuteIndicator'),
-      reflexMultiplePicker: document.getElementById('reflexMultiplePicker'),
-      reflexDigitBtns: document.querySelectorAll('#reflexDigitBtns .digit-pill'),
-      reflexStartOverlay: document.getElementById('reflexStartOverlay'),
-      reflexStartDigitsGrid: document.getElementById('reflexStartDigitsGrid'),
-      btnChangeDivisor: document.getElementById('btnChangeDivisor'),
-
-      // Memory View Elements
-      memoryRoundLabel: document.getElementById('memoryRoundLabel'),
-      memoryGrid: document.getElementById('memoryGrid'),
 
       // Overlays
       screenOverlay: document.getElementById('cgScreenOverlay'),
@@ -28087,6 +28124,9 @@
     if (dom.pauseOverlay) {
       if (isP) _renderPauseNodeLegend(state.catcherType || state.gameType);
       dom.pauseOverlay.classList.toggle('is-visible', isP);
+    }
+    if (dom.btnPausePracticeSetup) {
+      dom.btnPausePracticeSetup.style.display = state.isPracticeMode ? 'inline-flex' : 'none';
     }
     if (dom.btnPause) {
       dom.btnPause.classList.toggle('is-paused', isP);
@@ -28237,14 +28277,107 @@
     return state.paused ? resumeGame(now) : pauseGame(now);
   }
 
-  function openGame(type = 'math') {
+  function _syncPracticeSetupUI() {
+    const roman = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V', 6: 'VI', 7: 'VII', 8: 'VIII', 9: 'IX', 10: 'X' };
+    const names = { dynamo: 'CHROME DYNAMO', helix: 'CHROME HELIX', meteor: 'CHROME METEOR' };
+    const m = (state.practiceModel === 'helix' || state.practiceModel === 'meteor') ? state.practiceModel : 'dynamo';
+    const t = Math.max(1, Math.min(10, Math.floor(Number(state.practiceStartTier) || 10)));
+    state.practiceModel = m;
+    state.practiceStartTier = t;
+    document.querySelectorAll('#cgPracticeModelGrid .oc-prac-model-card').forEach((btn) => {
+      btn.classList.toggle('active', btn.getAttribute('data-model') === m);
+    });
+    document.querySelectorAll('#cgPracticeTierGrid .oc-prac-tier-btn').forEach((btn) => {
+      btn.classList.toggle('active', parseInt(btn.getAttribute('data-tier') || '0', 10) === t);
+    });
+    const sumEl = document.getElementById('cgPracticeSummaryText');
+    if (sumEl) {
+      sumEl.textContent = `${names[m]} · TIER ${roman[t] || 'X'}`;
+    }
+  }
+
+  function openPracticeSetup(model, tier) {
     initDOM();
     if (!dom.modal) return;
+    if (model === 'dynamo' || model === 'helix' || model === 'meteor') state.practiceModel = model;
+    if (tier !== undefined && tier !== null) {
+      const parsedT = parseInt(tier, 10);
+      if (!isNaN(parsedT) && parsedT >= 1 && parsedT <= 10) state.practiceStartTier = parsedT;
+    }
 
+    state.active = false;
     state.paused = false;
     state._pauseStartedAt = 0;
     syncPauseUI();
-    state.gameType = type;
+    RealmMusicEngine.stop();
+    TouchFireControls.releaseAllPointers();
+    TouchFireControls.clearHeldKeys();
+    TouchFireControls.syncUI();
+    if (typeof OverlayRealmFX !== 'undefined') OverlayRealmFX.stop();
+    _stopCreditsScroll();
+    const vicOv = document.getElementById('cgVictoryOverlay');
+    if (vicOv) vicOv.style.display = 'none';
+    if (dom.screenOverlay) {
+      dom.screenOverlay.style.display = 'none';
+      dom.screenOverlay.classList.remove('oc-go-has-lb');
+    }
+    LeaderboardManager.closeModal();
+    if (animFrameId) {
+      cancelAnimationFrame(animFrameId);
+      animFrameId = null;
+    }
+
+    document.body.classList.add('arcade-active');
+    dom.modal.classList.add('active');
+    dom.modal.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+    if (dom.viewReflex) dom.viewReflex.style.display = 'flex';
+    if (dom.practiceOverlay) dom.practiceOverlay.style.display = 'flex';
+    _syncPracticeSetupUI();
+
+    if (dom.gameTitle) dom.gameTitle.textContent = 'BOSS PRACTICE MODE';
+    if (dom.gameSub) dom.gameSub.textContent = 'Select Chrome Model (Dynamo / Helix / Meteor) & Starting Tier (I–X)';
+  }
+
+  function startPracticeSession(model, tier) {
+    initDOM();
+    if (!dom.modal) return;
+    const m = (model === 'helix' || model === 'meteor' || model === 'dynamo') ? model : ((state.practiceModel === 'helix' || state.practiceModel === 'meteor') ? state.practiceModel : 'dynamo');
+    const t = Math.max(1, Math.min(10, Math.floor(Number(tier !== undefined ? tier : (state.practiceStartTier || 10)) || 10)));
+    state.practiceModel = m;
+    state.practiceStartTier = t;
+    state.isPracticeMode = true;
+    state.paused = false;
+    state._pauseStartedAt = 0;
+    syncPauseUI();
+    state.gameType = m;
+    document.body.classList.add('arcade-active');
+    dom.modal.classList.add('active');
+    dom.modal.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+    if (document.activeElement && document.activeElement.blur && document.activeElement !== document.body) {
+      try { document.activeElement.blur(); } catch (_) {}
+    }
+    if (dom.practiceOverlay) dom.practiceOverlay.style.display = 'none';
+    if (dom.viewReflex) dom.viewReflex.style.display = 'flex';
+    updateHeaderUI();
+    startGame(m);
+  }
+
+  function openGame(type = 'dynamo') {
+    if (type === 'practice' || type === 'math' || type === 'reflex' || type === 'memory') {
+      openPracticeSetup();
+      return;
+    }
+    initDOM();
+    if (!dom.modal) return;
+
+    state.isPracticeMode = false;
+    state.paused = false;
+    state._pauseStartedAt = 0;
+    syncPauseUI();
+    const normType = (type === 'helix' || type === 'meteor') ? type : 'dynamo';
+    state.gameType = normType;
     document.body.classList.add('arcade-active');
     dom.modal.classList.add('active');
     dom.modal.style.display = 'flex';
@@ -28253,27 +28386,21 @@
       try { document.activeElement.blur(); } catch (_) {}
     }
 
-    // Activate the corresponding view
-    if (dom.viewMath) dom.viewMath.style.display = type === 'math' ? 'flex' : 'none';
-    if (dom.viewReflex) dom.viewReflex.style.display = (type === 'reflex' || type === 'realm' || type === 'dynamo' || type === 'helix' || type === 'meteor') ? 'flex' : 'none';
-    if (dom.viewMemory) dom.viewMemory.style.display = type === 'memory' ? 'flex' : 'none';
-
-    // Toggle Reflex Numbers Picker vs Transmute Indicator
-    const picker = document.getElementById('reflexMultiplePicker');
-    const badge = document.getElementById('transmuteIndicator');
-    if (picker) picker.style.display = type === 'reflex' ? 'flex' : 'none';
-    if (badge) badge.style.display = 'none';
+    if (dom.practiceOverlay) dom.practiceOverlay.style.display = 'none';
+    if (dom.viewReflex) dom.viewReflex.style.display = 'flex';
 
     updateHeaderUI();
-    startGame(type);
+    startGame(normType);
   }
 
   function closeGame() {
     // v470 STABILITY FIX: Always checkpoint high score safely before closing!
     checkpointHighScore();
+    state.isPracticeMode = false;
     _stopCreditsScroll();
     const vicOv = document.getElementById('cgVictoryOverlay');
     if (vicOv) vicOv.style.display = 'none';
+    if (dom.practiceOverlay) dom.practiceOverlay.style.display = 'none';
     LeaderboardManager.closeModal();
     if (dom.btnPauseQuit) dom.btnPauseQuit.classList.remove('is-highlighted');
     const pSub = document.getElementById('cgPauseSub');
@@ -28606,15 +28733,10 @@
           : (state.coreTier === 5
             ? `⭐ Tier V Supreme Ascendant · Solar Mass-Driver Core · Round ${state.currentRound || 1}`
             : `Aegis Caldera Core · Molten Bolides · Gun [A] · Round ${state.currentRound || 1}`)))));
-    } else if (state.gameType === 'reflex') {
-      nextTitle = 'REFLEX BLITZ';
-      nextSub = state.isChoosingMultiple ? 'Choose a Divisor (1 to 9) to Begin' : `Numbers Multiple Catcher · Catch 2-Digit Multiples of ${state.targetMultiple || 7}`;
-    } else if (state.gameType === 'math') {
-      nextTitle = 'MATH OVERDRIVE';
-      nextSub = `Level ${state.mathLevel} · 20 Questions · 10 Mistakes Max`;
-    } else if (state.gameType === 'memory') {
-      nextTitle = 'MEMORY MATRIX';
-      nextSub = '16 Radiant Pure Numbers · Sequence Reproduction (1 Mistake = Game Over)';
+    }
+
+    if (state.isPracticeMode && nextSub) {
+      nextSub = `⚔️ PRACTICE (BOSS-ONLY) · ${nextSub}`;
     }
 
     if (nextTitle) setText('title', dom.gameTitle, nextTitle);
@@ -28645,8 +28767,10 @@
         dom.roundPill.classList.toggle('boss-alert', isBossAlert);
       }
       const rTxt = state.campaignVictory
-        ? `👑 R${MAX_CAMPAIGN_ROUNDS} CLEAR`
-        : (isBossAlert ? `R${state.currentRound || 1}/${MAX_CAMPAIGN_ROUNDS} BOSS` : `R${state.currentRound || 1}/${MAX_CAMPAIGN_ROUNDS} · W${state.roundSubWave || 1}`);
+        ? (state.isPracticeMode ? `👑 PRAC R${MAX_CAMPAIGN_ROUNDS} CLEAR` : `👑 R${MAX_CAMPAIGN_ROUNDS} CLEAR`)
+        : (state.isPracticeMode
+          ? `PRAC R${state.currentRound || 1}/${MAX_CAMPAIGN_ROUNDS}`
+          : (isBossAlert ? `R${state.currentRound || 1}/${MAX_CAMPAIGN_ROUNDS} BOSS` : `R${state.currentRound || 1}/${MAX_CAMPAIGN_ROUNDS} · W${state.roundSubWave || 1}`));
       setText('roundTxt', dom.roundVal, rTxt);
       setColor('roundCol', dom.roundVal, state.campaignVictory ? '#fde047' : (isBossAlert ? '#fda4af' : ((state.roundSubWave === 3) ? '#fb923c' : '#c084fc')));
     }
@@ -28969,14 +29093,7 @@
       dom.screenOverlay.removeAttribute('data-realm');
     }
 
-    if (type === 'math') {
-      startMathGame();
-    } else if (type === 'memory') {
-      startMemoryGame();
-    } else {
-      // type is 'realm', 'helix', 'meteor', or 'reflex'
-      startReflexGame();
-    }
+    startReflexGame();
   }
 
   function handleGameOver(title, desc) {
@@ -29116,7 +29233,7 @@
       dom.screenOverlay.classList.add('oc-realm-overlay');
       dom.screenOverlay.setAttribute('data-realm', rKey);
       if (statusChip) statusChip.style.display = 'inline-flex';
-      if (statusText) statusText.textContent = cfg.status;
+      if (statusText) statusText.textContent = state.isPracticeMode ? `⚔️ PRACTICE MODE · ${cfg.status}` : cfg.status;
       if (defGlyph) defGlyph.style.display = 'none';
       if (realmEmbWrap) {
         realmEmbWrap.style.display = 'flex';
@@ -29133,6 +29250,11 @@
           btn.classList.toggle('oc-go-hidden', targetR === rKey);
           btn.onclick = () => openGame(targetR);
         });
+        const goPracticeBtn = document.getElementById('cgGoPracticeSetupBtn');
+        if (goPracticeBtn) {
+          goPracticeBtn.style.display = state.isPracticeMode ? 'flex' : 'none';
+          goPracticeBtn.onclick = () => openPracticeSetup(state.practiceModel, state.practiceStartTier);
+        }
         const exitBtn = document.getElementById('cgGoExitBtn');
         if (exitBtn) exitBtn.onclick = closeGame;
       }
@@ -29164,34 +29286,14 @@
           <img class="oc-go-btn-obj" src="${cfg.btnObj}" alt="" />
         </span>
         <span class="oc-go-btn-text-wrap">
-          <span class="oc-go-btn-main-txt">${cfg.ctaMain}</span>
-          <span class="oc-go-btn-sub-txt">${cfg.ctaSub}</span>
+          <span class="oc-go-btn-main-txt">${state.isPracticeMode ? `RE-RUN PRACTICE (${cfg.ctaMain.replace('RE-IGNITE ', '').replace('RE-SEQUENCE ', '').replace('RE-LAUNCH ', '')})` : cfg.ctaMain}</span>
+          <span class="oc-go-btn-sub-txt">${state.isPracticeMode ? `TIER ${state.practiceStartTier || 1} · BOSS-ONLY R1 → R20` : cfg.ctaSub}</span>
         </span>
         <span class="oc-go-btn-chevron" aria-hidden="true">»</span>
       `;
-      dom.btnStartAction.onclick = () => startGame(state.gameType);
+      dom.btnStartAction.onclick = () => (state.isPracticeMode ? startPracticeSession(state.practiceModel, state.practiceStartTier) : startGame(state.gameType));
       dom.screenOverlay.style.display = 'flex';
       OverlayRealmFX.start(rKey);
-    } else {
-      // Standard clean overlay for Math Overdrive, Reflex Blitz, and Memory Matrix
-      OverlayRealmFX.stop();
-      dom.screenOverlay.classList.remove('oc-realm-overlay');
-      dom.screenOverlay.removeAttribute('data-realm');
-      dom.btnStartAction.classList.remove('oc-go-cta-4k');
-      if (statusChip) statusChip.style.display = 'none';
-      if (defGlyph) defGlyph.style.display = 'block';
-      if (realmEmbWrap) realmEmbWrap.style.display = 'none';
-      if (recBadge) recBadge.classList.remove('show');
-      if (telemetry) telemetry.style.display = 'none';
-      if (tipEl) tipEl.style.display = 'none';
-      if (quickRow) quickRow.style.display = 'none';
-      if (kbdHint) kbdHint.style.display = 'none';
-
-      dom.screenTitle.textContent = title;
-      dom.screenDesc.textContent = desc;
-      dom.screenOverlay.style.display = 'flex';
-      dom.btnStartAction.textContent = 'RE-ENGAGE (TRY AGAIN)';
-      dom.btnStartAction.onclick = () => startGame(state.gameType);
     }
 
     // === v472: Easy Close — Top-Right X Button & Backdrop Click Outside Card ===
@@ -29213,157 +29315,59 @@
     // === v470: TOP 10 LEADERBOARD CALLSIGN ENTRY ON EVERY GAME OVER ===
     const lbWrap = document.getElementById('cgGoLeaderboardWrap');
     if (lbWrap) {
-      if (dom.screenOverlay) dom.screenOverlay.classList.add('oc-go-has-lb');
-      LeaderboardManager._currentRunSavedId = null;
-      const rKey = LeaderboardManager._normRealm(state.gameType);
-      const pillEl = document.getElementById('cgGoLbRealmPill');
-      const inputEl = document.getElementById('cgGoCallsignInput');
-      const saveBtn = document.getElementById('cgGoSaveScoreBtn');
-      const statusEl = document.getElementById('cgGoSaveStatus');
-      const listEl = document.getElementById('cgGoTop10List');
-      lbWrap.style.display = 'block';
-      if (pillEl) pillEl.textContent = LeaderboardManager._realmLabel(rKey);
-      if (inputEl) inputEl.value = LeaderboardManager.getLastCallsign();
-      if (statusEl) { statusEl.style.display = 'none'; statusEl.textContent = ''; }
-      if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'SAVE'; }
-      if (listEl) listEl.innerHTML = LeaderboardManager.renderTableHtml(LeaderboardManager.getTop10(rKey), null, false);
+      if (state.isPracticeMode) {
+        if (dom.screenOverlay) dom.screenOverlay.classList.remove('oc-go-has-lb');
+        lbWrap.style.display = 'none';
+      } else {
+        if (dom.screenOverlay) dom.screenOverlay.classList.add('oc-go-has-lb');
+        LeaderboardManager._currentRunSavedId = null;
+        const rKey = LeaderboardManager._normRealm(state.gameType);
+        const pillEl = document.getElementById('cgGoLbRealmPill');
+        const inputEl = document.getElementById('cgGoCallsignInput');
+        const saveBtn = document.getElementById('cgGoSaveScoreBtn');
+        const statusEl = document.getElementById('cgGoSaveStatus');
+        const listEl = document.getElementById('cgGoTop10List');
+        lbWrap.style.display = 'block';
+        if (pillEl) pillEl.textContent = LeaderboardManager._realmLabel(rKey);
+        if (inputEl) inputEl.value = LeaderboardManager.getLastCallsign();
+        if (statusEl) { statusEl.style.display = 'none'; statusEl.textContent = ''; }
+        if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'SAVE'; }
+        if (listEl) listEl.innerHTML = LeaderboardManager.renderTableHtml(LeaderboardManager.getTop10(rKey), null, false);
 
-      const submitGoScore = () => {
-        const res = LeaderboardManager.recordScore(inputEl ? inputEl.value : 'AGENT', {
-          realm: rKey,
-          score: state.score || 0,
-          round: state.currentRound || 1,
-          tier: Math.max(state.maxTierReached || 1, state.coreTier || 1),
-          combo: Math.max(state.maxComboReached || 1, state.combo || 1),
-          champion: false
-        });
-        if (statusEl) {
-          statusEl.style.display = 'block';
-          statusEl.textContent = res.inTop10
-            ? `★ SAVED! ${res.entry.name} IS RANK #${res.rank} IN TOP 10 (${LeaderboardManager._realmLabel(rKey)})!`
-            : `✓ Score recorded for ${res.entry.name} (outside current Top 10).`;
-        }
-        if (saveBtn) saveBtn.textContent = 'UPDATE';
-        if (listEl) listEl.innerHTML = LeaderboardManager.renderTableHtml(res.list, res.entry.id, false);
-      };
-      if (saveBtn) saveBtn.onclick = submitGoScore;
-      if (inputEl) {
-        inputEl.onkeydown = (ev) => {
-          if (ev.key === 'Enter') {
-            ev.preventDefault();
-            ev.stopPropagation();
-            submitGoScore();
+        const submitGoScore = () => {
+          const res = LeaderboardManager.recordScore(inputEl ? inputEl.value : 'AGENT', {
+            realm: rKey,
+            score: state.score || 0,
+            round: state.currentRound || 1,
+            tier: Math.max(state.maxTierReached || 1, state.coreTier || 1),
+            combo: Math.max(state.maxComboReached || 1, state.combo || 1),
+            champion: false
+          });
+          if (statusEl) {
+            statusEl.style.display = 'block';
+            statusEl.textContent = res.inTop10
+              ? `★ SAVED! ${res.entry.name} IS RANK #${res.rank} IN TOP 10 (${LeaderboardManager._realmLabel(rKey)})!`
+              : `✓ Score recorded for ${res.entry.name} (outside current Top 10).`;
           }
+          if (saveBtn) saveBtn.textContent = 'UPDATE';
+          if (listEl) listEl.innerHTML = LeaderboardManager.renderTableHtml(res.list, res.entry.id, false);
         };
+        if (saveBtn) saveBtn.onclick = submitGoScore;
+        if (inputEl) {
+          inputEl.onkeydown = (ev) => {
+            if (ev.key === 'Enter') {
+              ev.preventDefault();
+              ev.stopPropagation();
+              submitGoScore();
+            }
+          };
+        }
       }
     }
   }
 
   // ══════════════════════════════════════════════════════════════════════════
-  // GAME 1: MATH OVERDRIVE
-  // ══════════════════════════════════════════════════════════════════════════
-  function startMathGame() {
-    state.mathQuestions = MathEngine.generateLevelSet(state.mathLevel);
-    state.mathQIdx = 0;
-    state.mathMistakes = 0;
-    renderMathShields();
-    loadMathQuestion();
-  }
-
-  function renderMathShields() {
-    if (!dom.mathShields) return;
-    dom.mathShields.innerHTML = '';
-    const remaining = 10 - state.mathMistakes;
-    for (let i = 0; i < 10; i++) {
-      const cell = document.createElement('span');
-      cell.className = `shield-cell ${i < remaining ? 'shield-on' : 'shield-lost'}`;
-      dom.mathShields.appendChild(cell);
-    }
-  }
-
-  function loadMathQuestion() {
-    if (state.mathQIdx >= state.mathQuestions.length) {
-      handleGameOver('SIMULATION COMPLETE!', `Flawless Mastery! Final Score: ${state.score.toLocaleString()} points with ${10 - state.mathMistakes} shields intact.`);
-      return;
-    }
-
-    const q = state.mathQuestions[state.mathQIdx];
-    if (dom.mathProgressLabel) dom.mathProgressLabel.textContent = `QUESTION ${state.mathQIdx + 1} / 20`;
-    if (dom.mathEquation) dom.mathEquation.textContent = `${q.a} ${q.op} ${q.b} = ?`;
-
-    // Populate 4 choice buttons
-    const choices = q.choices || q.options || [];
-    dom.mathOptions.forEach((btn, idx) => {
-      const val = choices[idx] !== undefined ? choices[idx] : 0;
-      btn.dataset.ans = val;
-      const valSpan = btn.querySelector('.opt-val');
-      if (valSpan) valSpan.textContent = val;
-      btn.className = 'math-opt-btn';
-    });
-
-    startMathTimer();
-  }
-
-  function startMathTimer() {
-    clearInterval(state.mathTimer);
-    state.mathTimeLeft = 100;
-    if (dom.mathTimeBar) dom.mathTimeBar.style.width = '100%';
-
-    const speedMs = 70; // ~7 seconds per question
-    state.mathTimer = setInterval(() => {
-      state.mathTimeLeft -= 1.2;
-      if (dom.mathTimeBar) dom.mathTimeBar.style.width = `${Math.max(0, state.mathTimeLeft)}%`;
-
-      if (state.mathTimeLeft <= 0) {
-        clearInterval(state.mathTimer);
-        handleMathMistake(null, true);
-      }
-    }, speedMs);
-  }
-
-  function handleMathChoice(selectedVal, btnElem) {
-    if (!state.active || state.gameType !== 'math') return;
-    clearInterval(state.mathTimer);
-
-    const q = state.mathQuestions[state.mathQIdx];
-    if (parseInt(selectedVal, 10) === q.ans) {
-      // Correct!
-      state.score += 200 * state.combo;
-      state.combo = Math.min(10, state.combo + 1);
-      audio.playCorrectChime(state.combo);
-      if (btnElem) btnElem.classList.add('correct');
-      updateHeaderUI();
-
-      setTimeout(() => {
-        state.mathQIdx++;
-        loadMathQuestion();
-      }, 350);
-    } else {
-      // Incorrect!
-      handleMathMistake(btnElem, false);
-    }
-  }
-
-  function handleMathMistake(btnElem, isTimeout = false) {
-    state.mathMistakes++;
-    state.combo = 1;
-    audio.playMistakeBuzzer();
-    if (btnElem) btnElem.classList.add('wrong');
-    renderMathShields();
-    updateHeaderUI();
-
-    if (state.mathMistakes >= 10) {
-      handleGameOver('NEURAL OVERLOAD (10 STRIKES)', `Shields collapsed on Level ${state.mathLevel}, Q${state.mathQIdx + 1}. Final Score: ${state.score.toLocaleString()}`);
-    } else {
-      setTimeout(() => {
-        state.mathQIdx++;
-        loadMathQuestion();
-      }, 500);
-    }
-  }
-
-  // ══════════════════════════════════════════════════════════════════════════
-  // DEDICATED ARENA ENGINE: CHROME DYNAMO, CHROME HELIX, CHROME METEOR & REFLEX BLITZ
+  // DEDICATED ARENA ENGINE: CHROME DYNAMO, CHROME HELIX, CHROME METEOR & BOSS PRACTICE
   // ══════════════════════════════════════════════════════════════════════════
   function startReflexGame() {
     state.reflexLives = 3;
@@ -29437,27 +29441,40 @@
     state._testedVoidbloom = false;
     state._testedGameOver = false;
 
-    const picker = document.getElementById('reflexMultiplePicker');
-    const badge = document.getElementById('transmuteIndicator');
-    const startOverlay = document.getElementById('reflexStartOverlay');
-
-    if (state.gameType === 'reflex') {
-      if (picker) picker.style.display = 'none'; // Hidden while choosing multiple on start overlay
-      if (badge) badge.style.display = 'none';
-      // Prompt player to choose 1, 2, 3, 4, 5, 6, 7, 8, 9 FIRST
-      state.isChoosingMultiple = true;
-      if (startOverlay) startOverlay.style.display = 'flex';
-      updateHeaderUI();
-    } else {
-      if (picker) picker.style.display = 'none';
-      if (badge) badge.style.display = 'none';
-      if (startOverlay) startOverlay.style.display = 'none';
-      state.isChoosingMultiple = false;
-    }
-
     renderReflexShields();
-    updateTransmuteIndicator();
     resizeCanvas();
+
+    if (state.isPracticeMode) {
+      const nowP = performance.now();
+      const pTier = Math.max(1, Math.min(10, Math.floor(Number(state.practiceStartTier) || 1)));
+      const pCombo = Math.max(1, (CORE_TIER_THRESHOLDS[pTier] !== undefined) ? CORE_TIER_THRESHOLDS[pTier] : 1);
+      state.combo = pCombo;
+      state.prevEvaluatedCombo = pCombo;
+      state.coreTier = pTier;
+      state.maxTierReached = pTier;
+      state.maxComboReached = pCombo;
+      state.isOverdrive = (pTier >= 4);
+      state.tier6HatchLock = (pTier >= 6);
+      state.tier7HatchLock = (pTier >= 7);
+      state.tier8HatchLock = (pTier >= 8);
+      state.tier9HatchLock = (pTier >= 9);
+      state.tier10HatchLock = (pTier >= 10);
+      if (typeof CoreKinematics !== 'undefined') CoreKinematics.continuousTier = pTier;
+      state.coreAmmo = 80;
+      const cw = (cachedCanvasRect && cachedCanvasRect.width > 10) ? cachedCanvasRect.width : window.innerWidth;
+      const ch = (cachedCanvasRect && cachedCanvasRect.height > 10) ? cachedCanvasRect.height : Math.max(400, window.innerHeight - 56);
+      RoundBossEngine.spawnBoss(1, nowP, cw, ch, false);
+      const spec1 = RoundBossEngine.getSpec(1, state.catcherType);
+      const roman = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V', 6: 'VI', 7: 'VII', 8: 'VIII', 9: 'IX', 10: 'X' };
+      state.roundBanner = {
+        title: `PRACTICE · ROUND 1 / ${MAX_CAMPAIGN_ROUNDS} BOSS`,
+        sub: `${spec1.name} (${spec1.maxHp.toLocaleString()} HP) · Tier ${roman[pTier] || 'I'}`,
+        color: '#fde047',
+        startTime: nowP,
+        duration: 2400
+      };
+      updateHeaderUI();
+    }
 
     if (animFrameId) cancelAnimationFrame(animFrameId);
     animFrameId = requestAnimationFrame(reflexGameLoop);
@@ -32175,136 +32192,6 @@
     }
   }
 
-  // ══════════════════════════════════════════════════════════════════════════
-  // GAME 3: MEMORY MATRIX (16 Boxes 4x4 Array, 1 Mistake Game Over)
-  // ══════════════════════════════════════════════════════════════════════════
-  const MATRIX_PALETTES = [
-    { num: 1, glow: '#38bdf8', to: '#818cf8', freq: 261.63 }, // C4 Cyan
-    { num: 2, glow: '#a855f7', to: '#c084fc', freq: 293.66 }, // D4 Violet
-    { num: 3, glow: '#f59e0b', to: '#fbbf24', freq: 329.63 }, // E4 Amber
-    { num: 4, glow: '#10b981', to: '#34d399', freq: 349.23 }, // F4 Emerald
-    { num: 5, glow: '#f43f5e', to: '#fb7185', freq: 392.00 }, // G4 Rose
-    { num: 6, glow: '#f97316', to: '#fdba74', freq: 440.00 }, // A4 Molten
-    { num: 7, glow: '#6366f1', to: '#a5b4fc', freq: 493.88 }, // B4 Indigo
-    { num: 8, glow: '#14b8a6', to: '#2dd4bf', freq: 523.25 }, // C5 Teal
-    { num: 9, glow: '#84cc16', to: '#a3e635', freq: 587.33 }, // D5 Lime
-    { num: 10, glow: '#d946ef', to: '#f0abfc', freq: 659.25 }, // E5 Fuchsia
-    { num: 11, glow: '#eab308', to: '#fde047', freq: 698.46 }, // F5 Gold
-    { num: 12, glow: '#0284c7', to: '#38bdf8', freq: 783.99 }, // G5 Sky
-    { num: 13, glow: '#e11d48', to: '#fda4af', freq: 880.00 }, // A5 Ruby
-    { num: 14, glow: '#9333ea', to: '#c084fc', freq: 987.77 }, // B5 Purple
-    { num: 15, glow: '#06b6d4', to: '#67e8f9', freq: 1046.50 }, // C6 Turquoise
-    { num: 16, glow: '#ec4899', to: '#f472b6', freq: 1174.66 }  // D6 Pink
-  ];
-
-  function startMemoryGame() {
-    state.memoryRound = 1;
-    state.memorySequence = [];
-    state.playerSequence = [];
-    state.isAcceptingInput = false;
-
-    renderMemoryGrid();
-    advanceMemoryRound();
-  }
-
-  function renderMemoryGrid() {
-    if (!dom.memoryGrid) return;
-    dom.memoryGrid.innerHTML = '';
-
-    for (let i = 0; i < 16; i++) {
-      const box = document.createElement('button');
-      box.type = 'button';
-      box.className = 'matrix-cell';
-      box.dataset.idx = i;
-
-      const pal = MATRIX_PALETTES[i];
-      box.style.setProperty('--cell-glow', pal.glow);
-      box.style.setProperty('--cell-gradient-to', pal.to);
-
-      // Pure radiant number ONLY - no text tags
-      box.innerHTML = `<span class="cell-num">${i + 1}</span>`;
-
-      box.onclick = () => handleMemoryInput(i, box);
-      dom.memoryGrid.appendChild(box);
-    }
-  }
-
-  function advanceMemoryRound() {
-    state.playerSequence = [];
-    state.isAcceptingInput = false;
-    if (dom.memoryRoundLabel) dom.memoryRoundLabel.textContent = `ROUND ${state.memoryRound} · WATCH MATRIX PATTERN`;
-
-    // Add 1 random box to sequence (1-16)
-    const nextIdx = Math.floor(Math.random() * 16);
-    state.memorySequence.push(nextIdx);
-
-    // Playback sequence after short delay
-    setTimeout(() => {
-      playbackMemorySequence(0);
-    }, 600);
-  }
-
-  function playbackMemorySequence(step) {
-    if (!state.active || state.gameType !== 'memory') return;
-
-    if (step >= state.memorySequence.length) {
-      state.isAcceptingInput = true;
-      if (dom.memoryRoundLabel) dom.memoryRoundLabel.textContent = `ROUND ${state.memoryRound} · REPRODUCE PATTERN (${state.memorySequence.length} STEPS)`;
-      return;
-    }
-
-    const boxIdx = state.memorySequence[step];
-    const boxElem = dom.memoryGrid?.querySelector(`[data-idx="${boxIdx}"]`);
-
-    if (boxElem) {
-      boxElem.classList.add('flash-active');
-      audio.playMatrixTone(boxIdx);
-
-      setTimeout(() => {
-        boxElem.classList.remove('flash-active');
-        setTimeout(() => playbackMemorySequence(step + 1), 180);
-      }, 350);
-    } else {
-      playbackMemorySequence(step + 1);
-    }
-  }
-
-  function handleMemoryInput(boxIdx, boxElem) {
-    if (!state.isAcceptingInput || !state.active || state.gameType !== 'memory') return;
-
-    boxElem.classList.add('flash-player');
-    audio.playMatrixTone(boxIdx);
-    setTimeout(() => boxElem.classList.remove('flash-player'), 220);
-
-    state.playerSequence.push(boxIdx);
-    const currStep = state.playerSequence.length - 1;
-
-    if (state.playerSequence[currStep] !== state.memorySequence[currStep]) {
-      // 1 Mistake = Game Over!
-      state.isAcceptingInput = false;
-      audio.playMistakeBuzzer();
-      boxElem.classList.add('flash-wrong');
-
-      handleGameOver('MATRIX DESYNCHRONIZED (1 STRIKE)', `Cognitive breach on Round ${state.memoryRound} at step ${currStep + 1}. Final Score: ${state.score.toLocaleString()} points.`);
-    } else {
-      // Correct Step!
-      state.score += 100 * state.combo;
-      updateHeaderUI();
-
-      if (state.playerSequence.length === state.memorySequence.length) {
-        // Completed Round!
-        state.isAcceptingInput = false;
-        state.score += 500 * state.combo;
-        state.combo = Math.min(10, state.combo + 1);
-        audio.playCorrectChime(state.combo);
-        updateHeaderUI();
-
-        state.memoryRound++;
-        setTimeout(() => advanceMemoryRound(), 900);
-      }
-    }
-  }
-
   // --- Global Event Listeners & Binding ---
   function initEvents() {
     initDOM();
@@ -32341,10 +32228,17 @@
         resumeGame();
       };
     }
+    if (dom.btnPausePracticeSetup) {
+      dom.btnPausePracticeSetup.onclick = (e) => {
+        if (e && e.currentTarget && e.currentTarget.blur) e.currentTarget.blur();
+        openPracticeSetup(state.practiceModel, state.practiceStartTier);
+      };
+    }
     if (dom.btnPauseRestart) {
       dom.btnPauseRestart.onclick = (e) => {
         if (e && e.currentTarget && e.currentTarget.blur) e.currentTarget.blur();
-        startGame(state.gameType);
+        if (state.isPracticeMode) startPracticeSession(state.practiceModel, state.practiceStartTier);
+        else startGame(state.gameType);
       };
     }
     if (dom.btnPauseQuit) {
@@ -32480,7 +32374,8 @@
           if (tgtTag === 'INPUT' || tgtTag === 'TEXTAREA') return;
           if (e.key === 'Enter' || e.key === 'r' || e.key === 'R') {
             e.preventDefault();
-            startGame(state.gameType);
+            if (state.isPracticeMode) startPracticeSession(state.practiceModel, state.practiceStartTier);
+            else startGame(state.gameType);
           } else if (e.key === 'Escape') {
             const fsNow = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
             if (fsNow || (performance.now() - _lastFullscreenExitAt) < 250) {
@@ -32604,90 +32499,44 @@
       RealmMusicEngine.syncBtnUI();
     }
 
-    // Digit Picker Buttons for Reflex Blitz
-    const digitBtnsContainer = document.getElementById('reflexDigitBtns');
-    if (digitBtnsContainer) {
-      digitBtnsContainer.addEventListener('click', (e) => {
-        const btn = e.target.closest('.digit-pill');
-        if (!btn) return;
-        const digit = parseInt(btn.dataset.digit, 10);
-        if (!isNaN(digit) && digit >= 1 && digit <= 9) {
-          state.targetMultiple = digit;
-          digitBtnsContainer.querySelectorAll('.digit-pill').forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-          audio.playTone(350 + digit * 60, 'sine', 0.15, 0.2);
-          updateHeaderUI();
+    // Boss Practice Setup Modal Controls (Model + Tier I-X + Launch + Close)
+    const pracModelGrid = document.getElementById('cgPracticeModelGrid');
+    if (pracModelGrid) {
+      pracModelGrid.addEventListener('click', (e) => {
+        const card = e.target.closest('.oc-prac-model-card');
+        if (!card) return;
+        const m = card.getAttribute('data-model');
+        if (m === 'dynamo' || m === 'helix' || m === 'meteor') {
+          state.practiceModel = m;
+          audio.playTone(440, 'sine', 0.12, 0.18);
+          _syncPracticeSetupUI();
         }
       });
     }
-
-    // Dedicated Divisor Selection Grid (1 through 9)
-    const startDigitsGrid = document.getElementById('reflexStartDigitsGrid');
-    if (startDigitsGrid) {
-      startDigitsGrid.addEventListener('click', (e) => {
-        const btn = e.target.closest('.start-digit-btn');
+    const pracTierGrid = document.getElementById('cgPracticeTierGrid');
+    if (pracTierGrid) {
+      pracTierGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('.oc-prac-tier-btn');
         if (!btn) return;
-        const choice = parseInt(btn.dataset.choice, 10);
-        if (!isNaN(choice) && choice >= 1 && choice <= 9) {
-          state.targetMultiple = choice;
-          state.isChoosingMultiple = false;
-          
-          const overlay = document.getElementById('reflexStartOverlay');
-          if (overlay) overlay.style.display = 'none';
-          const picker = document.getElementById('reflexMultiplePicker');
-          if (picker) picker.style.display = 'flex';
-
-          // Sync topbar digit pills
-          const pills = document.querySelectorAll('#reflexDigitBtns .digit-pill');
-          pills.forEach(p => p.classList.toggle('active', parseInt(p.dataset.digit, 10) === choice));
-
-          audio.playTone(523.25, 'sine', 0.25, 0.25);
-          updateHeaderUI();
-
-          const effDpr = cachedCanvasDpr || getRenderDpr();
-          state.floatingTexts.push({
-            text: `TARGET: MULTIPLES OF ${choice} · ENGAGE!`,
-            x: (dom.canvasReflex?.width || 800) / (2 * effDpr),
-            y: (dom.canvasReflex?.height || 600) / (2 * effDpr),
-            color: '#c084fc',
-            alpha: 1.0,
-            vy: -1.0
-          });
+        const t = parseInt(btn.getAttribute('data-tier') || '10', 10);
+        if (!isNaN(t) && t >= 1 && t <= 10) {
+          state.practiceStartTier = t;
+          audio.playTone(320 + t * 42, 'sine', 0.12, 0.18);
+          _syncPracticeSetupUI();
         }
       });
     }
-
-    // Change Divisor Button
-    const btnChangeDivisor = document.getElementById('btnChangeDivisor');
-    if (btnChangeDivisor) {
-      btnChangeDivisor.addEventListener('click', (e) => {
-        e.stopPropagation();
-        state.isChoosingMultiple = true;
-        state.particles = [];
-        const overlay = document.getElementById('reflexStartOverlay');
-        if (overlay) overlay.style.display = 'flex';
-        const picker = document.getElementById('reflexMultiplePicker');
-        if (picker) picker.style.display = 'none';
-        updateHeaderUI();
-      });
+    if (dom.practiceStartBtn) {
+      dom.practiceStartBtn.onclick = () => startPracticeSession(state.practiceModel, state.practiceStartTier);
     }
-
-    // Math Choice Buttons
-    dom.mathOptions?.forEach(btn => {
-      btn.onclick = () => {
-        handleMathChoice(btn.dataset.ans, btn);
+    if (dom.practiceCloseBtn) {
+      dom.practiceCloseBtn.onclick = () => closeGame();
+    }
+    if (dom.practiceOverlay) {
+      dom.practiceOverlay.onclick = (e) => {
+        if (e && e.target === dom.practiceOverlay) closeGame();
       };
-    });
-
-    // Math Level Selector Tabs
-    dom.mathLevelTabs?.forEach(tab => {
-      tab.onclick = () => {
-        const lvl = parseInt(tab.dataset.level, 10);
-        state.mathLevel = lvl;
-        dom.mathLevelTabs.forEach(t => t.classList.toggle('active', t === tab));
-        startMathGame();
-      };
-    });
+    }
 
     // ─────────────────────────────────────────────────────────────
     // UNIFIED POINTER EVENTS ENGINE (Pointer Events, Coalesced, Safe-Area)
@@ -32898,17 +32747,13 @@
     const btnRealm = document.getElementById('btnLaunchGame');
     const btnHelix = document.getElementById('btnLaunchHelixGame');
     const btnMeteor = document.getElementById('btnLaunchMeteorGame');
-    const btnMath = document.getElementById('btnLaunchMathGame');
-    const btnReflex = document.getElementById('btnLaunchReflexGame');
-    const btnMemory = document.getElementById('btnLaunchMemoryGame');
+    const btnPractice = document.getElementById('btnLaunchPracticeGame');
     const btnTopFullscreen = document.getElementById('btnTopbarFullscreen');
 
     if (btnRealm) btnRealm.onclick = (e) => { e.preventDefault(); openGame('dynamo'); };
     if (btnHelix) btnHelix.onclick = (e) => { e.preventDefault(); openGame('helix'); };
     if (btnMeteor) btnMeteor.onclick = (e) => { e.preventDefault(); openGame('meteor'); };
-    if (btnMath) btnMath.onclick = (e) => { e.preventDefault(); openGame('math'); };
-    if (btnReflex) btnReflex.onclick = (e) => { e.preventDefault(); openGame('reflex'); };
-    if (btnMemory) btnMemory.onclick = (e) => { e.preventDefault(); openGame('memory'); };
+    if (btnPractice) btnPractice.onclick = (e) => { e.preventDefault(); openPracticeSetup(); };
     if (btnTopFullscreen) btnTopFullscreen.onclick = toggleAppFullscreen;
     checkUrlAutoLaunch();
   }
@@ -32916,6 +32761,8 @@
   // Global Unified API
   window.chromeSynapseGame = {
     open: openGame,
+    openPractice: openPracticeSetup,
+    startPractice: startPracticeSession,
     close: closeGame,
     toggleFullscreen: toggleAppFullscreen,
     setLevel: (lvl) => { state.mathLevel = lvl; },
@@ -33108,6 +32955,8 @@
   // ReflexArcade programmatic API & URL auto-launch
   window.ReflexArcade = {
     open: openGame,
+    openPractice: openPracticeSetup,
+    startPractice: startPracticeSession,
     close: closeGame,
     setTier: function(t, allowHatch = true) {
       if (!state.active) return;
@@ -33144,6 +32993,18 @@
     try {
       const p = new URLSearchParams(window.location.search);
       const arc = p.get('arcade');
+      if (arc === 'practice') {
+        setTimeout(() => {
+          const pm = p.get('model');
+          const pt = parseInt(p.get('tier') || '0', 10);
+          if ((pm === 'dynamo' || pm === 'helix' || pm === 'meteor') && pt >= 1 && pt <= 10) {
+            startPracticeSession(pm, pt);
+          } else {
+            openPracticeSetup(pm, pt || undefined);
+          }
+        }, 400);
+        return;
+      }
       if (arc) {
         setTimeout(() => {
           openGame(arc);
@@ -33230,20 +33091,16 @@
     }
   }, true);
 
-  // Resilient Global Event Delegation for all 6 Game Launchers
+  // Resilient Global Event Delegation for Launchers
   document.addEventListener('click', function(e) {
     const realm = e.target.closest('#btnLaunchGame, .qgame-btn-dynamo, .qgame-btn-realm');
-      if (realm) { e.preventDefault(); openGame('dynamo'); return; }
+    if (realm) { e.preventDefault(); openGame('dynamo'); return; }
     const helix = e.target.closest('#btnLaunchHelixGame, .qgame-btn-helix');
     if (helix) { e.preventDefault(); openGame('helix'); return; }
     const meteor = e.target.closest('#btnLaunchMeteorGame, .qgame-btn-meteor');
     if (meteor) { e.preventDefault(); openGame('meteor'); return; }
-    const math = e.target.closest('#btnLaunchMathGame, .btn-game-math');
-    if (math) { e.preventDefault(); openGame('math'); return; }
-    const reflex = e.target.closest('#btnLaunchReflexGame, .btn-game-reflex');
-    if (reflex) { e.preventDefault(); openGame('reflex'); return; }
-    const matrix = e.target.closest('#btnLaunchMemoryGame, .btn-game-memory');
-    if (matrix) { e.preventDefault(); openGame('memory'); return; }
+    const practice = e.target.closest('#btnLaunchPracticeGame, .qgame-btn-practice');
+    if (practice) { e.preventDefault(); openPracticeSetup(); return; }
   });
 
   if (document.readyState === 'loading') {
