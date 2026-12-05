@@ -26877,29 +26877,151 @@
         ctx.rotate(bAng);
 
         if (s.isTier10Scepter) {
-          // TIER X TEMPEST PRISM BLADE LANCE: Faceted Sapphire-Gold Crystal Spear with Lightning Trail
-          const sGlow = QuantumRenderer._getGlowSprite('cyan');
-          if (sGlow) ctx.drawImage(sGlow, -42, -52, 84, 104);
-          const sg = ctx.createLinearGradient(0, -54, 0, 42);
-          sg.addColorStop(0.0, '#ffffff');
-          sg.addColorStop(0.26, '#fef08a');
-          sg.addColorStop(0.56, '#38bdf8');
-          sg.addColorStop(0.84, '#a855f7');
-          sg.addColorStop(1.0, 'rgba(37, 99, 235, 0)');
-          ctx.fillStyle = sg;
-          ctx.beginPath();
-          ctx.moveTo(0, -54);
-          ctx.lineTo(13, -6);
-          ctx.lineTo(5.5, 42);
-          ctx.lineTo(-5.5, 42);
-          ctx.lineTo(-13, -6);
-          ctx.closePath();
-          ctx.fill();
-          ctx.strokeStyle = 'rgba(254, 240, 138, 0.92)';
-          ctx.lineWidth = 1.4;
-          ctx.stroke();
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(-2.8, -48, 5.6, 62);
+          const isT10Bolt = Boolean(s.isTier10);
+          const bMode = (s.mode === 'meteor') ? 'meteor' : (s.mode === 'helix' ? 'helix' : 'dynamo');
+          const bSeed = Math.floor(now / 42) + Math.round((s.phase || 0) * 10);
+
+          if (bMode === 'meteor') {
+            // METEOR TIER IX & X HOMING BOLTS: Tier X adds Realistic Swirling Dragon-Fire Aura + Molten Flame Ribbons!
+            const mGlow = QuantumRenderer._getGlowSprite('gold');
+            const gSz = isT10Bolt ? 124 : 84;
+            if (mGlow) ctx.drawImage(mGlow, -gSz * 0.5, -gSz * 0.5, gSz, gSz);
+            if (isT10Bolt && QuantumRenderer._getDragonFlameTextures) {
+              const ftList = QuantumRenderer._getDragonFlameTextures();
+              if (ftList && ftList.length > 0) {
+                const fImg1 = ftList[Math.abs(bSeed) % ftList.length];
+                const fImg2 = ftList[Math.abs(bSeed + 3) % ftList.length];
+                ctx.save();
+                ctx.globalAlpha = 0.88;
+                ctx.drawImage(fImg1, -46, -54, 92, 108);
+                ctx.globalAlpha = 0.62;
+                ctx.scale(-1, 1);
+                ctx.drawImage(fImg2, -38, -42, 76, 96);
+                ctx.restore();
+              }
+            }
+            const yT = isT10Bolt ? -66 : -50;
+            const yB = isT10Bolt ? 54 : 40;
+            const hw = isT10Bolt ? 16 : 12;
+            const sg = ctx.createLinearGradient(0, yT, 0, yB);
+            sg.addColorStop(0.0, '#ffffff');
+            sg.addColorStop(0.28, '#fef08a');
+            sg.addColorStop(0.58, '#f97316');
+            sg.addColorStop(0.88, '#dc2626');
+            sg.addColorStop(1.0, 'rgba(220, 38, 38, 0)');
+            ctx.fillStyle = sg;
+            ctx.beginPath();
+            ctx.moveTo(0, yT);
+            ctx.lineTo(hw, -6);
+            ctx.lineTo(hw * 0.45, yB);
+            ctx.lineTo(-hw * 0.45, yB);
+            ctx.lineTo(-hw, -6);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = isT10Bolt ? 'rgba(254, 240, 138, 0.96)' : 'rgba(251, 146, 60, 0.88)';
+            ctx.lineWidth = isT10Bolt ? 1.8 : 1.3;
+            ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(isT10Bolt ? -3.4 : -2.4, yT + 6, isT10Bolt ? 6.8 : 4.8, (yB - yT) * 0.72);
+            if (isT10Bolt) {
+              // Flickering solar flame tongues & molten embers wrapping the Meteor Tier X bolt
+              for (let fi = 0; fi < 2; fi++) {
+                ctx.strokeStyle = fi === 0 ? 'rgba(254, 240, 138, 0.94)' : 'rgba(251, 146, 60, 0.90)';
+                ctx.lineWidth = 2.6;
+                ctx.beginPath();
+                for (let wi = 0; wi <= 7; wi++) {
+                  const wy = yT + 6 + wi * ((yB - yT) / 7);
+                  const wx = Math.sin(now * 0.035 + (s.phase || 0) + wi * 1.25 + fi * Math.PI) * (16 + wi * 1.4);
+                  if (wi === 0) ctx.moveTo(wx, wy); else ctx.lineTo(wx, wy);
+                }
+                ctx.stroke();
+              }
+            }
+          } else if (bMode === 'helix') {
+            // HELIX TIER IX & X HOMING BOLTS: Tier X adds Cryo-Prism Shimmer + Intertwining DNA Double-Helix Strands!
+            const hGlow = QuantumRenderer._getGlowSprite('helix');
+            const cGlow = QuantumRenderer._getGlowSprite('cyan');
+            const gSz = isT10Bolt ? 116 : 82;
+            if (hGlow) ctx.drawImage(hGlow, -gSz * 0.5, -gSz * 0.52, gSz, gSz * 1.04);
+            if (isT10Bolt && cGlow) ctx.drawImage(cGlow, -42, -48, 84, 96);
+            const yT = isT10Bolt ? -66 : -52;
+            const yB = isT10Bolt ? 54 : 40;
+            const hw = isT10Bolt ? 15 : 12;
+            const sg = ctx.createLinearGradient(0, yT, 0, yB);
+            sg.addColorStop(0.0, '#ffffff');
+            sg.addColorStop(0.28, '#a5f3fc');
+            sg.addColorStop(0.58, '#22d3ee');
+            sg.addColorStop(0.86, '#f472b6');
+            sg.addColorStop(1.0, 'rgba(192, 132, 252, 0)');
+            ctx.fillStyle = sg;
+            ctx.beginPath();
+            ctx.moveTo(0, yT);
+            ctx.lineTo(hw, -6);
+            ctx.lineTo(hw * 0.42, yB);
+            ctx.lineTo(-hw * 0.42, yB);
+            ctx.lineTo(-hw, -6);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = isT10Bolt ? 'rgba(244, 114, 182, 0.94)' : 'rgba(165, 243, 252, 0.88)';
+            ctx.lineWidth = isT10Bolt ? 1.7 : 1.3;
+            ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(isT10Bolt ? -3.2 : -2.4, yT + 6, isT10Bolt ? 6.4 : 4.8, (yB - yT) * 0.72);
+            if (isT10Bolt) {
+              // Intertwining Cyan + Rose-Magenta DNA Double-Helix Ribbons + Aurora Ringlet
+              for (let hi = 0; hi < 2; hi++) {
+                ctx.strokeStyle = hi === 0 ? 'rgba(103, 232, 249, 0.96)' : 'rgba(244, 114, 182, 0.95)';
+                ctx.lineWidth = 2.6;
+                ctx.beginPath();
+                for (let wi = 0; wi <= 8; wi++) {
+                  const wy = yT + 6 + wi * ((yB - yT) / 8);
+                  const wx = Math.sin(now * 0.036 + (s.phase || 0) + wi * 1.1 + hi * Math.PI) * 19;
+                  if (wi === 0) ctx.moveTo(wx, wy); else ctx.lineTo(wx, wy);
+                }
+                ctx.stroke();
+              }
+              ctx.strokeStyle = 'rgba(165, 243, 252, 0.88)';
+              ctx.lineWidth = 1.6;
+              ctx.beginPath();
+              ctx.ellipse(0, 6, 22, 6.5, 0, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+          } else {
+            // DYNAMO TIER IX & X HOMING BOLTS: Tier X adds Crackling High-Voltage Electricity Arcs Around the Bolt!
+            const cGlow = QuantumRenderer._getGlowSprite('cyan');
+            const vGlow = isT10Bolt ? QuantumRenderer._getGlowSprite('violet') : null;
+            const gSz = isT10Bolt ? 116 : 84;
+            if (vGlow) ctx.drawImage(vGlow, -gSz * 0.5, -gSz * 0.52, gSz, gSz * 1.04);
+            if (cGlow) ctx.drawImage(cGlow, -42, -52, 84, 104);
+            const yT = isT10Bolt ? -66 : -54;
+            const yB = isT10Bolt ? 54 : 42;
+            const hw = isT10Bolt ? 16 : 13;
+            const sg = ctx.createLinearGradient(0, yT, 0, yB);
+            sg.addColorStop(0.0, '#ffffff');
+            sg.addColorStop(0.26, '#fef08a');
+            sg.addColorStop(0.56, '#38bdf8');
+            sg.addColorStop(0.84, '#a855f7');
+            sg.addColorStop(1.0, 'rgba(37, 99, 235, 0)');
+            ctx.fillStyle = sg;
+            ctx.beginPath();
+            ctx.moveTo(0, yT);
+            ctx.lineTo(hw, -6);
+            ctx.lineTo(hw * 0.42, yB);
+            ctx.lineTo(-hw * 0.42, yB);
+            ctx.lineTo(-hw, -6);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(254, 240, 138, 0.94)';
+            ctx.lineWidth = isT10Bolt ? 1.8 : 1.4;
+            ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(isT10Bolt ? -3.4 : -2.8, yT + 6, isT10Bolt ? 6.8 : 5.6, (yB - yT) * 0.72);
+            if (isT10Bolt && QuantumRenderer._drawJaggedPlasmaArc) {
+              // Dual live crackling lightning arcs wrapping left & right flanks of the Dynamo Tier X bolt
+              QuantumRenderer._drawJaggedPlasmaArc(ctx, -12, yB - 4, 0, yT + 2, 11, bSeed, 'rgba(56, 189, 248, ', 'rgba(255, 255, 255, ', 0.95, 0.85);
+              QuantumRenderer._drawJaggedPlasmaArc(ctx, 12, yB - 4, 0, yT + 2, 11, bSeed + 5, 'rgba(254, 240, 138, ', 'rgba(255, 255, 255, ', 0.90, 0.78);
+            }
+          }
           ctx.restore();
           continue;
         }
