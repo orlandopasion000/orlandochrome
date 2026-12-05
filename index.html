@@ -2891,13 +2891,13 @@
       overflow: hidden !important;
       display: inline-flex !important;
       align-items: center !important;
-      gap: 6px !important;
-      height: 30px !important;
-      padding: 0 12px 0 4px !important;
+      gap: 7px !important;
+      height: 32px !important;
+      padding: 0 13px 0 4px !important;
       border-radius: 9999px !important;
       isolation: isolate !important;
-      border: 1px solid transparent !important;
-      animation: ocBtnBorderSpin 6s linear infinite !important;
+      border: 1.5px solid transparent !important;
+      animation: ocBtnBorderSpin 5s linear infinite !important;
       transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.24s ease, filter 0.24s ease !important;
     }
     .qgame-btn-launch.oc-realm-btn::before {
@@ -2905,7 +2905,8 @@
       position: absolute !important;
       inset: 0 !important;
       background:
-        linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.04) 38%, rgba(0, 0, 0, 0.16) 72%, rgba(255, 255, 255, 0.08) 100%) !important;
+        linear-gradient(180deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.06) 36%, rgba(0, 0, 0, 0.22) 70%, rgba(255, 255, 255, 0.14) 100%) !important;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22), inset 0 1px 2px rgba(255, 255, 255, 0.35) !important;
       pointer-events: none !important;
       z-index: 2 !important;
       border-radius: inherit !important;
@@ -2941,8 +2942,8 @@
     }
     .oc-realm-orb {
       position: relative !important;
-      width: 23px !important;
-      height: 23px !important;
+      width: 24px !important;
+      height: 24px !important;
       border-radius: 50% !important;
       display: inline-flex !important;
       align-items: center !important;
@@ -2950,15 +2951,15 @@
       flex-shrink: 0 !important;
       z-index: 4 !important;
       pointer-events: none !important;
-      background: radial-gradient(circle, rgba(12, 16, 34, 0.98) 52%, rgba(2, 4, 12, 0.96) 100%) !important;
-      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.38), inset 0 -2px 4px rgba(0, 0, 0, 0.85) !important;
+      background: radial-gradient(circle, rgba(16, 20, 42, 0.98) 45%, rgba(2, 4, 12, 0.98) 100%) !important;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28), inset 0 1px 2px rgba(255, 255, 255, 0.48), inset 0 -2px 5px rgba(0, 0, 0, 0.90) !important;
     }
     .oc-realm-orb::after {
       content: '' !important;
       position: absolute !important;
       inset: 1px !important;
       border-radius: 50% !important;
-      background: radial-gradient(ellipse at 32% 20%, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.08) 32%, transparent 56%) !important;
+      background: radial-gradient(ellipse at 30% 18%, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.12) 30%, transparent 56%) !important;
       pointer-events: none !important;
       z-index: 5 !important;
     }
@@ -2975,10 +2976,11 @@
       pointer-events: none !important;
     }
     .oc-realm-orb-img {
-      width: 128% !important;
-      height: 128% !important;
+      width: 112% !important;
+      height: 112% !important;
       max-width: none !important;
       object-fit: cover !important;
+      object-position: center 36% !important;
       border-radius: 50% !important;
       position: relative !important;
       pointer-events: none !important;
@@ -3020,10 +3022,15 @@
       transform: translateY(-1.5px) scale(1.04) !important;
     }
     .oc-realm-orb-dynamo {
-      box-shadow: 0 0 12px rgba(139, 92, 246, 0.82), 0 0 7px rgba(56, 189, 248, 0.65), inset 0 1px 2px rgba(255, 255, 255, 0.4) !important;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.32) 0%, rgba(46, 16, 101, 0.96) 62%, rgba(6, 8, 22, 0.98) 100%) !important;
+      box-shadow: 0 0 14px rgba(139, 92, 246, 0.88), 0 0 8px rgba(56, 189, 248, 0.72), inset 0 1px 2px rgba(255, 255, 255, 0.45) !important;
     }
     .oc-realm-orb-dynamo .oc-realm-orb-img {
-      animation: ocOrbSpinSlow 14s linear infinite !important;
+      width: 118% !important;
+      height: 118% !important;
+      object-position: center 34% !important;
+      filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.75)) saturate(1.16) !important;
+      animation: ocHelixBreath 3.4s ease-in-out infinite !important;
     }
     .oc-realm-orb-dynamo .oc-realm-orb-ring {
       border: 1.4px solid transparent !important;
@@ -3056,9 +3063,14 @@
       transform: translateY(-1.5px) scale(1.04) !important;
     }
     .oc-realm-orb-helix {
-      box-shadow: 0 0 12px rgba(34, 211, 238, 0.82), 0 0 7px rgba(232, 121, 249, 0.65), inset 0 1px 2px rgba(255, 255, 255, 0.4) !important;
+      background: radial-gradient(circle, rgba(34, 211, 238, 0.30) 0%, rgba(28, 18, 66, 0.96) 62%, rgba(4, 14, 28, 0.98) 100%) !important;
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.88), 0 0 8px rgba(232, 121, 249, 0.72), inset 0 1px 2px rgba(255, 255, 255, 0.45) !important;
     }
     .oc-realm-orb-helix .oc-realm-orb-img {
+      width: 116% !important;
+      height: 116% !important;
+      object-position: 48% 42% !important;
+      filter: drop-shadow(0 0 4px rgba(34, 211, 238, 0.72)) saturate(1.15) !important;
       animation: ocHelixBreath 3.2s ease-in-out infinite !important;
     }
     .oc-realm-orb-helix .oc-realm-orb-ring {
@@ -3091,12 +3103,15 @@
       transform: translateY(-1.5px) scale(1.04) !important;
     }
     .oc-realm-orb-meteor {
-      box-shadow: 0 0 12px rgba(249, 115, 22, 0.88), 0 0 7px rgba(253, 224, 71, 0.65), inset 0 1px 2px rgba(255, 255, 255, 0.4) !important;
+      background: radial-gradient(circle, rgba(251, 146, 60, 0.34) 0%, rgba(56, 18, 6, 0.96) 62%, rgba(16, 6, 4, 0.98) 100%) !important;
+      box-shadow: 0 0 14px rgba(249, 115, 22, 0.92), 0 0 8px rgba(253, 224, 71, 0.72), inset 0 1px 2px rgba(255, 255, 255, 0.45) !important;
     }
     .oc-realm-orb-meteor .oc-realm-orb-img {
       width: 118% !important;
       height: 118% !important;
-      animation: ocOrbSpinSlow 18s linear infinite !important;
+      object-position: center 36% !important;
+      filter: drop-shadow(0 0 4px rgba(251, 146, 60, 0.78)) saturate(1.18) !important;
+      animation: ocHelixBreath 3.5s ease-in-out infinite !important;
     }
     .oc-realm-orb-meteor .oc-realm-orb-ring {
       border: 1.4px solid transparent !important;
@@ -3154,15 +3169,15 @@
       body .qgame-btn-launch.oc-realm-btn,
       body.light-theme .qgame-btn-launch.oc-realm-btn {
         padding: 0 !important;
-        width: 32px !important;
-        min-width: 32px !important;
-        height: 32px !important;
+        width: 34px !important;
+        min-width: 34px !important;
+        height: 34px !important;
         justify-content: center !important;
         gap: 0 !important;
       }
       body .qgame-btn-launch.oc-realm-btn .oc-realm-orb {
-        width: 26px !important;
-        height: 26px !important;
+        width: 28px !important;
+        height: 28px !important;
       }
     }
 
@@ -3975,18 +3990,18 @@
       letter-spacing: 0.04em !important;
     }
     body .qgame-topbar-cluster {
-      gap: 6px !important;
+      gap: 7px !important;
     }
     body .qgame-btn-launch,
     body .oc-realm-btn {
-      height: 30px !important;
-      min-width: 30px !important;
-      padding: 0 11px 0 5px !important;
+      height: 32px !important;
+      min-width: 32px !important;
+      padding: 0 13px 0 4px !important;
       border-radius: 999px !important;
     }
     body .oc-realm-orb {
-      width: 22px !important;
-      height: 22px !important;
+      width: 24px !important;
+      height: 24px !important;
     }
     body .topbar-right {
       gap: 5px !important;
@@ -4581,29 +4596,29 @@
 
       <!-- Unified 6-Game Futuristic Arcade Suite -->
       <div class="qgame-topbar-cluster" id="qgameTopbarCluster">
-        <button type="button" class="qgame-btn-launch qgame-btn-dynamo qgame-btn-realm oc-realm-btn" id="btnLaunchGame" data-realm="dynamo" aria-label="Launch Chrome Dynamo: Faraday Singularity Core">
+        <button type="button" class="qgame-btn-launch qgame-btn-dynamo qgame-btn-realm oc-realm-btn" id="btnLaunchGame" data-realm="dynamo" aria-label="Launch Chrome Dynamo: Tier X Dynamo Princess">
           <canvas class="oc-realm-btn-fx" aria-hidden="true"></canvas>
           <span class="oc-realm-orb oc-realm-orb-dynamo" aria-hidden="true">
             <span class="oc-realm-orb-ring"></span>
-            <span class="oc-realm-orb-clip"><img src="assets/core-dynamo-t5.png?v=arcade437_meteor_t10" alt="" class="oc-realm-orb-img" /></span>
+            <span class="oc-realm-orb-clip"><img src="assets/core-dynamo-t10-showcase.png?v=arcade484_tier10_luxury" alt="" class="oc-realm-orb-img" /></span>
           </span>
           <span class="game-btn-label oc-realm-label">DYNAMO</span>
         </button>
 
-        <button type="button" class="qgame-btn-launch qgame-btn-helix oc-realm-btn" id="btnLaunchHelixGame" data-realm="helix" aria-label="Launch Chrome Helix: Harmonic Bio-Lattice Core">
+        <button type="button" class="qgame-btn-launch qgame-btn-helix oc-realm-btn" id="btnLaunchHelixGame" data-realm="helix" aria-label="Launch Chrome Helix: Tier X Helix Unicorn">
           <canvas class="oc-realm-btn-fx" aria-hidden="true"></canvas>
           <span class="oc-realm-orb oc-realm-orb-helix" aria-hidden="true">
             <span class="oc-realm-orb-ring"></span>
-            <span class="oc-realm-orb-clip"><img src="assets/core-helix-t5.png?v=arcade437_meteor_t10" alt="" class="oc-realm-orb-img" /></span>
+            <span class="oc-realm-orb-clip"><img src="assets/core-helix-t10-showcase.png?v=arcade484_tier10_luxury" alt="" class="oc-realm-orb-img" /></span>
           </span>
           <span class="game-btn-label oc-realm-label">HELIX</span>
         </button>
 
-        <button type="button" class="qgame-btn-launch qgame-btn-meteor oc-realm-btn" id="btnLaunchMeteorGame" data-realm="meteor" aria-label="Launch Chrome Meteor: Aegis Caldera Core">
+        <button type="button" class="qgame-btn-launch qgame-btn-meteor oc-realm-btn" id="btnLaunchMeteorGame" data-realm="meteor" aria-label="Launch Chrome Meteor: Tier X Meteor Dragon">
           <canvas class="oc-realm-btn-fx" aria-hidden="true"></canvas>
           <span class="oc-realm-orb oc-realm-orb-meteor" aria-hidden="true">
             <span class="oc-realm-orb-ring"></span>
-            <span class="oc-realm-orb-clip"><img src="assets/core-meteor-t5.png?v=arcade437_meteor_t10" alt="" class="oc-realm-orb-img" /></span>
+            <span class="oc-realm-orb-clip"><img src="assets/core-meteor-t10-showcase.png?v=arcade484_tier10_luxury" alt="" class="oc-realm-orb-img" /></span>
           </span>
           <span class="game-btn-label oc-realm-label">METEOR</span>
         </button>
@@ -4612,7 +4627,7 @@
           <canvas class="oc-realm-btn-fx" aria-hidden="true"></canvas>
           <span class="oc-realm-orb oc-realm-orb-practice" aria-hidden="true">
             <span class="oc-realm-orb-ring"></span>
-            <span class="oc-realm-orb-clip"><img src="assets/boss-r20-apex-sovereign.png?v=arcade483_luxury_buttons" alt="" class="oc-realm-orb-img" /></span>
+            <span class="oc-realm-orb-clip"><img src="assets/boss-r20-apex-sovereign.png?v=arcade484_tier10_luxury" alt="" class="oc-realm-orb-img" /></span>
           </span>
           <span class="game-btn-label oc-realm-label">PRACTICE</span>
         </button>
@@ -5328,7 +5343,7 @@
       </div>
     </div>
   </div>
-  <script src="game.js?v=arcade483_luxury_buttons"></script>
+  <script src="game.js?v=arcade484_tier10_luxury"></script>
   <!-- Seasonal Winter Snow & Frost Engine -->
   <script src="assets/seasonal-snow.js?v=seasonal2026" data-seasonal-app="chrome" defer></script>
   <!-- BuildStamp: 2026-11-17T13:55:00.000Z - Quantum Chromatic Monogram v314 -->

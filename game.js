@@ -34803,8 +34803,8 @@
   const REALM_META = {
     dynamo: {
       title: 'CHROME DYNAMO · DYNAMO PRINCESS',
-      tierTag: '⚡ TIER VI SHOWCASE',
-      science: 'Faraday–Maxwell Plasma Physics · Crystal Wings, Twin Tesla Cannons & Storm Astrolabe',
+      tierTag: '⚡ TIER X · SOVEREIGN',
+      science: 'Faraday–Maxwell Plasma Physics · Astral Crystal Wings, Twin Rail Cannons & Storm Astrolabe',
       bestKey: 'oc_best_realm',
       portalScale: 0.245,
       portalCy: 0.53,
@@ -34812,8 +34812,8 @@
     },
     helix: {
       title: 'CHROME HELIX · HELIX UNICORN',
-      tierTag: '🧬 TIER VI SHOWCASE',
-      science: 'Quantum Molecular Biogenesis · Cyan Crystal Horn, Iridescent Wings & Chiral Prism',
+      tierTag: '🧬 TIER X · SOVEREIGN',
+      science: 'Quantum Molecular Biogenesis · Cryo-Prism Horn, Iridescent Wings & Triple Rail Array',
       bestKey: 'oc_best_helix',
       portalScale: 0.245,
       portalCy: 0.53,
@@ -34821,8 +34821,8 @@
     },
     meteor: {
       title: 'CHROME METEOR · METEOR DRAGON',
-      tierTag: '☄️ TIER VI SHOWCASE',
-      science: 'Hypervelocity Chondritic Ablation · Volcanic Armor, Magma Wings & Caldera Breath',
+      tierTag: '☄️ TIER X · SOVEREIGN',
+      science: 'Hypervelocity Chondritic Ablation · Obsidian Armor, Magma Wings & Caldera Plasma Cannons',
       bestKey: 'oc_best_meteor',
       portalScale: 0.245,
       portalCy: 0.53,
@@ -34988,7 +34988,8 @@
           h * (meta.portalCy || 0.53),
           w * 0.94,
           h * 0.88,
-          now
+          now,
+          10
         );
       }
       pCtx.restore();
