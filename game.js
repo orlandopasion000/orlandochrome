@@ -12840,6 +12840,9 @@
               bossHitOnce.done = true;
               const bossBeamDmg = isT10 ? 18 : 10;
               RoundBossEngine.damageBoss(bossBeamDmg, now, false, tgt.x, tgt.y);
+              if (typeof SkillSystem !== 'undefined' && SkillSystem._recordImpactSplash) {
+                SkillSystem._recordImpactSplash(tgt.x, tgt.y, mode, isT10 ? 1.15 : 0.95, 0, now);
+              }
             } else if (tgt.kind === 'voidbloom' && tgt.ref && tgt.ref.active && typeof VoidbloomEngine !== 'undefined') {
               VoidbloomEngine.hitByShot(tgt.x, tgt.y, beamDmg, now, 'shot');
             } else if (tgt.kind === 'hazard' && tgt.ref) {
@@ -16324,6 +16327,14 @@
       }
     },
 
+    getWeaponBeamTop(beamX, halfLane, beamBotY, defaultTop = -40) {
+      if (state.boss && state.boss.phase === 'fighting') {
+        const hit = this._computeBeamBossHit(beamX, halfLane, beamBotY);
+        if (hit && hit.direct) return Math.max(0, hit.impactY - 4);
+      }
+      return defaultTop;
+    },
+
     _computeBeamBossHit(beamX, halfLane, beamBotY) {
       const boss = state.boss;
       if (!boss || boss.phase !== 'fighting') {
@@ -16378,40 +16389,40 @@
 
     SIGNATURE_CATALOG: {
       dynamo: {
-        1:  { id: 'dynamo_t1_spark_lance',       name: 'Spark Arc Lance',       hudName: 'SPARK LANCE',     archetype: 't1_precision_lance',   directPct: 0.12, splashPct: 0.040, pylonDmg: 5,  durationMs: 1450, cooldownMs: 22000 },
-        2:  { id: 'dynamo_t2_volt_barrage',      name: 'Volt Coil Barrage',     hudName: 'VOLT BARRAGE',    archetype: 't2_tri_orbit_salvo',   directPct: 0.14, splashPct: 0.045, pylonDmg: 6,  durationMs: 1600, cooldownMs: 23000 },
-        3:  { id: 'dynamo_t3_tesla_cage',        name: 'Tesla Cage Surge',      hudName: 'TESLA CAGE',      archetype: 't3_twin_pinch_cage',   directPct: 0.16, splashPct: 0.050, pylonDmg: 7,  durationMs: 1750, cooldownMs: 24000 },
-        4:  { id: 'dynamo_t4_faraday_volley',    name: 'Faraday Rail Volley',   hudName: 'FARADAY VOLLEY',  archetype: 't4_accelerator_rings', directPct: 0.18, splashPct: 0.050, pylonDmg: 8,  durationMs: 1850, cooldownMs: 25000 },
-        5:  { id: 'dynamo_t5_aegis_ring',        name: 'Aegis Thunder Ring',    hudName: 'AEGIS THUNDER',   archetype: 't5_awakened_halo',     directPct: 0.20, splashPct: 0.055, pylonDmg: 9,  durationMs: 1950, cooldownMs: 26000 },
-        6:  { id: 'dynamo_t6_seraph_spears',     name: 'Seraph Arc Spears',     hudName: 'SERAPH SPEARS',   archetype: 't6_winged_spears',     directPct: 0.22, splashPct: 0.060, pylonDmg: 11, durationMs: 2050, cooldownMs: 28000 },
-        7:  { id: 'dynamo_t7_ion_cascade',       name: 'Sovereign Ion Cascade', hudName: 'ION CASCADE',     archetype: 't7_orbital_cascade',   directPct: 0.24, splashPct: 0.060, pylonDmg: 13, durationMs: 2150, cooldownMs: 29000 },
-        8:  { id: 'dynamo_t8_storm_crown',       name: 'Astral Storm Crown',    hudName: 'STORM CROWN',     archetype: 't8_imperial_crown',    directPct: 0.26, splashPct: 0.065, pylonDmg: 15, durationMs: 2250, cooldownMs: 30000 },
-        9:  { id: 'dynamo_t9_valkyrie_overdrive',name: 'Valkyrie Surge',        hudName: 'VALKYRIE SURGE',  archetype: 't9_sovereign',         directPct: 0.30, splashPct: 0.070, pylonDmg: 18, durationMs: 2400, cooldownMs: 32000 },
-        10: { id: 'dynamo_t10_tempest_array',    name: 'Tempest Array',         hudName: 'TEMPEST ARRAY',   archetype: 't10_apex',             directPct: 0.36, splashPct: 0.080, pylonDmg: 24, durationMs: 2580, cooldownMs: 34000 }
+        1:  { id: 'dynamo_t1_spark_lance',       name: 'Spark Arc Lance',       hudName: 'SPARK LANCE',     archetype: 't1_precision_lance',   directDmg: 28,  splashDmg: 8,   pylonDmg: 5,  durationMs: 1450, cooldownMs: 22000 },
+        2:  { id: 'dynamo_t2_volt_barrage',      name: 'Volt Coil Barrage',     hudName: 'VOLT BARRAGE',    archetype: 't2_tri_orbit_salvo',   directDmg: 42,  splashDmg: 12,  pylonDmg: 6,  durationMs: 1600, cooldownMs: 23000 },
+        3:  { id: 'dynamo_t3_tesla_cage',        name: 'Tesla Cage Surge',      hudName: 'TESLA CAGE',      archetype: 't3_twin_pinch_cage',   directDmg: 60,  splashDmg: 16,  pylonDmg: 7,  durationMs: 1750, cooldownMs: 24000 },
+        4:  { id: 'dynamo_t4_faraday_volley',    name: 'Faraday Rail Volley',   hudName: 'FARADAY VOLLEY',  archetype: 't4_accelerator_rings', directDmg: 84,  splashDmg: 20,  pylonDmg: 8,  durationMs: 1850, cooldownMs: 25000 },
+        5:  { id: 'dynamo_t5_aegis_ring',        name: 'Aegis Thunder Ring',    hudName: 'AEGIS THUNDER',   archetype: 't5_awakened_halo',     directDmg: 112, splashDmg: 28,  pylonDmg: 9,  durationMs: 1950, cooldownMs: 26000 },
+        6:  { id: 'dynamo_t6_seraph_spears',     name: 'Seraph Arc Spears',     hudName: 'SERAPH SPEARS',   archetype: 't6_winged_spears',     directDmg: 150, splashDmg: 36,  pylonDmg: 11, durationMs: 2050, cooldownMs: 28000 },
+        7:  { id: 'dynamo_t7_ion_cascade',       name: 'Sovereign Ion Cascade', hudName: 'ION CASCADE',     archetype: 't7_orbital_cascade',   directDmg: 205, splashDmg: 48,  pylonDmg: 13, durationMs: 2150, cooldownMs: 29000 },
+        8:  { id: 'dynamo_t8_storm_crown',       name: 'Astral Storm Crown',    hudName: 'STORM CROWN',     archetype: 't8_imperial_crown',    directDmg: 275, splashDmg: 65,  pylonDmg: 15, durationMs: 2250, cooldownMs: 30000 },
+        9:  { id: 'dynamo_t9_valkyrie_overdrive',name: 'Valkyrie Surge',        hudName: 'VALKYRIE SURGE',  archetype: 't9_sovereign',         directDmg: 370, splashDmg: 85,  pylonDmg: 18, durationMs: 2400, cooldownMs: 32000 },
+        10: { id: 'dynamo_t10_tempest_array',    name: 'Tempest Array',         hudName: 'TEMPEST ARRAY',   archetype: 't10_apex',             directDmg: 520, splashDmg: 120, pylonDmg: 24, durationMs: 2580, cooldownMs: 34000 }
       },
       helix: {
-        1:  { id: 'helix_t1_prism_needle',       name: 'Prism Needle Burst',    hudName: 'PRISM NEEDLE',    archetype: 't1_precision_lance',   directPct: 0.12, splashPct: 0.040, pylonDmg: 5,  durationMs: 1450, cooldownMs: 22000 },
-        2:  { id: 'helix_t2_chiral_lash',        name: 'Chiral Ribbon Lash',    hudName: 'CHIRAL LASH',     archetype: 't2_tri_orbit_salvo',   directPct: 0.14, splashPct: 0.045, pylonDmg: 6,  durationMs: 1600, cooldownMs: 23000 },
-        3:  { id: 'helix_t3_lotus_bloom',        name: 'Crystal Lotus Bloom',   hudName: 'CRYSTAL LOTUS',   archetype: 't3_twin_pinch_cage',   directPct: 0.16, splashPct: 0.050, pylonDmg: 7,  durationMs: 1750, cooldownMs: 24000 },
-        4:  { id: 'helix_t4_glacial_crest',      name: 'Glacial Wave Crest',    hudName: 'GLACIAL CREST',   archetype: 't4_accelerator_rings', directPct: 0.18, splashPct: 0.050, pylonDmg: 8,  durationMs: 1850, cooldownMs: 25000 },
-        5:  { id: 'helix_t5_aurora_veil',        name: 'Genesis Aurora Veil',   hudName: 'AURORA VEIL',     archetype: 't5_awakened_halo',     directPct: 0.20, splashPct: 0.055, pylonDmg: 9,  durationMs: 1950, cooldownMs: 26000 },
-        6:  { id: 'helix_t6_pegasus_spears',     name: 'Pegasus Prism Spears',  hudName: 'PEGASUS SPEARS',  archetype: 't6_winged_spears',     directPct: 0.22, splashPct: 0.060, pylonDmg: 11, durationMs: 2050, cooldownMs: 28000 },
-        7:  { id: 'helix_t7_tide_spire',         name: 'Opalescent Tide Spire', hudName: 'TIDE SPIRE',      archetype: 't7_orbital_cascade',   directPct: 0.24, splashPct: 0.060, pylonDmg: 13, durationMs: 2150, cooldownMs: 29000 },
-        8:  { id: 'helix_t8_refraction',         name: 'Celestial Refraction',  hudName: 'REFRACTION',      archetype: 't8_imperial_crown',    directPct: 0.26, splashPct: 0.065, pylonDmg: 15, durationMs: 2250, cooldownMs: 30000 },
-        9:  { id: 'helix_t9_prism_convergence',  name: 'Prism Convergence',     hudName: 'PRISM CONVERGE',  archetype: 't9_sovereign',         directPct: 0.30, splashPct: 0.070, pylonDmg: 18, durationMs: 2500, cooldownMs: 32000 },
-        10: { id: 'helix_t10_ocean_prism',       name: 'Ocean Prism',           hudName: 'OCEAN PRISM',     archetype: 't10_apex',             directPct: 0.36, splashPct: 0.080, pylonDmg: 24, durationMs: 2740, cooldownMs: 34000 }
+        1:  { id: 'helix_t1_prism_needle',       name: 'Prism Needle Burst',    hudName: 'PRISM NEEDLE',    archetype: 't1_precision_lance',   directDmg: 28,  splashDmg: 8,   pylonDmg: 5,  durationMs: 1450, cooldownMs: 22000 },
+        2:  { id: 'helix_t2_chiral_lash',        name: 'Chiral Ribbon Lash',    hudName: 'CHIRAL LASH',     archetype: 't2_tri_orbit_salvo',   directDmg: 42,  splashDmg: 12,  pylonDmg: 6,  durationMs: 1600, cooldownMs: 23000 },
+        3:  { id: 'helix_t3_lotus_bloom',        name: 'Crystal Lotus Bloom',   hudName: 'CRYSTAL LOTUS',   archetype: 't3_twin_pinch_cage',   directDmg: 60,  splashDmg: 16,  pylonDmg: 7,  durationMs: 1750, cooldownMs: 24000 },
+        4:  { id: 'helix_t4_glacial_crest',      name: 'Glacial Wave Crest',    hudName: 'GLACIAL CREST',   archetype: 't4_accelerator_rings', directDmg: 84,  splashDmg: 20,  pylonDmg: 8,  durationMs: 1850, cooldownMs: 25000 },
+        5:  { id: 'helix_t5_aurora_veil',        name: 'Genesis Aurora Veil',   hudName: 'AURORA VEIL',     archetype: 't5_awakened_halo',     directDmg: 112, splashDmg: 28,  pylonDmg: 9,  durationMs: 1950, cooldownMs: 26000 },
+        6:  { id: 'helix_t6_pegasus_spears',     name: 'Pegasus Prism Spears',  hudName: 'PEGASUS SPEARS',  archetype: 't6_winged_spears',     directDmg: 150, splashDmg: 36,  pylonDmg: 11, durationMs: 2050, cooldownMs: 28000 },
+        7:  { id: 'helix_t7_tide_spire',         name: 'Opalescent Tide Spire', hudName: 'TIDE SPIRE',      archetype: 't7_orbital_cascade',   directDmg: 205, splashDmg: 48,  pylonDmg: 13, durationMs: 2150, cooldownMs: 29000 },
+        8:  { id: 'helix_t8_refraction',         name: 'Celestial Refraction',  hudName: 'REFRACTION',      archetype: 't8_imperial_crown',    directDmg: 275, splashDmg: 65,  pylonDmg: 15, durationMs: 2250, cooldownMs: 30000 },
+        9:  { id: 'helix_t9_prism_convergence',  name: 'Prism Convergence',     hudName: 'PRISM CONVERGE',  archetype: 't9_sovereign',         directDmg: 370, splashDmg: 85,  pylonDmg: 18, durationMs: 2500, cooldownMs: 32000 },
+        10: { id: 'helix_t10_ocean_prism',       name: 'Ocean Prism',           hudName: 'OCEAN PRISM',     archetype: 't10_apex',             directDmg: 520, splashDmg: 120, pylonDmg: 24, durationMs: 2740, cooldownMs: 34000 }
       },
       meteor: {
-        1:  { id: 'meteor_t1_ember_dart',        name: 'Ember Flare Dart',      hudName: 'EMBER DART',      archetype: 't1_precision_lance',   directPct: 0.12, splashPct: 0.040, pylonDmg: 5,  durationMs: 1450, cooldownMs: 22000 },
-        2:  { id: 'meteor_t2_magma_salvo',       name: 'Magma Orb Salvo',       hudName: 'MAGMA SALVO',     archetype: 't2_tri_orbit_salvo',   directPct: 0.14, splashPct: 0.045, pylonDmg: 6,  durationMs: 1600, cooldownMs: 23000 },
-        3:  { id: 'meteor_t3_solar_scythe',      name: 'Solar Scythe Arc',      hudName: 'SOLAR SCYTHE',    archetype: 't3_twin_pinch_cage',   directPct: 0.16, splashPct: 0.050, pylonDmg: 7,  durationMs: 1750, cooldownMs: 24000 },
-        4:  { id: 'meteor_t4_crucible_ring',     name: 'Crucible Ring Blast',   hudName: 'CRUCIBLE RING',   archetype: 't4_accelerator_rings', directPct: 0.18, splashPct: 0.050, pylonDmg: 8,  durationMs: 1850, cooldownMs: 25000 },
-        5:  { id: 'meteor_t5_caldera_eruption',  name: 'Caldera Eruption',      hudName: 'CALDERA SURGE',   archetype: 't5_awakened_halo',     directPct: 0.20, splashPct: 0.055, pylonDmg: 9,  durationMs: 1950, cooldownMs: 26000 },
-        6:  { id: 'meteor_t6_wyrm_fan',          name: 'Wyrm Breath Fan',       hudName: 'WYRM BREATH',     archetype: 't6_winged_spears',     directPct: 0.22, splashPct: 0.060, pylonDmg: 11, durationMs: 2050, cooldownMs: 28000 },
-        7:  { id: 'meteor_t7_meteor_shower',     name: 'Obsidian Meteor Shower',hudName: 'METEOR SHOWER',   archetype: 't7_orbital_cascade',   directPct: 0.24, splashPct: 0.060, pylonDmg: 13, durationMs: 2150, cooldownMs: 29000 },
-        8:  { id: 'meteor_t8_solar_crown',       name: 'Solar Crown Inferno',   hudName: 'SOLAR CROWN',     archetype: 't8_imperial_crown',    directPct: 0.26, splashPct: 0.065, pylonDmg: 15, durationMs: 2250, cooldownMs: 30000 },
-        9:  { id: 'meteor_t9_caldera_anvil',     name: 'Caldera Anvil',         hudName: 'CALDERA ANVIL',   archetype: 't9_sovereign',         directPct: 0.30, splashPct: 0.070, pylonDmg: 18, durationMs: 2550, cooldownMs: 32000 },
-        10: { id: 'meteor_t10_world_forge',      name: 'World Forge',           hudName: 'WORLD FORGE',     archetype: 't10_apex',             directPct: 0.36, splashPct: 0.080, pylonDmg: 24, durationMs: 2740, cooldownMs: 34000 }
+        1:  { id: 'meteor_t1_ember_dart',        name: 'Ember Flare Dart',      hudName: 'EMBER DART',      archetype: 't1_precision_lance',   directDmg: 28,  splashDmg: 8,   pylonDmg: 5,  durationMs: 1450, cooldownMs: 22000 },
+        2:  { id: 'meteor_t2_magma_salvo',       name: 'Magma Orb Salvo',       hudName: 'MAGMA SALVO',     archetype: 't2_tri_orbit_salvo',   directDmg: 42,  splashDmg: 12,  pylonDmg: 6,  durationMs: 1600, cooldownMs: 23000 },
+        3:  { id: 'meteor_t3_solar_scythe',      name: 'Solar Scythe Arc',      hudName: 'SOLAR SCYTHE',    archetype: 't3_twin_pinch_cage',   directDmg: 60,  splashDmg: 16,  pylonDmg: 7,  durationMs: 1750, cooldownMs: 24000 },
+        4:  { id: 'meteor_t4_crucible_ring',     name: 'Crucible Ring Blast',   hudName: 'CRUCIBLE RING',   archetype: 't4_accelerator_rings', directDmg: 84,  splashDmg: 20,  pylonDmg: 8,  durationMs: 1850, cooldownMs: 25000 },
+        5:  { id: 'meteor_t5_caldera_eruption',  name: 'Caldera Eruption',      hudName: 'CALDERA SURGE',   archetype: 't5_awakened_halo',     directDmg: 112, splashDmg: 28,  pylonDmg: 9,  durationMs: 1950, cooldownMs: 26000 },
+        6:  { id: 'meteor_t6_wyrm_fan',          name: 'Wyrm Breath Fan',       hudName: 'WYRM BREATH',     archetype: 't6_winged_spears',     directDmg: 150, splashDmg: 36,  pylonDmg: 11, durationMs: 2050, cooldownMs: 28000 },
+        7:  { id: 'meteor_t7_meteor_shower',     name: 'Obsidian Meteor Shower',hudName: 'METEOR SHOWER',   archetype: 't7_orbital_cascade',   directDmg: 205, splashDmg: 48,  pylonDmg: 13, durationMs: 2150, cooldownMs: 29000 },
+        8:  { id: 'meteor_t8_solar_crown',       name: 'Solar Crown Inferno',   hudName: 'SOLAR CROWN',     archetype: 't8_imperial_crown',    directDmg: 275, splashDmg: 65,  pylonDmg: 15, durationMs: 2250, cooldownMs: 30000 },
+        9:  { id: 'meteor_t9_caldera_anvil',     name: 'Caldera Anvil',         hudName: 'CALDERA ANVIL',   archetype: 't9_sovereign',         directDmg: 370, splashDmg: 85,  pylonDmg: 18, durationMs: 2550, cooldownMs: 32000 },
+        10: { id: 'meteor_t10_world_forge',      name: 'World Forge',           hudName: 'WORLD FORGE',     archetype: 't10_apex',             directDmg: 520, splashDmg: 120, pylonDmg: 24, durationMs: 2740, cooldownMs: 34000 }
       }
     },
 
@@ -16431,21 +16442,20 @@
       const mKey = (mode === 'realm') ? 'dynamo' : (mode || 'dynamo');
       const maxT = (mKey === 'dynamo' || mKey === 'meteor' || mKey === 'helix') ? 10 : 9;
       const t = Math.max(1, Math.min(maxT, Math.floor(Number(tier) || 1)));
-      // Balanced campaign Boss HP caps (require real beam-on-target contact for full damage; never 1-shot R20!)
-      const ultSplashTable = [0, 0.035, 0.0375, 0.04, 0.0425, 0.045, 0.0475, 0.05, 0.0525, 0.06, 0.08];
-      const ultPctTable = [0, 0.14, 0.155, 0.17, 0.185, 0.20, 0.22, 0.24, 0.26, 0.26, 0.32];
-      const pylonDmgTable = [0, 6, 6, 7, 7, 8, 11, 13, 15, 20, 26];
+      // Fixed, balanced per-tier [D] Ultimate damage (never scales by boss.maxHp %)
+      const ultDirectTable = [0, 24, 36, 52, 72, 96, 132, 180, 240, 320, 440];
+      const ultSplashTable = [0, 6, 10, 14, 18, 24, 32, 42, 55, 75, 100];
+      const pylonDmgTable  = [0, 6, 6, 7, 7, 8, 11, 13, 15, 20, 26];
       const missileMultTable = [0, 0.78, 0.84, 0.90, 0.96, 1.04, 1.12, 1.24, 1.38, 1.56, 1.76];
-      const ultTotalPct = ultPctTable[t];
-      const ultSplashPct = ultSplashTable[t];
-      const ultDirectTotalPct = Math.max(0.08, ultTotalPct - ultSplashPct);
+      const ultTotalDmg = ultDirectTable[t];
+      const ultSplashDmg = ultSplashTable[t];
+      const ultDirectTotal = Math.max(12, ultTotalDmg - ultSplashDmg);
       return {
         tier: t,
-        ultSplashPct,
-        ultDirectTotalPct,
-        ultDirectTickPct: ultDirectTotalPct / 12,
-        ultBossMaxHpPct: ultTotalPct,
-        ultMinBossDmg: 4 + t * 2,
+        ultSplashDmg,
+        ultDirectTotal,
+        ultDirectTickDmg: Math.max(2, Math.round(ultDirectTotal / 12)),
+        ultBossFixedDmg: ultTotalDmg,
         ultPylonDmg: pylonDmgTable[t],
         missileMult: missileMultTable[t]
       };
@@ -16856,8 +16866,8 @@
         sigName: meta.name,
         mode: m,
         tier: t,
-        directPct: meta.directPct,
-        splashPct: meta.splashPct,
+        directDmg: meta.directDmg,
+        splashDmg: meta.splashDmg,
         pylonDmg: meta.pylonDmg,
         x: cx,
         y: cy,
@@ -17238,7 +17248,7 @@
               sig.waveHitIds.add('boss');
               sig.wavefrontTriggered = true;
               const isDirectWaveHit = (state.boss.y <= convY + bHitR + 120);
-              const waveDmg = Math.max(24, Math.round(state.boss.maxHp * (isDirectWaveHit ? 0.14 : 0.08)));
+              const waveDmg = isDirectWaveHit ? 160 : 95;
               sig.waveBossDamage += waveDmg;
               sig.appliedBossDamage += waveDmg;
               RoundBossEngine.damageBoss(waveDmg, now, true, state.boss.x, state.boss.y, true);
@@ -17291,7 +17301,7 @@
               }
               if (!tickSeen.has('boss') && prismColHit.direct) {
                 tickSeen.add('boss');
-                const tickDmg = Math.max(8, Math.round(state.boss.maxHp * 0.022));
+                const tickDmg = 36;
                 sig.pressureLineBossDamage += tickDmg;
                 sig.appliedBossDamage += tickDmg;
                 RoundBossEngine.damageBoss(tickDmg, now, true, prismColHit.impactX, prismColHit.impactY, true);
@@ -17544,10 +17554,10 @@
           }
           const bHitR = state.boss.hitR || 72;
           const isDirectBoss = inRegionFn(state.boss.x, state.boss.y, bHitR);
-          const pctToDeal = isDirectBoss ? bossPct : fallbackAmbientPct;
-          if (!hitSet.has('boss') && pctToDeal > 0) {
+          const fixedToDeal = isDirectBoss ? bossPct : fallbackAmbientPct;
+          if (!hitSet.has('boss') && fixedToDeal > 0) {
             hitSet.add('boss');
-            dealtBoss = Math.max(12, Math.round(state.boss.maxHp * pctToDeal));
+            dealtBoss = Math.round(fixedToDeal);
             sig.appliedBossDamage += dealtBoss;
             const ix = isDirectBoss ? Math.max(state.boss.x - bHitR * 0.55, Math.min(state.boss.x + bHitR * 0.55, faultX)) : state.boss.x;
             const iy = state.boss.y + bHitR * 0.22;
@@ -17568,8 +17578,8 @@
         sig.faultBossDamage = applyRegionDamage(
           sig.faultHitIds,
           (tx, ty, tr) => Math.abs(tx - faultX) <= (tr + 125),
-          0.15,
-          0.08,
+          220,
+          120,
           16,
           520
         );
@@ -17578,9 +17588,9 @@
         syncWfSummary();
       }
 
-      // Phase 3B Damage (1340ms, 1700ms, 2060ms): Sequential Tectonic Eruption Waves (3 x 7% = 21% when directly hitting!)
+      // Phase 3B Damage (1340ms, 1700ms, 2060ms): Sequential Tectonic Eruption Waves (3 x 100 = 300 fixed when directly hitting!)
       const rowStarts = [1340, 1700, 2060];
-      const rowPcts = [0.07, 0.07, 0.07];
+      const rowDmgs = [100, 100, 100];
       for (let ri = 0; ri < 3; ri++) {
         if (!sig.rowsTriggered[ri] && el >= rowStarts[ri]) {
           sig.rowsTriggered[ri] = true;
@@ -17588,7 +17598,7 @@
           sig.rowBossDamages[ri] = applyRegionDamage(
             sig.rowHitIds[ri],
             (tx, ty, tr) => (Math.abs(ty - ry) <= (tr + 108)) || (Math.abs(tx - faultX) <= (tr + 165)),
-            rowPcts[ri],
+            rowDmgs[ri],
             0,
             10,
             420
@@ -17755,10 +17765,10 @@
           }
           const bHitR = state.boss.hitR || 72;
           const isDirectHit = inFn(state.boss.x, state.boss.y, bHitR);
-          const dealtPct = isDirectHit ? bossPct : fallbackAmbientPct;
-          if (!hitSet.has('boss') && dealtPct > 0) {
+          const dealtFixed = isDirectHit ? bossPct : fallbackAmbientPct;
+          if (!hitSet.has('boss') && dealtFixed > 0) {
             hitSet.add('boss');
-            const dmg = Math.max(12, Math.round(state.boss.maxHp * dealtPct));
+            const dmg = Math.round(dealtFixed);
             sig.appliedBossDamage += dmg;
             const ix = state.boss.x;
             const iy = state.boss.y + bHitR * 0.22;
@@ -17775,13 +17785,13 @@
       };
 
       if (sig.variant === 'helix_t9_prism_convergence') {
-        // TIER IX HELIX [F]: Balanced Optical Dispersion Prism (6% wave/ambient + 8x3% direct prism alignment = Max 30% Boss Max HP!)
+        // TIER IX HELIX [F]: Fixed Balanced Optical Dispersion Prism (85 wave/ambient + 8x36 direct prism alignment = 373 total!)
         const convY = Math.max(120, Math.min(sig.y - 175, h * 0.34));
         const convX = sig.x;
         sig.phase = el < 540 ? 'charge' : (el < 1920 ? 'convergence' : 'cool');
         if (!sig.wavesTriggered[0] && el >= 560) {
           sig.wavesTriggered[0] = true;
-          strikeRegion(sig.waveHitIds[0], (tx, ty, tr) => Math.abs(ty - convY) <= (tr + 260), 0.06, 0.06, 10, '#67e8f9');
+          strikeRegion(sig.waveHitIds[0], (tx, ty, tr) => Math.abs(ty - convY) <= (tr + 260), 85, 85, 10, '#67e8f9');
           state.globalScreenShake = Math.max(state.globalScreenShake || 0, _prefersReducedMotion ? 4 : 16);
           syncT9Summary();
         }
@@ -17796,7 +17806,7 @@
             sig.tickAccumMs -= sig.tickIntervalMs;
             sig.pressureTicksApplied++;
             const seen = new Set();
-            strikeRegion(seen, (tx, ty, tr) => Math.abs(tx - convX) <= (tr + 68), 0.03, 0, 2, '#a5f3fc');
+            strikeRegion(seen, (tx, ty, tr) => Math.abs(tx - convX) <= (tr + 68), 36, 0, 2, '#a5f3fc');
             syncT9Summary();
           }
         }
@@ -17832,7 +17842,7 @@
             sig.recoilFired = true;
             CoreKinematics.triggerTier9Recoil('meteor', sig.x, sig.y, u9 * 1.5);
           }
-          strikeRegion(sig.finisherHitIds, (tx, ty, tr) => Math.abs(tx - anvilX) <= (tr + 96), 0.16, 0.07, 12, '#fde047');
+          strikeRegion(sig.finisherHitIds, (tx, ty, tr) => Math.abs(tx - anvilX) <= (tr + 96), 210, 85, 12, '#fde047');
           state.globalScreenShake = Math.max(state.globalScreenShake || 0, _prefersReducedMotion ? 5 : 20);
           syncT9Summary();
         }
@@ -17842,7 +17852,7 @@
           if (!sig.wavesTriggered[wi] && el >= waveTimes[wi]) {
             sig.wavesTriggered[wi] = true;
             const wyNow = waveYs[wi];
-            strikeRegion(sig.waveHitIds[wi], (tx, ty, tr) => (Math.abs(ty - wyNow) <= (tr + 92)) || (Math.abs(tx - anvilX) <= (tr + 135)), 0.07, 0, 7, '#fb923c');
+            strikeRegion(sig.waveHitIds[wi], (tx, ty, tr) => (Math.abs(ty - wyNow) <= (tr + 92)) || (Math.abs(tx - anvilX) <= (tr + 135)), 80, 0, 7, '#fb923c');
             state.globalScreenShake = Math.max(state.globalScreenShake || 0, _prefersReducedMotion ? 4 : 14);
             syncT9Summary();
           }
@@ -17900,7 +17910,7 @@
           strikeRegion(
             sig.waveHitIds[wi],
             (tx, ty, tr) => Math.min(distPtSeg(tx, ty, rA.x, rA.y, tgtX, tgtY), distPtSeg(tx, ty, rB.x, rB.y, tgtX, tgtY)) <= (tr + 58),
-            0.05, 0, 6, '#67e8f9'
+            65, 0, 6, '#67e8f9'
           );
           syncT9Summary();
         }
@@ -17911,7 +17921,7 @@
           sig.recoilFired = true;
           CoreKinematics.triggerTier9Recoil('dynamo', sig.x, sig.y, u9 * 1.5);
         }
-        strikeRegion(sig.finisherHitIds, (tx, ty, tr) => Math.abs(tx - sig.x) <= (tr + 115) || Math.hypot(tx - tgtX, ty - tgtY) <= (tr + 72), 0.20, 0.07, 12, '#fef08a');
+        strikeRegion(sig.finisherHitIds, (tx, ty, tr) => Math.abs(tx - sig.x) <= (tr + 115) || Math.hypot(tx - tgtX, ty - tgtY) <= (tr + 72), 240, 85, 12, '#fef08a');
         state.globalScreenShake = Math.max(state.globalScreenShake || 0, _prefersReducedMotion ? 5 : 20);
         syncT9Summary();
       }
@@ -18033,16 +18043,15 @@
               }
             }
             if (liveHit.direct) {
-              // Direct aim deals full scaled Signature damage distributed across waves!
-              const wavePct = (sig.directPct || 0.14) / waveCount;
-              const dmg = Math.max(6, Math.round(boss.maxHp * wavePct));
+              // Direct aim deals fixed Signature damage distributed across waves!
+              const dmg = Math.max(6, Math.round((sig.directDmg || 120) / waveCount));
               sig.appliedBossDamage += dmg;
               RoundBossEngine.damageBoss(dmg, now, true, liveHit.impactX, liveHit.impactY, true);
               this._recordImpactSplash(liveHit.impactX, liveHit.impactY, m, 0.85 + t * 0.055, dmg, now);
             } else if (!sig.splashApplied && wi === 0) {
-              // Off-axis deals only light ambient splash once!
+              // Off-axis deals only light fixed ambient splash once!
               sig.splashApplied = true;
-              const dmg = Math.max(4, Math.round(boss.maxHp * (sig.splashPct || 0.045)));
+              const dmg = Math.max(6, Math.round(sig.splashDmg || 28));
               sig.appliedBossDamage += dmg;
               RoundBossEngine.damageBoss(dmg, now, true, boss.x, boss.y + 18, true);
               this._recordImpactSplash(boss.x, boss.y + 18, m, 0.65, dmg, now);
@@ -18522,7 +18531,7 @@
             const bDist = Math.min(distPtSeg(state.boss.x, state.boss.y, pA.x, pA.y, diamondX, diamondY), distPtSeg(state.boss.x, state.boss.y, pB.x, pB.y, diamondX, diamondY));
             if (!wSet.has('boss') && bDist <= (bHitR + sweepHalfW * 1.25)) {
               wSet.add('boss');
-              const sweepDmg = Math.max(14, Math.round(state.boss.maxHp * 0.045));
+              const sweepDmg = 70;
               sig.sweepBossDamage += sweepDmg;
               sig.appliedBossDamage += sweepDmg;
               RoundBossEngine.damageBoss(sweepDmg, now, true, state.boss.x, state.boss.y, true);
@@ -18569,7 +18578,7 @@
             cSet.add('boss');
             const bHitR = state.boss.hitR || 72;
             const inFocal = Math.hypot(state.boss.x - diamondX, state.boss.y - diamondY) <= (bHitR + 145) || Math.abs(state.boss.x - cmz.x) <= (bHitR + 82);
-            const convDmg = Math.max(24, Math.round(state.boss.maxHp * (inFocal ? 0.225 : 0.08)));
+            const convDmg = inFocal ? 310 : 120;
             sig.convergenceBossDamage += convDmg;
             sig.appliedBossDamage += convDmg;
             const ix = Math.max(state.boss.x - bHitR * 0.5, Math.min(state.boss.x + bHitR * 0.5, diamondX));
@@ -18950,7 +18959,7 @@
               nv.bossHitApplied = true;
               nv.damageApplyCalls = (nv.damageApplyCalls || 0) + 1;
               nv.ticksApplied = (nv.ticksApplied || 0) + 1;
-              const directDmg = Math.max(detHit.direct ? 48 : 24, Math.round(boss.maxHp * (detHit.direct ? 0.14 : 0.06)));
+              const directDmg = detHit.direct ? 200 : 90;
               nv.directBossDamage = directDmg;
               nv.appliedBossDamage += directDmg;
               const hitX = detHit.direct ? detHit.impactX : boss.x;
@@ -18993,7 +19002,7 @@
             nv.bossHitApplied = true;
             nv.damageApplyCalls = (nv.damageApplyCalls || 0) + 1;
             nv.ticksApplied = (nv.ticksApplied || 0) + 1;
-            const ruptureDmg = Math.max(nearRup ? 32 : 12, Math.round(boss.maxHp * (nearRup ? 0.06 : 0.02)));
+            const ruptureDmg = nearRup ? 90 : 30;
             nv.ruptureBossDamage = ruptureDmg;
             nv.appliedBossDamage += ruptureDmg;
             const rx = boss.x;
@@ -19034,7 +19043,7 @@
                 }
               }
               if (aftHit.direct) {
-                const aftDmg = Math.max(16, Math.round(boss.maxHp * 0.02));
+                const aftDmg = 25;
                 nv.bossHitApplied = true;
                 nv.damageApplyCalls = (nv.damageApplyCalls || 0) + 1;
                 nv.appliedBossDamage += aftDmg;
@@ -19076,7 +19085,7 @@
                 }
               }
             }
-            const burstDmg = Math.max(32, Math.round(state.boss.maxHp * 0.08));
+            const burstDmg = 100;
             nv.burstBossDamage = burstDmg;
             nv.bossHitApplied = true;
             nv.damageApplyCalls = (nv.damageApplyCalls || 0) + 1;
@@ -19116,7 +19125,7 @@
               }
             }
             if (beamHit.direct) {
-              const tickDmg = Math.max(16, Math.round(state.boss.maxHp * 0.02));
+              const tickDmg = 28;
               nv.bossHitApplied = true;
               nv.damageApplyCalls = (nv.damageApplyCalls || 0) + 1;
               nv.appliedBossDamage += tickDmg;
@@ -19154,7 +19163,7 @@
                 RoundBossEngine.damagePylon(pyl, pNear ? 12 : 4, now, pyl.x, pyl.y);
               }
             }
-            const directDmg = Math.max(beamHit.direct ? 28 : 16, Math.round(state.boss.maxHp * (beamHit.direct ? 0.15 : 0.06)));
+            const directDmg = beamHit.direct ? 180 : 75;
             nv.appliedBossDamage += directDmg;
             const hx = beamHit.direct ? beamHit.impactX : state.boss.x;
             const hy = beamHit.direct ? beamHit.impactY : (state.boss.y + 18);
@@ -19189,7 +19198,7 @@
                   RoundBossEngine.damagePylon(pyl, 8, now, pyl.x, pyl.y);
                 }
               }
-              const ruptureDmg = Math.max(18, Math.round(state.boss.maxHp * 0.11));
+              const ruptureDmg = 140;
               nv.appliedBossDamage += ruptureDmg;
               RoundBossEngine.damageBoss(ruptureDmg, now, true, ix, iy, true);
               this._recordImpactSplash(ix, iy, 'meteor', 1.3, ruptureDmg, now);
@@ -19214,7 +19223,7 @@
           state.globalScreenShake = Math.max(state.globalScreenShake || 0, _prefersReducedMotion ? 4 : 18);
           if (state.boss && state.boss.phase === 'fighting') {
             const initHit = this._computeBeamBossHit(nv._beamX || nv.x, halfLane, nv.y);
-            const burstDmg = Math.max(18, Math.round(state.boss.maxHp * 0.06));
+            const burstDmg = 75;
             nv.burstBossDamage = burstDmg;
             nv.bossHitApplied = true;
             nv.damageApplyCalls = (nv.damageApplyCalls || 0) + 1;
@@ -19254,7 +19263,7 @@
               }
             }
             if (beamHit.direct) {
-              const tickDmg = Math.max(12, Math.round(state.boss.maxHp * 0.025));
+              const tickDmg = 31;
               nv.bossHitApplied = true;
               nv.damageApplyCalls = (nv.damageApplyCalls || 0) + 1;
               nv.appliedBossDamage += tickDmg;
@@ -19290,7 +19299,7 @@
               RoundBossEngine.damagePylon(pyl, chip, now, pyl.x, pyl.y);
             }
           }
-          const splashDmg = Math.max(prof.ultMinBossDmg || 6, Math.round(state.boss.maxHp * (prof.ultSplashPct || 0.04)));
+          const splashDmg = prof.ultSplashDmg || 24;
           nv.appliedBossDamage += splashDmg;
           nv.bossHitApplied = true;
           nv.damageApplyCalls = (nv.damageApplyCalls || 0) + 1;
@@ -19328,7 +19337,7 @@
             }
           }
           if (beamHit.direct) {
-            const tickDmg = Math.max(2, Math.round(state.boss.maxHp * (prof.ultDirectTickPct || 0.012)));
+            const tickDmg = prof.ultDirectTickDmg || 8;
             nv.bossHitApplied = true;
             nv.damageApplyCalls = (nv.damageApplyCalls || 0) + 1;
             nv.appliedBossDamage += tickDmg;
@@ -19675,6 +19684,7 @@
             const ry = state.boss.hitR * 0.92;
             if ((dx * dx) / (rx * rx) + (dy * dy) / (ry * ry) <= 1.0) {
               RoundBossEngine.damageBoss(m.dmg, now, true, m.x, m.y);
+              this._recordImpactSplash(m.x, m.y, mMode, 1.08, 0, now);
               hit = true;
             }
           }
@@ -24517,7 +24527,7 @@
       if (tier >= 10 && isT10Any && mzs10W && wantsFire && hasAmmo) {
         const mfActive10 = Boolean(state.muzzleFlashUntil && now < state.muzzleFlashUntil);
         const mfT10 = mfActive10 ? Math.max(0, (state.muzzleFlashUntil - now) / 65) : 0.72;
-        const beamTop = -40;
+        const beamTop = SkillSystem.getWeaponBeamTop(cx, (mode === 'meteor' ? 118 : 78) * u, cy - 90 * u, -40);
         const lTick = Math.floor(now / 32);
 
         ctx.save();
@@ -25083,8 +25093,8 @@
 
         if (mode === 'helix') {
           // AETHER PRISM TRIDENT CANNON: 14-Diamond Celestial Tri-Prism Convergence + Twin Dual-Barrel Laser Rails!
-          const beamTop = -40;
-          const beamLen = Math.max(180, cY - beamTop);
+          const beamTop = SkillSystem.getWeaponBeamTop(cX, 68 * u, cY, -40);
+          const beamLen = Math.max(120, cY - beamTop);
           const beamHalfW = (62 + Math.sin(now * 0.038) * 6) * u;
 
           [mzs9W.left, mzs9W.right].forEach((sm, sIdx) => {
@@ -25246,7 +25256,9 @@
             }
           }
 
-          const coneLen = Math.min(700, Math.max(440, h * 0.84));
+          const baseConeLen9 = Math.min(700, Math.max(440, h * 0.84));
+          const coneTop9 = SkillSystem.getWeaponBeamTop(cX, 96 * u, cY, cY - baseConeLen9);
+          const coneLen = Math.min(baseConeLen9, Math.max(120, cY - coneTop9));
           ctx.save();
           ctx.translate(cX, cY - coneLen * 0.56);
           ctx.scale(0.86, 1.0);
@@ -25399,8 +25411,8 @@
           const dPlasmaReady = Boolean(VfxUltraAssets.loaded && VfxUltraAssets.loaded.novaFlame && VfxUltraAssets.loaded.novaFlame.dynamo && dFlameImg && dFlameImg.naturalWidth > 0 && dWispsImg && dWispsImg.naturalWidth > 0);
           const originX = cX;
           const originY = cY + 10 * u;
-          const beamTop = -40;
-          const beamLen = Math.max(180, originY - beamTop);
+          const beamTop = SkillSystem.getWeaponBeamTop(originX, 88 * u, originY, -40);
+          const beamLen = Math.max(120, originY - beamTop);
           const halfBeam = (82 + Math.sin(now * 0.042) * 8) * u;
           const lTick = Math.floor(now / 34);
 
@@ -25551,8 +25563,8 @@
 
         if (mode === 'helix') {
           // PRISM RAIL CANNON: Central Tri-Prism Convergence + 1.65x Wide Hyper-Prism Beam + Twin Continuous Side Laser Rails!
-          const beamTop = -34;
-          const beamLen = Math.max(160, cY - beamTop);
+          const beamTop = SkillSystem.getWeaponBeamTop(cX, 56 * u, cY, -34);
+          const beamLen = Math.max(120, cY - beamTop);
           const beamHalfW = (50 + Math.sin(now * 0.036) * 5) * u;
 
           // Side cannons feeding crystalline energy streams into central triangular prism accelerator
@@ -25718,7 +25730,9 @@
             }
           }
 
-          const coneLen = Math.min(640, Math.max(400, h * 0.78));
+          const baseConeLen8 = Math.min(640, Math.max(400, h * 0.78));
+          const coneTop8 = SkillSystem.getWeaponBeamTop(cX, 82 * u, cY, cY - baseConeLen8);
+          const coneLen = Math.min(baseConeLen8, Math.max(120, cY - coneTop8));
           ctx.save();
           ctx.translate(cX, cY - coneLen * 0.56);
           ctx.scale(0.80, 1.0);
@@ -25872,8 +25886,8 @@
           const dPlasmaReady = Boolean(VfxUltraAssets.loaded && VfxUltraAssets.loaded.novaFlame && VfxUltraAssets.loaded.novaFlame.dynamo && dFlameImg && dFlameImg.naturalWidth > 0 && dWispsImg && dWispsImg.naturalWidth > 0);
           const originX = cX;
           const originY = cY + 14 * u;
-          const beamTop = -36;
-          const beamLen = Math.max(170, originY - beamTop);
+          const beamTop = SkillSystem.getWeaponBeamTop(originX, 74 * u, originY, -36);
+          const beamLen = Math.max(120, originY - beamTop);
           const halfBeam = (68 + Math.sin(now * 0.04) * 7) * u;
           const lTick = Math.floor(now / 36);
 
@@ -26063,8 +26077,8 @@
           ctx.restore();
 
           // 2. Hyper-Real Uniform-Colored Directed Prismatic Laser + Mach Shock Diamonds + Wave Rings
-          const beamTop = -28;
-          const beamLen = Math.max(140, cY - beamTop);
+          const beamTop = SkillSystem.getWeaponBeamTop(cX, 38 * u, cY, -28);
+          const beamLen = Math.max(120, cY - beamTop);
           const beamHalfW = (30 + Math.sin(now * 0.032) * 3.5) * u;
 
           const gradOuter = ctx.createLinearGradient(cX - beamHalfW * 1.6, 0, cX + beamHalfW * 1.6, 0);
@@ -26211,7 +26225,9 @@
             }
           }
 
-          const coneLen = Math.min(590, Math.max(370, h * 0.73));
+          const baseConeLen7 = Math.min(590, Math.max(370, h * 0.73));
+          const coneTop7 = SkillSystem.getWeaponBeamTop(cX, 62 * u, cY, cY - baseConeLen7);
+          const coneLen = Math.min(baseConeLen7, Math.max(120, cY - coneTop7));
           // Layer 1 (Option C): Whole-Head & Neck Volcanic Maw Rimlight + Deep Thermal Corridor Wash
           ctx.save();
           ctx.translate(cX, cY - coneLen * 0.45);
@@ -26404,8 +26420,8 @@
           );
           const originX = cX;
           const originY = cY - 26 * u;
-          const beamTop = -32;
-          const beamLen = Math.max(150, originY - beamTop);
+          const beamTop = SkillSystem.getWeaponBeamTop(originX, 48 * u, originY, -32);
+          const beamLen = Math.max(120, originY - beamTop);
           const halfBeam = (44 + Math.sin(now * 0.036) * 5) * u;
           const lTick = Math.floor(now / 40);
 
@@ -26770,7 +26786,8 @@
                 }
               }
             }
-            if (consumePierce()) consumed = true;
+            // Terminate cleanly on Boss hull impact (penetrating & exploding ON boss armor, never passing through into empty sky!)
+            consumed = true;
           }
         }
 
@@ -26779,7 +26796,8 @@
           const hitVb = VoidbloomEngine.hitByShot(s.x, s.y, s.dmg, now, 'shot', s._hitSet);
           if (hitVb) {
             this._spawnPenetrationWound(hitVb.x, hitVb.y, hitVb.radius || 32, s.x, s.y, s.vx, s.vy, s.mode, shotScale * 0.92, now);
-            if (consumePierce()) consumed = true;
+            // Terminate cleanly on Boss hull impact (penetrating & exploding ON boss armor, never passing through into empty sky!)
+            consumed = true;
           }
         }
 
