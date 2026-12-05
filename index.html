@@ -2874,9 +2874,18 @@
     }
 
     /* ══════════════════════════════════════════════════════════════════════════
-       LUXURY LIVING REALM PORTAL BUTTONS: CHROME DYNAMO · CHROME HELIX · CHROME METEOR
-       (Real Embedded Miniature Chrome Cores + Live 60FPS Micro-Physics Canvas + Tier V Hover Portal)
+       LUXURY LIVING REALM PORTAL BUTTONS: CHROME DYNAMO · CHROME HELIX · CHROME METEOR · BOSS PRACTICE
+       (Holographic Rotating Conic Bezel + Crystal Watch-Dome Orb + Live 60FPS Micro-Physics Canvas)
        ══════════════════════════════════════════════════════════════════════════ */
+    @property --oc-btn-angle {
+      syntax: '<angle>';
+      initial-value: 0deg;
+      inherits: false;
+    }
+    @keyframes ocBtnBorderSpin {
+      0% { --oc-btn-angle: 0deg; }
+      100% { --oc-btn-angle: 360deg; }
+    }
     .qgame-btn-launch.oc-realm-btn {
       position: relative !important;
       overflow: hidden !important;
@@ -2884,18 +2893,22 @@
       align-items: center !important;
       gap: 6px !important;
       height: 30px !important;
-      padding: 0 11px 0 5px !important;
+      padding: 0 12px 0 4px !important;
       border-radius: 9999px !important;
       isolation: isolate !important;
-      transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.24s ease, border-color 0.24s ease, filter 0.24s ease !important;
+      border: 1px solid transparent !important;
+      animation: ocBtnBorderSpin 6s linear infinite !important;
+      transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.24s ease, filter 0.24s ease !important;
     }
     .qgame-btn-launch.oc-realm-btn::before {
       content: '' !important;
       position: absolute !important;
       inset: 0 !important;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.02) 48%, rgba(0, 0, 0, 0.22) 100%) !important;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.04) 38%, rgba(0, 0, 0, 0.16) 72%, rgba(255, 255, 255, 0.08) 100%) !important;
       pointer-events: none !important;
       z-index: 2 !important;
+      border-radius: inherit !important;
     }
     .qgame-btn-launch.oc-realm-btn::after {
       content: '' !important;
@@ -2904,7 +2917,7 @@
       left: -120% !important;
       width: 65% !important;
       height: 200% !important;
-      background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.28) 50%, transparent 80%) !important;
+      background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.34) 50%, transparent 80%) !important;
       transform: skewX(-18deg) !important;
       transition: left 0.55s cubic-bezier(0.16, 1, 0.3, 1) !important;
       pointer-events: none !important;
@@ -2920,16 +2933,16 @@
       height: 100% !important;
       pointer-events: none !important;
       z-index: 1 !important;
-      opacity: 0.62 !important;
+      opacity: 0.72 !important;
       transition: opacity 0.24s ease !important;
     }
     .qgame-btn-launch.oc-realm-btn:hover .oc-realm-btn-fx {
-      opacity: 0.92 !important;
+      opacity: 1 !important;
     }
     .oc-realm-orb {
       position: relative !important;
-      width: 22px !important;
-      height: 22px !important;
+      width: 23px !important;
+      height: 23px !important;
       border-radius: 50% !important;
       display: inline-flex !important;
       align-items: center !important;
@@ -2937,7 +2950,17 @@
       flex-shrink: 0 !important;
       z-index: 4 !important;
       pointer-events: none !important;
-      background: radial-gradient(circle, rgba(10, 14, 30, 0.96) 55%, rgba(0, 0, 0, 0.85) 100%) !important;
+      background: radial-gradient(circle, rgba(12, 16, 34, 0.98) 52%, rgba(2, 4, 12, 0.96) 100%) !important;
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.38), inset 0 -2px 4px rgba(0, 0, 0, 0.85) !important;
+    }
+    .oc-realm-orb::after {
+      content: '' !important;
+      position: absolute !important;
+      inset: 1px !important;
+      border-radius: 50% !important;
+      background: radial-gradient(ellipse at 32% 20%, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.08) 32%, transparent 56%) !important;
+      pointer-events: none !important;
+      z-index: 5 !important;
     }
     .oc-realm-orb-clip {
       width: 100% !important;
@@ -2952,8 +2975,8 @@
       pointer-events: none !important;
     }
     .oc-realm-orb-img {
-      width: 140% !important;
-      height: 140% !important;
+      width: 128% !important;
+      height: 128% !important;
       max-width: none !important;
       object-fit: cover !important;
       border-radius: 50% !important;
@@ -2972,7 +2995,7 @@
       z-index: 4 !important;
       pointer-events: none !important;
       font-weight: 800 !important;
-      letter-spacing: 0.06em !important;
+      letter-spacing: 0.07em !important;
       font-size: clamp(0.64rem, 0.74vw, 0.72rem) !important;
       -webkit-text-fill-color: currentColor !important;
       background: none !important;
@@ -2981,20 +3004,23 @@
     /* 1. CHROME DYNAMO — Faraday Singularity (Obsidian Violet, Anode Gold & Electric Cyan) */
     body .qgame-btn-dynamo.oc-realm-btn,
     body.light-theme .qgame-btn-dynamo.oc-realm-btn {
-      background: linear-gradient(135deg, #0d0720 0%, #1c1040 52%, #0a203b 100%) !important;
-      border: 1.5px solid rgba(139, 92, 246, 0.82) !important;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55), 0 0 12px rgba(56, 189, 248, 0.34), inset 0 0 10px rgba(139, 92, 246, 0.25) !important;
+      background:
+        linear-gradient(135deg, #0d0720 0%, #1c1040 52%, #0a203b 100%) padding-box,
+        conic-gradient(from var(--oc-btn-angle), #38bdf8, #a855f7, #fbbf24, #38bdf8) border-box !important;
+      border: 1.5px solid transparent !important;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.62), 0 0 14px rgba(56, 189, 248, 0.38), inset 0 0 10px rgba(139, 92, 246, 0.30) !important;
       color: #e0f2fe !important;
     }
     body .qgame-btn-dynamo.oc-realm-btn:hover,
     body.light-theme .qgame-btn-dynamo.oc-realm-btn:hover {
-      background: linear-gradient(135deg, #160a33 0%, #2a145c 50%, #0d3258 100%) !important;
-      border-color: #38bdf8 !important;
-      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.65), 0 0 22px rgba(56, 189, 248, 0.75), 0 0 12px rgba(192, 132, 252, 0.65), inset 0 0 14px rgba(56, 189, 248, 0.35) !important;
-      transform: translateY(-1.5px) scale(1.03) !important;
+      background:
+        linear-gradient(135deg, #160a33 0%, #2a145c 50%, #0d3258 100%) padding-box,
+        conic-gradient(from var(--oc-btn-angle), #7dd3fc, #e879f9, #fde047, #7dd3fc) border-box !important;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.72), 0 0 24px rgba(56, 189, 248, 0.80), 0 0 14px rgba(192, 132, 252, 0.72), inset 0 0 14px rgba(56, 189, 248, 0.40) !important;
+      transform: translateY(-1.5px) scale(1.04) !important;
     }
     .oc-realm-orb-dynamo {
-      box-shadow: 0 0 10px rgba(139, 92, 246, 0.75), 0 0 6px rgba(56, 189, 248, 0.55) !important;
+      box-shadow: 0 0 12px rgba(139, 92, 246, 0.82), 0 0 7px rgba(56, 189, 248, 0.65), inset 0 1px 2px rgba(255, 255, 255, 0.4) !important;
     }
     .oc-realm-orb-dynamo .oc-realm-orb-img {
       animation: ocOrbSpinSlow 14s linear infinite !important;
@@ -3014,20 +3040,23 @@
     /* 2. CHROME HELIX — Harmonic Bio-Lattice (Sapphire Quartz, Bioluminescent Cyan & Magenta DNA) */
     body .qgame-btn-helix.oc-realm-btn,
     body.light-theme .qgame-btn-helix.oc-realm-btn {
-      background: linear-gradient(135deg, #06182c 0%, #160c2e 52%, #072838 100%) !important;
-      border: 1.5px solid rgba(34, 211, 238, 0.78) !important;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55), 0 0 12px rgba(232, 121, 249, 0.30), inset 0 0 10px rgba(34, 211, 238, 0.22) !important;
+      background:
+        linear-gradient(135deg, #06182c 0%, #160c2e 52%, #072838 100%) padding-box,
+        conic-gradient(from var(--oc-btn-angle), #22d3ee, #e879f9, #818cf8, #22d3ee) border-box !important;
+      border: 1.5px solid transparent !important;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.62), 0 0 14px rgba(34, 211, 238, 0.36), inset 0 0 10px rgba(34, 211, 238, 0.25) !important;
       color: #f0f9ff !important;
     }
     body .qgame-btn-helix.oc-realm-btn:hover,
     body.light-theme .qgame-btn-helix.oc-realm-btn:hover {
-      background: linear-gradient(135deg, #0a2542 0%, #261248 50%, #0b3a4f 100%) !important;
-      border-color: #e879f9 !important;
-      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.65), 0 0 22px rgba(34, 211, 238, 0.72), 0 0 14px rgba(232, 121, 249, 0.65), inset 0 0 14px rgba(232, 121, 249, 0.28) !important;
-      transform: translateY(-1.5px) scale(1.03) !important;
+      background:
+        linear-gradient(135deg, #0a2542 0%, #261248 50%, #0b3a4f 100%) padding-box,
+        conic-gradient(from var(--oc-btn-angle), #67e8f9, #f0abfc, #a5b4fc, #67e8f9) border-box !important;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.72), 0 0 24px rgba(34, 211, 238, 0.78), 0 0 14px rgba(232, 121, 249, 0.70), inset 0 0 14px rgba(232, 121, 249, 0.32) !important;
+      transform: translateY(-1.5px) scale(1.04) !important;
     }
     .oc-realm-orb-helix {
-      box-shadow: 0 0 10px rgba(34, 211, 238, 0.75), 0 0 6px rgba(232, 121, 249, 0.60) !important;
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.82), 0 0 7px rgba(232, 121, 249, 0.65), inset 0 1px 2px rgba(255, 255, 255, 0.4) !important;
     }
     .oc-realm-orb-helix .oc-realm-orb-img {
       animation: ocHelixBreath 3.2s ease-in-out infinite !important;
@@ -3046,22 +3075,27 @@
     /* 3. CHROME METEOR — Aegis Caldera (Charred Volcanic Basalt, Molten Gold & Ablation Flame) */
     body .qgame-btn-meteor.oc-realm-btn,
     body.light-theme .qgame-btn-meteor.oc-realm-btn {
-      background: linear-gradient(135deg, #1b0a04 0%, #2f1205 52%, #190906 100%) !important;
-      border: 1.5px solid rgba(251, 146, 60, 0.84) !important;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.58), 0 0 12px rgba(249, 115, 22, 0.38), inset 0 0 10px rgba(234, 88, 12, 0.28) !important;
+      background:
+        linear-gradient(135deg, #1b0a04 0%, #2f1205 52%, #190906 100%) padding-box,
+        conic-gradient(from var(--oc-btn-angle), #fb923c, #fde047, #ef4444, #fb923c) border-box !important;
+      border: 1.5px solid transparent !important;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.64), 0 0 14px rgba(249, 115, 22, 0.42), inset 0 0 10px rgba(234, 88, 12, 0.30) !important;
       color: #fef3c7 !important;
     }
     body .qgame-btn-meteor.oc-realm-btn:hover,
     body.light-theme .qgame-btn-meteor.oc-realm-btn:hover {
-      background: linear-gradient(135deg, #2d1106 0%, #481a06 50%, #270d06 100%) !important;
-      border-color: #fde047 !important;
-      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.68), 0 0 24px rgba(249, 115, 22, 0.80), 0 0 12px rgba(253, 224, 71, 0.65), inset 0 0 14px rgba(251, 146, 60, 0.35) !important;
-      transform: translateY(-1.5px) scale(1.03) !important;
+      background:
+        linear-gradient(135deg, #2d1106 0%, #481a06 50%, #270d06 100%) padding-box,
+        conic-gradient(from var(--oc-btn-angle), #fdba74, #fef08a, #f87171, #fdba74) border-box !important;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.74), 0 0 26px rgba(249, 115, 22, 0.85), 0 0 14px rgba(253, 224, 71, 0.72), inset 0 0 14px rgba(251, 146, 60, 0.40) !important;
+      transform: translateY(-1.5px) scale(1.04) !important;
     }
     .oc-realm-orb-meteor {
-      box-shadow: 0 0 11px rgba(249, 115, 22, 0.82), 0 0 6px rgba(253, 224, 71, 0.60) !important;
+      box-shadow: 0 0 12px rgba(249, 115, 22, 0.88), 0 0 7px rgba(253, 224, 71, 0.65), inset 0 1px 2px rgba(255, 255, 255, 0.4) !important;
     }
     .oc-realm-orb-meteor .oc-realm-orb-img {
+      width: 118% !important;
+      height: 118% !important;
       animation: ocOrbSpinSlow 18s linear infinite !important;
     }
     .oc-realm-orb-meteor .oc-realm-orb-ring {
@@ -3075,8 +3109,50 @@
       text-shadow: 0 1px 3px rgba(0, 0, 0, 0.98), 0 0 8px rgba(251, 146, 60, 0.90), 0 0 14px rgba(234, 88, 12, 0.65) !important;
     }
 
-    @media (max-width: 1180px) {
-      .qgame-btn-launch.oc-realm-btn {
+    /* 4. BOSS PRACTICE — Apex Sovereign Arena (Imperial Crimson, Sovereign Gold & Astral Rose) */
+    body .qgame-btn-practice.oc-realm-btn,
+    body.light-theme .qgame-btn-practice.oc-realm-btn {
+      background:
+        linear-gradient(135deg, #1d0815 0%, #310d20 52%, #1d1206 100%) padding-box,
+        conic-gradient(from var(--oc-btn-angle), #fde047, #f43f5e, #fbbf24, #fde047) border-box !important;
+      border: 1.5px solid transparent !important;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.64), 0 0 14px rgba(245, 158, 11, 0.42), 0 0 8px rgba(244, 63, 94, 0.34), inset 0 0 10px rgba(251, 191, 36, 0.28) !important;
+      color: #fef3c7 !important;
+    }
+    body .qgame-btn-practice.oc-realm-btn:hover,
+    body.light-theme .qgame-btn-practice.oc-realm-btn:hover {
+      background:
+        linear-gradient(135deg, #2d0d22 0%, #48132f 50%, #301c08 100%) padding-box,
+        conic-gradient(from var(--oc-btn-angle), #fef08a, #fb7185, #fde047, #fef08a) border-box !important;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.74), 0 0 26px rgba(251, 191, 36, 0.85), 0 0 15px rgba(244, 63, 94, 0.72), inset 0 0 14px rgba(251, 191, 36, 0.40) !important;
+      transform: translateY(-1.5px) scale(1.04) !important;
+    }
+    .oc-realm-orb-practice {
+      background: radial-gradient(circle, rgba(46, 14, 30, 0.98) 38%, rgba(16, 6, 12, 0.98) 100%) !important;
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.85), 0 0 7px rgba(244, 63, 94, 0.65), inset 0 1px 2px rgba(255, 255, 255, 0.42) !important;
+    }
+    .oc-realm-orb-practice .oc-realm-orb-img {
+      width: 112% !important;
+      height: 112% !important;
+      object-fit: cover !important;
+      object-position: center 42% !important;
+      filter: drop-shadow(0 0 3px rgba(251, 191, 36, 0.65)) saturate(1.18) !important;
+      animation: ocHelixBreath 3.6s ease-in-out infinite !important;
+    }
+    .oc-realm-orb-practice .oc-realm-orb-ring {
+      border: 1.4px solid transparent !important;
+      border-top-color: #fde047 !important;
+      border-bottom-color: #f43f5e !important;
+      animation: ocOrbSpinSlow 4.2s linear infinite !important;
+    }
+    .qgame-btn-practice.oc-realm-btn .oc-realm-label {
+      color: #fef3c7 !important;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.98), 0 0 8px rgba(251, 191, 36, 0.90), 0 0 14px rgba(244, 63, 94, 0.65) !important;
+    }
+
+    @media (max-width: 1250px) {
+      body .qgame-btn-launch.oc-realm-btn,
+      body.light-theme .qgame-btn-launch.oc-realm-btn {
         padding: 0 !important;
         width: 32px !important;
         min-width: 32px !important;
@@ -3084,9 +3160,9 @@
         justify-content: center !important;
         gap: 0 !important;
       }
-      .qgame-btn-launch.oc-realm-btn .oc-realm-orb {
-        width: 25px !important;
-        height: 25px !important;
+      body .qgame-btn-launch.oc-realm-btn .oc-realm-orb {
+        width: 26px !important;
+        height: 26px !important;
       }
     }
 
@@ -3142,6 +3218,11 @@
       background: radial-gradient(circle at 50% 28%, rgba(62, 22, 8, 0.96) 0%, rgba(14, 7, 5, 0.97) 100%) !important;
       border-color: rgba(251, 146, 60, 0.82) !important;
       box-shadow: 0 22px 52px rgba(0, 0, 0, 0.85), 0 0 34px rgba(249, 115, 22, 0.36), 0 0 18px rgba(253, 224, 71, 0.25) !important;
+    }
+    #ocRealmPortalCard[data-realm="practice"] {
+      background: radial-gradient(circle at 50% 28%, rgba(62, 14, 34, 0.96) 0%, rgba(18, 7, 12, 0.97) 100%) !important;
+      border-color: rgba(251, 191, 36, 0.86) !important;
+      box-shadow: 0 22px 52px rgba(0, 0, 0, 0.85), 0 0 34px rgba(251, 191, 36, 0.38), 0 0 18px rgba(244, 63, 94, 0.30) !important;
     }
     .oc-portal-stage {
       position: relative !important;
@@ -3894,20 +3975,18 @@
       letter-spacing: 0.04em !important;
     }
     body .qgame-topbar-cluster {
-      gap: 4px !important;
+      gap: 6px !important;
     }
     body .qgame-btn-launch,
     body .oc-realm-btn {
-      height: 24px !important;
-      min-width: 24px !important;
-      padding: 0 6px !important;
+      height: 30px !important;
+      min-width: 30px !important;
+      padding: 0 11px 0 5px !important;
       border-radius: 999px !important;
-      border: 1px solid rgba(148, 163, 184, 0.16) !important;
-      background: rgba(15, 23, 42, 0.55) !important;
     }
     body .oc-realm-orb {
-      width: 18px !important;
-      height: 18px !important;
+      width: 22px !important;
+      height: 22px !important;
     }
     body .topbar-right {
       gap: 5px !important;
@@ -4529,9 +4608,13 @@
           <span class="game-btn-label oc-realm-label">METEOR</span>
         </button>
 
-        <button type="button" class="qgame-btn-launch qgame-btn-practice" id="btnLaunchPracticeGame" title="Boss Practice Mode: Pick Dynamo, Helix or Meteor + Tier I–X &amp; Fight All 20 Bosses" aria-label="Launch Boss Practice Mode">
-          <span class="game-btn-glyph" aria-hidden="true">⚔️</span>
-          <span class="game-btn-label">PRACTICE</span>
+        <button type="button" class="qgame-btn-launch qgame-btn-practice oc-realm-btn" id="btnLaunchPracticeGame" data-realm="practice" title="Boss Practice Mode: Pick Dynamo, Helix or Meteor + Tier I–X &amp; Fight All 20 Bosses" aria-label="Launch Boss Practice Mode">
+          <canvas class="oc-realm-btn-fx" aria-hidden="true"></canvas>
+          <span class="oc-realm-orb oc-realm-orb-practice" aria-hidden="true">
+            <span class="oc-realm-orb-ring"></span>
+            <span class="oc-realm-orb-clip"><img src="assets/boss-r20-apex-sovereign.png?v=arcade483_luxury_buttons" alt="" class="oc-realm-orb-img" /></span>
+          </span>
+          <span class="game-btn-label oc-realm-label">PRACTICE</span>
         </button>
       </div>
     </div>
@@ -5245,7 +5328,7 @@
       </div>
     </div>
   </div>
-  <script src="game.js?v=arcade482_seamless_ult_pierce_sig_audio"></script>
+  <script src="game.js?v=arcade483_luxury_buttons"></script>
   <!-- Seasonal Winter Snow & Frost Engine -->
   <script src="assets/seasonal-snow.js?v=seasonal2026" data-seasonal-app="chrome" defer></script>
   <!-- BuildStamp: 2026-11-17T13:55:00.000Z - Quantum Chromatic Monogram v314 -->

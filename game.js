@@ -34827,8 +34827,26 @@
       portalScale: 0.245,
       portalCy: 0.53,
       moteColors: ['#fde047', '#fb923c', '#f97316']
+    },
+    practice: {
+      title: 'BOSS PRACTICE · APEX SOVEREIGN',
+      tierTag: '⚔️ 20-BOSS ARENA',
+      science: 'Select Dynamo, Helix or Meteor (Tier I–X) & Challenge Any Boss From Round 1 to 20',
+      bestKey: 'oc_best_realm',
+      portalScale: 0.245,
+      portalCy: 0.52,
+      moteColors: ['#fde047', '#fbbf24', '#f43f5e']
     }
   };
+
+  let practiceShowcaseImg = null;
+  function getPracticeShowcaseImg() {
+    if (!practiceShowcaseImg && typeof Image !== 'undefined') {
+      practiceShowcaseImg = new Image();
+      practiceShowcaseImg.src = 'assets/boss-r20-apex-sovereign.png?v=arcade483_luxury_buttons';
+    }
+    return practiceShowcaseImg;
+  }
 
   // Pre-seeded ambient micro-particles for the live Tier V Portal Viewport (Zero runtime allocations)
   const PORTAL_MOTES = Array.from({ length: 20 }, (_, i) => ({
@@ -34923,8 +34941,46 @@
       }
       pCtx.restore();
 
-      // Presentation View: Render full-body three-quarter Tier VI Character Showcase Render!
-      if (window.QuantumRenderer && typeof window.QuantumRenderer.drawCharacterShowcase === 'function') {
+      // Presentation View: Render full-body three-quarter Tier VI Character Showcase Render (or Apex Sovereign Boss for Practice)!
+      if (activeHoverRealm === 'practice') {
+        const cx = w * 0.5;
+        const cy = h * 0.52;
+        const rot = now * 0.0012;
+        pCtx.save();
+        pCtx.globalCompositeOperation = 'lighter';
+        const aura = pCtx.createRadialGradient(cx, cy, 4, cx, cy, h * 0.48);
+        aura.addColorStop(0, 'rgba(251, 191, 36, 0.34)');
+        aura.addColorStop(0.5, 'rgba(244, 63, 94, 0.16)');
+        aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        pCtx.fillStyle = aura;
+        pCtx.beginPath();
+        pCtx.arc(cx, cy, h * 0.48, 0, Math.PI * 2);
+        pCtx.fill();
+
+        pCtx.strokeStyle = 'rgba(253, 224, 71, 0.48)';
+        pCtx.lineWidth = 1.5;
+        pCtx.setLineDash([12, 8]);
+        pCtx.beginPath();
+        pCtx.arc(cx, cy, h * 0.39, rot, rot + Math.PI * 2);
+        pCtx.stroke();
+
+        pCtx.strokeStyle = 'rgba(244, 63, 94, 0.42)';
+        pCtx.lineWidth = 1.2;
+        pCtx.setLineDash([6, 10]);
+        pCtx.beginPath();
+        pCtx.arc(cx, cy, h * 0.31, -rot * 1.4, -rot * 1.4 + Math.PI * 2);
+        pCtx.stroke();
+        pCtx.setLineDash([]);
+        pCtx.restore();
+
+        const bossImg = getPracticeShowcaseImg();
+        if (bossImg && bossImg.complete && bossImg.naturalWidth > 0) {
+          const targetH = h * 0.84;
+          const targetW = targetH * (bossImg.naturalWidth / bossImg.naturalHeight);
+          const bob = Math.sin(now * 0.0032) * 3.0;
+          pCtx.drawImage(bossImg, cx - targetW * 0.5, cy - targetH * 0.5 + bob, targetW, targetH);
+        }
+      } else if (window.QuantumRenderer && typeof window.QuantumRenderer.drawCharacterShowcase === 'function') {
         window.QuantumRenderer.drawCharacterShowcase(
           pCtx,
           activeHoverRealm,
@@ -35156,6 +35212,51 @@
             ctx.fillStyle = '#fef9c3';
             ctx.beginPath();
             ctx.arc(ex, ey, em.size * 0.9, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+        } else if (c.realm === 'practice') {
+          const cx = w * 0.5;
+          const cy = h * 0.5;
+          const rot = now * (c.hovered ? 0.0042 : 0.0022);
+          ctx.fillStyle = `rgba(244, 63, 94, ${0.10 * boost})`;
+          ctx.fillRect(0, 0, w, h);
+
+          // Twin Sovereign Royal Gold & Crimson Orbiting Arena Arcs
+          ctx.lineCap = 'round';
+          for (let k = 0; k < 2; k++) {
+            const a0 = rot + k * Math.PI;
+            const r = Math.min(w, h) * 0.42;
+            ctx.strokeStyle = k === 0
+              ? `rgba(253, 224, 71, ${Math.min(0.95, 0.50 * boost)})`
+              : `rgba(251, 113, 133, ${Math.min(0.95, 0.45 * boost)})`;
+            ctx.lineWidth = c.hovered ? 1.8 : 1.3;
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, a0, a0 + 1.15);
+            ctx.stroke();
+          }
+
+          // Rising imperial gold/rose sparks across the pill
+          for (let e = 0; e < c.embers.length; e++) {
+            const em = c.embers[e];
+            em.x += em.spd * (c.hovered ? 1.5 : 0.9);
+            em.y -= em.spd * 0.25;
+            if (em.x > 1.05 || em.y < -0.1) {
+              em.x = 0.08 + Math.random() * 0.18;
+              em.y = 0.2 + Math.random() * 0.7;
+            }
+            const ex = em.x * w;
+            const ey = em.y * h + Math.cos(now * 0.007 + em.phase) * 1.8;
+            const ea = Math.min(1, Math.sin(Math.min(1, em.x) * Math.PI) * 0.85 * boost);
+            ctx.globalAlpha = ea * 0.55;
+            ctx.fillStyle = (e % 2 === 0) ? '#fbbf24' : '#f43f5e';
+            ctx.beginPath();
+            ctx.arc(ex, ey, em.size * 1.8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = ea;
+            ctx.fillStyle = '#fef9c3';
+            ctx.beginPath();
+            ctx.arc(ex, ey, em.size * 0.75, 0, Math.PI * 2);
             ctx.fill();
           }
         }
