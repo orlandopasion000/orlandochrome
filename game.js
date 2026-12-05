@@ -18255,6 +18255,14 @@
         // TIER VI: Hatched 4-Spear Winged Volley (Seraph Arc Spears / Pegasus Prism Spears / Wyrm Breath Fan)
         const wingAnch6 = CoreGeometryDB.getWingSignatureAnchors(m, 6, scU, sig.x, sig.y, 0);
         const anchors = [wingAnch6.left[0], wingAnch6.left[wingAnch6.left.length - 1], wingAnch6.right[0], wingAnch6.right[wingAnch6.right.length - 1]].filter(Boolean);
+        if (!anchors.length) {
+          anchors.push(
+            { x: sig.x - 84 * scU, y: sig.y - 26 * scU },
+            { x: sig.x - 44 * scU, y: sig.y - 16 * scU },
+            { x: sig.x + 44 * scU, y: sig.y - 16 * scU },
+            { x: sig.x + 84 * scU, y: sig.y - 26 * scU }
+          );
+        }
         anchors.forEach((pt, idx) => {
           const side = idx < 2 ? -1 : 1;
           const cpx = pt.x + side * 88 * scU;
@@ -18279,38 +18287,62 @@
         QuantumRenderer._drawOpticalLensFlare(ctx, endPointX, endPointY, 36 * scU, pal.mainHex, '#ffffff', aEnv);
       } else if (t === 7) {
         // TIER VII: 5-Strike Orbital Cascade (Ion Sky-Bolts / Helical Tide Spires / Diagonal Obsidian Meteor Shower)
-        QuantumRenderer._drawAstrolabeMuzzleRings(ctx, sig.x, sig.y - 26 * scU, 46 * scU, 18 * scU, el * 0.0042, pal, aEnv * 0.90);
+        const strikeX = hasDirectBoss ? bossHit.impactX : (boss ? boss.x : sig.x);
+        const strikeY = hasDirectBoss ? bossHit.impactY : (boss ? Math.max(h * 0.22, boss.y + (boss.hitR || 72) * 0.20) : Math.max(140, h * 0.28));
+        QuantumRenderer._drawAstrolabeMuzzleRings(ctx, sig.x, sig.y - 26 * scU, 46 * scU, 18 * scU, el * 0.0042, pal, aEnv * 0.92);
+        if (m === 'dynamo') {
+          // Upward Ion Beacon Conduit from Player Core to Orbital Strike Focus
+          ctx.strokeStyle = `${pal.main}${0.72 * aEnv})`;
+          ctx.lineWidth = Math.max(6, 12 * scU);
+          ctx.beginPath(); ctx.moveTo(sig.x, sig.y - 26 * scU); ctx.lineTo(strikeX, strikeY); ctx.stroke();
+          ctx.strokeStyle = `rgba(255,255,255,${0.92 * aEnv})`;
+          ctx.lineWidth = Math.max(2.0, 3.6 * scU);
+          ctx.stroke();
+        }
         for (let ci = 0; ci < 5; ci++) {
           const cf = (ci - 2) / 2; // -1 .. +1
           const stP = ((fireP * 2.2 + ci * 0.19) % 1.0);
           if (m === 'meteor') {
-            const sx = endPointX + cf * 145 * scU + 85 * scU;
+            const sx = strikeX + cf * 145 * scU + 85 * scU;
             const sy = -35;
-            const mx = sx + (endPointX + cf * 36 * scU - sx) * stP;
-            const my = sy + (endPointY - sy) * stP;
-            ctx.strokeStyle = `rgba(249,115,22,${0.82 * aEnv})`;
+            const mx = sx + (strikeX + cf * 36 * scU - sx) * stP;
+            const my = sy + (strikeY - sy) * stP;
+            ctx.strokeStyle = `rgba(249,115,22,${0.86 * aEnv})`;
             ctx.lineWidth = Math.max(8, 16 * scU);
             ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx + 38 * scU, my - 72 * scU); ctx.stroke();
+            ctx.strokeStyle = `rgba(254,240,138,${0.92 * aEnv})`;
+            ctx.lineWidth = Math.max(3, 5 * scU);
+            ctx.stroke();
             ctx.fillStyle = `rgba(255,251,235,${0.96 * aEnv})`;
             ctx.beginPath(); ctx.arc(mx, my, 9 * scU, 0, Math.PI * 2); ctx.fill();
+            if (ftLow && ftLow.length) {
+              ctx.globalAlpha = 0.80 * aEnv;
+              ctx.drawImage(ftLow[(ci + seedT) % ftLow.length], mx - 38 * scU, my - 38 * scU, 76 * scU, 76 * scU);
+              ctx.globalAlpha = 1.0;
+            }
           } else if (m === 'dynamo') {
-            const sx = endPointX + cf * 155 * scU;
-            QuantumRenderer._drawJaggedPlasmaArc(ctx, sx, 0, endPointX + cf * 26 * scU, endPointY, 20 * scU, seedT + ci * 3.1, ci % 2 === 0 ? pal.main : pal.gold, 'rgba(255,255,255,', 0.92 * aEnv, 1.15);
+            const sx = strikeX + cf * 155 * scU;
+            const tx = strikeX + cf * 28 * scU;
+            QuantumRenderer._drawJaggedPlasmaArc(ctx, sx, 0, tx, strikeY, 20 * scU, seedT + ci * 3.1, ci % 2 === 0 ? pal.main : pal.gold, 'rgba(255,255,255,', 0.94 * aEnv, 1.20);
+            QuantumRenderer._drawOpticalLensFlare(ctx, tx, strikeY, 16 * scU, pal.mainHex, '#ffffff', aEnv * 0.82);
           } else {
             const ox = sig.x + cf * 92 * scU;
-            ctx.strokeStyle = ci % 2 === 0 ? `rgba(34,211,238,${0.80 * aEnv})` : `rgba(244,114,182,${0.76 * aEnv})`;
-            ctx.lineWidth = Math.max(4, 8 * scU);
+            ctx.strokeStyle = ci % 2 === 0 ? `rgba(34,211,238,${0.84 * aEnv})` : `rgba(244,114,182,${0.78 * aEnv})`;
+            ctx.lineWidth = Math.max(4.5, 8.5 * scU);
             ctx.beginPath();
             for (let s = 0; s <= 12; s++) {
               const frac = s / 12;
-              const bx = ox + (endPointX - ox) * frac + Math.sin(frac * Math.PI * 4 + el * 0.02 + ci) * 18 * scU * (1 - frac);
-              const by = sig.y - (sig.y - endPointY) * frac;
+              const bx = ox + (strikeX - ox) * frac + Math.sin(frac * Math.PI * 4 + el * 0.02 + ci) * 18 * scU * (1 - frac);
+              const by = sig.y - (sig.y - strikeY) * frac;
               if (s === 0) ctx.moveTo(bx, by); else ctx.lineTo(bx, by);
             }
             ctx.stroke();
+            ctx.strokeStyle = `rgba(255,255,255,${0.88 * aEnv})`;
+            ctx.lineWidth = Math.max(1.5, 2.4 * scU);
+            ctx.stroke();
           }
         }
-        QuantumRenderer._drawOpticalLensFlare(ctx, endPointX, endPointY, 38 * scU, pal.mainHex, '#ffffff', aEnv);
+        QuantumRenderer._drawOpticalLensFlare(ctx, strikeX, strikeY, 40 * scU, pal.mainHex, '#ffffff', aEnv);
       } else {
         // TIER VIII: 6-Node Imperial Semicircle Crown (Storm Crown / Celestial Refraction / Solar Crown Inferno)
         const crownR = 138 * scU;
