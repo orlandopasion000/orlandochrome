@@ -26643,20 +26643,26 @@
       for (let i = state.playerShots.length - 1; i >= 0; i--) {
         const s = state.playerShots[i];
         if (s.homing) {
+          if (s.bornAt && (now - s.bornAt) > 2600) {
+            state.playerShots.splice(i, 1);
+            continue;
+          }
+          const alreadyHitBoss = Boolean(s._hitSet && s._hitSet.has('boss'));
           let tx = null, ty = null;
-          if (s.targetKind === 'pylon' && s.targetRef && s.targetRef.hp > 0) {
+          if (s.targetKind === 'pylon' && s.targetRef && s.targetRef.hp > 0 && !(s._hitSet && s._hitSet.has('pyl_' + (boss && boss.pylons ? boss.pylons.indexOf(s.targetRef) : -1)))) {
             tx = s.targetRef.x; ty = s.targetRef.y;
-          } else if (s.targetKind === 'voidbloom' && s.targetRef && s.targetRef.active) {
+          } else if (s.targetKind === 'voidbloom' && s.targetRef && s.targetRef.active && !(s._hitSet && s._hitSet.has(s.targetRef))) {
             tx = s.targetRef.x; ty = s.targetRef.y;
-          } else if (s.targetKind === 'hazard' && s.targetRef && state.particles.includes(s.targetRef)) {
+          } else if (s.targetKind === 'hazard' && s.targetRef && state.particles.includes(s.targetRef) && !(s._hitSet && s._hitSet.has(s.targetRef))) {
             tx = s.targetRef.x; ty = s.targetRef.y;
-          } else if (boss && boss.phase === 'fighting') {
+          } else if (boss && boss.phase === 'fighting' && !alreadyHitBoss) {
             tx = boss.x; ty = boss.y;
           } else {
             let bestD = Infinity;
             for (let hi = 0; hi < state.particles.length; hi++) {
               const hp = state.particles[hi];
               if (!hp || !isHazardNode(hp.nodeClass)) continue;
+              if (s._hitSet && s._hitSet.has(hp)) continue;
               const d = Math.hypot(hp.x - s.x, hp.y - s.y);
               if (d < bestD) { bestD = d; tx = hp.x; ty = hp.y; }
             }
@@ -26672,6 +26678,9 @@
             const nextAng = curAng + turn;
             s.vx = Math.cos(nextAng) * spd;
             s.vy = Math.sin(nextAng) * spd;
+          } else if (alreadyHitBoss) {
+            // Pierced cleanly through Boss and no unhit hazards remain: fly straight out the exit trajectory!
+            s.homing = false;
           }
         }
         s.x += s.vx * dtScale;
