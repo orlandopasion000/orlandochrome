@@ -23151,58 +23151,36 @@
       }
       ctx.globalAlpha = 1.0;
 
-      // 4. Blazing Over-Penetration Exit Jet + Back-Spray Plume Erupting Out the Far Side (cx, exitY -> UP!)
-      const jetLen = Math.max(46, (58 + boreLen * 0.58) * Math.min(1.5, scale * 0.85 + 0.35));
-      const exitHW = Math.max(12, halfSpan * 0.78);
-      const jetG = ctx.createLinearGradient(cx, exitY + 8, cx, exitY - jetLen);
-      jetG.addColorStop(0.0, `rgba(255, 255, 255, ${0.96 * alpha})`);
-      jetG.addColorStop(0.28, `${cHot}${0.84 * alpha})`);
-      jetG.addColorStop(0.66, `${cOuter}${0.46 * alpha})`);
-      jetG.addColorStop(1.0, 'rgba(0,0,0,0)');
-      ctx.fillStyle = jetG;
-      ctx.beginPath();
-      ctx.moveTo(cx - exitHW * 0.52, exitY + 4);
-      ctx.lineTo(cx - exitHW * 1.24, exitY - jetLen * 0.72);
-      ctx.quadraticCurveTo(cx, exitY - jetLen * 1.08, cx + exitHW * 1.24, exitY - jetLen * 0.72);
-      ctx.lineTo(cx + exitHW * 0.52, exitY + 4);
-      ctx.closePath();
-      ctx.fill();
-
-      // Exit Nozzle Flare
-      const exG = ctx.createRadialGradient(cx, exitY, 2, cx, exitY, exitHW * 1.35);
-      exG.addColorStop(0.0, `rgba(255, 255, 255, ${0.98 * alpha})`);
-      exG.addColorStop(0.42, `${cHot}${0.74 * alpha})`);
+      // 4. Clean Hull-Surface Radial Impact Burst (stops ON boss armor — zero vertical passing-through cone!)
+      const midY = (entryY + exitY) * 0.5;
+      const impR = Math.max(16, halfSpan * 0.95);
+      const exG = ctx.createRadialGradient(cx, midY, 2, cx, midY, impR * 1.35);
+      exG.addColorStop(0.0, `rgba(255, 255, 255, ${0.95 * alpha})`);
+      exG.addColorStop(0.40, `${cHot}${0.70 * alpha})`);
       exG.addColorStop(1.0, 'rgba(0,0,0,0)');
       ctx.fillStyle = exG;
       ctx.beginPath();
-      ctx.ellipse(cx, exitY, exitHW * 1.35, exitHW * 0.62, 0, 0, Math.PI * 2);
+      ctx.arc(cx, midY, impR * 1.35, 0, Math.PI * 2);
       ctx.fill();
 
-      // 8 High-Velocity Exit-Wound Spall Streaks / Mode Shards erupting out the back!
+      // Radial surface impact sparks hugging the boss hull (zero upward vertical overshoot)
       if (!_prefersReducedMotion) {
-        for (let xi = 0; xi < 8; xi++) {
-          const spP = ((elapsed * (0.0052 + (xi % 3) * 0.0012) + xi * 0.13 + seed) % 1.0);
-          const side = (xi % 2 === 0) ? -1 : 1;
-          const coneAng = -Math.PI * 0.5 + side * (0.12 + ((xi * 7) % 5) * 0.14);
-          const reach = jetLen * (0.28 + Math.pow(spP, 0.72) * 1.05);
-          const hx = cx + Math.cos(coneAng) * reach;
-          const hy = exitY + Math.sin(coneAng) * reach;
-          const tx = hx - Math.cos(coneAng) * (16 + (1 - spP) * 20) * scale;
-          const ty = hy - Math.sin(coneAng) * (16 + (1 - spP) * 20) * scale;
+        for (let xi = 0; xi < 6; xi++) {
+          const spP = ((elapsed * (0.0052 + (xi % 3) * 0.0012) + xi * 0.17 + seed) % 1.0);
+          const ang = (xi / 6) * Math.PI * 2 + seed * 0.7;
+          const reach = impR * (0.35 + spP * 0.95);
+          const hx = cx + Math.cos(ang) * reach;
+          const hy = midY + Math.sin(ang) * reach * 0.72;
+          const tx = cx + Math.cos(ang) * (reach * 0.45);
+          const ty = midY + Math.sin(ang) * (reach * 0.45) * 0.72;
           const sA = Math.sin(spP * Math.PI) * alpha;
           if (sA <= 0.03) continue;
-          ctx.strokeStyle = (xi % 3 === 0) ? cGold : `rgba(255, 255, 255, ${sA})`;
-          ctx.lineWidth = Math.max(1.4, (2.8 - spP * 1.2) * scale);
+          ctx.strokeStyle = (xi % 2 === 0) ? cGold : `rgba(255, 255, 255, ${sA})`;
+          ctx.lineWidth = Math.max(1.4, (2.6 - spP * 1.1) * scale);
           ctx.beginPath();
           ctx.moveTo(tx, ty);
           ctx.lineTo(hx, hy);
           ctx.stroke();
-        }
-        if (m === 'dynamo' && typeof QuantumRenderer !== 'undefined' && QuantumRenderer._drawJaggedPlasmaArc) {
-          QuantumRenderer._drawJaggedPlasmaArc(
-            ctx, cx, entryY, cx + Math.sin(elapsed * 0.04 + seed) * 14 * scale, exitY - jetLen * 0.55,
-            10 * scale, Math.floor(elapsed / 38) + seed, 'rgba(56,189,248,', 'rgba(255,255,255,', 0.92 * alpha, scale * 0.85
-          );
         }
       }
       ctx.restore();
