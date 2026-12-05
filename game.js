@@ -16295,23 +16295,8 @@
     lastSignatureSummary: null,
 
     pushDamagePopup(x, y, text, color = '#fde047', scale = 1.0) {
-      if (!Number.isFinite(x) || !Number.isFinite(y) || !text) return;
-      if (!this.damagePopups) this.damagePopups = [];
-      if (this.damagePopups.length >= 24) this.damagePopups.shift();
-      // Clean horizontal + vertical stagger so multi-tick damage numbers never stack on top of each other
-      const nearCount = this.damagePopups.filter(p => Math.abs(p.x - x) < 76 && Math.abs(p.y - y) < 34).length;
-      const sideJitter = ((nearCount % 2 === 0 ? 1 : -1) * (14 + (nearCount % 3) * 16)) + (Math.random() - 0.5) * 18;
-      this.damagePopups.push({
-        x: x + sideJitter,
-        y: y - nearCount * 22,
-        vy: -1.35,
-        text: String(text),
-        color,
-        scale,
-        alpha: 1.0,
-        ageMs: 0,
-        maxAgeMs: 820
-      });
+      // Disabled: floating damage numbers/letters removed to keep high-intensity combat lag-free.
+      return;
     },
 
     _recordImpactSplash(x, y, mode, intensity, dmgAmount, now, customLabel = null) {
@@ -21738,7 +21723,7 @@
         QuantumRenderer._drawBossImpactPlume(ctx, nv._bossImpact.mode || nv.mode, nv._bossImpact.x, nv._bossImpact.y, halfB, nv._bossImpact.intensity || 1.25, elapsedImp, nv._alphaEnv, uImp);
       }
 
-      // Draw discrete Impact Flashes from [F] Signatures, [Q] Pulses, & [D] ticks ABOVE Boss armor!
+      // Draw discrete Impact Flashes from [A] Weapons, [F] Signatures, [Q] Pulses, & [D] ticks ABOVE Boss armor!
       if (this._bossImpactFlashes && this._bossImpactFlashes.length > 0) {
         for (let fi = 0; fi < this._bossImpactFlashes.length; fi++) {
           const fl = this._bossImpactFlashes[fi];
@@ -21748,26 +21733,6 @@
             QuantumRenderer._drawBossImpactPlume(ctx, fl.mode || 'dynamo', fl.x, fl.y, 44 * (fl.intensity || 1), fl.intensity || 1.0, now - fl.startAt, fAlpha, uImp);
           }
         }
-      }
-
-      // Draw crisp foreground Impact & Voidbloom Shatter Damage Popups
-      if (this.damagePopups && this.damagePopups.length > 0) {
-        ctx.save();
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.lineJoin = 'round';
-        for (let pi = 0; pi < this.damagePopups.length; pi++) {
-          const dp = this.damagePopups[pi];
-          const pxSz = Math.round(15 * (dp.scale || 1.0));
-          ctx.globalAlpha = Math.max(0, Math.min(1, dp.alpha || 1));
-          ctx.font = `800 ${pxSz}px "Segoe UI", system-ui, -apple-system, sans-serif`;
-          ctx.strokeStyle = 'rgba(2, 6, 23, 0.92)';
-          ctx.lineWidth = 4;
-          ctx.strokeText(dp.text, dp.x, dp.y);
-          ctx.fillStyle = dp.color || '#fde047';
-          ctx.fillText(dp.text, dp.x, dp.y);
-        }
-        ctx.restore();
       }
     },
 
@@ -23364,6 +23329,17 @@
           if (!this._penetrationStats) this._penetrationStats = { beamBossHits: 0, shotBossPierceHits: 0, lastWoundAt: 0 };
           this._penetrationStats.beamBossHits++;
           this._penetrationStats.lastWoundAt = now;
+          // Realistic Ultimate-style Boss Hull Impact Plume + Shockwaves for Continuous [A] Weapon Beams
+          const impY = boss.y + bHitR * 0.22;
+          if (typeof QuantumRenderer !== 'undefined' && QuantumRenderer._drawBossImpactPlume) {
+            const halfW = Math.max(34, (tier >= 10 ? 58 : (tier >= 9 ? 50 : 40)) * u);
+            const impInt = tier >= 10 ? 1.28 : (tier >= 9 ? 1.14 : 0.94);
+            QuantumRenderer._drawBossImpactPlume(ctx, mode, mainImpactX, impY, halfW, impInt, now, 0.92, u);
+          }
+          if (typeof SkillSystem !== 'undefined' && SkillSystem._recordImpactSplash && (now - (this._lastBeamImpactSplashAt || 0)) >= 145) {
+            this._lastBeamImpactSplashAt = now;
+            SkillSystem._recordImpactSplash(mainImpactX, impY, mode, tier >= 10 ? 1.15 : (tier >= 9 ? 1.02 : 0.85), 0, now);
+          }
           if (tier < 10 && (now - (this._lastBeamPenBurnAt || 0)) >= 135) {
             this._lastBeamPenBurnAt = now;
             const rawTick = Math.max(0.8, Math.min(tier >= 9 ? 5.2 : (tier === 8 ? 3.8 : (tier === 7 ? 2.6 : 1.6)), boss.maxHp * 0.004));
@@ -26761,6 +26737,11 @@
             if (!this._penetrationStats) this._penetrationStats = { beamBossHits: 0, shotBossPierceHits: 0, lastWoundAt: 0 };
             this._penetrationStats.shotBossPierceHits++;
             this._spawnPenetrationWound(boss.x, boss.y, boss.hitR || 64, s.x, s.y, s.vx, s.vy, s.mode, shotScale * 1.22, now);
+            if (typeof SkillSystem !== 'undefined' && SkillSystem._recordImpactSplash && (now - (this._lastShotImpactSplashAt || 0)) >= 110) {
+              this._lastShotImpactSplashAt = now;
+              const shotImpInt = s.isTier10 ? 1.15 : (s.isTier9 ? 1.02 : (s.isTier8 ? 0.90 : 0.78));
+              SkillSystem._recordImpactSplash(s.x, s.y, s.mode || state.gameType || 'dynamo', shotImpInt, 0, now);
+            }
             if ((s.isTier10 || s.mode === 'meteor' || s.t7Kind === 'princess_cannon' || s.t8Kind === 'royal_sapphire_shell' || s.t8Kind === 'solar_forge_core' || s.t9Kind === 'astral_singularity_beam' || s.t9Kind === 'supernova_crucible_beam') && boss.pylons) {
               for (let pIdx = 0; pIdx < boss.pylons.length; pIdx++) {
                 const pyl = boss.pylons[pIdx];
