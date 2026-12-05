@@ -475,43 +475,96 @@
       this._vibrate([32, 18, 60]);
     }
 
-    playTempestArraySignature() {
+    // === RECREATED (v482): Clean, Musical, Biquad-Sculpted Signature Audio (All 3 Games × Tiers I–X, Smooth Ending Decay) ===
+    playSignatureSound(mode = 'dynamo', tier = 1) {
       if (this.isMuted) return;
       this.init();
       try {
         const ac = this.ctx;
         const t0 = ac.currentTime;
-        [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98].forEach((freq, idx) => {
-          const nt = t0 + idx * 0.055;
+        const m = (mode === 'helix' || mode === 'meteor') ? mode : 'dynamo';
+        const t = Math.max(1, Math.min(10, Number(tier) || 1));
+
+        // Master warm lowpass bus prevents harsh raw buzz while keeping crystal sparkle
+        const bus = ac.createBiquadFilter();
+        bus.type = 'lowpass';
+        bus.Q.setValueAtTime(0.85, t0);
+        bus.frequency.setValueAtTime(m === 'meteor' ? 1650 : 2800, t0);
+        bus.frequency.exponentialRampToValueAtTime(m === 'meteor' ? 920 : 1450, t0 + 1.05);
+        bus.connect(ac.destination);
+
+        const spawnTone = (startTime, f0, f1, dur, waveType, peakGain) => {
           const o = ac.createOscillator();
           const g = ac.createGain();
-          o.type = idx % 2 === 0 ? 'sine' : 'triangle';
-          o.frequency.setValueAtTime(freq, nt);
-          g.gain.setValueAtTime(0.001, nt);
-          g.gain.linearRampToValueAtTime(0.13, nt + 0.02);
-          g.gain.exponentialRampToValueAtTime(0.0008, nt + 0.58);
+          o.type = waveType;
+          o.frequency.setValueAtTime(f0, startTime);
+          if (f1 && f1 !== f0) {
+            o.frequency.exponentialRampToValueAtTime(Math.max(40, f1), startTime + dur * 0.85);
+          }
+          g.gain.setValueAtTime(0.0008, startTime);
+          g.gain.linearRampToValueAtTime(peakGain, startTime + Math.min(0.028, dur * 0.22));
+          g.gain.exponentialRampToValueAtTime(0.0006, startTime + dur);
           o.connect(g);
-          g.connect(ac.destination);
-          o.start(nt);
-          o.stop(nt + 0.62);
-        });
-        [220.0, 440.0, 880.0, 1318.5].forEach((freq, idx) => {
-          const nt = t0 + 1.44 + idx * 0.02;
-          const o = ac.createOscillator();
-          const g = ac.createGain();
-          o.type = idx === 0 ? 'sawtooth' : 'sine';
-          o.frequency.setValueAtTime(freq, nt);
-          o.frequency.exponentialRampToValueAtTime(freq * 1.12, nt + 0.38);
-          g.gain.setValueAtTime(0.001, nt);
-          g.gain.linearRampToValueAtTime(idx === 0 ? 0.16 : 0.12, nt + 0.03);
-          g.gain.exponentialRampToValueAtTime(0.0008, nt + 0.62);
-          o.connect(g);
-          g.connect(ac.destination);
-          o.start(nt);
-          o.stop(nt + 0.65);
-        });
+          g.connect(bus);
+          o.start(startTime);
+          o.stop(startTime + dur + 0.03);
+        };
+
+        if (m === 'dynamo') {
+          // DYNAMO: Bright Electromagnetic C-Lydian Arp + Tight Warm Sub-Transient -> Silky Bell-Chord Tail
+          spawnTone(t0, 196.0, 98.0, 0.20, 'sine', 0.16);
+          const scale = [392.00, 493.88, 587.33, 739.99, 783.99, 987.77, 1174.66, 1479.98, 1567.98];
+          const noteCount = Math.min(scale.length, 3 + Math.ceil(t * 0.6));
+          for (let i = 0; i < noteCount; i++) {
+            const nt = t0 + 0.02 + i * 0.048;
+            spawnTone(nt, scale[i], scale[i] * 1.006, 0.42 + t * 0.025, i % 2 === 0 ? 'sine' : 'triangle', 0.11);
+          }
+          // Uplifting resolved harmonic bloom at the end (no delayed buzz!)
+          const resT = t0 + 0.06 + noteCount * 0.044;
+          const tailChord = t >= 9 ? [783.99, 987.77, 1174.66, 1567.98] : [587.33, 783.99, 1174.66];
+          tailChord.forEach((f, idx) => {
+            spawnTone(resT + idx * 0.022, f, f * 1.004, 0.56 + t * 0.02, 'sine', 0.085);
+          });
+        } else if (m === 'helix') {
+          // HELIX: Shimmering Crystalline F-Maj9 Glass Harmonica Cascade -> Airy Ascending Octave Shimmer
+          const notes = [349.23, 440.00, 523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98];
+          const noteCount = Math.min(notes.length, 3 + Math.ceil(t * 0.55));
+          for (let i = 0; i < noteCount; i++) {
+            const nt = t0 + 0.015 + i * 0.052;
+            spawnTone(nt, notes[i], notes[i] * 1.004, 0.48 + t * 0.028, 'sine', 0.10);
+            if (t >= 5) {
+              spawnTone(nt + 0.01, notes[i] * 2.0, notes[i] * 2.008, 0.38, 'sine', 0.036);
+            }
+          }
+          // Silky upper-register crystal resolution (never drops downward!)
+          const resT = t0 + 0.05 + noteCount * 0.048;
+          const endChord = t >= 9 ? [659.25, 783.99, 1046.50, 1318.51] : [523.25, 659.25, 1046.50];
+          endChord.forEach((f, idx) => {
+            spawnTone(resT + idx * 0.026, f, f * 1.006, 0.62 + t * 0.022, 'sine', 0.075);
+          });
+        } else {
+          // METEOR: Punchy Timpani Heartbeat Impact + Warm D-Major Heroic Brass Swell -> Bright Solar Chime Resolve
+          spawnTone(t0, 118.0, 58.0, 0.24, 'sine', 0.20);
+          spawnTone(t0 + 0.02, 174.61, 87.31, 0.22, 'triangle', 0.12);
+          const arp = [293.66, 369.99, 440.00, 587.33, 739.99, 880.00, 1174.66];
+          const noteCount = Math.min(arp.length, 3 + Math.ceil(t * 0.45));
+          for (let i = 0; i < noteCount; i++) {
+            const nt = t0 + 0.04 + i * 0.054;
+            spawnTone(nt, arp[i], arp[i] * 1.005, 0.44 + t * 0.025, i === 0 ? 'triangle' : 'sine', 0.115);
+          }
+          // Heroic golden resolution chord cleanly fading out (zero sawtooth fart buzzes!)
+          const resT = t0 + 0.08 + noteCount * 0.048;
+          const resChord = t >= 9 ? [587.33, 739.99, 880.00, 1174.66] : [440.00, 587.33, 880.00];
+          resChord.forEach((f, idx) => {
+            spawnTone(resT + idx * 0.024, f, f * 1.004, 0.54 + t * 0.02, 'sine', 0.082);
+          });
+        }
       } catch (e) {}
-      this._vibrate([30, 14, 55, 16, 120]);
+      this._vibrate([22, 16, 48]);
+    }
+
+    playTempestArraySignature() {
+      this.playSignatureSound('dynamo', Math.max(1, state.coreTier || 10));
     }
 
     // === CHANGED (v452): Triumphant Ascending Golden-Major Fanfare for Tier X Meteor Sovereign Ascension ===
@@ -590,35 +643,7 @@
     }
 
     playWorldForgeSignature() {
-      if (this.isMuted) return;
-      this.init();
-      try {
-        const ac = this.ctx;
-        const t0 = ac.currentTime;
-        // 0s mark hum -> 0.98s hardest central fault rupture -> 1.34/1.70/2.06s bottom-to-top row eruptions
-        [
-          { off: 0.0, f0: 145, f1: 72, peak: 0.14, type: 'triangle' },
-          { off: 0.98, f0: 260, f1: 38, peak: 0.28, type: 'sawtooth' },
-          { off: 1.34, f0: 185, f1: 52, peak: 0.16, type: 'sawtooth' },
-          { off: 1.70, f0: 205, f1: 56, peak: 0.16, type: 'sawtooth' },
-          { off: 2.06, f0: 225, f1: 60, peak: 0.18, type: 'sawtooth' }
-        ].forEach((st) => {
-          const nt = t0 + st.off;
-          const o = ac.createOscillator();
-          const g = ac.createGain();
-          o.type = st.type;
-          o.frequency.setValueAtTime(st.f0, nt);
-          o.frequency.exponentialRampToValueAtTime(st.f1, nt + 0.32);
-          g.gain.setValueAtTime(0.001, nt);
-          g.gain.linearRampToValueAtTime(st.peak, nt + 0.03);
-          g.gain.exponentialRampToValueAtTime(0.0008, nt + 0.36);
-          o.connect(g);
-          g.connect(ac.destination);
-          o.start(nt);
-          o.stop(nt + 0.38);
-        });
-      } catch (e) {}
-      this._vibrate([30, 20, 95, 20, 45, 20, 45, 20, 60]);
+      this.playSignatureSound('meteor', Math.max(1, state.coreTier || 10));
     }
 
     // === ADDED (v438): Tier X Helix Unicorn Glacier Tide Sovereign Ascension, Lance & Ocean Prism Audio ===
@@ -689,30 +714,7 @@
     }
 
     playOceanPrismSignature() {
-      if (this.isMuted) return;
-      this.init();
-      try {
-        const ac = this.ctx;
-        const t0 = ac.currentTime;
-        // 0ms shoulder rails charge -> 460ms converge -> 920ms tidal prism freeze chord
-        [0.0, 0.46, 0.92].forEach((off, idx) => {
-          const nt = t0 + off;
-          const o = ac.createOscillator();
-          const g = ac.createGain();
-          o.type = idx === 2 ? 'triangle' : 'sine';
-          const baseF = idx === 0 ? 392 : (idx === 1 ? 587.33 : 220);
-          o.frequency.setValueAtTime(baseF, nt);
-          o.frequency.exponentialRampToValueAtTime(idx === 2 ? 110 : baseF * 1.45, nt + 0.52);
-          g.gain.setValueAtTime(0.001, nt);
-          g.gain.linearRampToValueAtTime(idx === 2 ? 0.22 : 0.13, nt + 0.04);
-          g.gain.exponentialRampToValueAtTime(0.0008, nt + 0.60);
-          o.connect(g);
-          g.connect(ac.destination);
-          o.start(nt);
-          o.stop(nt + 0.62);
-        });
-      } catch (e) {}
-      this._vibrate([22, 16, 40, 20, 85]);
+      this.playSignatureSound('helix', Math.max(1, state.coreTier || 10));
     }
 
     playPhaseSwitch() {
@@ -5177,16 +5179,20 @@
     },
 
     _drawStarGlint(ctx, x, y, r, color = '#ffffff') {
+      if (r <= 0.5) return;
       ctx.save();
       ctx.translate(x, y);
-      ctx.fillStyle = color;
+      const rg = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+      rg.addColorStop(0.0, '#ffffff');
+      rg.addColorStop(0.32, color);
+      rg.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = rg;
       ctx.beginPath();
-      ctx.moveTo(0, -r);
-      ctx.quadraticCurveTo(r * 0.16, -r * 0.16, r, 0);
-      ctx.quadraticCurveTo(r * 0.16, r * 0.16, 0, r);
-      ctx.quadraticCurveTo(-r * 0.16, r * 0.16, -r, 0);
-      ctx.quadraticCurveTo(-r * 0.16, -r * 0.16, 0, -r);
-      ctx.closePath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(0, 0, Math.max(1.0, r * 0.24), 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     },
@@ -11381,39 +11387,74 @@
       ctx.restore();
     },
 
-    // Optical anamorphic lens flare + blackbody core (ZERO star polygons; crisp cinema realism)
+    // Optical anamorphic lens flare + blackbody core (ZERO star polygons & ZERO harsh horizontal bar; crisp cinema realism)
     _drawOpticalLensFlare(ctx, x, y, r, outerHex = '#38bdf8', hotHex = '#ffffff', alpha = 1.0) {
       if (alpha <= 0.015 || r <= 1) return;
+      const a = Math.max(0, Math.min(1, alpha));
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-      const grad = ctx.createRadialGradient(x, y, 0, x, y, r * 1.45);
+      ctx.globalAlpha = a;
+      const grad = ctx.createRadialGradient(x, y, 0, x, y, r * 1.48);
       grad.addColorStop(0.0, hotHex);
-      grad.addColorStop(0.24, outerHex);
+      grad.addColorStop(0.26, outerHex);
+      grad.addColorStop(0.68, 'rgba(255,255,255,0.08)');
       grad.addColorStop(1.0, 'rgba(0,0,0,0)');
       ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.arc(x, y, r * 1.45, 0, Math.PI * 2);
+      ctx.arc(x, y, r * 1.48, 0, Math.PI * 2);
       ctx.fill();
 
-      // Delicate anamorphic horizontal optical streak
-      const streakW = r * 3.1;
-      const streakG = ctx.createLinearGradient(x - streakW, y, x + streakW, y);
-      streakG.addColorStop(0.0, 'rgba(255,255,255,0)');
-      streakG.addColorStop(0.32, outerHex);
-      streakG.addColorStop(0.50, hotHex);
-      streakG.addColorStop(0.68, outerHex);
-      streakG.addColorStop(1.0, 'rgba(255,255,255,0)');
+      // Subtle soft elliptical optical bloom (kept compact & low-alpha so it never forms a harsh horizontal line across Bosses)
+      const bloomRx = r * 1.55;
+      const bloomRy = Math.max(2.2, r * 0.34);
+      ctx.globalAlpha = a * 0.34;
+      const streakG = ctx.createRadialGradient(x, y, 0, x, y, bloomRx);
+      streakG.addColorStop(0.0, hotHex);
+      streakG.addColorStop(0.42, outerHex);
+      streakG.addColorStop(1.0, 'rgba(0,0,0,0)');
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(1.0, bloomRy / Math.max(1, bloomRx));
       ctx.fillStyle = streakG;
       ctx.beginPath();
-      ctx.ellipse(x, y, streakW, Math.max(1.2, r * 0.14), 0, 0, Math.PI * 2);
+      ctx.arc(0, 0, bloomRx, 0, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
 
+      ctx.globalAlpha = a;
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
       ctx.arc(x, y, Math.max(1.8, r * 0.28), 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
+    },
+
+    // Helper: Draws a vertical energy beam column that rounds smoothly into a parabolic dome at Boss impact (ZERO flat horizontal cutoff!)
+    _fillDomedBeamColumn(ctx, x, botY, topY, halfW, fillStyle, stopAtImpact = false) {
+      if (botY <= topY + 2 || halfW <= 0.5) return;
+      ctx.fillStyle = fillStyle;
+      if (!stopAtImpact || topY <= 8) {
+        ctx.fillRect(x - halfW, topY, halfW * 2, Math.max(8, botY - topY));
+        return;
+      }
+      const domeShoulderDrop = Math.min(Math.max(14, halfW * 0.68), (botY - topY) * 0.40);
+      const domeApexLift = Math.min(topY, Math.max(6, halfW * 0.16));
+      ctx.beginPath();
+      ctx.moveTo(x - halfW, botY);
+      ctx.lineTo(x - halfW, topY + domeShoulderDrop);
+      ctx.bezierCurveTo(
+        x - halfW, topY - domeApexLift * 0.15,
+        x - halfW * 0.42, topY - domeApexLift,
+        x, topY - domeApexLift
+      );
+      ctx.bezierCurveTo(
+        x + halfW * 0.42, topY - domeApexLift,
+        x + halfW, topY - domeApexLift * 0.15,
+        x + halfW, topY + domeShoulderDrop
+      );
+      ctx.lineTo(x + halfW, botY);
+      ctx.closePath();
+      ctx.fill();
     },
 
     // === ADDED (v481): HAUTE-LUXURY SOVEREIGN STAGE VFX FOR TIER IX (ROYAL) & TIER X (BEST OF THE BEST) ===
@@ -11596,33 +11637,39 @@
       const pulse = 0.88 + 0.12 * Math.sin(elapsed * 0.042);
 
       ctx.save();
-      // 1. Dark atmospheric / pyroclastic soot contrast anchor behind hot contact (prevents flat white washout)
+      // 1. Tight atmospheric contrast core centered slightly below impY (prevents faint outer disc edge above Boss silhouette)
       ctx.globalCompositeOperation = 'source-over';
-      const sootR = splashW * (mKey === 'meteor' ? 1.45 : 1.08);
-      const sootG = ctx.createRadialGradient(impX, impY - 4 * u, 6, impX, impY - 4 * u, sootR);
-      sootG.addColorStop(0.0, mKey === 'meteor' ? `rgba(24, 10, 8, ${0.62 * alphaEnv})` : `rgba(6, 10, 26, ${0.38 * alphaEnv})`);
-      sootG.addColorStop(0.55, mKey === 'meteor' ? `rgba(28, 12, 10, ${0.28 * alphaEnv})` : `rgba(8, 14, 34, ${0.14 * alphaEnv})`);
+      const sootR = splashW * (mKey === 'meteor' ? 0.92 : 0.78);
+      const sootG = ctx.createRadialGradient(impX, impY + 10 * u, 6, impX, impY + 10 * u, sootR);
+      sootG.addColorStop(0.0, mKey === 'meteor' ? `rgba(24, 10, 8, ${0.44 * alphaEnv})` : `rgba(6, 10, 26, ${0.30 * alphaEnv})`);
+      sootG.addColorStop(0.55, mKey === 'meteor' ? `rgba(28, 12, 10, ${0.18 * alphaEnv})` : `rgba(8, 14, 34, ${0.10 * alphaEnv})`);
       sootG.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
       ctx.fillStyle = sootG;
       ctx.beginPath();
-      ctx.arc(impX, impY - 4 * u, sootR, 0, Math.PI * 2);
+      ctx.arc(impX, impY + 10 * u, sootR, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.globalCompositeOperation = 'lighter';
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
 
-      // 2. Layered Translucent Plasma Contact Dome hugging the Boss underside (soft volumetric bloom, zero stiff rings!)
-      const domeG = ctx.createRadialGradient(impX, impY, 3, impX, impY, splashW * 1.18 * pulse);
+      // 2. Layered Translucent Plasma Contact Dome hugging the Boss underside (scaled transform so radial gradient reaches 0 alpha cleanly on all axes!)
+      const domeRx = splashW * 1.24 * pulse;
+      const domeRy = splashW * 0.62 * pulse;
+      ctx.save();
+      ctx.translate(impX, impY);
+      ctx.scale(1, domeRy / Math.max(1, domeRx));
+      const domeG = ctx.createRadialGradient(0, 0, 3, 0, 0, domeRx);
       domeG.addColorStop(0.00, `rgba(255, 255, 255, ${0.86 * a})`);
-      domeG.addColorStop(0.24, `${pal.hot}${0.66 * a})`);
-      domeG.addColorStop(0.56, `${pal.main}${0.34 * a})`);
-      domeG.addColorStop(0.84, `${pal.accent}${0.12 * a})`);
+      domeG.addColorStop(0.24, `${pal.hot}${0.64 * a})`);
+      domeG.addColorStop(0.54, `${pal.main}${0.32 * a})`);
+      domeG.addColorStop(0.82, `${pal.accent}${0.11 * a})`);
       domeG.addColorStop(1.00, 'rgba(0, 0, 0, 0)');
       ctx.fillStyle = domeG;
       ctx.beginPath();
-      ctx.ellipse(impX, impY, splashW * 1.24 * pulse, splashW * 0.62 * pulse, 0, 0, Math.PI * 2);
+      ctx.arc(0, 0, domeRx, 0, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
 
       // 3. Delicate Tapered Shock-Bow Crescent (gradient-faded ends, zero cartoon hoops!)
       const bowW = splashW * (1.28 + 0.14 * pulse);
@@ -11739,21 +11786,39 @@
       if (alpha <= 0.015 || botY <= topY) return;
       const beamH = Math.max(24, botY - topY);
       const lLeft = x - halfW;
+      const hasDomeStop = Boolean(stopAtImpact && topY > 8);
 
       ctx.save();
-      // Subtle dark cosmic sheath behind the beam so high-energy crystal lattice & Mach diamonds pop with razor HDR clarity
+      // When impacting a Boss, clip the entire pillar (sheath + core + lattice + helices) to a smooth parabolic arch hugging impactY!
+      if (hasDomeStop) {
+        const shW = halfW * 1.18;
+        const shDrop = Math.min(Math.max(20, shW * 0.72), beamH * 0.42);
+        const apexLift = Math.min(topY, Math.max(8, halfW * 0.16));
+        ctx.beginPath();
+        ctx.moveTo(x - shW, botY + 12);
+        ctx.lineTo(x - shW, topY + shDrop);
+        ctx.bezierCurveTo(x - shW, topY - apexLift * 0.12, x - shW * 0.40, topY - apexLift, x, topY - apexLift);
+        ctx.bezierCurveTo(x + shW * 0.40, topY - apexLift, x + shW, topY - apexLift * 0.12, x + shW, topY + shDrop);
+        ctx.lineTo(x + shW, botY + 12);
+        ctx.closePath();
+        ctx.clip();
+      }
+
+      // Subtle dark cosmic sheath behind the beam (omitted near Boss impact crown to prevent any dark contrast edge across Boss wings)
       ctx.globalCompositeOperation = 'source-over';
-      const sheathG = ctx.createLinearGradient(lLeft * 1.0 - halfW * 0.15, 0, x + halfW * 1.15, 0);
-      sheathG.addColorStop(0.0, 'rgba(2, 6, 20, 0)');
-      sheathG.addColorStop(0.25, `rgba(2, 6, 20, ${0.42 * alpha})`);
-      sheathG.addColorStop(0.75, `rgba(2, 6, 20, ${0.42 * alpha})`);
-      sheathG.addColorStop(1.0, 'rgba(2, 6, 20, 0)');
-      ctx.fillStyle = sheathG;
-      ctx.fillRect(x - halfW * 1.15, topY, halfW * 2.3, beamH + 6);
+      const sheathTop = hasDomeStop ? Math.min(botY, topY + Math.max(36, halfW * 0.85)) : topY;
+      if (botY > sheathTop + 12) {
+        const sheathG = ctx.createLinearGradient(lLeft - halfW * 0.15, 0, x + halfW * 1.15, 0);
+        sheathG.addColorStop(0.0, 'rgba(2, 6, 20, 0)');
+        sheathG.addColorStop(0.28, `rgba(2, 6, 20, ${0.34 * alpha})`);
+        sheathG.addColorStop(0.72, `rgba(2, 6, 20, ${0.34 * alpha})`);
+        sheathG.addColorStop(1.0, 'rgba(2, 6, 20, 0)');
+        this._fillDomedBeamColumn(ctx, x, botY + 6, sheathTop, halfW * 1.15, sheathG, hasDomeStop);
+      }
 
       ctx.globalCompositeOperation = 'lighter';
 
-      // 1. Multi-stop luminous atmospheric + incandescent plasma core column (balanced exposure, zero flat white blowout!)
+      // 1. Multi-stop luminous atmospheric + incandescent plasma core column (parabolic domed head on Boss impact!)
       const grad = ctx.createLinearGradient(lLeft, 0, x + halfW, 0);
       grad.addColorStop(0.00, `${pal.deep}0)`);
       grad.addColorStop(0.16, `${pal.accent}${0.22 * alpha})`);
@@ -11764,19 +11829,19 @@
       grad.addColorStop(0.68, `${pal.main}${0.46 * alpha})`);
       grad.addColorStop(0.84, `${pal.accent}${0.22 * alpha})`);
       grad.addColorStop(1.00, `${pal.deep}0)`);
-      ctx.fillStyle = grad;
-      ctx.fillRect(lLeft, topY, halfW * 2, beamH + 6);
+      this._fillDomedBeamColumn(ctx, x, botY + 6, hasDomeStop ? (topY - Math.min(topY, halfW * 0.18)) : topY, halfW, grad, hasDomeStop);
 
-      // Vertical intensity taper near topY when clamping cleanly into Boss armor
-      if (stopAtImpact && topY > 12) {
-        const capG = ctx.createRadialGradient(x, topY, 4, x, topY, halfW * 1.45);
-        capG.addColorStop(0.0, `rgba(255, 255, 255, ${0.95 * alpha})`);
-        capG.addColorStop(0.38, `${pal.gold}${0.76 * alpha})`);
-        capG.addColorStop(0.75, `${pal.main}${0.38 * alpha})`);
+      // Volumetric spherical/elliptical plasma contact cushion blending smoothly into Boss armor
+      if (hasDomeStop) {
+        const capR = halfW * 1.28;
+        const capG = ctx.createRadialGradient(x, topY + 6, 4, x, topY + 6, capR);
+        capG.addColorStop(0.0, `rgba(255, 255, 255, ${0.92 * alpha})`);
+        capG.addColorStop(0.36, `${pal.gold}${0.70 * alpha})`);
+        capG.addColorStop(0.72, `${pal.main}${0.32 * alpha})`);
         capG.addColorStop(1.0, `${pal.deep}0)`);
         ctx.fillStyle = capG;
         ctx.beginPath();
-        ctx.ellipse(x, topY, halfW * 1.45, Math.max(24, halfW * 0.56), 0, 0, Math.PI * 2);
+        ctx.arc(x, topY + 6, capR, 0, Math.PI * 2);
         ctx.fill();
       }
 
@@ -16827,9 +16892,7 @@
       this.activeSignature = sig;
       // Clear immediate local threat & Voidblooms in launch radius
       VoidbloomEngine.hitByWavefront(cx, cy, 185 + t * 28, now, 'signature');
-      if (m === 'helix' && audio.playOceanPrismSignature) audio.playOceanPrismSignature();
-      else if (m === 'meteor' && audio.playWorldForgeSignature) audio.playWorldForgeSignature();
-      else if (audio.playTempestArraySignature) audio.playTempestArraySignature();
+      if (audio.playSignatureSound) audio.playSignatureSound(m, t);
       updateHeaderUI();
       TouchFireControls.syncSkillCooldownUI();
       return {
@@ -16891,9 +16954,7 @@
       };
       this.activeSignature = sig;
       this._purgeAllBadEntities(now, false);
-      if (m === 'helix' && audio.playOceanPrismSignature) audio.playOceanPrismSignature();
-      else if (m === 'meteor' && audio.playWorldForgeSignature) audio.playWorldForgeSignature();
-      else if (audio.playTempestArraySignature) audio.playTempestArraySignature();
+      if (audio.playSignatureSound) audio.playSignatureSound(m, 9);
       updateHeaderUI();
       TouchFireControls.syncSkillCooldownUI();
       return {
@@ -16953,7 +17014,7 @@
       };
       this.activeSignature = sig;
       this._purgeAllBadEntities(now, false);
-      if (audio.playOceanPrismSignature) audio.playOceanPrismSignature();
+      if (audio.playSignatureSound) audio.playSignatureSound('helix', 10);
       updateHeaderUI();
       TouchFireControls.syncSkillCooldownUI();
       return {
@@ -17010,7 +17071,7 @@
       };
       this.activeSignature = sig;
       this._purgeAllBadEntities(now, false);
-      if (audio.playWorldForgeSignature) audio.playWorldForgeSignature();
+      if (audio.playSignatureSound) audio.playSignatureSound('meteor', 10);
       updateHeaderUI();
       TouchFireControls.syncSkillCooldownUI();
       return {
@@ -17065,7 +17126,7 @@
       };
       this.activeSignature = sig;
       this._purgeAllBadEntities(now, false);
-      if (audio.playTempestArraySignature) audio.playTempestArraySignature();
+      if (audio.playSignatureSound) audio.playSignatureSound('dynamo', 10);
       updateHeaderUI();
       TouchFireControls.syncSkillCooldownUI();
       return {
@@ -17319,8 +17380,7 @@
         beamG.addColorStop(0.64, `rgba(103, 232, 249, ${0.88 * fadeOut})`);
         beamG.addColorStop(0.82, `rgba(244, 114, 182, ${0.44 * fadeOut})`);
         beamG.addColorStop(1.0, 'rgba(6, 182, 212, 0)');
-        ctx.fillStyle = beamG;
-        ctx.fillRect(convX - halfCore, centerReachY, halfCore * 2, Math.max(12, cmz.y - centerReachY + 6));
+        QuantumRenderer._fillDomedBeamColumn(ctx, convX, cmz.y + 6, centerReachY, halfCore, beamG, prismColHit.direct || centerReachY > 8);
         if (!_prefersReducedMotion && cmz.y - centerReachY > 30) {
           for (let sp = 0; sp < 2; sp++) {
             ctx.strokeStyle = sp === 0 ? `rgba(244, 114, 182, ${0.78 * fadeOut})` : `rgba(165, 243, 252, ${0.88 * fadeOut})`;
@@ -17769,8 +17829,7 @@
           beamG.addColorStop(0.50, `rgba(255, 255, 255, ${0.98 * cEnv})`);
           beamG.addColorStop(0.72, `rgba(244, 114, 182, ${0.82 * cEnv})`);
           beamG.addColorStop(1.0, 'rgba(192, 132, 252, 0)');
-          ctx.fillStyle = beamG;
-          ctx.fillRect(convX - halfW, h9Top, halfW * 2, Math.max(12, cmz.y - h9Top));
+          QuantumRenderer._fillDomedBeamColumn(ctx, convX, cmz.y, h9Top, halfW, beamG, h9Hit.direct);
           QuantumRenderer._drawOpticalLensFlare(ctx, convX, convY, 34 * u9 * cEnv, '#22d3ee', '#e0f2fe', cEnv);
         }
         ctx.restore();
@@ -17817,8 +17876,7 @@
           fg.addColorStop(0.50, `rgba(255, 255, 255, ${0.98 * cEnv})`);
           fg.addColorStop(0.72, `rgba(251, 146, 60, ${0.84 * cEnv})`);
           fg.addColorStop(1.0, 'rgba(249, 115, 22, 0)');
-          ctx.fillStyle = fg;
-          ctx.fillRect(anvilX - fw, m9TopY, fw * 2, Math.max(24, cmz.y - m9TopY));
+          QuantumRenderer._fillDomedBeamColumn(ctx, anvilX, cmz.y, m9TopY, fw, fg, true);
           for (let wi = 0; wi < 2; wi++) {
             const age = el - waveTimes[wi];
             if (age >= 0 && age < 680) {
@@ -17893,8 +17951,7 @@
         bg.addColorStop(0.50, `rgba(255, 255, 255, ${0.98 * boltA})`);
         bg.addColorStop(0.68, `rgba(186, 230, 253, ${0.88 * boltA})`);
         bg.addColorStop(1.0, 'rgba(56, 189, 248, 0)');
-        ctx.fillStyle = bg;
-        ctx.fillRect(tgtX - bw, d9TopY, bw * 2, Math.max(80, cmz.y - d9TopY));
+        QuantumRenderer._fillDomedBeamColumn(ctx, tgtX, cmz.y, d9TopY, bw, bg, d9Hit.direct);
         QuantumRenderer._drawOpticalLensFlare(ctx, tgtX, d9TopY > 12 ? d9TopY : tgtY, 42 * u9 * boltA, '#38bdf8', '#fef08a', boltA);
       }
       ctx.restore();
@@ -18154,8 +18211,7 @@
         cg.addColorStop(0.50, `rgba(255,255,255,${0.96 * aEnv})`);
         cg.addColorStop(0.70, `${pal.main}${0.66 * aEnv})`);
         cg.addColorStop(1.0, `${pal.deep}0)`);
-        ctx.fillStyle = cg;
-        ctx.fillRect(sig.x - colW, endPointY, colW * 2, Math.max(20, sig.y - endPointY));
+        QuantumRenderer._fillDomedBeamColumn(ctx, sig.x, sig.y, endPointY, colW, cg, true);
         QuantumRenderer._drawOpticalLensFlare(ctx, endPointX, endPointY, 32 * scU, pal.mainHex, '#ffffff', aEnv);
       } else if (t === 5) {
         // TIER V: Awakened Egg Resonance Nova (Aegis Thunder Ring / Aurora Veil / Twin Caldera Geyser)
@@ -20490,7 +20546,13 @@
               pCtx.fillStyle = spineG;
               pCtx.fillRect(midX - spineW, 0, spineW * 2, offH);
 
-              // Pass 3E: Feathered Conical Base Alpha Mask
+              const halfBeamStd = ((nv.tier || 1) >= 6) ? 88 : 72;
+              const stdHit = this._computeBeamBossHit(nv.x, halfBeamStd, nv.y);
+              nv._beamX = nv.x;
+              nv._bossImpact = stdHit.direct ? { x: stdHit.impactX, y: stdHit.impactY, mode: mKey, intensity: nv.isTier6 ? 1.22 : 1.0 } : null;
+              const stopYStd = stdHit.direct ? Math.max(0, Math.min(offH - 12, Math.round(stdHit.impactY - 6))) : 0;
+
+              // Pass 3E: Feathered Conical Base Alpha Mask + Seamless Curved Parabolic Crown Mask on Boss Impact (ZERO straight horizontal line!)
               pCtx.globalCompositeOperation = 'destination-out';
               const botY0 = Math.max(0, Math.min(offH - 12, nv.y - 42));
               const botFade = pCtx.createLinearGradient(0, botY0, 0, offH);
@@ -20511,16 +20573,40 @@
                 pCtx.fillStyle = fg;
                 pCtx.fillRect(0, Math.max(0, flankY - flankR), offW, flankR + 36);
               });
+
+              if (stopYStd > 10) {
+                const crownPeakY = Math.max(0, stopYStd - 58);
+                const crownFadeEndY = Math.min(offH, stopYStd + 88);
+                if (crownPeakY > 0) {
+                  pCtx.fillStyle = 'rgba(0, 0, 0, 1.0)';
+                  pCtx.fillRect(0, 0, offW, crownPeakY);
+                }
+                const topFade = pCtx.createLinearGradient(0, crownPeakY, 0, crownFadeEndY);
+                topFade.addColorStop(0.00, 'rgba(0, 0, 0, 1.0)');
+                topFade.addColorStop(0.24, 'rgba(0, 0, 0, 0.88)');
+                topFade.addColorStop(0.54, 'rgba(0, 0, 0, 0.50)');
+                topFade.addColorStop(0.82, 'rgba(0, 0, 0, 0.14)');
+                topFade.addColorStop(1.00, 'rgba(0, 0, 0, 0.0)');
+                pCtx.fillStyle = topFade;
+                pCtx.fillRect(0, crownPeakY, offW, Math.max(1, crownFadeEndY - crownPeakY));
+
+                // Sculpt outer left & right flanks into a rounded parabolic spearhead dome so wide aura never forms a horizontal shelf
+                const topFlankY = Math.max(0, stopYStd + 42);
+                const topFlankR = Math.max(64, offW * 0.56);
+                [0, offW].forEach((cxTop) => {
+                  const tfg = pCtx.createRadialGradient(cxTop, topFlankY, offW * 0.12, cxTop, topFlankY, topFlankR);
+                  tfg.addColorStop(0.00, 'rgba(0, 0, 0, 1.0)');
+                  tfg.addColorStop(0.52, 'rgba(0, 0, 0, 0.62)');
+                  tfg.addColorStop(0.82, 'rgba(0, 0, 0, 0.18)');
+                  tfg.addColorStop(1.00, 'rgba(0, 0, 0, 0.0)');
+                  pCtx.fillStyle = tfg;
+                  pCtx.fillRect(0, Math.max(0, topFlankY - topFlankR), offW, Math.min(offH, topFlankR * 2));
+                });
+              }
               pCtx.restore();
 
-              const halfBeamStd = ((nv.tier || 1) >= 6) ? 88 : 72;
-              const stdHit = this._computeBeamBossHit(nv.x, halfBeamStd, nv.y);
-              nv._beamX = nv.x;
-              nv._bossImpact = stdHit.direct ? { x: stdHit.impactX, y: stdHit.impactY, mode: mKey, intensity: nv.isTier6 ? 1.22 : 1.0 } : null;
-              const stopYStd = stdHit.direct ? Math.max(0, Math.min(offH - 12, Math.round(stdHit.impactY - 6))) : 0;
-
               ctx.globalAlpha = 1.0;
-              ctx.drawImage(this._novaPillarCanvas, 0, stopYStd, offW, Math.max(1, offH - stopYStd), nv.x - midX, stopYStd, offW, Math.max(1, offH - stopYStd));
+              ctx.drawImage(this._novaPillarCanvas, 0, 0, offW, offH, nv.x - midX, 0, offW, offH);
 
               // Supersonic tapered Mach compression shock diamonds inside T1..T8 core + armored termination cap
               if (!_prefersReducedMotion) {
@@ -20544,14 +20630,20 @@
                   ctx.fill();
                 }
                 if (stopYStd > 10) {
-                  const capGradS = ctx.createRadialGradient(nv.x, stopYStd, 4, nv.x, stopYStd, Math.max(46, spineW * 2.1));
+                  const capRxS = Math.max(46, spineW * 2.1);
+                  const capRyS = Math.max(18, spineW * 0.72);
+                  ctx.save();
+                  ctx.translate(nv.x, stopYStd);
+                  ctx.scale(1, capRyS / Math.max(1, capRxS));
+                  const capGradS = ctx.createRadialGradient(0, 0, 4, 0, 0, capRxS);
                   capGradS.addColorStop(0.0, `rgba(255, 255, 255, ${0.95 * alphaEnv})`);
                   capGradS.addColorStop(0.42, `${pal.spineMid}${0.74 * alphaEnv})`);
                   capGradS.addColorStop(1.0, 'rgba(0,0,0,0)');
                   ctx.fillStyle = capGradS;
                   ctx.beginPath();
-                  ctx.ellipse(nv.x, stopYStd, Math.max(46, spineW * 2.1), Math.max(18, spineW * 0.72), 0, 0, Math.PI * 2);
+                  ctx.arc(0, 0, capRxS, 0, Math.PI * 2);
                   ctx.fill();
+                  ctx.restore();
                 }
                 ctx.restore();
               }
@@ -22155,11 +22247,13 @@
       return { nodes: nodesDestroyed, rifts: riftsDestroyed };
     },
 
-    hitByShot(sx, sy, dmg, now, source = 'shot') {
+    hitByShot(sx, sy, dmg, now, source = 'shot', hitSet = null) {
       for (let i = this.nodes.length - 1; i >= 0; i--) {
         const vb = this.nodes[i];
         if (!vb.active) continue;
+        if (hitSet && hitSet.has(vb)) continue;
         if (Math.hypot(sx - vb.x, sy - vb.y) <= vb.radius + 12) {
+          if (hitSet) hitSet.add(vb);
           vb.hp -= dmg;
           vb.hitFlashUntil = now + 75;
           this._emitParticles(sx, sy, '#a3e635', 4, 3.6);
@@ -22169,10 +22263,10 @@
           } else {
             audio.playBossHit(false);
           }
-          return true;
+          return vb;
         }
       }
-      return false;
+      return null;
     },
 
     _onShipContact(vb, cx, cy, now) {
@@ -22703,6 +22797,9 @@
       state.gunDeployT = 0;
       state.tier6Skill2CastUntil = 0;
       this._t7DragonFlames = [];
+      this._penetrationWounds = [];
+      this._lastBeamPenBurnAt = 0;
+      this._penetrationStats = { beamBossHits: 0, shotBossPierceHits: 0, lastWoundAt: 0 };
       TouchFireControls.releaseAllPointers();
       TouchFireControls.clearHeldKeys();
       SkillSystem.reset();
@@ -22917,6 +23014,330 @@
           maxHp: hpEach,
           hitFlashUntil: 0
         });
+      }
+    },
+
+    _penetrationWounds: [],
+    _penetrationStats: { beamBossHits: 0, shotBossPierceHits: 0, lastWoundAt: 0 },
+
+    _spawnPenetrationWound(tx, ty, tr, sx, sy, vx, vy, mode, scale = 1.0, now = performance.now()) {
+      if (!this._penetrationWounds) this._penetrationWounds = [];
+      if (this._penetrationWounds.length >= 44) this._penetrationWounds.shift();
+      const spd = Math.hypot(vx || 0, vy || -18) || 18;
+      const dirX = (vx || 0) / spd;
+      const dirY = (vy || -18) / spd;
+      const clampedX = Math.max(tx - tr * 0.72, Math.min(tx + tr * 0.72, Number.isFinite(sx) ? sx : tx));
+      const offX = clampedX - tx;
+      this._penetrationWounds.push({
+        tx, ty,
+        tr: Math.max(18, tr || 28),
+        offX,
+        dirX,
+        dirY,
+        mode: (mode === 'helix' || mode === 'meteor') ? mode : 'dynamo',
+        scale: Math.max(0.7, Math.min(2.2, scale || 1.0)),
+        bornAt: now,
+        dur: 240,
+        seed: (Math.random() * 100)
+      });
+      if (!this._penetrationStats) this._penetrationStats = { beamBossHits: 0, shotBossPierceHits: 0, lastWoundAt: 0 };
+      this._penetrationStats.lastWoundAt = now;
+    },
+
+    _drawSinglePenetrationVisual(ctx, cx, entryY, exitY, boreLen, halfSpan, mode, scale, alpha, elapsed, seed = 0) {
+      if (alpha <= 0.02 || boreLen < 8) return;
+      const m = (mode === 'helix' || mode === 'meteor') ? mode : 'dynamo';
+      const cOuter = m === 'meteor' ? `rgba(249, 115, 22, ` : (m === 'helix' ? `rgba(244, 114, 182, ` : `rgba(56, 189, 248, `);
+      const cHot = m === 'meteor' ? `rgba(253, 224, 71, ` : (m === 'helix' ? `rgba(103, 232, 249, ` : `rgba(165, 243, 252, `);
+      const cGold = m === 'meteor' ? '#fde047' : (m === 'helix' ? '#f0abfc' : '#fef08a');
+      const pulse = 0.88 + 0.12 * Math.sin(elapsed * 0.048 + seed);
+
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      // 1. Dark Armor Entry/Exit Scorch Contrast Anchor (makes the luminous bore unmistakably pierce solid armor!)
+      ctx.globalCompositeOperation = 'source-over';
+      [entryY, exitY].forEach((py, idx) => {
+        const sr = Math.max(14, halfSpan * (idx === 0 ? 1.10 : 0.96));
+        const sg = ctx.createRadialGradient(cx, py, 2, cx, py, sr);
+        sg.addColorStop(0.0, m === 'meteor' ? `rgba(24, 8, 4, ${0.65 * alpha})` : `rgba(4, 8, 22, ${0.58 * alpha})`);
+        sg.addColorStop(0.65, `rgba(0, 0, 0, ${0.22 * alpha})`);
+        sg.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = sg;
+        ctx.beginPath();
+        ctx.ellipse(cx, py, sr, sr * 0.48, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.globalCompositeOperation = 'lighter';
+
+      // 2. Superheated Through-Body Bore Channel (glows right across the enemy/Boss torso from entryY -> exitY!)
+      const boreW = Math.max(8, halfSpan * 0.56);
+      const boreGrad = ctx.createLinearGradient(cx - boreW, 0, cx + boreW, 0);
+      boreGrad.addColorStop(0.0, 'rgba(255,255,255,0)');
+      boreGrad.addColorStop(0.24, `${cOuter}${0.74 * alpha})`);
+      boreGrad.addColorStop(0.50, `rgba(255, 255, 255, ${0.98 * alpha})`);
+      boreGrad.addColorStop(0.76, `${cOuter}${0.74 * alpha})`);
+      boreGrad.addColorStop(1.0, 'rgba(255,255,255,0)');
+      ctx.fillStyle = boreGrad;
+      ctx.beginPath();
+      ctx.moveTo(cx - boreW * 0.92, entryY);
+      ctx.lineTo(cx - boreW * 0.62, exitY);
+      ctx.lineTo(cx + boreW * 0.62, exitY);
+      ctx.lineTo(cx + boreW * 0.92, entryY);
+      ctx.closePath();
+      ctx.fill();
+
+      // Central incandescent bore filament + traveling cavitation rings inside the hull
+      ctx.strokeStyle = `rgba(255, 255, 255, ${0.96 * alpha})`;
+      ctx.lineWidth = Math.max(2.6, 5.2 * scale);
+      ctx.beginPath();
+      ctx.moveTo(cx, entryY);
+      ctx.lineTo(cx, exitY);
+      ctx.stroke();
+
+      for (let ri = 0; ri < 3; ri++) {
+        const rp = ((elapsed * 0.0042 + ri / 3 + seed * 0.1) % 1.0);
+        const ry = entryY - rp * boreLen;
+        const rRx = Math.max(7, boreW * (1.28 - rp * 0.35));
+        ctx.strokeStyle = (ri % 2 === 0) ? `${cHot}${0.88 * alpha})` : `rgba(255,255,255,${0.86 * alpha})`;
+        ctx.lineWidth = Math.max(1.4, 2.2 * scale);
+        ctx.beginPath();
+        ctx.ellipse(cx, ry, rRx, Math.max(3.5, rRx * 0.34), 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // 3. Compressed Armor Entry Shock Collar + Wide Deflection Flare at Bottom Edge (cx, entryY)
+      const entR = Math.max(18, halfSpan * 1.18 * pulse);
+      const entG = ctx.createRadialGradient(cx, entryY, 2, cx, entryY, entR);
+      entG.addColorStop(0.0, `rgba(255, 255, 255, ${0.96 * alpha})`);
+      entG.addColorStop(0.32, `${cHot}${0.76 * alpha})`);
+      entG.addColorStop(0.68, `${cOuter}${0.38 * alpha})`);
+      entG.addColorStop(1.0, 'rgba(0,0,0,0)');
+      ctx.fillStyle = entG;
+      ctx.beginPath();
+      ctx.ellipse(cx, entryY, entR * 1.18, entR * 0.54, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = `${cHot}${0.90 * alpha})`;
+      ctx.lineWidth = Math.max(1.8, 3.0 * scale);
+      ctx.beginPath();
+      ctx.ellipse(cx, entryY, entR * 0.92, entR * 0.32, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Angled Entry Blowback Sparks (flaring out left & right below the entry edge)
+      for (let ei = 0; ei < 6; ei++) {
+        const side = (ei % 2 === 0) ? -1 : 1;
+        const spP = ((elapsed * 0.0055 + ei * 0.17 + seed) % 1.0);
+        const ang = 0.25 + (ei % 3) * 0.28;
+        const dist = entR * (0.35 + spP * 1.15);
+        const sx = cx + side * Math.cos(ang) * dist;
+        const sy = entryY + Math.sin(ang) * dist * 0.65;
+        ctx.strokeStyle = (ei % 3 === 0) ? `${cGold}` : `${cHot}${0.92 * alpha})`;
+        ctx.globalAlpha = Math.sin(spP * Math.PI) * alpha;
+        ctx.lineWidth = Math.max(1.4, 2.4 * scale);
+        ctx.beginPath();
+        ctx.moveTo(cx + side * Math.cos(ang) * dist * 0.45, entryY + Math.sin(ang) * dist * 0.25);
+        ctx.lineTo(sx, sy);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1.0;
+
+      // 4. Blazing Over-Penetration Exit Jet + Back-Spray Plume Erupting Out the Far Side (cx, exitY -> UP!)
+      const jetLen = Math.max(46, (58 + boreLen * 0.58) * Math.min(1.5, scale * 0.85 + 0.35));
+      const exitHW = Math.max(12, halfSpan * 0.78);
+      const jetG = ctx.createLinearGradient(cx, exitY + 8, cx, exitY - jetLen);
+      jetG.addColorStop(0.0, `rgba(255, 255, 255, ${0.96 * alpha})`);
+      jetG.addColorStop(0.28, `${cHot}${0.84 * alpha})`);
+      jetG.addColorStop(0.66, `${cOuter}${0.46 * alpha})`);
+      jetG.addColorStop(1.0, 'rgba(0,0,0,0)');
+      ctx.fillStyle = jetG;
+      ctx.beginPath();
+      ctx.moveTo(cx - exitHW * 0.52, exitY + 4);
+      ctx.lineTo(cx - exitHW * 1.24, exitY - jetLen * 0.72);
+      ctx.quadraticCurveTo(cx, exitY - jetLen * 1.08, cx + exitHW * 1.24, exitY - jetLen * 0.72);
+      ctx.lineTo(cx + exitHW * 0.52, exitY + 4);
+      ctx.closePath();
+      ctx.fill();
+
+      // Exit Nozzle Flare
+      const exG = ctx.createRadialGradient(cx, exitY, 2, cx, exitY, exitHW * 1.35);
+      exG.addColorStop(0.0, `rgba(255, 255, 255, ${0.98 * alpha})`);
+      exG.addColorStop(0.42, `${cHot}${0.74 * alpha})`);
+      exG.addColorStop(1.0, 'rgba(0,0,0,0)');
+      ctx.fillStyle = exG;
+      ctx.beginPath();
+      ctx.ellipse(cx, exitY, exitHW * 1.35, exitHW * 0.62, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 8 High-Velocity Exit-Wound Spall Streaks / Mode Shards erupting out the back!
+      if (!_prefersReducedMotion) {
+        for (let xi = 0; xi < 8; xi++) {
+          const spP = ((elapsed * (0.0052 + (xi % 3) * 0.0012) + xi * 0.13 + seed) % 1.0);
+          const side = (xi % 2 === 0) ? -1 : 1;
+          const coneAng = -Math.PI * 0.5 + side * (0.12 + ((xi * 7) % 5) * 0.14);
+          const reach = jetLen * (0.28 + Math.pow(spP, 0.72) * 1.05);
+          const hx = cx + Math.cos(coneAng) * reach;
+          const hy = exitY + Math.sin(coneAng) * reach;
+          const tx = hx - Math.cos(coneAng) * (16 + (1 - spP) * 20) * scale;
+          const ty = hy - Math.sin(coneAng) * (16 + (1 - spP) * 20) * scale;
+          const sA = Math.sin(spP * Math.PI) * alpha;
+          if (sA <= 0.03) continue;
+          ctx.strokeStyle = (xi % 3 === 0) ? cGold : `rgba(255, 255, 255, ${sA})`;
+          ctx.lineWidth = Math.max(1.4, (2.8 - spP * 1.2) * scale);
+          ctx.beginPath();
+          ctx.moveTo(tx, ty);
+          ctx.lineTo(hx, hy);
+          ctx.stroke();
+        }
+        if (m === 'dynamo' && typeof QuantumRenderer !== 'undefined' && QuantumRenderer._drawJaggedPlasmaArc) {
+          QuantumRenderer._drawJaggedPlasmaArc(
+            ctx, cx, entryY, cx + Math.sin(elapsed * 0.04 + seed) * 14 * scale, exitY - jetLen * 0.55,
+            10 * scale, Math.floor(elapsed / 38) + seed, 'rgba(56,189,248,', 'rgba(255,255,255,', 0.92 * alpha, scale * 0.85
+          );
+        }
+      }
+      ctx.restore();
+    },
+
+    _drawPenetrationWounds(ctx, now = performance.now()) {
+      if (!this._penetrationWounds || this._penetrationWounds.length === 0) return;
+      for (let i = this._penetrationWounds.length - 1; i >= 0; i--) {
+        const wnd = this._penetrationWounds[i];
+        const age = now - wnd.bornAt;
+        if (age >= wnd.dur) {
+          this._penetrationWounds.splice(i, 1);
+          continue;
+        }
+        const a = Math.pow(1 - age / wnd.dur, 0.72);
+        const r = wnd.tr;
+        const cx = wnd.tx + wnd.offX;
+        const entryY = wnd.ty + r * 0.62;
+        const exitY = wnd.ty - r * 0.66;
+        this._drawSinglePenetrationVisual(ctx, cx, entryY, exitY, entryY - exitY, Math.max(16, r * 0.34), wnd.mode, wnd.scale, a, age, wnd.seed);
+      }
+    },
+
+    _applyAndDrawContinuousBeamPenetration(ctx, lanes, mode, tier, u, dtScale, now) {
+      if (!lanes || lanes.length === 0) return;
+      const evalLaneAtY = (lane, ty, targetR) => {
+        const minY = Math.min(lane.y0, lane.y1);
+        const maxY = Math.max(lane.y0, lane.y1);
+        if (ty < minY - targetR || ty > maxY + targetR) return null;
+        const spanY = (lane.y0 - lane.y1);
+        const frac = Math.abs(spanY) > 1 ? Math.max(0, Math.min(1, (lane.y0 - ty) / spanY)) : 0.5;
+        const bx = lane.x0 + (lane.x1 - lane.x0) * frac;
+        return (Math.abs(bx) >= 0) ? bx : null;
+      };
+
+      const dS = Math.max(0.5, dtScale || 1);
+      const tScale = Math.max(0.85, (tier >= 10 ? 1.55 : (tier >= 9 ? 1.35 : (tier >= 8 ? 1.18 : (tier >= 7 ? 1.02 : 0.90)))) * u);
+      const elapsed = now;
+
+      // 1. Falling Hazard Nodes pierced by beam lanes (visual perforation bore + exit spray!)
+      if (state.particles && state.particles.length > 0) {
+        let hazVisuals = 0;
+        for (let pIdx = 0; pIdx < state.particles.length && hazVisuals < 8; pIdx++) {
+          const pt = state.particles[pIdx];
+          if (!pt || !isHazardNode(pt.nodeClass)) continue;
+          const hr = pt.headR || 28;
+          for (let li = 0; li < lanes.length; li++) {
+            const bx = evalLaneAtY(lanes[li], pt.y, hr);
+            if (bx !== null && Math.abs(pt.x - bx) <= lanes[li].halfW + hr) {
+              const cx = Math.max(pt.x - hr * 0.65, Math.min(pt.x + hr * 0.65, bx));
+              this._drawSinglePenetrationVisual(ctx, cx, pt.y + hr * 0.72, pt.y - hr * 0.78, hr * 1.5, Math.max(14, hr * 0.52), mode, tScale * 0.72, 0.92, elapsed, pIdx);
+              hazVisuals++;
+              break;
+            }
+          }
+        }
+      }
+
+      // 2. Hostile Voidbloom Nodes pierced & burned continuously by beam lanes!
+      if (typeof VoidbloomEngine !== 'undefined' && VoidbloomEngine.nodes && VoidbloomEngine.nodes.length > 0) {
+        const vbBurn = Math.max(0.30, tier * 0.085) * dS;
+        for (let vi = VoidbloomEngine.nodes.length - 1; vi >= 0; vi--) {
+          const vb = VoidbloomEngine.nodes[vi];
+          if (!vb || !vb.active) continue;
+          const vr = vb.radius || 32;
+          for (let li = 0; li < lanes.length; li++) {
+            const bx = evalLaneAtY(lanes[li], vb.y, vr);
+            if (bx !== null && Math.abs(vb.x - bx) <= lanes[li].halfW + vr) {
+              const cx = Math.max(vb.x - vr * 0.65, Math.min(vb.x + vr * 0.65, bx));
+              this._drawSinglePenetrationVisual(ctx, cx, vb.y + vr * 0.75, vb.y - vr * 0.80, vr * 1.55, Math.max(16, vr * 0.58), mode, tScale * 0.82, 0.95, elapsed, vi * 3.1);
+              VoidbloomEngine.hitByShot(vb.x, vb.y, vbBurn, now, 'shot');
+              break;
+            }
+          }
+        }
+      }
+
+      // 3. Active Boss Pylons & Sovereign Boss Hull Real Armor Penetration!
+      const boss = state.boss;
+      if (boss && boss.phase === 'fighting') {
+        if (boss.pylons && boss.pylons.length > 0) {
+          for (let pi = 0; pi < boss.pylons.length; pi++) {
+            const pyl = boss.pylons[pi];
+            if (!pyl || pyl.hp <= 0) continue;
+            const pr = pyl.r || 28;
+            for (let li = 0; li < lanes.length; li++) {
+              const bx = evalLaneAtY(lanes[li], pyl.y, pr);
+              if (bx !== null && Math.abs(pyl.x - bx) <= lanes[li].halfW + pr) {
+                const cx = Math.max(pyl.x - pr * 0.62, Math.min(pyl.x + pr * 0.62, bx));
+                this._drawSinglePenetrationVisual(ctx, cx, pyl.y + pr * 0.74, pyl.y - pr * 0.78, pr * 1.52, Math.max(15, pr * 0.54), mode, tScale * 0.80, 0.96, elapsed, pi * 5.3);
+                if ((now - (pyl._lastBeamBurnAt || 0)) >= 140) {
+                  pyl._lastBeamBurnAt = now;
+                  this.damagePylon(pyl, tier >= 8 ? 2.2 : 1.2, now, cx, pyl.y);
+                }
+                break;
+              }
+            }
+          }
+        }
+
+        const bHitR = boss.hitR || 72;
+        const rx = bHitR * 1.22;
+        const ry = bHitR * 0.84;
+        let piercedAny = false;
+        let deadCenter = false;
+        let mainImpactX = boss.x;
+
+        for (let li = 0; li < lanes.length; li++) {
+          const lane = lanes[li];
+          const bx = evalLaneAtY(lane, boss.y, bHitR);
+          if (bx === null) continue;
+          const dx = bx - boss.x;
+          if (Math.abs(dx) <= rx + lane.halfW * 0.72) {
+            piercedAny = true;
+            const clampedX = Math.max(boss.x - bHitR * 0.86, Math.min(boss.x + bHitR * 0.86, bx));
+            if (lane.isMain) {
+              deadCenter = true;
+              mainImpactX = clampedX;
+            }
+            const xNorm = Math.min(0.92, Math.abs(clampedX - boss.x) / Math.max(1, rx));
+            const arcH = Math.max(bHitR * 0.48, ry * Math.sqrt(Math.max(0.20, 1 - xNorm * xNorm)));
+            const entryY = boss.y + arcH;
+            const exitY = boss.y - arcH * 1.04;
+            const spanHalf = Math.max(20, Math.min(64 * u, lane.halfW * 0.72));
+            this._drawSinglePenetrationVisual(
+              ctx, clampedX, entryY, exitY, entryY - exitY,
+              spanHalf, mode, tScale * (lane.isMain ? 1.15 : 0.88),
+              lane.isMain ? 1.0 : 0.86, elapsed, li * 7.7
+            );
+          }
+        }
+
+        if (piercedAny) {
+          if (!this._penetrationStats) this._penetrationStats = { beamBossHits: 0, shotBossPierceHits: 0, lastWoundAt: 0 };
+          this._penetrationStats.beamBossHits++;
+          this._penetrationStats.lastWoundAt = now;
+          if (tier < 10 && (now - (this._lastBeamPenBurnAt || 0)) >= 135) {
+            this._lastBeamPenBurnAt = now;
+            const rawTick = Math.max(0.8, Math.min(tier >= 9 ? 5.2 : (tier === 8 ? 3.8 : (tier === 7 ? 2.6 : 1.6)), boss.maxHp * 0.004));
+            this.damageBoss(Math.max(1, Math.round(deadCenter ? rawTick : rawTick * 0.65)), now, false, mainImpactX, boss.y);
+          }
+        }
       }
     },
 
@@ -23242,6 +23663,7 @@
         const pushShot = (ox, oy, vx, dmg, heavy, phaseOff = 0, extra = null) => {
           const maxShotPool = (tier >= 10) ? 120 : 64;
           if (state.playerShots.length >= maxShotPool) state.playerShots.shift();
+          const defaultPierce = Math.max(2, Math.min(8, Math.ceil((tier || 1) * 0.8) + 1));
           const base = {
             x: cx + ox,
             y: cy + oy,
@@ -23252,9 +23674,11 @@
             heavy: heavy,
             bornAt: now,
             phase: phaseOff + state.shotCounter * 0.7,
-            isFifth: (state.shotCounter % 5 === 0)
+            isFifth: (state.shotCounter % 5 === 0),
+            pierce: defaultPierce
           };
           if (extra) Object.assign(base, extra);
+          if (!base.pierce || base.pierce < 2) base.pierce = 2;
           state.playerShots.push(base);
         };
 
@@ -24535,10 +24959,20 @@
           CoreKinematics._drawStarGlint(ctx, cX, cY - 4 * u, 38 * u, '#ffffff');
         }
 
-        // Continuous Tier X OMEGA Super-Beam Wide-Area Hazard, Boss-Bullet & Boss Burn Slicing (Strictly Hostiles Only — Good Nodes Stay 100% Safe!)
+        // Continuous Tier X OMEGA Super-Beam Wide-Area Hazard, Boss-Bullet & Boss Armor-Penetration Slicing
         const cMzCut = mzs10W.center || { x: cx, y: cy - 110 * u };
         const lMzCut = mzs10W.left;
         const rMzCut = mzs10W.right;
+        const penLanes10 = [{ x0: cMzCut.x, y0: cMzCut.y, x1: cMzCut.x, y1: beamTop, halfW: (mode === 'meteor' ? 118 : 74) * u, isMain: true }];
+        if (lMzCut) penLanes10.push({ x0: lMzCut.x, y0: lMzCut.y, x1: lMzCut.x, y1: beamTop, halfW: 30 * u, isMain: false });
+        if (rMzCut) penLanes10.push({ x0: rMzCut.x, y0: rMzCut.y, x1: rMzCut.x, y1: beamTop, halfW: 30 * u, isMain: false });
+        [-1, 1].forEach((side) => {
+          const ox = cx + side * 140 * u;
+          const oy = cy - 46 * u;
+          const tx = Math.max(24, Math.min(w - 24, ox + side * Math.min(w * 0.28, 250 * u)));
+          penLanes10.push({ x0: ox, y0: oy, x1: tx, y1: beamTop, halfW: 22 * u, isMain: false });
+        });
+        this._applyAndDrawContinuousBeamPenetration(ctx, penLanes10, mode, 10, u, dtScale, now);
         const cutScale = Math.max(0.5, dtScale || 1);
         const wideSweepHalfW = Math.max(240, w * 0.36);
         const t10Pal = QuantumRenderer._getSovereignPalette(mode);
@@ -24723,6 +25157,12 @@
           ctx.stroke();
           CoreKinematics._drawStarGlint(ctx, cX, cY - 2 * u, 44 * u * (0.9 + 0.2 * mfT9), '#a5f3fc');
           CoreKinematics._drawStarGlint(ctx, cX, cY - 2 * u, 26 * u, '#ffffff');
+
+          const t9HelLanes = [{ x0: cX, y0: cY, x1: cX, y1: beamTop, halfW: beamHalfW, isMain: true }];
+          [mzs9W.left, mzs9W.right].forEach((sm) => {
+            if (sm) t9HelLanes.push({ x0: sm.x, y0: sm.y, x1: sm.x, y1: beamTop, halfW: 16 * u, isMain: false });
+          });
+          this._applyAndDrawContinuousBeamPenetration(ctx, t9HelLanes, 'helix', 9, u, dtScale, now);
 
           for (let pIdx = state.particles.length - 1; pIdx >= 0; pIdx--) {
             const pt = state.particles[pIdx];
@@ -24911,6 +25351,8 @@
             ctx.stroke();
           }
 
+          this._applyAndDrawContinuousBeamPenetration(ctx, [{ x0: cX, y0: cY, x1: cX, y1: Math.max(-40, cY - coneLen), halfW: 96 * u, isMain: true }], 'meteor', 9, u, dtScale, now);
+
           for (let pIdx = state.particles.length - 1; pIdx >= 0; pIdx--) {
             const pt = state.particles[pIdx];
             if (!pt || !isHazardNode(pt.nodeClass)) continue;
@@ -24964,6 +25406,8 @@
           ctx.globalAlpha = 0.90;
           ctx.drawImage(originGlow, originX - 134 * u, originY - 134 * u, 268 * u, 268 * u);
           ctx.restore();
+
+          this._applyAndDrawContinuousBeamPenetration(ctx, [{ x0: originX, y0: originY, x1: originX, y1: beamTop, halfW: halfBeam * 1.15, isMain: true }], 'dynamo', 9, u, dtScale, now);
 
           ctx.save();
           const bGrad = ctx.createLinearGradient(originX - halfBeam * 1.18, 0, originX + halfBeam * 1.18, 0);
@@ -25185,6 +25629,12 @@
           CoreKinematics._drawStarGlint(ctx, cX, cY - 2 * u, 38 * u * (0.9 + 0.2 * mfT8), '#a5f3fc');
           CoreKinematics._drawStarGlint(ctx, cX, cY - 2 * u, 22 * u, '#ffffff');
 
+          const t8HelLanes = [{ x0: cX, y0: cY, x1: cX, y1: beamTop, halfW: beamHalfW, isMain: true }];
+          [mzs8W.left, mzs8W.right].forEach((sm) => {
+            if (sm) t8HelLanes.push({ x0: sm.x, y0: sm.y, x1: sm.x, y1: beamTop, halfW: 13 * u, isMain: false });
+          });
+          this._applyAndDrawContinuousBeamPenetration(ctx, t8HelLanes, 'helix', 8, u, dtScale, now);
+
           // Wide Central Prism Rail + Twin Side-Rail Laser Corridor Damage + Boss Bullet Vaporization!
           for (let pIdx = state.particles.length - 1; pIdx >= 0; pIdx--) {
             const pt = state.particles[pIdx];
@@ -25375,6 +25825,7 @@
           }
 
           // Devastating Wide Solar Forge Corridor Damage + Explosive Chain Splash on Kills!
+          this._applyAndDrawContinuousBeamPenetration(ctx, [{ x0: cX, y0: cY, x1: cX, y1: Math.max(-40, cY - coneLen), halfW: 82 * u, isMain: true }], 'meteor', 8, u, dtScale, now);
           for (let pIdx = state.particles.length - 1; pIdx >= 0; pIdx--) {
             const pt = state.particles[pIdx];
             if (!pt || !isHazardNode(pt.nodeClass)) continue;
@@ -25480,6 +25931,7 @@
           }
 
           // 4. Devastating Main Corridor + 220px Automatic Chain-Lightning AoE Across Nearby Hazards + Bullet Clear!
+          this._applyAndDrawContinuousBeamPenetration(ctx, [{ x0: originX, y0: originY, x1: originX, y1: beamTop, halfW: halfBeam * 1.12, isMain: true }], 'dynamo', 8, u, dtScale, now);
           for (let pIdx = state.particles.length - 1; pIdx >= 0; pIdx--) {
             const pt = state.particles[pIdx];
             if (!pt || !isHazardNode(pt.nodeClass)) continue;
@@ -25681,6 +26133,8 @@
           CoreKinematics._drawStarGlint(ctx, cX, cY - 2 * u, 30 * u * (0.9 + 0.18 * mfT7), '#67e8f9');
           CoreKinematics._drawStarGlint(ctx, cX, cY - 2 * u, 18 * u, '#ffffff');
           CoreKinematics._drawStarGlint(ctx, cX, 18, 28 * u, '#f472b6');
+
+          this._applyAndDrawContinuousBeamPenetration(ctx, [{ x0: cX, y0: cY, x1: cX, y1: beamTop, halfW: beamHalfW, isMain: true }], 'helix', 7, u, dtScale, now);
 
           for (let pIdx = state.particles.length - 1; pIdx >= 0; pIdx--) {
             const pt = state.particles[pIdx];
@@ -25898,6 +26352,8 @@
             ctx.restore();
           }
 
+          this._applyAndDrawContinuousBeamPenetration(ctx, [{ x0: cX, y0: cY, x1: cX, y1: Math.max(-36, cY - coneLen), halfW: 62 * u, isMain: true }], 'meteor', 7, u, dtScale, now);
+
           for (let pIdx = state.particles.length - 1; pIdx >= 0; pIdx--) {
             const pt = state.particles[pIdx];
             if (!pt || !isHazardNode(pt.nodeClass)) continue;
@@ -26042,6 +26498,7 @@
           }
 
           // 6. Continuous Corridor Electro-Damage + Real Fractal Chain-Lightning Arcs to Hazard Nodes!
+          this._applyAndDrawContinuousBeamPenetration(ctx, [{ x0: originX, y0: originY, x1: originX, y1: beamTop, halfW: halfBeam * 1.10, isMain: true }], 'dynamo', 7, u, dtScale, now);
           for (let pIdx = state.particles.length - 1; pIdx >= 0; pIdx--) {
             const pt = state.particles[pIdx];
             if (!pt || !isHazardNode(pt.nodeClass)) continue;
@@ -26118,6 +26575,7 @@
           if (!sm6) return;
           CoreKinematics._drawStarGlint(ctx, sm6.x, sm6.y - 2 * u, (12 + 4 * mfT6) * u, mode === 'meteor' ? '#fb923c' : '#a5f3fc');
         });
+        this._applyAndDrawContinuousBeamPenetration(ctx, [{ x0: cMz6.x, y0: cMz6.y, x1: cMz6.x, y1: beamTop6, halfW: Math.max(24, halfW6 * 1.15), isMain: true }], mode, 6, u, dtScale, now);
         for (let pIdx = state.particles.length - 1; pIdx >= 0; pIdx--) {
           const pt = state.particles[pIdx];
           if (!pt || !isHazardNode(pt.nodeClass)) continue;
@@ -26140,6 +26598,9 @@
         if (this._t7DragonFlames && this._t7DragonFlames.length > 0) this._t7DragonFlames.length = 0;
         if (this._t7DragonEmbers && this._t7DragonEmbers.length > 0) this._t7DragonEmbers.length = 0;
       }
+
+      // Render Transient Projectile Armor-Penetration Wounds (Entry + Internal Bore + Exit Spray across ALL Tiers 1–10 & All 3 Games)
+      this._drawPenetrationWounds(ctx, now);
 
       // Update & Render All Player Accumulated-Node Bolts (Zero shadowBlur, Pure GPU Blits!)
       if (!state.playerShots || state.playerShots.length === 0) return;
@@ -26190,29 +26651,45 @@
         }
 
         let consumed = false;
+        if (!s._hitSet) s._hitSet = new Set();
+        const consumePierce = () => {
+          if (s.pierce && s.pierce > 1) {
+            s.pierce--;
+            return false;
+          }
+          return true;
+        };
+        const shotScale = (s.isTier10 ? 1.45 : (s.isTier9 ? 1.28 : (s.isTier8 ? 1.15 : (s.isTier7 ? 1.05 : (s.heavy ? 0.95 : 0.82))))) * Math.max(0.75, u || 1);
 
         const hitR = s.hitRadius || 34;
 
-        // 1. Check Hit on Boss Shield Pylons First (generous radius matching bigger 3D plasma shells!)
+        // 1. Check Hit on Boss Shield Pylons First (pierces through!)
         if (boss && boss.phase === 'fighting' && boss.pylons && boss.pylons.length > 0) {
           for (let pIdx = 0; pIdx < boss.pylons.length; pIdx++) {
             const pyl = boss.pylons[pIdx];
-            if (pyl.hp > 0 && Math.hypot(s.x - pyl.x, s.y - pyl.y) < hitR) {
+            const pylKey = 'pyl_' + pIdx;
+            if (pyl.hp > 0 && !s._hitSet.has(pylKey) && Math.hypot(s.x - pyl.x, s.y - pyl.y) < hitR) {
+              s._hitSet.add(pylKey);
               this.damagePylon(pyl, s.dmg, now, s.x, s.y);
-              consumed = true;
-              break;
+              this._spawnPenetrationWound(pyl.x, pyl.y, pyl.r || 28, s.x, s.y, s.vx, s.vy, s.mode, shotScale, now);
+              if (consumePierce()) {
+                consumed = true;
+                break;
+              }
             }
           }
         }
 
-        // 1.5. Check Hit on Shootable Boss Bio-Swarmer Drones (Round 12 Bio-Matriarch & R20)
+        // 1.5. Check Hit on Shootable Boss Bio-Swarmer Drones (pierces through!)
         if (!consumed && state.bossBullets && state.bossBullets.length > 0) {
           for (let bIdx = state.bossBullets.length - 1; bIdx >= 0; bIdx--) {
             const dr = state.bossBullets[bIdx];
-            if (!dr.isDrone || dr.hp <= 0) continue;
+            if (!dr.isDrone || dr.hp <= 0 || s._hitSet.has(dr)) continue;
             if (Math.hypot(s.x - dr.x, s.y - dr.y) < (dr.r || 13) + (s.hitRadius || 16)) {
+              s._hitSet.add(dr);
               dr.hp -= s.dmg;
               this._spawnHitSparks(dr.x, dr.y, '#4ade80', 5);
+              this._spawnPenetrationWound(dr.x, dr.y, dr.r || 18, s.x, s.y, s.vx, s.vy, s.mode, shotScale * 0.72, now);
               if (dr.hp <= 0) {
                 state.score += 180;
                 this.addAmmo(1);
@@ -26223,20 +26700,26 @@
               } else {
                 audio.playBossHit(false);
               }
-              consumed = true;
-              break;
+              if (consumePierce()) {
+                consumed = true;
+                break;
+              }
             }
           }
         }
 
-        // 2. Check Hit on Active Boss Body
-        if (!consumed && boss && boss.phase === 'fighting') {
+        // 2. Check Hit on Active Boss Body (pierces cleanly THROUGH Boss hull with Entry + Internal Bore + Exit Plume!)
+        if (!consumed && boss && boss.phase === 'fighting' && !s._hitSet.has('boss')) {
           const dx = s.x - boss.x;
           const dy = s.y - boss.y;
           const rx = boss.hitR * 1.22 + (s.isTier10 ? 44 : (s.isTier9 ? 38 : (s.isTier8 ? 30 : (s.isTier7 ? 20 : 0))));
           const ry = boss.hitR * 0.86 + (s.isTier10 ? 34 : (s.isTier9 ? 30 : (s.isTier8 ? 24 : (s.isTier7 ? 16 : 0))));
           if ((dx * dx) / (rx * rx) + (dy * dy) / (ry * ry) <= 1.0) {
+            s._hitSet.add('boss');
             this.damageBoss(s.dmg, now, false, s.x, s.y);
+            if (!this._penetrationStats) this._penetrationStats = { beamBossHits: 0, shotBossPierceHits: 0, lastWoundAt: 0 };
+            this._penetrationStats.shotBossPierceHits++;
+            this._spawnPenetrationWound(boss.x, boss.y, boss.hitR || 64, s.x, s.y, s.vx, s.vy, s.mode, shotScale * 1.22, now);
             if ((s.isTier10 || s.mode === 'meteor' || s.t7Kind === 'princess_cannon' || s.t8Kind === 'royal_sapphire_shell' || s.t8Kind === 'solar_forge_core' || s.t9Kind === 'astral_singularity_beam' || s.t9Kind === 'supernova_crucible_beam') && boss.pylons) {
               for (let pIdx = 0; pIdx < boss.pylons.length; pIdx++) {
                 const pyl = boss.pylons[pIdx];
@@ -26265,16 +26748,20 @@
                 }
               }
             }
-            consumed = true;
+            if (consumePierce()) consumed = true;
           }
         }
 
-        // 2.5. === CHANGED (v387): Check Hit on Hostile Voidbloom Nodes ===
-        if (!consumed && VoidbloomEngine.hitByShot(s.x, s.y, s.dmg, now, 'shot')) {
-          consumed = true;
+        // 2.5. Check Hit on Hostile Voidbloom Nodes (pierces cleanly through!)
+        if (!consumed) {
+          const hitVb = VoidbloomEngine.hitByShot(s.x, s.y, s.dmg, now, 'shot', s._hitSet);
+          if (hitVb) {
+            this._spawnPenetrationWound(hitVb.x, hitVb.y, hitVb.radius || 32, s.x, s.y, s.vx, s.vy, s.mode, shotScale * 0.92, now);
+            if (consumePierce()) consumed = true;
+          }
         }
 
-        // 3. Tactical Defense: Bolts Shatter Falling Bad Nodes (NEVER Harm Good Nodes!)
+        // 3. Tactical Defense: Bolts Penetrate & Shatter Falling Bad Nodes (NEVER Harm Good Nodes!)
         if (!consumed && state.particles.length > 0) {
           for (let pIdx = state.particles.length - 1; pIdx >= 0; pIdx--) {
             const pt = state.particles[pIdx];
@@ -26286,10 +26773,8 @@
                 pt.shotHp = getHazardBaseShotHp(pt.nodeClass, state.currentRound);
               }
               pt.shotHp -= s.dmg;
-              if (s.pierce && s.pierce > 0) {
-                if (!s._hitSet) s._hitSet = new Set();
-                s._hitSet.add(pt);
-              }
+              s._hitSet.add(pt);
+              this._spawnPenetrationWound(pt.x, pt.y, pt.headR || 28, s.x, s.y, s.vx, s.vy, s.mode, shotScale * 0.85, now);
               this._spawnHitSparks(s.x, s.y, (s.t7Kind === 'princess_cannon' || s.t8Kind === 'royal_sapphire_shell' || s.t9Kind === 'astral_singularity_beam') ? '#38bdf8' : '#fbbf24', s.isTier9 ? 15 : (s.isTier8 ? 12 : (s.isTier7 ? 8 : 5)));
               if (pt.shotHp <= 0) {
                 state.score += 250;
@@ -26323,9 +26808,7 @@
                 }
               }
 
-              if (s.pierce && s.pierce > 1) {
-                s.pierce--;
-              } else {
+              if (consumePierce()) {
                 consumed = true;
                 break;
               }
@@ -31701,7 +32184,8 @@
         fp.flashAlpha = Math.max(0, (fp.flashAlpha || 0.85) - 0.045 * dtScale);
         fp.screenShake = (fp.screenShake || 18) * 0.93;
 
-        // Apply screen shake to entire world render
+        ctx.save();
+        // Apply screen shake cleanly inside scoped save/restore
         if (fp.screenShake > 0.2) {
           const shakeX = (Math.random() - 0.5) * fp.screenShake;
           const shakeY = (Math.random() - 0.5) * fp.screenShake;
@@ -31762,6 +32246,9 @@
 
             // Remove node completely - does NOT grant power-ups/buffs!
             state.particles.splice(pIdx, 1);
+            if (isHaz && typeof SkillSystem !== 'undefined' && SkillSystem.onEnemyDestroyed) {
+              SkillSystem.onEnemyDestroyed();
+            }
           }
         }
 
@@ -31808,6 +32295,7 @@
         // ─── CATACLYSMIC WAVEFRONT RENDER ───
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = Math.max(0, Math.min(1, fp.alpha));
 
         // 1. Concentric Wavefront Rings
         ctx.beginPath();
@@ -31900,6 +32388,7 @@
             ctx.stroke();
           }
         }
+        ctx.restore();
         ctx.restore();
 
         if (fp.alpha <= 0 || fp.radius > Math.max(w, h) * 1.35) {
@@ -33975,7 +34464,9 @@
       t10RevealActive: (typeof Tier10DynamoReveal !== 'undefined') ? Tier10DynamoReveal.isActive() : false,
       activeMissiles: (typeof SkillSystem !== 'undefined' && SkillSystem.missilePool)
         ? SkillSystem.missilePool.filter(m => m.active).map(m => ({ x: Math.round(m.x), y: Math.round(m.y), mode: m.mode }))
-        : []
+        : [],
+      penetrationStats: (typeof RoundBossEngine !== 'undefined' && RoundBossEngine._penetrationStats) ? Object.assign({}, RoundBossEngine._penetrationStats) : null,
+      activePenetrationWounds: (typeof RoundBossEngine !== 'undefined' && RoundBossEngine._penetrationWounds) ? RoundBossEngine._penetrationWounds.length : 0
     }),
     testT10FpsParity: (stepMs) => {
       if (typeof SkillSystem === 'undefined') return 0;
