@@ -5866,6 +5866,78 @@
             ctx.fill();
           }
         }
+
+        // 6. Skill & Science-Matched Impact Architecture (Options 1, 3, 5, 8, 10)
+        const useSphere = (mKey === 'dynamo' && (sk === 'missile' || sk === 'sig')) || (mKey === 'meteor' && (sk === 'missile' || sk === 'pulse'));
+        const useStarburst = (mKey === 'dynamo' && (sk === 'ult' || sk === 'pulse')) || (mKey === 'helix' && sk === 'ult') || (mKey === 'meteor' && (sk === 'ult' || sk === 'sig'));
+        const useFracture = (mKey === 'dynamo' && (sk === 'ult' || sk === 'sig')) || (mKey === 'helix' && sk === 'sig') || (mKey === 'meteor' && (sk === 'weapon' || sk === 'ult' || sk === 'sig'));
+        const useCleanFlash = (sk === 'weapon') || (sk === 'pulse' && mKey === 'helix');
+
+        if (useSphere) {
+          // OPTION 1: Containment Impact Sphere hugging Boss hull
+          const sphR = splashW * (sk === 'sig' ? 0.72 : 0.56) * pulse;
+          ctx.strokeStyle = (mKey === 'meteor') ? `rgba(253, 224, 71, ${0.86 * a})` : `rgba(125, 211, 252, ${0.88 * a})`;
+          ctx.lineWidth = Math.max(2.0, 3.2 * u);
+          ctx.beginPath();
+          ctx.arc(impX, impY, sphR, 0, Math.PI * 2);
+          ctx.stroke();
+          if (mKey === 'dynamo' && this._drawJaggedPlasmaArc) {
+            for (let ai = 0; ai < 4; ai++) {
+              const a0 = (ai / 4) * Math.PI * 2 + elapsed * 0.004;
+              const a1 = a0 + 1.1;
+              this._drawJaggedPlasmaArc(ctx, impX + Math.cos(a0) * sphR, impY + Math.sin(a0) * sphR, impX + Math.cos(a1) * sphR, impY + Math.sin(a1) * sphR, 8 * u, Math.floor(elapsed / 38) + ai, pal.gold, 'rgba(255,255,255,', 0.90 * a, 0.75);
+            }
+          }
+        }
+
+        if (useStarburst) {
+          // OPTION 3: Horizontal & Diagonal Radial Starburst Lens Flare (zero upward overflow)
+          const rayW = splashW * 2.15 * pulse;
+          const rayG = ctx.createLinearGradient(impX - rayW, impY, impX + rayW, impY);
+          rayG.addColorStop(0.0, 'rgba(255,255,255,0)');
+          rayG.addColorStop(0.28, `${pal.main}${0.52 * a})`);
+          rayG.addColorStop(0.50, `rgba(255, 255, 255, ${0.92 * a})`);
+          rayG.addColorStop(0.72, `${pal.gold}${0.52 * a})`);
+          rayG.addColorStop(1.0, 'rgba(255,255,255,0)');
+          ctx.fillStyle = rayG;
+          ctx.beginPath();
+          ctx.moveTo(impX - rayW, impY);
+          ctx.lineTo(impX, impY - 5.5 * u);
+          ctx.lineTo(impX + rayW, impY);
+          ctx.lineTo(impX, impY + 5.5 * u);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        if (useFracture) {
+          // OPTION 10: Glowing Armor Fracture Veins radiating across Boss hull plates
+          const crackCol = (mKey === 'meteor') ? `rgba(251, 146, 60, ${0.88 * a})` : (mKey === 'helix' ? `rgba(244, 114, 182, ${0.85 * a})` : `rgba(253, 224, 71, ${0.88 * a})`);
+          ctx.strokeStyle = crackCol;
+          ctx.lineWidth = Math.max(1.8, 2.8 * u);
+          for (let ci = 0; ci < 5; ci++) {
+            const ang = ((ci / 5) * Math.PI * 1.4) - Math.PI * 0.2 + ((ci % 2 === 0) ? 0.1 : -0.1);
+            const r1 = splashW * 0.44;
+            const r2 = splashW * 0.88;
+            const mx = impX + Math.cos(ang + 0.16) * r1;
+            const my = impY + Math.sin(ang + 0.16) * r1 * 0.55;
+            const ex = impX + Math.cos(ang - 0.12) * r2;
+            const ey = impY + Math.sin(ang - 0.12) * r2 * 0.55;
+            ctx.beginPath();
+            ctx.moveTo(impX, impY);
+            ctx.lineTo(mx, my);
+            ctx.lineTo(ex, ey);
+            ctx.stroke();
+          }
+        }
+
+        if (useCleanFlash) {
+          // OPTION 8: Crisp High-Contrast Clean Arcade Impact Flash
+          const fR = splashW * 0.42 * pulse;
+          ctx.fillStyle = `rgba(255, 255, 255, ${0.85 * a})`;
+          ctx.beginPath();
+          ctx.ellipse(impX, impY, fR, fR * 0.48, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
 
       ctx.restore();
@@ -11628,9 +11700,10 @@
     },
 
     // Front-plane photorealistic armor impact plume, ballistic deflection sparks, and surface-crawl FX (drawn ABOVE Boss/Core!)
-    _drawBossImpactPlume(ctx, mode, impX, impY, beamHalfW, intensity, elapsed, alphaEnv, u = 1.0) {
+    _drawBossImpactPlume(ctx, mode, impX, impY, beamHalfW, intensity, elapsed, alphaEnv, u = 1.0, skillKind = 'ult') {
       if (alphaEnv <= 0.015 || !Number.isFinite(impX) || !Number.isFinite(impY)) return;
       const mKey = (mode === 'helix' || mode === 'meteor') ? mode : 'dynamo';
+      const sk = skillKind || 'ult';
       const pal = this._getSovereignPalette(mKey);
       const a = Math.max(0, Math.min(1, alphaEnv)) * Math.max(0.45, Math.min(1.45, intensity || 1.0));
       const splashW = Math.max(46, Math.min(138, beamHalfW * 1.15)) * u;
@@ -11774,6 +11847,78 @@
             ctx.arc(dxP, dyP, Math.max(2.0, (4.8 - dP * 2.8) * u), 0, Math.PI * 2);
             ctx.fill();
           }
+        }
+
+        // 6. Skill & Science-Matched Impact Architecture (Options 1, 3, 5, 8, 10)
+        const useSphere = (mKey === 'dynamo' && (sk === 'missile' || sk === 'sig')) || (mKey === 'meteor' && (sk === 'missile' || sk === 'pulse'));
+        const useStarburst = (mKey === 'dynamo' && (sk === 'ult' || sk === 'pulse')) || (mKey === 'helix' && sk === 'ult') || (mKey === 'meteor' && (sk === 'ult' || sk === 'sig'));
+        const useFracture = (mKey === 'dynamo' && (sk === 'ult' || sk === 'sig')) || (mKey === 'helix' && sk === 'sig') || (mKey === 'meteor' && (sk === 'weapon' || sk === 'ult' || sk === 'sig'));
+        const useCleanFlash = (sk === 'weapon') || (sk === 'pulse' && mKey === 'helix');
+
+        if (useSphere) {
+          // OPTION 1: Containment Impact Sphere hugging Boss hull
+          const sphR = splashW * (sk === 'sig' ? 0.72 : 0.56) * pulse;
+          ctx.strokeStyle = (mKey === 'meteor') ? `rgba(253, 224, 71, ${0.86 * a})` : `rgba(125, 211, 252, ${0.88 * a})`;
+          ctx.lineWidth = Math.max(2.0, 3.2 * u);
+          ctx.beginPath();
+          ctx.arc(impX, impY, sphR, 0, Math.PI * 2);
+          ctx.stroke();
+          if (mKey === 'dynamo' && this._drawJaggedPlasmaArc) {
+            for (let ai = 0; ai < 4; ai++) {
+              const a0 = (ai / 4) * Math.PI * 2 + elapsed * 0.004;
+              const a1 = a0 + 1.1;
+              this._drawJaggedPlasmaArc(ctx, impX + Math.cos(a0) * sphR, impY + Math.sin(a0) * sphR, impX + Math.cos(a1) * sphR, impY + Math.sin(a1) * sphR, 8 * u, Math.floor(elapsed / 38) + ai, pal.gold, 'rgba(255,255,255,', 0.90 * a, 0.75);
+            }
+          }
+        }
+
+        if (useStarburst) {
+          // OPTION 3: Horizontal & Diagonal Radial Starburst Lens Flare (zero upward overflow)
+          const rayW = splashW * 2.15 * pulse;
+          const rayG = ctx.createLinearGradient(impX - rayW, impY, impX + rayW, impY);
+          rayG.addColorStop(0.0, 'rgba(255,255,255,0)');
+          rayG.addColorStop(0.28, `${pal.main}${0.52 * a})`);
+          rayG.addColorStop(0.50, `rgba(255, 255, 255, ${0.92 * a})`);
+          rayG.addColorStop(0.72, `${pal.gold}${0.52 * a})`);
+          rayG.addColorStop(1.0, 'rgba(255,255,255,0)');
+          ctx.fillStyle = rayG;
+          ctx.beginPath();
+          ctx.moveTo(impX - rayW, impY);
+          ctx.lineTo(impX, impY - 5.5 * u);
+          ctx.lineTo(impX + rayW, impY);
+          ctx.lineTo(impX, impY + 5.5 * u);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        if (useFracture) {
+          // OPTION 10: Glowing Armor Fracture Veins radiating across Boss hull plates
+          const crackCol = (mKey === 'meteor') ? `rgba(251, 146, 60, ${0.88 * a})` : (mKey === 'helix' ? `rgba(244, 114, 182, ${0.85 * a})` : `rgba(253, 224, 71, ${0.88 * a})`);
+          ctx.strokeStyle = crackCol;
+          ctx.lineWidth = Math.max(1.8, 2.8 * u);
+          for (let ci = 0; ci < 5; ci++) {
+            const ang = ((ci / 5) * Math.PI * 1.4) - Math.PI * 0.2 + ((ci % 2 === 0) ? 0.1 : -0.1);
+            const r1 = splashW * 0.44;
+            const r2 = splashW * 0.88;
+            const mx = impX + Math.cos(ang + 0.16) * r1;
+            const my = impY + Math.sin(ang + 0.16) * r1 * 0.55;
+            const ex = impX + Math.cos(ang - 0.12) * r2;
+            const ey = impY + Math.sin(ang - 0.12) * r2 * 0.55;
+            ctx.beginPath();
+            ctx.moveTo(impX, impY);
+            ctx.lineTo(mx, my);
+            ctx.lineTo(ex, ey);
+            ctx.stroke();
+          }
+        }
+
+        if (useCleanFlash) {
+          // OPTION 8: Crisp High-Contrast Clean Arcade Impact Flash
+          const fR = splashW * 0.42 * pulse;
+          ctx.fillStyle = `rgba(255, 255, 255, ${0.85 * a})`;
+          ctx.beginPath();
+          ctx.ellipse(impX, impY, fR, fR * 0.48, 0, 0, Math.PI * 2);
+          ctx.fill();
         }
       }
 
@@ -12841,7 +12986,7 @@
               const bossBeamDmg = isT10 ? 18 : 10;
               RoundBossEngine.damageBoss(bossBeamDmg, now, false, tgt.x, tgt.y);
               if (typeof SkillSystem !== 'undefined' && SkillSystem._recordImpactSplash) {
-                SkillSystem._recordImpactSplash(tgt.x, tgt.y, mode, isT10 ? 1.15 : 0.95, 0, now);
+                SkillSystem._recordImpactSplash(tgt.x, tgt.y, mode, isT10 ? 1.15 : 0.95, 0, now, null, 'weapon');
               }
             } else if (tgt.kind === 'voidbloom' && tgt.ref && tgt.ref.active && typeof VoidbloomEngine !== 'undefined') {
               VoidbloomEngine.hitByShot(tgt.x, tgt.y, beamDmg, now, 'shot');
@@ -16302,7 +16447,7 @@
       return;
     },
 
-    _recordImpactSplash(x, y, mode, intensity, dmgAmount, now, customLabel = null) {
+    _recordImpactSplash(x, y, mode, intensity, dmgAmount, now, customLabel = null, skillKind = 'ult') {
       if (!Number.isFinite(x) || !Number.isFinite(y)) return;
       if (!this._bossImpactFlashes) this._bossImpactFlashes = [];
       if (this._bossImpactFlashes.length >= 8) this._bossImpactFlashes.shift();
@@ -16310,6 +16455,7 @@
       this._bossImpactFlashes.push({
         x, y,
         mode: (mode === 'helix' || mode === 'meteor') ? mode : 'dynamo',
+        skillKind: skillKind || 'ult',
         intensity: intensity || 1.0,
         startAt: now,
         until: now + 260
@@ -17252,7 +17398,7 @@
               sig.waveBossDamage += waveDmg;
               sig.appliedBossDamage += waveDmg;
               RoundBossEngine.damageBoss(waveDmg, now, true, state.boss.x, state.boss.y, true);
-              this._recordImpactSplash(state.boss.x, state.boss.y + bHitR * 0.22, 'helix', 1.35, waveDmg, now);
+              this._recordImpactSplash(state.boss.x, state.boss.y + bHitR * 0.22, 'helix', 1.35, waveDmg, now, null, 'sig');
               syncOpSummary();
             }
           }
@@ -17305,7 +17451,7 @@
                 sig.pressureLineBossDamage += tickDmg;
                 sig.appliedBossDamage += tickDmg;
                 RoundBossEngine.damageBoss(tickDmg, now, true, prismColHit.impactX, prismColHit.impactY, true);
-                this._recordImpactSplash(prismColHit.impactX, prismColHit.impactY, 'helix', 0.92, tickDmg, now);
+                this._recordImpactSplash(prismColHit.impactX, prismColHit.impactY, 'helix', 0.92, tickDmg, now, null, 'sig');
               }
             }
           }
@@ -17562,7 +17708,7 @@
             const ix = isDirectBoss ? Math.max(state.boss.x - bHitR * 0.55, Math.min(state.boss.x + bHitR * 0.55, faultX)) : state.boss.x;
             const iy = state.boss.y + bHitR * 0.22;
             RoundBossEngine.damageBoss(dealtBoss, now, true, ix, iy, true);
-            this._recordImpactSplash(ix, iy, 'meteor', isDirectBoss ? 1.4 : 0.8, dealtBoss, now);
+            this._recordImpactSplash(ix, iy, 'meteor', isDirectBoss ? 1.4 : 0.8, dealtBoss, now, null, 'sig');
           }
         }
         return dealtBoss;
@@ -17773,7 +17919,7 @@
             const ix = state.boss.x;
             const iy = state.boss.y + bHitR * 0.22;
             RoundBossEngine.damageBoss(dmg, now, true, ix, iy, true);
-            this._recordImpactSplash(ix, iy, sig.mode, isDirectHit ? 1.25 : 0.78, dmg, now);
+            this._recordImpactSplash(ix, iy, sig.mode, isDirectHit ? 1.25 : 0.78, dmg, now, null, 'sig');
           }
         }
       };
@@ -18047,14 +18193,14 @@
               const dmg = Math.max(6, Math.round((sig.directDmg || 120) / waveCount));
               sig.appliedBossDamage += dmg;
               RoundBossEngine.damageBoss(dmg, now, true, liveHit.impactX, liveHit.impactY, true);
-              this._recordImpactSplash(liveHit.impactX, liveHit.impactY, m, 0.85 + t * 0.055, dmg, now);
+              this._recordImpactSplash(liveHit.impactX, liveHit.impactY, m, 0.85 + t * 0.055, dmg, now, null, 'sig');
             } else if (!sig.splashApplied && wi === 0) {
               // Off-axis deals only light fixed ambient splash once!
               sig.splashApplied = true;
               const dmg = Math.max(6, Math.round(sig.splashDmg || 28));
               sig.appliedBossDamage += dmg;
               RoundBossEngine.damageBoss(dmg, now, true, boss.x, boss.y + 18, true);
-              this._recordImpactSplash(boss.x, boss.y + 18, m, 0.65, dmg, now);
+              this._recordImpactSplash(boss.x, boss.y + 18, m, 0.65, dmg, now, null, 'sig');
             }
           }
           syncLowSummary();
@@ -18535,7 +18681,7 @@
               sig.sweepBossDamage += sweepDmg;
               sig.appliedBossDamage += sweepDmg;
               RoundBossEngine.damageBoss(sweepDmg, now, true, state.boss.x, state.boss.y, true);
-              this._recordImpactSplash(state.boss.x, state.boss.y + bHitR * 0.20, 'dynamo', 1.05, sweepDmg, now);
+              this._recordImpactSplash(state.boss.x, state.boss.y + bHitR * 0.20, 'dynamo', 1.05, sweepDmg, now, null, 'sig');
             }
           }
           syncSigSummary();
@@ -18584,7 +18730,7 @@
             const ix = Math.max(state.boss.x - bHitR * 0.5, Math.min(state.boss.x + bHitR * 0.5, diamondX));
             const iy = state.boss.y + bHitR * 0.22;
             RoundBossEngine.damageBoss(convDmg, now, true, ix, iy, true);
-            this._recordImpactSplash(ix, iy, 'dynamo', inFocal ? 1.50 : 0.85, convDmg, now);
+            this._recordImpactSplash(ix, iy, 'dynamo', inFocal ? 1.50 : 0.85, convDmg, now, null, 'sig');
           }
           this._purgeAllBadEntities(now, false);
         }
@@ -19684,7 +19830,7 @@
             const ry = state.boss.hitR * 0.92;
             if ((dx * dx) / (rx * rx) + (dy * dy) / (ry * ry) <= 1.0) {
               RoundBossEngine.damageBoss(m.dmg, now, true, m.x, m.y);
-              this._recordImpactSplash(m.x, m.y, mMode, 1.08, 0, now);
+              this._recordImpactSplash(m.x, m.y, mMode, 1.08, 0, now, null, 'missile');
               hit = true;
             }
           }
@@ -21740,7 +21886,7 @@
           const dur = Math.max(1, fl.until - fl.startAt);
           const fAlpha = Math.max(0, Math.min(1, (fl.until - now) / dur));
           if (fAlpha > 0.02) {
-            QuantumRenderer._drawBossImpactPlume(ctx, fl.mode || 'dynamo', fl.x, fl.y, 44 * (fl.intensity || 1), fl.intensity || 1.0, now - fl.startAt, fAlpha, uImp);
+            QuantumRenderer._drawBossImpactPlume(ctx, fl.mode || 'dynamo', fl.x, fl.y, 44 * (fl.intensity || 1), fl.intensity || 1.0, now - fl.startAt, fAlpha, uImp, fl.skillKind || 'ult');
           }
         }
       }
@@ -23322,11 +23468,11 @@
           if (typeof QuantumRenderer !== 'undefined' && QuantumRenderer._drawBossImpactPlume) {
             const halfW = Math.max(34, (tier >= 10 ? 58 : (tier >= 9 ? 50 : 40)) * u);
             const impInt = tier >= 10 ? 1.28 : (tier >= 9 ? 1.14 : 0.94);
-            QuantumRenderer._drawBossImpactPlume(ctx, mode, mainImpactX, impY, halfW, impInt, now, 0.92, u);
+            QuantumRenderer._drawBossImpactPlume(ctx, mode, mainImpactX, impY, halfW, impInt, now, 0.92, u, 'weapon');
           }
           if (typeof SkillSystem !== 'undefined' && SkillSystem._recordImpactSplash && (now - (this._lastBeamImpactSplashAt || 0)) >= 145) {
             this._lastBeamImpactSplashAt = now;
-            SkillSystem._recordImpactSplash(mainImpactX, impY, mode, tier >= 10 ? 1.15 : (tier >= 9 ? 1.02 : 0.85), 0, now);
+            SkillSystem._recordImpactSplash(mainImpactX, impY, mode, tier >= 10 ? 1.15 : (tier >= 9 ? 1.02 : 0.85), 0, now, null, 'weapon');
           }
           if (tier < 10 && (now - (this._lastBeamPenBurnAt || 0)) >= 135) {
             this._lastBeamPenBurnAt = now;
@@ -26734,7 +26880,7 @@
             if (typeof SkillSystem !== 'undefined' && SkillSystem._recordImpactSplash && (now - (this._lastShotImpactSplashAt || 0)) >= 110) {
               this._lastShotImpactSplashAt = now;
               const shotImpInt = s.isTier10 ? 1.15 : (s.isTier9 ? 1.02 : (s.isTier8 ? 0.90 : 0.78));
-              SkillSystem._recordImpactSplash(s.x, s.y, s.mode || state.gameType || 'dynamo', shotImpInt, 0, now);
+              SkillSystem._recordImpactSplash(s.x, s.y, s.mode || state.gameType || 'dynamo', shotImpInt, 0, now, null, 'weapon');
             }
             if ((s.isTier10 || s.mode === 'meteor' || s.t7Kind === 'princess_cannon' || s.t8Kind === 'royal_sapphire_shell' || s.t8Kind === 'solar_forge_core' || s.t9Kind === 'astral_singularity_beam' || s.t9Kind === 'supernova_crucible_beam') && boss.pylons) {
               for (let pIdx = 0; pIdx < boss.pylons.length; pIdx++) {
@@ -32420,8 +32566,11 @@
             const distBoss = Math.hypot(state.boss.x - fp.x, state.boss.y - fp.y);
             if (distBoss <= fp.radius + (state.boss.hitR || 72)) {
               fp.hitBoss = true;
-              const bossImpactDmg = Math.max(15, Math.round(state.boss.maxHp * 0.04));
+              const bossImpactDmg = 55 + Math.max(1, Math.min(10, state.coreTier || 1)) * 14;
               RoundBossEngine.damageBoss(bossImpactDmg, now, true, state.boss.x, state.boss.y, true, 'Flux Pulse Shockwave');
+              if (typeof SkillSystem !== 'undefined' && SkillSystem._recordImpactSplash) {
+                SkillSystem._recordImpactSplash(state.boss.x, state.boss.y, state.gameType || 'dynamo', 1.24, 0, now, null, 'pulse');
+              }
               if (state.bossShockRings && state.bossShockRings.length < 28) {
                 state.bossShockRings.push({ x: state.boss.x, y: state.boss.y, r: 16, maxR: 138, alpha: 0.96, speed: 9.8, color: fp.color || '#38bdf8', harmless: true });
               }
