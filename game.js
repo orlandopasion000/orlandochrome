@@ -29180,6 +29180,7 @@
     isPracticeMode: false,
     practiceModel: 'dynamo',
     practiceStartTier: 10,
+    practiceStartRound: 1,
     score: 0,
     combo: 1,
     prevEvaluatedCombo: 1,
@@ -30094,27 +30095,43 @@
     const names = { dynamo: 'CHROME DYNAMO', helix: 'CHROME HELIX', meteor: 'CHROME METEOR' };
     const m = (state.practiceModel === 'helix' || state.practiceModel === 'meteor') ? state.practiceModel : 'dynamo';
     const t = Math.max(1, Math.min(10, Math.floor(Number(state.practiceStartTier) || 10)));
+    const r = Math.max(1, Math.min(20, Math.floor(Number(state.practiceStartRound) || 1)));
     state.practiceModel = m;
     state.practiceStartTier = t;
+    state.practiceStartRound = r;
     document.querySelectorAll('#cgPracticeModelGrid .oc-prac-model-card').forEach((btn) => {
       btn.classList.toggle('active', btn.getAttribute('data-model') === m);
     });
     document.querySelectorAll('#cgPracticeTierGrid .oc-prac-tier-btn').forEach((btn) => {
       btn.classList.toggle('active', parseInt(btn.getAttribute('data-tier') || '0', 10) === t);
     });
+    document.querySelectorAll('#cgPracticeRoundGrid .oc-prac-round-btn').forEach((btn) => {
+      btn.classList.toggle('active', parseInt(btn.getAttribute('data-round') || '0', 10) === r);
+    });
     const sumEl = document.getElementById('cgPracticeSummaryText');
     if (sumEl) {
-      sumEl.textContent = `${names[m]} · TIER ${roman[t] || 'X'}`;
+      sumEl.textContent = `${names[m]} · TIER ${roman[t] || 'X'} · R${r}`;
+    }
+    const modeRangeEl = document.getElementById('cgPracticeModeRange');
+    if (modeRangeEl) {
+      modeRangeEl.textContent = `R${r} → R20 Boss-Only + All Boss Nodes`;
+    }
+    if (dom.practiceStartBtn) {
+      dom.practiceStartBtn.textContent = `⚔️ LAUNCH BOSS PRACTICE (ROUND ${r} → 20)`;
     }
   }
 
-  function openPracticeSetup(model, tier) {
+  function openPracticeSetup(model, tier, round) {
     initDOM();
     if (!dom.modal) return;
     if (model === 'dynamo' || model === 'helix' || model === 'meteor') state.practiceModel = model;
     if (tier !== undefined && tier !== null) {
       const parsedT = parseInt(tier, 10);
       if (!isNaN(parsedT) && parsedT >= 1 && parsedT <= 10) state.practiceStartTier = parsedT;
+    }
+    if (round !== undefined && round !== null) {
+      const parsedR = parseInt(round, 10);
+      if (!isNaN(parsedR) && parsedR >= 1 && parsedR <= 20) state.practiceStartRound = parsedR;
     }
 
     state.active = false;
@@ -30151,13 +30168,15 @@
     if (dom.gameSub) dom.gameSub.textContent = 'Select Chrome Model (Dynamo / Helix / Meteor) & Starting Tier (I–X)';
   }
 
-  function startPracticeSession(model, tier) {
+  function startPracticeSession(model, tier, round) {
     initDOM();
     if (!dom.modal) return;
     const m = (model === 'helix' || model === 'meteor' || model === 'dynamo') ? model : ((state.practiceModel === 'helix' || state.practiceModel === 'meteor') ? state.practiceModel : 'dynamo');
     const t = Math.max(1, Math.min(10, Math.floor(Number(tier !== undefined ? tier : (state.practiceStartTier || 10)) || 10)));
+    const r = Math.max(1, Math.min(20, Math.floor(Number(round !== undefined ? round : (state.practiceStartRound || 1)) || 1)));
     state.practiceModel = m;
     state.practiceStartTier = t;
+    state.practiceStartRound = r;
     state.isPracticeMode = true;
     state.paused = false;
     state._pauseStartedAt = 0;
@@ -31283,12 +31302,14 @@
       }
       const cw = (cachedCanvasRect && cachedCanvasRect.width > 10) ? cachedCanvasRect.width : window.innerWidth;
       const ch = (cachedCanvasRect && cachedCanvasRect.height > 10) ? cachedCanvasRect.height : Math.max(400, window.innerHeight - 56);
-      RoundBossEngine.spawnBoss(1, nowP, cw, ch, false);
-      const spec1 = RoundBossEngine.getSpec(1, state.catcherType);
+      const pRound = Math.max(1, Math.min(MAX_CAMPAIGN_ROUNDS, Math.floor(Number(state.practiceStartRound) || 1)));
+      state.currentRound = pRound;
+      RoundBossEngine.spawnBoss(pRound, nowP, cw, ch, false);
+      const specP = RoundBossEngine.getSpec(pRound, state.catcherType);
       const roman = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V', 6: 'VI', 7: 'VII', 8: 'VIII', 9: 'IX', 10: 'X' };
       state.roundBanner = {
-        title: `PRACTICE · ROUND 1 / ${MAX_CAMPAIGN_ROUNDS} BOSS`,
-        sub: `${spec1.name} (${spec1.maxHp.toLocaleString()} HP) · Tier ${roman[pTier] || 'I'}`,
+        title: `PRACTICE · ROUND ${pRound} / ${MAX_CAMPAIGN_ROUNDS} BOSS`,
+        sub: `${specP.name} (${specP.maxHp.toLocaleString()} HP) · Tier ${roman[pTier] || 'I'}`,
         color: '#fde047',
         startTime: nowP,
         duration: 2400
@@ -34378,8 +34399,21 @@
         }
       });
     }
+    const pracRoundGrid = document.getElementById('cgPracticeRoundGrid');
+    if (pracRoundGrid) {
+      pracRoundGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('.oc-prac-round-btn');
+        if (!btn) return;
+        const r = parseInt(btn.getAttribute('data-round') || '1', 10);
+        if (!isNaN(r) && r >= 1 && r <= 20) {
+          state.practiceStartRound = r;
+          audio.playTone(300 + r * 20, 'sine', 0.10, 0.16);
+          _syncPracticeSetupUI();
+        }
+      });
+    }
     if (dom.practiceStartBtn) {
-      dom.practiceStartBtn.onclick = () => startPracticeSession(state.practiceModel, state.practiceStartTier);
+      dom.practiceStartBtn.onclick = () => startPracticeSession(state.practiceModel, state.practiceStartTier, state.practiceStartRound);
     }
     if (dom.practiceCloseBtn) {
       dom.practiceCloseBtn.onclick = () => closeGame();
@@ -34916,11 +34950,10 @@
     getParticles: () => []
   };
 
-  // v470 SAFE ESCAPE GUARD: Exit Fullscreen -> Close Leaderboard -> Safe Pause/Resume during active play!
-  // Practice Mode: Esc immediately ends Practice and returns to Main OrlandoChrome!
+  // Pressing Escape in ANY game automatically exits the game cleanly back to OrlandoChrome!
   window.addEventListener('keydown', function(e) {
     if (e.key === 'Escape' || e.keyCode === 27) {
-      if (state.isPracticeMode && dom.modal && dom.modal.classList.contains('active')) {
+      if (dom.modal && dom.modal.classList.contains('active')) {
         const fsNowP = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
         if (fsNowP) {
           try { toggleAppFullscreen(); } catch (_) {}
