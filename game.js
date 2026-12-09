@@ -11627,231 +11627,68 @@
       ctx.restore();
     },
 
-    // Front-plane photorealistic armor impact plume, ballistic deflection sparks, and surface-crawl FX (drawn ABOVE Boss/Core!)
+    // Front-plane ultra-clean armor impact core hugging the Boss hull (zero giant starbursts, hoops, fractures, or clutter!)
     _drawBossImpactPlume(ctx, mode, impX, impY, beamHalfW, intensity, elapsed, alphaEnv, u = 1.0, skillKind = 'ult') {
       if (alphaEnv <= 0.015 || !Number.isFinite(impX) || !Number.isFinite(impY)) return;
       const mKey = (mode === 'helix' || mode === 'meteor') ? mode : 'dynamo';
       const sk = skillKind || 'ult';
       const pal = this._getSovereignPalette(mKey);
-      const a = Math.max(0, Math.min(1, alphaEnv)) * Math.max(0.45, Math.min(1.45, intensity || 1.0));
-      const splashW = Math.max(46, Math.min(138, beamHalfW * 1.15)) * u;
-      const pulse = 0.88 + 0.12 * Math.sin(elapsed * 0.042);
+      const a = Math.max(0, Math.min(1, alphaEnv)) * Math.max(0.45, Math.min(1.30, intensity || 1.0));
+      const baseR = Math.max(24, Math.min(72, beamHalfW * 0.62)) * u;
+      const skMult = (sk === 'ult' || sk === 'sig') ? 1.18 : (sk === 'missile' ? 1.0 : 0.84);
+      const r = baseR * skMult;
+      const pulse = 0.92 + 0.08 * Math.sin(elapsed * 0.036);
 
       ctx.save();
-      // 1. Tight atmospheric contrast core centered slightly below impY (prevents faint outer disc edge above Boss silhouette)
-      ctx.globalCompositeOperation = 'source-over';
-      const sootR = splashW * (mKey === 'meteor' ? 0.92 : 0.78);
-      const sootG = ctx.createRadialGradient(impX, impY + 10 * u, 6, impX, impY + 10 * u, sootR);
-      sootG.addColorStop(0.0, mKey === 'meteor' ? `rgba(24, 10, 8, ${0.44 * alphaEnv})` : `rgba(6, 10, 26, ${0.30 * alphaEnv})`);
-      sootG.addColorStop(0.55, mKey === 'meteor' ? `rgba(28, 12, 10, ${0.18 * alphaEnv})` : `rgba(8, 14, 34, ${0.10 * alphaEnv})`);
-      sootG.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
-      ctx.fillStyle = sootG;
-      ctx.beginPath();
-      ctx.arc(impX, impY + 10 * u, sootR, 0, Math.PI * 2);
-      ctx.fill();
-
       ctx.globalCompositeOperation = 'lighter';
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
 
-      // 2. Layered Translucent Plasma Contact Dome hugging the Boss underside (scaled transform so radial gradient reaches 0 alpha cleanly on all axes!)
-      const domeRx = splashW * 1.24 * pulse;
-      const domeRy = splashW * 0.62 * pulse;
-      ctx.save();
-      ctx.translate(impX, impY);
-      ctx.scale(1, domeRy / Math.max(1, domeRx));
-      const domeG = ctx.createRadialGradient(0, 0, 3, 0, 0, domeRx);
-      domeG.addColorStop(0.00, `rgba(255, 255, 255, ${0.86 * a})`);
-      domeG.addColorStop(0.24, `${pal.hot}${0.64 * a})`);
-      domeG.addColorStop(0.54, `${pal.main}${0.32 * a})`);
-      domeG.addColorStop(0.82, `${pal.accent}${0.11 * a})`);
-      domeG.addColorStop(1.00, 'rgba(0, 0, 0, 0)');
-      ctx.fillStyle = domeG;
+      // 1. Clean Luminous Contact Glow Core right on the Boss hull
+      const glowR = r * 1.45 * pulse;
+      const cg = ctx.createRadialGradient(impX, impY, 2, impX, impY, glowR);
+      cg.addColorStop(0.00, `rgba(255, 255, 255, ${0.96 * a})`);
+      cg.addColorStop(0.28, `${pal.hot}${0.78 * a})`);
+      cg.addColorStop(0.58, `${pal.main}${0.38 * a})`);
+      cg.addColorStop(1.00, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = cg;
       ctx.beginPath();
-      ctx.arc(0, 0, domeRx, 0, Math.PI * 2);
+      ctx.arc(impX, impY, glowR, 0, Math.PI * 2);
       ctx.fill();
-      ctx.restore();
 
-      // 3. Delicate Tapered Shock-Bow Crescent (gradient-faded ends, zero cartoon hoops!)
-      const bowW = splashW * (1.28 + 0.14 * pulse);
-      const bowG = ctx.createLinearGradient(impX - bowW, impY, impX + bowW, impY);
-      bowG.addColorStop(0.0, 'rgba(255,255,255,0)');
-      bowG.addColorStop(0.24, `${pal.main}${0.48 * a})`);
-      bowG.addColorStop(0.50, `rgba(255, 255, 255, ${0.82 * a})`);
-      bowG.addColorStop(0.76, `${pal.main}${0.48 * a})`);
-      bowG.addColorStop(1.0, 'rgba(255,255,255,0)');
-      ctx.strokeStyle = bowG;
-      ctx.lineWidth = Math.max(2.0, 3.8 * u);
+      // 2. Crisp White-Hot Inner Contact Bead
+      ctx.fillStyle = `rgba(255, 255, 255, ${0.95 * a})`;
       ctx.beginPath();
-      ctx.moveTo(impX - bowW, impY + splashW * 0.28);
-      ctx.quadraticCurveTo(impX, impY - splashW * 0.16, impX + bowW, impY + splashW * 0.28);
-      ctx.stroke();
+      ctx.ellipse(impX, impY, r * 0.44 * pulse, r * 0.30 * pulse, 0, 0, Math.PI * 2);
+      ctx.fill();
 
-      // 4. 24 Tapered Ballistic Armor-Deflection Spark Streaks spraying left & right off the Boss hull!
-      if (!_prefersReducedMotion) {
-        const sparkCnt = 24;
-        for (let si = 0; si < sparkCnt; si++) {
-          const side = (si % 2 === 0) ? -1 : 1;
-          const sp = ((elapsed * (0.0028 + (si % 5) * 0.00045) + si * 0.19) % 1.0);
-          const elevAng = (0.12 + ((si * 17) % 11) / 11 * 0.92); // sprays outward & slightly downward/upward off curved armor
-          const dirX = side * Math.cos(elevAng);
-          const dirY = Math.sin(elevAng) * (si % 3 === 0 ? -0.42 : 0.62);
-          const dist = splashW * (0.22 + Math.pow(sp, 0.78) * 1.55);
-          const tailLen = (14 + (1 - sp) * 28) * u;
-          const hx = impX + dirX * dist;
-          const hy = impY + dirY * dist + sp * sp * 18 * u;
-          const tx = hx - dirX * tailLen;
-          const ty = hy - dirY * tailLen;
-          const sA = Math.sin(sp * Math.PI) * a;
-          if (sA <= 0.03) continue;
-
-          ctx.strokeStyle = (si % 3 === 0) ? `${pal.gold}${0.88 * sA})` : `${pal.main}${0.82 * sA})`;
-          ctx.lineWidth = Math.max(1.2, (3.2 - sp * 1.8) * u);
+      // 3. Subtle Mode-Authentic Micro-Shards hugging the impact core on [S]/[D]/[F] (keeps boss art 100% neat & readable)
+      if (!_prefersReducedMotion && (sk === 'missile' || sk === 'ult' || sk === 'sig')) {
+        const shardCount = (sk === 'missile') ? 6 : 8;
+        const shardDist = r * 1.12;
+        const c1 = (mKey === 'helix') ? `rgba(165, 243, 252, ${0.86 * a})` : (mKey === 'meteor' ? `rgba(254, 240, 138, ${0.88 * a})` : `rgba(186, 230, 253, ${0.88 * a})`);
+        const c2 = (mKey === 'helix') ? `rgba(244, 114, 182, ${0.82 * a})` : (mKey === 'meteor' ? `rgba(249, 115, 22, ${0.84 * a})` : `rgba(168, 85, 247, ${0.80 * a})`);
+        for (let si = 0; si < shardCount; si++) {
+          const ang = (si / shardCount) * Math.PI * 2 + (elapsed * 0.0018);
+          const dist = shardDist * (0.68 + ((si % 3) * 0.16));
+          const sx = impX + Math.cos(ang) * dist;
+          const sy = impY + Math.sin(ang) * dist * 0.68;
+          const sz = (3.6 + (si % 2) * 1.8) * u;
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.rotate(ang);
+          ctx.fillStyle = (si % 2 === 0) ? c1 : c2;
           ctx.beginPath();
-          ctx.moveTo(tx, ty);
-          ctx.lineTo(hx, hy);
-          ctx.stroke();
-
-          ctx.fillStyle = `rgba(255, 255, 255, ${0.95 * sA})`;
-          ctx.beginPath();
-          ctx.arc(hx, hy, Math.max(1.2, (2.4 - sp * 1.2) * u), 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // 5. Mode-Authentic Surface FX (crawling lightning / refracting crystal shards / billowing volumetric dragon fire)
-        if (mKey === 'dynamo') {
-          for (let li = 0; li < 8; li++) {
-            const side = li % 2 === 0 ? -1 : 1;
-            const ang = (side > 0 ? 0.05 : Math.PI - 0.05) + (Math.sin(li * 2.3) * 0.65);
-            const len = splashW * (0.72 + 0.56 * Math.abs(Math.sin(elapsed * 0.02 + li)));
-            const ex = impX + Math.cos(ang) * len;
-            const ey = impY + Math.sin(ang) * len * 0.42 - (li % 3 === 0 ? 22 : -8) * u;
-            this._drawJaggedPlasmaArc(ctx, impX, impY, ex, ey, 11 * u, Math.floor(elapsed / 42) + li * 3.7, li % 2 === 0 ? pal.gold : pal.main, 'rgba(255,255,255,', 0.90 * a, 0.85);
-          }
-        } else if (mKey === 'helix') {
-          for (let ci = 0; ci < 14; ci++) {
-            const side = ci % 2 === 0 ? -1 : 1;
-            const cProg = ((elapsed * 0.0026 + ci * 0.15) % 1.0);
-            const ang = (side > 0 ? 0.14 : Math.PI - 0.14) + (Math.sin(ci * 2.1) * 0.58);
-            const dist = splashW * (0.24 + cProg * 1.28);
-            const cxP = impX + Math.cos(ang) * dist;
-            const cyP = impY + Math.sin(ang) * dist * 0.48 - Math.sin(cProg * Math.PI) * 16 * u;
-            const sz = (5.5 + (1 - cProg) * 7.5) * u;
-            ctx.save();
-            ctx.translate(cxP, cyP);
-            ctx.rotate(ang + cProg * 2.6);
-            ctx.fillStyle = (ci % 3 === 0) ? `rgba(244, 114, 182, ${(1 - cProg) * a * 0.92})` : `rgba(165, 243, 252, ${(1 - cProg) * a * 0.92})`;
-            ctx.beginPath();
-            ctx.moveTo(0, -sz);
-            ctx.lineTo(sz * 0.36, 0);
-            ctx.lineTo(0, sz * 0.78);
-            ctx.lineTo(-sz * 0.36, 0);
-            ctx.closePath();
-            ctx.fill();
-            ctx.restore();
-          }
-        } else {
-          const ft = this._getDragonFlameTextures ? this._getDragonFlameTextures() : null;
-          if (ft && ft.length > 0) {
-            for (let fi = 0; fi < 5; fi++) {
-              const side = fi === 2 ? 0 : (fi < 2 ? -1 : 1);
-              const offX = side * splashW * (0.24 + (fi % 2) * 0.46);
-              const fSz = splashW * (0.76 + (fi % 2) * 0.28);
-              ctx.save();
-              ctx.translate(impX + offX, impY - (fi === 2 ? 12 : 4) * u);
-              ctx.rotate(side * (0.55 + Math.sin(elapsed * 0.015 + fi) * 0.24));
-              ctx.globalAlpha = 0.74 * a;
-              ctx.drawImage(ft[(fi + Math.floor(elapsed / 60)) % ft.length], -fSz * 0.5, -fSz * 0.5, fSz, fSz);
-              ctx.restore();
-            }
-          }
-          for (let dr = 0; dr < 14; dr++) {
-            const dP = ((elapsed * 0.0024 + dr * 0.13) % 1.0);
-            const side = dr % 2 === 0 ? -1 : 1;
-            const dxP = impX + side * splashW * (0.18 + dP * 1.28);
-            const dyP = impY - Math.sin(dP * Math.PI) * 34 * u + dP * dP * 48 * u;
-            ctx.fillStyle = (dr % 2 === 0) ? `rgba(254, 240, 138, ${(1 - dP) * a})` : `rgba(249, 115, 22, ${(1 - dP) * a})`;
-            ctx.beginPath();
-            ctx.arc(dxP, dyP, Math.max(2.0, (4.8 - dP * 2.8) * u), 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }
-
-        // 6. Skill & Science-Matched Impact Architecture (Options 1, 3, 5, 8, 10)
-        const useSphere = (mKey === 'dynamo' && (sk === 'missile' || sk === 'sig')) || (mKey === 'meteor' && (sk === 'missile' || sk === 'pulse'));
-        const useStarburst = (mKey === 'dynamo' && (sk === 'ult' || sk === 'pulse')) || (mKey === 'helix' && sk === 'ult') || (mKey === 'meteor' && (sk === 'ult' || sk === 'sig'));
-        const useFracture = (mKey === 'dynamo' && (sk === 'ult' || sk === 'sig')) || (mKey === 'helix' && sk === 'sig') || (mKey === 'meteor' && (sk === 'weapon' || sk === 'ult' || sk === 'sig'));
-        const useCleanFlash = (sk === 'weapon') || (sk === 'pulse' && mKey === 'helix');
-
-        if (useSphere) {
-          // OPTION 1: Containment Impact Sphere hugging Boss hull
-          const sphR = splashW * (sk === 'sig' ? 0.72 : 0.56) * pulse;
-          ctx.strokeStyle = (mKey === 'meteor') ? `rgba(253, 224, 71, ${0.86 * a})` : `rgba(125, 211, 252, ${0.88 * a})`;
-          ctx.lineWidth = Math.max(2.0, 3.2 * u);
-          ctx.beginPath();
-          ctx.arc(impX, impY, sphR, 0, Math.PI * 2);
-          ctx.stroke();
-          if (mKey === 'dynamo' && this._drawJaggedPlasmaArc) {
-            for (let ai = 0; ai < 4; ai++) {
-              const a0 = (ai / 4) * Math.PI * 2 + elapsed * 0.004;
-              const a1 = a0 + 1.1;
-              this._drawJaggedPlasmaArc(ctx, impX + Math.cos(a0) * sphR, impY + Math.sin(a0) * sphR, impX + Math.cos(a1) * sphR, impY + Math.sin(a1) * sphR, 8 * u, Math.floor(elapsed / 38) + ai, pal.gold, 'rgba(255,255,255,', 0.90 * a, 0.75);
-            }
-          }
-        }
-
-        if (useStarburst) {
-          // OPTION 3: Horizontal & Diagonal Radial Starburst Lens Flare (zero upward overflow)
-          const rayW = splashW * 2.15 * pulse;
-          const rayG = ctx.createLinearGradient(impX - rayW, impY, impX + rayW, impY);
-          rayG.addColorStop(0.0, 'rgba(255,255,255,0)');
-          rayG.addColorStop(0.28, `${pal.main}${0.52 * a})`);
-          rayG.addColorStop(0.50, `rgba(255, 255, 255, ${0.92 * a})`);
-          rayG.addColorStop(0.72, `${pal.gold}${0.52 * a})`);
-          rayG.addColorStop(1.0, 'rgba(255,255,255,0)');
-          ctx.fillStyle = rayG;
-          ctx.beginPath();
-          ctx.moveTo(impX - rayW, impY);
-          ctx.lineTo(impX, impY - 5.5 * u);
-          ctx.lineTo(impX + rayW, impY);
-          ctx.lineTo(impX, impY + 5.5 * u);
+          ctx.moveTo(0, -sz);
+          ctx.lineTo(sz * 0.42, 0);
+          ctx.lineTo(0, sz);
+          ctx.lineTo(-sz * 0.42, 0);
           ctx.closePath();
           ctx.fill();
-        }
-
-        if (useFracture) {
-          // OPTION 10: Glowing Armor Fracture Veins radiating across Boss hull plates
-          const crackCol = (mKey === 'meteor') ? `rgba(251, 146, 60, ${0.88 * a})` : (mKey === 'helix' ? `rgba(244, 114, 182, ${0.85 * a})` : `rgba(253, 224, 71, ${0.88 * a})`);
-          ctx.strokeStyle = crackCol;
-          ctx.lineWidth = Math.max(1.8, 2.8 * u);
-          for (let ci = 0; ci < 5; ci++) {
-            const ang = ((ci / 5) * Math.PI * 1.4) - Math.PI * 0.2 + ((ci % 2 === 0) ? 0.1 : -0.1);
-            const r1 = splashW * 0.44;
-            const r2 = splashW * 0.88;
-            const mx = impX + Math.cos(ang + 0.16) * r1;
-            const my = impY + Math.sin(ang + 0.16) * r1 * 0.55;
-            const ex = impX + Math.cos(ang - 0.12) * r2;
-            const ey = impY + Math.sin(ang - 0.12) * r2 * 0.55;
-            ctx.beginPath();
-            ctx.moveTo(impX, impY);
-            ctx.lineTo(mx, my);
-            ctx.lineTo(ex, ey);
-            ctx.stroke();
-          }
-        }
-
-        if (useCleanFlash) {
-          // OPTION 8: Crisp High-Contrast Clean Arcade Impact Flash
-          const fR = splashW * 0.42 * pulse;
-          ctx.fillStyle = `rgba(255, 255, 255, ${0.85 * a})`;
-          ctx.beginPath();
-          ctx.ellipse(impX, impY, fR, fR * 0.48, 0, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.restore();
         }
       }
 
-      // 6. Crisp Incandescent Contact Core & Subtle Anamorphic Lens Flare
-      this._drawOpticalLensFlare(ctx, impX, impY, Math.max(20, splashW * 0.40), pal.mainHex, '#ffffff', a * 0.92);
       ctx.restore();
     },
 
@@ -23131,130 +22968,48 @@
       const cOuter = m === 'meteor' ? `rgba(249, 115, 22, ` : (m === 'helix' ? `rgba(244, 114, 182, ` : `rgba(56, 189, 248, `);
       const cHot = m === 'meteor' ? `rgba(253, 224, 71, ` : (m === 'helix' ? `rgba(103, 232, 249, ` : `rgba(165, 243, 252, `);
       const cGold = m === 'meteor' ? '#fde047' : (m === 'helix' ? '#f0abfc' : '#fef08a');
-      const pulse = 0.88 + 0.12 * Math.sin(elapsed * 0.048 + seed);
+      const pulse = 0.90 + 0.10 * Math.sin(elapsed * 0.040 + seed);
+      const midY = (entryY + exitY) * 0.5;
+      const impR = Math.max(16, Math.min(44, halfSpan * 0.92));
 
       ctx.save();
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-
-      // 1. Dark Armor Entry/Exit Scorch Contrast Anchor (makes the luminous bore unmistakably pierce solid armor!)
-      ctx.globalCompositeOperation = 'source-over';
-      [entryY, exitY].forEach((py, idx) => {
-        const sr = Math.max(14, halfSpan * (idx === 0 ? 1.10 : 0.96));
-        const sg = ctx.createRadialGradient(cx, py, 2, cx, py, sr);
-        sg.addColorStop(0.0, m === 'meteor' ? `rgba(24, 8, 4, ${0.65 * alpha})` : `rgba(4, 8, 22, ${0.58 * alpha})`);
-        sg.addColorStop(0.65, `rgba(0, 0, 0, ${0.22 * alpha})`);
-        sg.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
-        ctx.fillStyle = sg;
-        ctx.beginPath();
-        ctx.ellipse(cx, py, sr, sr * 0.48, 0, 0, Math.PI * 2);
-        ctx.fill();
-      });
-
       ctx.globalCompositeOperation = 'lighter';
 
-      // 2. Superheated Through-Body Bore Channel (glows right across the enemy/Boss torso from entryY -> exitY!)
-      const boreW = Math.max(8, halfSpan * 0.56);
-      const boreGrad = ctx.createLinearGradient(cx - boreW, 0, cx + boreW, 0);
-      boreGrad.addColorStop(0.0, 'rgba(255,255,255,0)');
-      boreGrad.addColorStop(0.24, `${cOuter}${0.74 * alpha})`);
-      boreGrad.addColorStop(0.50, `rgba(255, 255, 255, ${0.98 * alpha})`);
-      boreGrad.addColorStop(0.76, `${cOuter}${0.74 * alpha})`);
-      boreGrad.addColorStop(1.0, 'rgba(255,255,255,0)');
-      ctx.fillStyle = boreGrad;
-      ctx.beginPath();
-      ctx.moveTo(cx - boreW * 0.92, entryY);
-      ctx.lineTo(cx - boreW * 0.62, exitY);
-      ctx.lineTo(cx + boreW * 0.62, exitY);
-      ctx.lineTo(cx + boreW * 0.92, entryY);
-      ctx.closePath();
-      ctx.fill();
-
-      // Central incandescent bore filament + traveling cavitation rings inside the hull
-      ctx.strokeStyle = `rgba(255, 255, 255, ${0.96 * alpha})`;
-      ctx.lineWidth = Math.max(2.6, 5.2 * scale);
-      ctx.beginPath();
-      ctx.moveTo(cx, entryY);
-      ctx.lineTo(cx, exitY);
-      ctx.stroke();
-
-      for (let ri = 0; ri < 3; ri++) {
-        const rp = ((elapsed * 0.0042 + ri / 3 + seed * 0.1) % 1.0);
-        const ry = entryY - rp * boreLen;
-        const rRx = Math.max(7, boreW * (1.28 - rp * 0.35));
-        ctx.strokeStyle = (ri % 2 === 0) ? `${cHot}${0.88 * alpha})` : `rgba(255,255,255,${0.86 * alpha})`;
-        ctx.lineWidth = Math.max(1.4, 2.2 * scale);
-        ctx.beginPath();
-        ctx.ellipse(cx, ry, rRx, Math.max(3.5, rRx * 0.34), 0, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-
-      // 3. Compressed Armor Entry Shock Collar + Wide Deflection Flare at Bottom Edge (cx, entryY)
-      const entR = Math.max(18, halfSpan * 1.18 * pulse);
-      const entG = ctx.createRadialGradient(cx, entryY, 2, cx, entryY, entR);
-      entG.addColorStop(0.0, `rgba(255, 255, 255, ${0.96 * alpha})`);
-      entG.addColorStop(0.32, `${cHot}${0.76 * alpha})`);
-      entG.addColorStop(0.68, `${cOuter}${0.38 * alpha})`);
-      entG.addColorStop(1.0, 'rgba(0,0,0,0)');
-      ctx.fillStyle = entG;
-      ctx.beginPath();
-      ctx.ellipse(cx, entryY, entR * 1.18, entR * 0.54, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.strokeStyle = `${cHot}${0.90 * alpha})`;
-      ctx.lineWidth = Math.max(1.8, 3.0 * scale);
-      ctx.beginPath();
-      ctx.ellipse(cx, entryY, entR * 0.92, entR * 0.32, 0, 0, Math.PI * 2);
-      ctx.stroke();
-
-      // Angled Entry Blowback Sparks (flaring out left & right below the entry edge)
-      for (let ei = 0; ei < 6; ei++) {
-        const side = (ei % 2 === 0) ? -1 : 1;
-        const spP = ((elapsed * 0.0055 + ei * 0.17 + seed) % 1.0);
-        const ang = 0.25 + (ei % 3) * 0.28;
-        const dist = entR * (0.35 + spP * 1.15);
-        const sx = cx + side * Math.cos(ang) * dist;
-        const sy = entryY + Math.sin(ang) * dist * 0.65;
-        ctx.strokeStyle = (ei % 3 === 0) ? `${cGold}` : `${cHot}${0.92 * alpha})`;
-        ctx.globalAlpha = Math.sin(spP * Math.PI) * alpha;
-        ctx.lineWidth = Math.max(1.4, 2.4 * scale);
-        ctx.beginPath();
-        ctx.moveTo(cx + side * Math.cos(ang) * dist * 0.45, entryY + Math.sin(ang) * dist * 0.25);
-        ctx.lineTo(sx, sy);
-        ctx.stroke();
-      }
-      ctx.globalAlpha = 1.0;
-
-      // 4. Clean Hull-Surface Radial Impact Burst (stops ON boss armor — zero vertical passing-through cone!)
-      const midY = (entryY + exitY) * 0.5;
-      const impR = Math.max(16, halfSpan * 0.95);
-      const exG = ctx.createRadialGradient(cx, midY, 2, cx, midY, impR * 1.35);
-      exG.addColorStop(0.0, `rgba(255, 255, 255, ${0.95 * alpha})`);
-      exG.addColorStop(0.40, `${cHot}${0.70 * alpha})`);
+      // Clean luminous hull contact glow + white-hot inner core (no vertical bore column or messy spark clutter!)
+      const exG = ctx.createRadialGradient(cx, midY, 2, cx, midY, impR * 1.35 * pulse);
+      exG.addColorStop(0.0, `rgba(255, 255, 255, ${0.96 * alpha})`);
+      exG.addColorStop(0.34, `${cHot}${0.74 * alpha})`);
+      exG.addColorStop(0.68, `${cOuter}${0.32 * alpha})`);
       exG.addColorStop(1.0, 'rgba(0,0,0,0)');
       ctx.fillStyle = exG;
       ctx.beginPath();
-      ctx.arc(cx, midY, impR * 1.35, 0, Math.PI * 2);
+      ctx.arc(cx, midY, impR * 1.35 * pulse, 0, Math.PI * 2);
       ctx.fill();
 
-      // Radial surface impact sparks hugging the boss hull (zero upward vertical overshoot)
+      ctx.fillStyle = `rgba(255, 255, 255, ${0.94 * alpha})`;
+      ctx.beginPath();
+      ctx.ellipse(cx, midY, impR * 0.42 * pulse, impR * 0.28 * pulse, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Subtle mode-matched micro-shards hugging the core
       if (!_prefersReducedMotion) {
-        for (let xi = 0; xi < 6; xi++) {
-          const spP = ((elapsed * (0.0052 + (xi % 3) * 0.0012) + xi * 0.17 + seed) % 1.0);
-          const ang = (xi / 6) * Math.PI * 2 + seed * 0.7;
-          const reach = impR * (0.35 + spP * 0.95);
-          const hx = cx + Math.cos(ang) * reach;
-          const hy = midY + Math.sin(ang) * reach * 0.72;
-          const tx = cx + Math.cos(ang) * (reach * 0.45);
-          const ty = midY + Math.sin(ang) * (reach * 0.45) * 0.72;
-          const sA = Math.sin(spP * Math.PI) * alpha;
-          if (sA <= 0.03) continue;
-          ctx.strokeStyle = (xi % 2 === 0) ? cGold : `rgba(255, 255, 255, ${sA})`;
-          ctx.lineWidth = Math.max(1.4, (2.6 - spP * 1.1) * scale);
+        for (let xi = 0; xi < 4; xi++) {
+          const ang = (xi / 4) * Math.PI * 2 + seed * 0.7 + elapsed * 0.002;
+          const sx = cx + Math.cos(ang) * (impR * 0.92);
+          const sy = midY + Math.sin(ang) * (impR * 0.62);
+          const sz = Math.max(2.5, 3.6 * scale);
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.rotate(ang);
+          ctx.fillStyle = (xi % 2 === 0) ? cGold : `rgba(255, 255, 255, ${0.85 * alpha})`;
           ctx.beginPath();
-          ctx.moveTo(tx, ty);
-          ctx.lineTo(hx, hy);
-          ctx.stroke();
+          ctx.moveTo(0, -sz);
+          ctx.lineTo(sz * 0.42, 0);
+          ctx.lineTo(0, sz);
+          ctx.lineTo(-sz * 0.42, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
         }
       }
       ctx.restore();
