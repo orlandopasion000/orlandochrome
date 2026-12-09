@@ -1,10 +1,10 @@
 /* OrlandoChrome · Offline-First Service Worker (PWA Ready) */
-const CACHE_NAME = 'orlandochrome-v496_practice_round_esc';
+const CACHE_NAME = 'orlandochrome-v497_kinetic_f_signatures';
 const ASSETS = [
   './',
   './index.html',
   './styles.css?v=arcade479_clean_aura_compact_menus',
-  './game.js?v=arcade496_practice_round_esc',
+  './game.js?v=arcade497_kinetic_f_signatures',
   './assets/seasonal-snow.js?v=seasonal2026',
   './assets/core-geometry-db.json?v=arcade452_sovereign_final',
   './assets/core-dynamo-t1.png?v=arcade452_sovereign_final',
