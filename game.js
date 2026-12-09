@@ -20741,29 +20741,27 @@
               });
 
               if (stopYStd > 10) {
-                const crownPeakY = Math.max(0, stopYStd - 58);
-                const crownFadeEndY = Math.min(offH, stopYStd + 88);
+                const crownPeakY = Math.max(0, stopYStd - 8);
+                const crownFadeEndY = Math.min(offH, stopYStd + 14);
                 if (crownPeakY > 0) {
                   pCtx.fillStyle = 'rgba(0, 0, 0, 1.0)';
                   pCtx.fillRect(0, 0, offW, crownPeakY);
                 }
                 const topFade = pCtx.createLinearGradient(0, crownPeakY, 0, crownFadeEndY);
                 topFade.addColorStop(0.00, 'rgba(0, 0, 0, 1.0)');
-                topFade.addColorStop(0.24, 'rgba(0, 0, 0, 0.88)');
-                topFade.addColorStop(0.54, 'rgba(0, 0, 0, 0.50)');
-                topFade.addColorStop(0.82, 'rgba(0, 0, 0, 0.14)');
+                topFade.addColorStop(0.35, 'rgba(0, 0, 0, 0.72)');
+                topFade.addColorStop(0.70, 'rgba(0, 0, 0, 0.24)');
                 topFade.addColorStop(1.00, 'rgba(0, 0, 0, 0.0)');
                 pCtx.fillStyle = topFade;
                 pCtx.fillRect(0, crownPeakY, offW, Math.max(1, crownFadeEndY - crownPeakY));
 
-                // Sculpt outer left & right flanks into a rounded parabolic spearhead dome so wide aura never forms a horizontal shelf
-                const topFlankY = Math.max(0, stopYStd + 42);
-                const topFlankR = Math.max(64, offW * 0.56);
+                // Tight edge trim right at boss contact so the pillar stays 100% solid & bright all the way up
+                const topFlankY = Math.max(0, stopYStd + 8);
+                const topFlankR = Math.max(24, offW * 0.28);
                 [0, offW].forEach((cxTop) => {
-                  const tfg = pCtx.createRadialGradient(cxTop, topFlankY, offW * 0.12, cxTop, topFlankY, topFlankR);
+                  const tfg = pCtx.createRadialGradient(cxTop, topFlankY, offW * 0.08, cxTop, topFlankY, topFlankR);
                   tfg.addColorStop(0.00, 'rgba(0, 0, 0, 1.0)');
-                  tfg.addColorStop(0.52, 'rgba(0, 0, 0, 0.62)');
-                  tfg.addColorStop(0.82, 'rgba(0, 0, 0, 0.18)');
+                  tfg.addColorStop(0.55, 'rgba(0, 0, 0, 0.48)');
                   tfg.addColorStop(1.00, 'rgba(0, 0, 0, 0.0)');
                   pCtx.fillStyle = tfg;
                   pCtx.fillRect(0, Math.max(0, topFlankY - topFlankR), offW, Math.min(offH, topFlankR * 2));
