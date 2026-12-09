@@ -11669,79 +11669,84 @@
       ctx.lineJoin = 'round';
 
       if (mKey === 'dynamo') {
-        // ── DYNAMO (Tiers I–X): ARMORED WINGMAN DRONE SQUAD + VOLUMETRIC ION PLUMES ──
-        const droneCounts = [0, 2, 3, 3, 4, 4, 5, 5, 6, 7, 8];
-        const count = droneCounts[t] || 4;
-        const sc = (0.62 + t * 0.042) * u;
-        const swayAmp = (34 + t * 11) * u;
-        const formSpread = (54 + t * 14) * u;
+        // ── DYNAMO (Tiers I–X): SURGING S-STREAM ARMORED WINGMAN DRONE SQUADRON + VOLUMETRIC ION PLUMES ──
+        const streamCount = t <= 3 ? 1 : (t <= 7 ? 2 : 3);
+        const dronesPerStream = 4 + Math.ceil(t * 0.6);
+        const totalDrones = streamCount * dronesPerStream;
+        const sc = (0.64 + t * 0.042) * u;
+        const swayAmp = (44 + t * 9) * u;
 
-        for (let i = 0; i < count; i++) {
-          const side = (i % 2 === 0) ? -1 : 1;
-          const rank = Math.floor(i / 2);
-          const stagger = (i * 0.07) % 0.35;
-          const localP = Math.max(0, Math.min(1, (p - stagger * 0.35) / Math.max(0.25, 1 - stagger * 0.35)));
-          const ease = 1 - Math.pow(1 - Math.min(1, localP * 2.4), 3);
+        for (let stIdx = 0; stIdx < streamCount; stIdx++) {
+          const phase = stIdx * (Math.PI * 2 / streamCount);
+          const sAmp = swayAmp * (stIdx === 0 ? 1 : 0.82);
 
-          // Tier-distinct curved flight paths (S-curve, delta, figure-8, crescent, pincer, dual-echelon)
-          const flankX = sx + side * (46 + rank * 38) * u;
-          const flankY = sy - (18 + rank * 20) * u;
-          const tierCurve = Math.sin(localP * Math.PI * (1 + (t % 3) * 0.5) + i * 0.9) * swayAmp * side;
-          const hoverX = tgtX + side * (formSpread * (0.45 + (rank % 3) * 0.28)) + tierCurve * 0.32;
-          const hoverY = Math.min(sy - 36 * u, tgtY + bHitR + (38 + rank * 34) * u);
-
-          const dx = flankX + (hoverX - flankX) * ease + Math.cos(el * 0.004 + i) * (8 + t) * u;
-          const dy = flankY + (hoverY - flankY) * ease + Math.sin(el * 0.005 + i * 1.3) * 6 * u;
-          const aimAng = Math.atan2(tgtY - dy, tgtX - dx);
-
-          // Volumetric ion exhaust plumes trailing behind drone thrusters (no straight lines!)
-          for (let k = 1; k <= 7; k++) {
-            const backDist = k * 11 * sc;
-            const jx = Math.sin(el * 0.015 + k + i) * 2.5 * sc;
-            const px = dx - Math.cos(aimAng) * backDist + jx;
-            const py = dy - Math.sin(aimAng) * backDist + k * 2.2 * sc;
-            softPuff(px, py, (13 - k * 1.2) * sc, 'rgba(224,242,254,0.55)', 'rgba(56,189,248,0.16)', aEnv * (0.65 - k * 0.07));
+          // Continuous volumetric ion slipstream ribbon along the squadron's flight path (like Helix/Meteor flow!)
+          const slipSteps = 14 + t;
+          for (let k = 0; k < slipSteps; k++) {
+            const f = k / Math.max(1, slipSteps - 1);
+            const reachF = Math.min(1, p * 2.5);
+            if (f > reachF) continue;
+            const curl = Math.sin(f * Math.PI * (1.6 + t * 0.12) - el * 0.008 + phase) * sAmp * Math.sin(f * Math.PI * 0.92);
+            const px = sx + (tgtX - sx) * f + curl;
+            const py = sy - (sy - tgtY) * f;
+            const pr = (13 + Math.sin(f * Math.PI) * (10 + t * 1.4)) * sc;
+            softPuff(px, py, pr, 'rgba(224,242,254,0.52)', t >= 7 ? 'rgba(96,165,250,0.28)' : 'rgba(56,189,248,0.26)', aEnv * (0.58 - f * 0.14));
           }
 
-          // Animated plasma bolt packets traveling from drone cannons to boss hull
-          if (localP > 0.14 && localP < 0.94) {
-            for (let b = 0; b < 2; b++) {
-              const bp = ((el * 0.0028 + i * 0.23 + b * 0.5) % 1.0);
-              const bx = dx + (tgtX - dx) * bp + Math.sin(bp * Math.PI) * side * (12 + t * 2) * u;
-              const by = dy + (tgtY - dy) * bp;
-              softPuff(bx, by, (10 + t * 0.6) * sc, '#ffffff', t >= 6 ? 'rgba(250,204,21,0.55)' : 'rgba(56,189,248,0.65)', aEnv * 0.92);
+          // Surging Armored Wingman Drones banking continuously from ship to boss along the ion stream
+          for (let di = 0; di < dronesPerStream; di++) {
+            const frac = ((p * (1.45 + t * 0.06) + di / dronesPerStream + stIdx * 0.17) % 1.0);
+            const waveFreq = 1.6 + t * 0.12;
+            const dx = sx + (tgtX - sx) * frac + Math.sin(frac * Math.PI * waveFreq - el * 0.008 + phase) * sAmp * Math.sin(frac * Math.PI * 0.92);
+            const dy = sy - (sy - tgtY) * frac;
+            const nextF = Math.min(1, frac + 0.03);
+            const nx = sx + (tgtX - sx) * nextF + Math.sin(nextF * Math.PI * waveFreq - el * 0.008 + phase) * sAmp * Math.sin(nextF * Math.PI * 0.92);
+            const ny = sy - (sy - tgtY) * nextF;
+            const flightAng = Math.atan2(ny - dy, nx - dx) + Math.PI * 0.5;
+
+            // Twin thruster ion puffs trailing behind each surging drone
+            for (let tp = 1; tp <= 3; tp++) {
+              const bx = dx - Math.sin(flightAng) * tp * 8 * sc;
+              const by = dy + Math.cos(flightAng) * tp * 8 * sc;
+              softPuff(bx, by, (10 - tp * 2) * sc, 'rgba(255,255,255,0.6)', 'rgba(56,189,248,0.32)', aEnv * (0.72 - tp * 0.18));
             }
-          }
 
-          // 3D-shaded Armored Winged Drone silhouette
-          ctx.save();
-          ctx.translate(dx, dy);
-          ctx.rotate(aimAng + Math.PI * 0.5);
-          const ws = (17 + (t >= 6 ? 4 : 0) + (t >= 9 ? 3 : 0)) * sc;
-          const bh = 13 * sc;
-          const dg = ctx.createLinearGradient(-ws, -bh, ws, bh);
-          dg.addColorStop(0, '#f8fafc');
-          dg.addColorStop(0.45, t >= 8 ? '#60a5fa' : '#38bdf8');
-          dg.addColorStop(1, '#1e3a8a');
-          ctx.fillStyle = dg;
-          ctx.strokeStyle = t >= 5 ? `rgba(254,240,138,${0.88 * aEnv})` : `rgba(186,230,253,${0.85 * aEnv})`;
-          ctx.lineWidth = 1.3 * sc;
-          ctx.beginPath();
-          ctx.moveTo(0, -bh * 1.15);
-          ctx.lineTo(ws * 0.35, -bh * 0.25);
-          ctx.lineTo(ws, bh * 0.32);
-          ctx.lineTo(ws * 0.45, bh * 0.68);
-          ctx.lineTo(0, bh * 0.36);
-          ctx.lineTo(-ws * 0.45, bh * 0.68);
-          ctx.lineTo(-ws, bh * 0.32);
-          ctx.lineTo(-ws * 0.35, -bh * 0.25);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-          softPuff(0, -bh * 0.1, 6.5 * sc, '#ffffff', '#38bdf8', aEnv * 0.95);
-          ctx.restore();
+            // 3D-shaded Armored Winged Drone silhouette
+            ctx.save();
+            ctx.translate(dx, dy);
+            ctx.rotate(flightAng);
+            const ws = (14 + (t >= 5 ? 3 : 0) + (t >= 9 ? 2.5 : 0)) * sc;
+            const bh = 11 * sc;
+            const dg = ctx.createLinearGradient(-ws, -bh, ws, bh);
+            dg.addColorStop(0, '#f8fafc');
+            dg.addColorStop(0.45, t >= 8 ? '#60a5fa' : '#38bdf8');
+            dg.addColorStop(1, '#1e3a8a');
+            ctx.fillStyle = dg;
+            ctx.strokeStyle = t >= 5 ? `rgba(254,240,138,${0.88 * aEnv})` : `rgba(186,230,253,${0.85 * aEnv})`;
+            ctx.lineWidth = 1.2 * sc;
+            ctx.beginPath();
+            ctx.moveTo(0, -bh * 1.2);
+            ctx.lineTo(ws * 0.36, -bh * 0.22);
+            ctx.lineTo(ws, bh * 0.34);
+            ctx.lineTo(ws * 0.44, bh * 0.70);
+            ctx.lineTo(0, bh * 0.36);
+            ctx.lineTo(-ws * 0.44, bh * 0.70);
+            ctx.lineTo(-ws, bh * 0.34);
+            ctx.lineTo(-ws * 0.36, -bh * 0.22);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            softPuff(0, -bh * 0.1, 5.8 * sc, '#ffffff', '#38bdf8', aEnv * 0.95);
+            ctx.restore();
+          }
         }
-        softPuff(tgtX, tgtY, (32 + t * 3) * u, '#ffffff', 'rgba(56,189,248,0.55)', aEnv * 0.85);
+        // Electric ion impact sparks around boss hull
+        for (let s = 0; s < Math.min(18, 6 + totalDrones); s++) {
+          const sa = (s / Math.min(18, 6 + totalDrones)) * Math.PI * 2 + el * 0.007;
+          const sr = (14 + ((s * 17 + Math.floor(el * 0.06)) % 46)) * u;
+          softPuff(tgtX + Math.cos(sa) * sr, tgtY + Math.sin(sa) * sr * 0.68, 3.4 * sc, '#ffffff', t >= 6 ? '#fde047' : '#38bdf8', aEnv * 0.88);
+        }
+        softPuff(tgtX, tgtY, (34 + t * 3.2) * u, '#ffffff', 'rgba(56,189,248,0.68)', aEnv * 0.90);
       } else if (mKey === 'helix') {
         // ── HELIX (Tiers I–X): SHATTERING 3D PRISM & SAPPHIRE CRYSTAL SWARM ──
         const shardCounts = [0, 6, 8, 10, 12, 14, 17, 20, 23, 26, 30];

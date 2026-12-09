@@ -1,10 +1,10 @@
 /* OrlandoChrome · Offline-First Service Worker (PWA Ready) */
-const CACHE_NAME = 'orlandochrome-v498_solid_ult_impact';
+const CACHE_NAME = 'orlandochrome-v499_dynamo_f_stream';
 const ASSETS = [
   './',
   './index.html',
   './styles.css?v=arcade479_clean_aura_compact_menus',
-  './game.js?v=arcade498_solid_ult_impact',
+  './game.js?v=arcade499_dynamo_f_stream',
   './assets/seasonal-snow.js?v=seasonal2026',
   './assets/core-geometry-db.json?v=arcade452_sovereign_final',
   './assets/core-dynamo-t1.png?v=arcade452_sovereign_final',
