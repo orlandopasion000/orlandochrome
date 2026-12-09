@@ -11627,6 +11627,158 @@
       ctx.restore();
     },
 
+    // Mini Tier-X Apex Wingman Clones + Per-Core Geometry for [F] Signature Move (#1 + #9 + #6)
+    _drawSignatureMiniClones(ctx, sig, el, dur, w, h, u = 1.0) {
+      if (!sig || el < 0 || el > dur) return;
+      const mKey = (sig.mode === 'helix' || sig.mode === 'meteor') ? sig.mode : 'dynamo';
+      const t = Math.max(1, Math.min(10, Number(sig.tier) || 1));
+      const cloneCount = t <= 3 ? 2 : (t <= 6 ? 3 : (t <= 8 ? 4 : 6));
+      const pal = this._getSovereignPalette(mKey);
+      const p = Math.max(0, Math.min(1, el / Math.max(1, dur)));
+      const fadeIn = Math.min(1, el / 160);
+      const fadeOut = el > (dur - 260) ? Math.max(0, 1 - (el - (dur - 260)) / 260) : 1.0;
+      const aEnv = fadeIn * fadeOut;
+      if (aEnv <= 0.02) return;
+
+      // Collect live hostile targets for clones to dart toward & strike cleanly
+      const tgts = [];
+      if (state.boss && state.boss.phase === 'fighting') {
+        if (state.boss.pylons) {
+          for (let i = 0; i < state.boss.pylons.length; i++) {
+            const pyl = state.boss.pylons[i];
+            if (pyl && pyl.hp > 0) tgts.push({ x: pyl.x, y: pyl.y, r: pyl.r || 26 });
+          }
+        }
+        tgts.push({ x: state.boss.x, y: state.boss.y + (state.boss.hitR || 72) * 0.2, r: state.boss.hitR || 72 });
+      }
+      if (state.particles) {
+        for (let i = 0; i < state.particles.length && tgts.length < 10; i++) {
+          const pt = state.particles[i];
+          if (pt && isHazardNode(pt.nodeClass) && pt.y > 0 && pt.y < h * 0.85) {
+            tgts.push({ x: pt.x, y: pt.y, r: pt.headR || 26 });
+          }
+        }
+      }
+      if (tgts.length === 0) {
+        tgts.push({ x: sig.x, y: Math.max(96, h * 0.24), r: 36 });
+      }
+
+      const sc = Math.max(0.55, Math.min(0.88, (0.58 + t * 0.022) * u));
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      for (let ci = 0; ci < cloneCount; ci++) {
+        const side = (ci % 2 === 0) ? -1 : 1;
+        const rank = Math.floor(ci / 2) + 1;
+        const tgt = tgts[ci % tgts.length];
+        const flankX = sig.x + side * (56 + rank * 44) * u;
+        const flankY = sig.y - (24 + rank * 22) * u;
+        const orbitAng = el * 0.0045 + ci * (Math.PI * 2 / cloneCount);
+        const hoverX = tgt.x + Math.cos(orbitAng) * (tgt.r + 38 * u) * side;
+        const hoverY = Math.min(sig.y - 40 * u, tgt.y + tgt.r + (42 + rank * 16) * u);
+
+        // Smooth launch -> engage -> converge trajectory
+        const deployT = Math.min(1, p * 3.2);
+        const easeD = 1 - Math.pow(1 - deployT, 3);
+        const cx = flankX + (hoverX - flankX) * easeD;
+        const cy = flankY + (hoverY - flankY) * easeD;
+        const aimAng = Math.atan2(tgt.y - cy, tgt.x - cx);
+
+        // Precision micro-lance from mini-clone terminating cleanly on target edge
+        if (p > 0.16 && p < 0.90) {
+          const pulse = 0.55 + 0.45 * Math.sin(el * 0.026 + ci * 1.4);
+          const stopX = tgt.x - Math.cos(aimAng) * Math.min(tgt.r * 0.55, 22);
+          const stopY = tgt.y - Math.sin(aimAng) * Math.min(tgt.r * 0.55, 22);
+          ctx.strokeStyle = `${pal.main}${0.62 * aEnv * pulse})`;
+          ctx.lineWidth = 3.2 * sc;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(stopX, stopY);
+          ctx.stroke();
+
+          ctx.strokeStyle = `rgba(255,255,255,${0.92 * aEnv * pulse})`;
+          ctx.lineWidth = 1.2 * sc;
+          ctx.stroke();
+
+          // Clean contact bead on target (no big circles)
+          ctx.fillStyle = `rgba(255,255,255,${0.88 * aEnv * pulse})`;
+          ctx.beginPath();
+          ctx.arc(stopX, stopY, 3.6 * sc, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Draw Miniature Tier-X Wingman Silhouette
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(aimAng + Math.PI * 0.5);
+        const wingSpan = 22 * sc;
+        const bodyH = 16 * sc;
+
+        // Per-core mini wing silhouettes (#1 + #6)
+        ctx.fillStyle = `${pal.main}${0.42 * aEnv})`;
+        ctx.strokeStyle = `rgba(255,255,255,${0.85 * aEnv})`;
+        ctx.lineWidth = 1.4 * sc;
+        ctx.beginPath();
+        if (mKey === 'dynamo') {
+          // Valkyrie twin-seraph wing silhouette
+          ctx.moveTo(0, -bodyH);
+          ctx.lineTo(wingSpan * 0.42, -bodyH * 0.2);
+          ctx.lineTo(wingSpan, bodyH * 0.35);
+          ctx.lineTo(wingSpan * 0.45, bodyH * 0.65);
+          ctx.lineTo(0, bodyH * 0.4);
+          ctx.lineTo(-wingSpan * 0.45, bodyH * 0.65);
+          ctx.lineTo(-wingSpan, bodyH * 0.35);
+          ctx.lineTo(-wingSpan * 0.42, -bodyH * 0.2);
+        } else if (mKey === 'helix') {
+          // Chiral prism-wing silhouette
+          ctx.moveTo(0, -bodyH * 1.1);
+          ctx.lineTo(wingSpan * 0.95, 0);
+          ctx.lineTo(wingSpan * 0.32, bodyH * 0.72);
+          ctx.lineTo(0, bodyH * 0.28);
+          ctx.lineTo(-wingSpan * 0.32, bodyH * 0.72);
+          ctx.lineTo(-wingSpan * 0.95, 0);
+        } else {
+          // Molten dragonet swept-wing silhouette
+          ctx.moveTo(0, -bodyH * 1.05);
+          ctx.lineTo(wingSpan * 0.88, -bodyH * 0.15);
+          ctx.lineTo(wingSpan * 0.62, bodyH * 0.78);
+          ctx.lineTo(0, bodyH * 0.32);
+          ctx.lineTo(-wingSpan * 0.62, bodyH * 0.78);
+          ctx.lineTo(-wingSpan * 0.88, -bodyH * 0.15);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Crisp white-hot core gem inside clone
+        ctx.fillStyle = `rgba(255,255,255,${0.95 * aEnv})`;
+        ctx.beginPath();
+        ctx.arc(0, -bodyH * 0.1, 3.2 * sc, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Crisp Execute X-Flash on Boss Core (#10)
+      if (sig._executeFlashUntil && performance.now() < sig._executeFlashUntil && state.boss && state.boss.phase === 'fighting') {
+        const ef = Math.max(0, (sig._executeFlashUntil - performance.now()) / 450);
+        const bx = state.boss.x;
+        const by = state.boss.y;
+        const xr = (state.boss.hitR || 72) * 0.72 * (1.1 - ef * 0.2);
+        ctx.strokeStyle = `rgba(244, 63, 94, ${0.88 * ef})`;
+        ctx.lineWidth = 7 * u;
+        ctx.beginPath();
+        ctx.moveTo(bx - xr, by - xr * 0.75); ctx.lineTo(bx + xr, by + xr * 0.75);
+        ctx.moveTo(bx + xr, by - xr * 0.75); ctx.lineTo(bx - xr, by + xr * 0.75);
+        ctx.stroke();
+        ctx.strokeStyle = `rgba(254, 240, 138, ${0.96 * ef})`;
+        ctx.lineWidth = 2.6 * u;
+        ctx.stroke();
+      }
+      ctx.restore();
+    },
+
     // Front-plane ultra-clean armor impact core hugging the Boss hull (zero giant starbursts, hoops, fractures, or clutter!)
     _drawBossImpactPlume(ctx, mode, impX, impY, beamHalfW, intensity, elapsed, alphaEnv, u = 1.0, skillKind = 'ult') {
       if (alphaEnv <= 0.015 || !Number.isFinite(impX) || !Number.isFinite(impY)) return;
@@ -16377,6 +16529,58 @@
       return bucket[t] || bucket[1];
     },
 
+    // Balanced Hybrid % Boss Max HP + Flat Floor + Per-Core Profile + Execute (<25% HP) (#1, #2, #3, #7, #9)
+    getSignatureCombatBudget(tier = 1, mode = 'dynamo', boss = null) {
+      const t = Math.max(1, Math.min(10, Math.floor(Number(tier) || 1)));
+      const m = (mode === 'helix') ? 'helix' : (mode === 'meteor' ? 'meteor' : 'dynamo');
+      const pctTable = [0, 0.10, 0.115, 0.13, 0.145, 0.16, 0.175, 0.19, 0.20, 0.21, 0.225];
+      const floorTable = [0, 26, 38, 54, 74, 100, 135, 180, 235, 310, 420];
+      const meta = this.getSignatureMeta(m, t);
+
+      const baseFloor = floorTable[t] || 26;
+      const bossMax = (boss && boss.maxHp > 0) ? boss.maxHp : 0;
+      let rawBudget = bossMax > 0 ? Math.max(baseFloor, Math.round(bossMax * pctTable[t])) : baseFloor;
+
+      // Early-round phase-gate soft cap so Tier 6-10 never one-shots Round 1-3 bosses (#8)
+      if (boss && boss.round <= 3 && t >= 6 && bossMax > 0) {
+        rawBudget = Math.min(rawBudget, Math.max(28, Math.round(bossMax * 0.35)));
+      }
+
+      // Per-core combat identity (#3)
+      const coreDirectMult = m === 'dynamo' ? 1.08 : (m === 'helix' ? 1.06 : 0.92);
+      const pylonMult = m === 'dynamo' ? 3.0 : 2.5;
+      const burnTotal = m === 'meteor' ? Math.max(8, Math.round(rawBudget * 0.22)) : 0;
+
+      // Execute bonus below 25% Boss HP (#9)
+      const isExecute = Boolean(boss && bossMax > 0 && (boss.hp / bossMax) <= 0.25);
+      const execMult = isExecute ? 1.30 : 1.0;
+
+      const totalDirect = Math.max(10, Math.round(rawBudget * coreDirectMult * execMult));
+      const totalSplash = Math.max(6, Math.round(totalDirect * 0.26));
+      const pylonDmg = Math.max(8, Math.round((meta.pylonDmg || 6) * pylonMult));
+
+      return { totalDirect, totalSplash, pylonDmg, burnTotal, isExecute };
+    },
+
+    _applySignatureBossEffect(sig, boss, isDirect, ix, iy, now) {
+      if (!boss || boss.phase !== 'fighting') return;
+      // #5: 4-second Fractured Hull (+20% damage taken from [A] & [S])
+      boss.fractureUntil = Math.max(boss.fractureUntil || 0, now + 4000);
+      // #3: Meteor 3-second Molten Burn DoT
+      if (sig && sig.mode === 'meteor' && isDirect) {
+        const burnTotal = (sig._budget && sig._budget.burnTotal) ? sig._budget.burnTotal : Math.max(10, Math.round((boss.maxHp || 200) * 0.04));
+        boss._meteorSigBurnUntil = now + 3000;
+        boss._meteorSigBurnDps = Math.max(boss._meteorSigBurnDps || 0, Math.max(4, Math.round(burnTotal / 3)));
+        if (!boss._meteorSigLastTickAt) boss._meteorSigLastTickAt = now;
+      }
+      // #9 & #10: Execute popup & X-flash below 25% Boss HP
+      if (sig && sig._budget && sig._budget.isExecute && !sig._executePopupShown) {
+        sig._executePopupShown = true;
+        sig._executeFlashUntil = now + 450;
+        this.pushDamagePopup(ix, iy - 28, 'EXECUTE!', '#f43f5e', 1.24);
+      }
+    },
+
     isSignatureUnlocked() {
       const isCore = (state.gameType === 'dynamo' || state.gameType === 'realm' || state.gameType === 'helix' || state.gameType === 'meteor');
       return Boolean(state.active && isCore);
@@ -16778,6 +16982,9 @@
       else if (_curTier >= 9) _castOk = this.castTier9Signature(_mKey, now);
       else _castOk = this.castTier1to8Signature(_mKey, _curTier, now);
       if (_castOk || this.signatureCdMs > _prevCd) {
+        if (this.activeSignature) {
+          this.activeSignature._budget = this.getSignatureCombatBudget(_curTier, _mKey, state.boss);
+        }
         state.signaturesCastTotal = (state.signaturesCastTotal || 0) + 1;
         state._activeMoveBurst = { name: `${_meta.name} (Tier ${_curTier} Signature)`, damage: 0, expiresAt: now + (_meta.durationMs || 2400) + 900 };
       }
@@ -17192,10 +17399,12 @@
               sig.waveHitIds.add('boss');
               sig.wavefrontTriggered = true;
               const isDirectWaveHit = (state.boss.y <= convY + bHitR + 120);
-              const waveDmg = isDirectWaveHit ? 160 : 95;
+              const b = sig._budget || this.getSignatureCombatBudget(10, 'helix', state.boss);
+              const waveDmg = Math.max(8, Math.round(b.totalDirect * (isDirectWaveHit ? 0.36 : 0.20)));
               sig.waveBossDamage += waveDmg;
               sig.appliedBossDamage += waveDmg;
               RoundBossEngine.damageBoss(waveDmg, now, true, state.boss.x, state.boss.y, true);
+              this._applySignatureBossEffect(sig, state.boss, isDirectWaveHit, state.boss.x, state.boss.y + bHitR * 0.22, now);
               this._recordImpactSplash(state.boss.x, state.boss.y + bHitR * 0.22, 'helix', 1.35, waveDmg, now, null, 'sig');
               syncOpSummary();
             }
@@ -17239,16 +17448,19 @@
                   if (!tickSeen.has(pUid) && Math.abs(pyl.x - convX) <= ((pyl.r || 28) + 64)) {
                     tickSeen.add(pUid);
                     sig.appliedPylonHits++;
-                    RoundBossEngine.damagePylon(pyl, 3, now, pyl.x, pyl.y);
+                    const bPyl = sig._budget || this.getSignatureCombatBudget(10, 'helix', state.boss);
+                    RoundBossEngine.damagePylon(pyl, Math.max(4, Math.round(bPyl.pylonDmg * 0.16)), now, pyl.x, pyl.y);
                   }
                 }
               }
               if (!tickSeen.has('boss') && prismColHit.direct) {
                 tickSeen.add('boss');
-                const tickDmg = 36;
+                const b = sig._budget || this.getSignatureCombatBudget(10, 'helix', state.boss);
+                const tickDmg = Math.max(4, Math.round((b.totalDirect * 0.64) / maxTicks));
                 sig.pressureLineBossDamage += tickDmg;
                 sig.appliedBossDamage += tickDmg;
                 RoundBossEngine.damageBoss(tickDmg, now, true, prismColHit.impactX, prismColHit.impactY, true);
+                this._applySignatureBossEffect(sig, state.boss, true, prismColHit.impactX, prismColHit.impactY, now);
                 this._recordImpactSplash(prismColHit.impactX, prismColHit.impactY, 'helix', 0.92, tickDmg, now, null, 'sig');
               }
             }
@@ -17498,14 +17710,17 @@
           }
           const bHitR = state.boss.hitR || 72;
           const isDirectBoss = inRegionFn(state.boss.x, state.boss.y, bHitR);
-          const fixedToDeal = isDirectBoss ? bossPct : fallbackAmbientPct;
+          const b = sig._budget || this.getSignatureCombatBudget(10, 'meteor', state.boss);
+          const weight = (bossPct >= 200) ? 0.42 : 0.193;
+          const fixedToDeal = isDirectBoss ? Math.round(b.totalDirect * weight) : (fallbackAmbientPct > 0 ? Math.round(b.totalSplash * 0.85) : 0);
           if (!hitSet.has('boss') && fixedToDeal > 0) {
             hitSet.add('boss');
-            dealtBoss = Math.round(fixedToDeal);
+            dealtBoss = Math.max(4, Math.round(fixedToDeal));
             sig.appliedBossDamage += dealtBoss;
             const ix = isDirectBoss ? Math.max(state.boss.x - bHitR * 0.55, Math.min(state.boss.x + bHitR * 0.55, faultX)) : state.boss.x;
             const iy = state.boss.y + bHitR * 0.22;
             RoundBossEngine.damageBoss(dealtBoss, now, true, ix, iy, true);
+            this._applySignatureBossEffect(sig, state.boss, isDirectBoss, ix, iy, now);
             this._recordImpactSplash(ix, iy, 'meteor', isDirectBoss ? 1.4 : 0.8, dealtBoss, now, null, 'sig');
           }
         }
@@ -17709,7 +17924,11 @@
           }
           const bHitR = state.boss.hitR || 72;
           const isDirectHit = inFn(state.boss.x, state.boss.y, bHitR);
-          const dealtFixed = isDirectHit ? bossPct : fallbackAmbientPct;
+          const b = sig._budget || this.getSignatureCombatBudget(9, sig.mode || 'dynamo', state.boss);
+          const refDirect = Math.max(60, (sig.mode === 'meteor' ? 370 : (sig.mode === 'helix' ? 373 : 370)));
+          const dealtFixed = isDirectHit
+            ? Math.max(4, Math.round(b.totalDirect * (bossPct / refDirect)))
+            : (fallbackAmbientPct > 0 ? Math.max(4, Math.round(b.totalSplash * (fallbackAmbientPct / 85))) : 0);
           if (!hitSet.has('boss') && dealtFixed > 0) {
             hitSet.add('boss');
             const dmg = Math.round(dealtFixed);
@@ -17717,6 +17936,7 @@
             const ix = state.boss.x;
             const iy = state.boss.y + bHitR * 0.22;
             RoundBossEngine.damageBoss(dmg, now, true, ix, iy, true);
+            this._applySignatureBossEffect(sig, state.boss, isDirectHit, ix, iy, now);
             this._recordImpactSplash(ix, iy, sig.mode, isDirectHit ? 1.25 : 0.78, dmg, now, null, 'sig');
           }
         }
@@ -17976,8 +18196,9 @@
           if (boss) {
             // Check live alignment on each wave — target-real!
             const liveHit = this._computeBeamBossHit(sig.x, halfHitLane + 24, sig.y);
+            const b = sig._budget || this.getSignatureCombatBudget(t, m, boss);
             if (boss.pylons) {
-              const pDmg = Math.max(1, Math.round((sig.pylonDmg || 6) / waveCount));
+              const pDmg = Math.max(2, Math.round((b.pylonDmg || 12) / waveCount));
               for (let i = 0; i < boss.pylons.length; i++) {
                 const pyl = boss.pylons[i];
                 if (pyl && pyl.hp > 0 && (liveHit.direct || Math.abs(pyl.x - sig.x) <= (pyl.r || 28) + halfHitLane + 45)) {
@@ -17987,17 +18208,19 @@
               }
             }
             if (liveHit.direct) {
-              // Direct aim deals fixed Signature damage distributed across waves!
-              const dmg = Math.max(6, Math.round((sig.directDmg || 120) / waveCount));
+              // Hybrid % Boss Max HP + Flat Floor + Per-Core + Execute (#1, #2, #3, #9)
+              const dmg = Math.max(4, Math.round((b.totalDirect || 30) / waveCount));
               sig.appliedBossDamage += dmg;
               RoundBossEngine.damageBoss(dmg, now, true, liveHit.impactX, liveHit.impactY, true);
+              this._applySignatureBossEffect(sig, boss, true, liveHit.impactX, liveHit.impactY, now);
               this._recordImpactSplash(liveHit.impactX, liveHit.impactY, m, 0.85 + t * 0.055, dmg, now, null, 'sig');
             } else if (!sig.splashApplied && wi === 0) {
-              // Off-axis deals only light fixed ambient splash once!
+              // Off-axis deals balanced ambient splash once!
               sig.splashApplied = true;
-              const dmg = Math.max(6, Math.round(sig.splashDmg || 28));
+              const dmg = Math.max(4, Math.round(b.totalSplash || 10));
               sig.appliedBossDamage += dmg;
               RoundBossEngine.damageBoss(dmg, now, true, boss.x, boss.y + 18, true);
+              this._applySignatureBossEffect(sig, boss, false, boss.x, boss.y + 18, now);
               this._recordImpactSplash(boss.x, boss.y + 18, m, 0.65, dmg, now, null, 'sig');
             }
           }
@@ -18327,18 +18550,22 @@
 
       if (sig.variant === 'helix_t10_ocean_prism') {
         this._tickHelixOceanPrism(sig, clampedDt, el, dur, ctx, cx, cy, u, dtScale, now, w, h);
+        if (this.activeSignature === sig) QuantumRenderer._drawSignatureMiniClones(ctx, sig, el, dur, w, h, u);
         return;
       }
       if (sig.variant === 'meteor_t10_world_forge') {
         this._tickMeteorWorldForge(sig, el, dur, ctx, cx, cy, u, dtScale, now, w, h);
+        if (this.activeSignature === sig) QuantumRenderer._drawSignatureMiniClones(ctx, sig, el, dur, w, h, u);
         return;
       }
       if (sig.tier === 9) {
         this._tickTier9Signature(sig, clampedDt, el, dur, ctx, cx, cy, u, dtScale, now, w, h);
+        if (this.activeSignature === sig) QuantumRenderer._drawSignatureMiniClones(ctx, sig, el, dur, w, h, u);
         return;
       }
       if (sig.tier >= 1 && sig.tier <= 8) {
         this._tickTier1to8Signature(sig, clampedDt, el, dur, ctx, cx, cy, u, dtScale, now, w, h);
+        if (this.activeSignature === sig) QuantumRenderer._drawSignatureMiniClones(ctx, sig, el, dur, w, h, u);
         return;
       }
 
@@ -18475,10 +18702,12 @@
             const bDist = Math.min(distPtSeg(state.boss.x, state.boss.y, pA.x, pA.y, diamondX, diamondY), distPtSeg(state.boss.x, state.boss.y, pB.x, pB.y, diamondX, diamondY));
             if (!wSet.has('boss') && bDist <= (bHitR + sweepHalfW * 1.25)) {
               wSet.add('boss');
-              const sweepDmg = 70;
+              const b = sig._budget || this.getSignatureCombatBudget(10, 'dynamo', state.boss);
+              const sweepDmg = Math.max(8, Math.round(b.totalDirect * 0.18));
               sig.sweepBossDamage += sweepDmg;
               sig.appliedBossDamage += sweepDmg;
               RoundBossEngine.damageBoss(sweepDmg, now, true, state.boss.x, state.boss.y, true);
+              this._applySignatureBossEffect(sig, state.boss, true, state.boss.x, state.boss.y + bHitR * 0.20, now);
               this._recordImpactSplash(state.boss.x, state.boss.y + bHitR * 0.20, 'dynamo', 1.05, sweepDmg, now, null, 'sig');
             }
           }
@@ -18522,12 +18751,14 @@
             cSet.add('boss');
             const bHitR = state.boss.hitR || 72;
             const inFocal = Math.hypot(state.boss.x - diamondX, state.boss.y - diamondY) <= (bHitR + 145) || Math.abs(state.boss.x - cmz.x) <= (bHitR + 82);
-            const convDmg = inFocal ? 310 : 120;
+            const b = sig._budget || this.getSignatureCombatBudget(10, 'dynamo', state.boss);
+            const convDmg = inFocal ? Math.max(12, Math.round(b.totalDirect * 0.64)) : Math.max(8, Math.round(b.totalSplash));
             sig.convergenceBossDamage += convDmg;
             sig.appliedBossDamage += convDmg;
             const ix = Math.max(state.boss.x - bHitR * 0.5, Math.min(state.boss.x + bHitR * 0.5, diamondX));
             const iy = state.boss.y + bHitR * 0.22;
             RoundBossEngine.damageBoss(convDmg, now, true, ix, iy, true);
+            this._applySignatureBossEffect(sig, state.boss, inFocal, ix, iy, now);
             this._recordImpactSplash(ix, iy, 'dynamo', inFocal ? 1.50 : 0.85, convDmg, now, null, 'sig');
           }
           this._purgeAllBadEntities(now, false);
@@ -18541,6 +18772,7 @@
       const wingAnchD10 = CoreGeometryDB.getWingSignatureAnchors('dynamo', 10, u10, sig.x, sig.y, bank);
       QuantumRenderer._drawLuxurySovereignStage(ctx, 'dynamo', true, sig.x, sig.y, diamondX, diamondY, Boolean(state.boss && state.boss.phase === 'fighting'), el, wingEnvD10, w, h, u10);
       QuantumRenderer._drawDynamoWingLaserSignature(ctx, wingAnchD10.left, wingAnchD10.right, true, el, Math.max(0, Math.min(1, el / Math.max(1, dur))), wingEnvD10, w, h, u10, diamondX, diamondY);
+      QuantumRenderer._drawSignatureMiniClones(ctx, sig, el, dur, w, h, u10);
 
       ctx.save();
       const motionMult = _prefersReducedMotion ? 0.20 : 1.0;
@@ -23242,12 +23474,14 @@
       if (!boss || boss.phase !== 'fighting') return;
 
       const isArmorBroken = (boss.armorBreakUntil && now < boss.armorBreakUntil);
+      const isFractured = (boss.fractureUntil && now < boss.fractureUntil);
       const tierCritChance = (state.coreTier >= 5) ? 0.30 : (state.coreTier === 4 ? 0.20 : 0.06);
       const isCrit = exactDamage ? false : (isSpecial || isArmorBroken || (Math.random() < tierCritChance));
       // === CHANGED (v389): Caldera Nova (exactDamage = true) deals exact certain capped damage (no crit/armor-break inflation!) ===
+      const fractureMult = (!exactDamage && isFractured) ? 1.20 : 1.0;
       const finalDmg = exactDamage
         ? rawDmg
-        : rawDmg * (isArmorBroken ? 1.5 : (isCrit && !isSpecial ? 1.5 : 1.0));
+        : rawDmg * (isArmorBroken ? 1.5 : (isCrit && !isSpecial ? 1.5 : 1.0)) * fractureMult;
       boss.hp = Math.max(0, boss.hp - finalDmg);
       boss.hitFlashUntil = now + (exactDamage ? 180 : 68);
       boss.recoilY = Math.max(-12, boss.recoilY - (exactDamage ? 7.5 : 3.8));
@@ -27924,6 +28158,27 @@
           ctx.restore();
         }
 
+        // Fractured Hull (+20% vulnerability) & Meteor Molten Burn DoT (#5, #8, #3)
+        if (boss.fractureUntil && now < boss.fractureUntil) {
+          const fr = (boss.hitR || 72) * 0.56;
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.strokeStyle = 'rgba(244, 63, 94, 0.78)';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(0, -fr); ctx.lineTo(fr * 0.75, 0); ctx.lineTo(0, fr); ctx.lineTo(-fr * 0.75, 0);
+          ctx.closePath();
+          ctx.stroke();
+          ctx.restore();
+        }
+        if (boss._meteorSigBurnUntil && now < boss._meteorSigBurnUntil && !state.paused && boss.phase === 'fighting') {
+          if (!boss._meteorSigLastTickAt || (now - boss._meteorSigLastTickAt) >= 500) {
+            boss._meteorSigLastTickAt = now;
+            const burnTick = Math.max(2, Math.round((boss._meteorSigBurnDps || 6) * 0.5));
+            this.damageBoss(burnTick, now, false, boss.x, boss.y, true, 'Molten Fracture Burn');
+          }
+        }
+
         // Ghost Dash / Phase-Blink Telegraph Marker
         if (boss.dashState && now < boss.dashState.telegraphEnd) {
           ctx.save();
@@ -28803,13 +29058,14 @@
         const bh = 16;
         const hpFrac = Math.max(0, Math.min(1, boss.hp / boss.maxHp));
         const isBroken = boss.armorBreakUntil && now < boss.armorBreakUntil;
+        const isFractured = boss.fractureUntil && now < boss.fractureUntil;
 
         // Title + Live Shot Counter Row (auto-fitted so title & HP never overlap on 390px iPhones)
         ctx.font = `800 ${w < 640 ? 10 : 11}px "Lexend", sans-serif`;
-        ctx.fillStyle = isBroken ? '#fde047' : '#f8fafc';
+        ctx.fillStyle = isBroken ? '#fde047' : (isFractured ? '#fb7185' : '#f8fafc');
         ctx.textAlign = 'left';
         ctx.textBaseline = 'bottom';
-        ctx.fillText(`R${boss.round}/${MAX_CAMPAIGN_ROUNDS}${boss.round === MAX_CAMPAIGN_ROUNDS ? ' FINAL' : ''} BOSS · ${boss.name}${boss.enraged ? ' [ENRAGED]' : ''}`, bx, by + 11, Math.max(120, bw - 96));
+        ctx.fillText(`R${boss.round}/${MAX_CAMPAIGN_ROUNDS}${boss.round === MAX_CAMPAIGN_ROUNDS ? ' FINAL' : ''} BOSS · ${boss.name}${boss.enraged ? ' [ENRAGED]' : ''}${isFractured ? ' [FRACTURE +20%]' : ''}`, bx, by + 11, Math.max(120, bw - 96));
 
         ctx.textAlign = 'right';
         ctx.fillStyle = '#fda4af';
@@ -29744,6 +30000,8 @@
         if (state.boss.flashUntil) state.boss.flashUntil += delta;
         if (state.boss.hitFlashUntil) state.boss.hitFlashUntil += delta;
         if (state.boss.armorBreakUntil) state.boss.armorBreakUntil += delta;
+        if (state.boss.fractureUntil) state.boss.fractureUntil += delta;
+        if (state.boss._meteorSigBurnUntil) state.boss._meteorSigBurnUntil += delta;
         if (state.boss.gravityPullUntil) state.boss.gravityPullUntil += delta;
         if (state.boss.defeatedAt) state.boss.defeatedAt += delta;
         if (state.boss.dashState && state.boss.dashState.telegraphEnd) state.boss.dashState.telegraphEnd += delta;
