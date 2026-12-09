@@ -16239,11 +16239,44 @@
     },
 
     getWeaponBeamTop(beamX, halfLane, beamBotY, defaultTop = -40) {
+      let bestTop = defaultTop;
       if (state.boss && state.boss.phase === 'fighting') {
         const hit = this._computeBeamBossHit(beamX, halfLane, beamBotY);
-        if (hit && hit.direct) return Math.max(0, hit.impactY - 4);
+        if (hit && hit.direct) {
+          bestTop = Math.max(bestTop, Math.max(0, hit.impactY - 4));
+        }
+        if (state.boss.pylons && state.boss.pylons.length > 0) {
+          for (let i = 0; i < state.boss.pylons.length; i++) {
+            const pyl = state.boss.pylons[i];
+            if (!pyl || pyl.hp <= 0) continue;
+            const pr = pyl.r || 28;
+            if (pyl.y <= beamBotY + 20 && Math.abs(pyl.x - beamX) <= (pr * 0.85 + halfLane * 0.68)) {
+              bestTop = Math.max(bestTop, Math.max(0, pyl.y + pr * 0.35));
+            }
+          }
+        }
       }
-      return defaultTop;
+      if (state.particles && state.particles.length > 0) {
+        for (let i = 0; i < state.particles.length; i++) {
+          const pt = state.particles[i];
+          if (!pt || !isHazardNode(pt.nodeClass)) continue;
+          const hr = pt.headR || 28;
+          if (pt.y <= beamBotY + 20 && Math.abs(pt.x - beamX) <= (hr * 0.85 + halfLane * 0.68)) {
+            bestTop = Math.max(bestTop, Math.max(0, pt.y + hr * 0.35));
+          }
+        }
+      }
+      if (typeof VoidbloomEngine !== 'undefined' && VoidbloomEngine.nodes && VoidbloomEngine.nodes.length > 0) {
+        for (let i = 0; i < VoidbloomEngine.nodes.length; i++) {
+          const vb = VoidbloomEngine.nodes[i];
+          if (!vb || !vb.active) continue;
+          const vr = vb.radius || 32;
+          if (vb.y <= beamBotY + 20 && Math.abs(vb.x - beamX) <= (vr * 0.85 + halfLane * 0.68)) {
+            bestTop = Math.max(bestTop, Math.max(0, vb.y + vr * 0.35));
+          }
+        }
+      }
+      return bestTop;
     },
 
     _computeBeamBossHit(beamX, halfLane, beamBotY) {
@@ -26503,7 +26536,7 @@
 
         const hitR = s.hitRadius || 34;
 
-        // 1. Check Hit on Boss Shield Pylons First (pierces through!)
+        // 1. Check Hit on Boss Shield Pylons First (stops cleanly on impact!)
         if (boss && boss.phase === 'fighting' && boss.pylons && boss.pylons.length > 0) {
           for (let pIdx = 0; pIdx < boss.pylons.length; pIdx++) {
             const pyl = boss.pylons[pIdx];
@@ -26512,15 +26545,13 @@
               s._hitSet.add(pylKey);
               this.damagePylon(pyl, s.dmg, now, s.x, s.y);
               this._spawnPenetrationWound(pyl.x, pyl.y, pyl.r || 28, s.x, s.y, s.vx, s.vy, s.mode, shotScale, now);
-              if (consumePierce()) {
-                consumed = true;
-                break;
-              }
+              consumed = true;
+              break;
             }
           }
         }
 
-        // 1.5. Check Hit on Shootable Boss Bio-Swarmer Drones (pierces through!)
+        // 1.5. Check Hit on Shootable Boss Bio-Swarmer Drones (stops cleanly on impact!)
         if (!consumed && state.bossBullets && state.bossBullets.length > 0) {
           for (let bIdx = state.bossBullets.length - 1; bIdx >= 0; bIdx--) {
             const dr = state.bossBullets[bIdx];
@@ -26540,10 +26571,8 @@
               } else {
                 audio.playBossHit(false);
               }
-              if (consumePierce()) {
-                consumed = true;
-                break;
-              }
+              consumed = true;
+              break;
             }
           }
         }
@@ -26655,10 +26684,9 @@
                 }
               }
 
-              if (consumePierce()) {
-                consumed = true;
-                break;
-              }
+              // Stop cleanly on Hazard Node impact (never passing through!)
+              consumed = true;
+              break;
             }
           }
         }
