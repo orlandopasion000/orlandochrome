@@ -12146,18 +12146,19 @@
         softCloudG(sx, sy - 160 * u, Math.max(w, h) * 0.45, pal.glow + '0.24)', pal.dark + '0.06)', aEnv * 0.9);
         softCloudG(tx, ty, Math.max(w, h) * 0.48, pal.glow + '0.36)', pal.dark + '0.08)', aEnv * 0.95);
 
-        // 2. 15 Massive Dual-Tier 3D Space-Rift Portals (Cathedral Arch spanning the Arena)
+        // 2. 15 Massive Dual-Tier 3D Space-Rift Portals (Tier-Scaled Cathedral Arch hugging Tier I..X cleanly)
+        const tierArchScale = 0.54 + (t - 1) * 0.052; // 0.54x at Tier I -> 1.01x at Tier X
         const gateSpecs = [];
         for (let tier = 0; tier < 2; tier++) {
           const cnt = tier === 0 ? 9 : 6;
           for (let g = 0; g < cnt; g++) {
             const frac = (g / (cnt - 1)) - 0.5;
-            const archAngle = frac * Math.PI * (tier === 0 ? 0.96 : 0.80);
-            const rx = Math.min(w * 0.46, (tier === 0 ? 520 : 390) * u);
-            const ry = (tier === 0 ? 150 : 235) * u;
+            const archAngle = frac * Math.PI * 0.94;
+            const rx = Math.min(w * 0.45, (tier === 0 ? 500 : 375) * u * tierArchScale);
+            const ry = (tier === 0 ? 140 : 215) * u * tierArchScale;
             const gx = sx + Math.sin(archAngle) * rx;
-            const gy = sy - (125 * u + Math.cos(archAngle) * ry);
-            const gRad = ((tier === 0 ? 56 : 70) + (1 - Math.abs(frac)) * 18) * sc;
+            const gy = sy - (62 * u * tierArchScale + Math.cos(archAngle) * ry);
+            const gRad = ((tier === 0 ? 52 : 64) + (1 - Math.abs(frac)) * 16) * sc * (0.72 + (t - 1) * 0.032);
             gateSpecs.push({ gx, gy, gRad, frac, tier, idx: gateSpecs.length });
           }
         }
