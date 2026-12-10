@@ -11669,33 +11669,45 @@
       ctx.lineJoin = 'round';
 
       if (mKey === 'dynamo') {
-        // ── DYNAMO (Tiers I–X): SURGING S-STREAM ARMORED WINGMAN DRONE SQUADRON + VOLUMETRIC ION PLUMES ──
+        // ── DYNAMO (Tiers I–X): REAL 4K ARMORED WINGMAN DRONE SQUADRON + VOLUMETRIC ION WISPS ──
         const streamCount = t <= 3 ? 1 : (t <= 7 ? 2 : 3);
-        const dronesPerStream = 4 + Math.ceil(t * 0.6);
-        const totalDrones = streamCount * dronesPerStream;
+        const dronesPerStream = 4 + Math.ceil(t * 0.55);
         const sc = (0.64 + t * 0.042) * u;
         const swayAmp = (44 + t * 9) * u;
+
+        const droneSprite = (LayeredT4Assets && LayeredT4Assets.loaded && LayeredT4Assets.loaded.coreT10Showcase && LayeredT4Assets.loaded.coreT10Showcase.dynamo && LayeredT4Assets.coreT10Showcase.dynamo.naturalWidth > 0)
+          ? LayeredT4Assets.coreT10Showcase.dynamo
+          : ((LayeredT4Assets && LayeredT4Assets.loaded && LayeredT4Assets.loaded.coreTierSprites && LayeredT4Assets.loaded.coreTierSprites.dynamo && LayeredT4Assets.loaded.coreTierSprites.dynamo[t]) ? LayeredT4Assets.coreTierSprites.dynamo[t] : null);
+        const wispImg = (VfxUltraAssets && VfxUltraAssets.loaded && VfxUltraAssets.loaded.novaWisps && VfxUltraAssets.loaded.novaWisps.dynamo) ? VfxUltraAssets.novaWisps.dynamo : null;
+        const arcList = (VfxUltraAssets && VfxUltraAssets.loaded && VfxUltraAssets.loaded.dynamoArcs && VfxUltraAssets.dynamoArcs.length) ? VfxUltraAssets.dynamoArcs : null;
 
         for (let stIdx = 0; stIdx < streamCount; stIdx++) {
           const phase = stIdx * (Math.PI * 2 / streamCount);
           const sAmp = swayAmp * (stIdx === 0 ? 1 : 0.82);
 
-          // Continuous volumetric ion slipstream ribbon along the squadron's flight path (like Helix/Meteor flow!)
-          const slipSteps = 14 + t;
+          // Volumetric 4K ion wisps along the squadron's sweeping S-path
+          const slipSteps = 10 + t;
           for (let k = 0; k < slipSteps; k++) {
             const f = k / Math.max(1, slipSteps - 1);
-            const reachF = Math.min(1, p * 2.5);
-            if (f > reachF) continue;
+            if (f > Math.min(1, p * 2.5)) continue;
             const curl = Math.sin(f * Math.PI * (1.6 + t * 0.12) - el * 0.008 + phase) * sAmp * Math.sin(f * Math.PI * 0.92);
             const px = sx + (tgtX - sx) * f + curl;
             const py = sy - (sy - tgtY) * f;
-            const pr = (13 + Math.sin(f * Math.PI) * (10 + t * 1.4)) * sc;
-            softPuff(px, py, pr, 'rgba(224,242,254,0.52)', t >= 7 ? 'rgba(96,165,250,0.28)' : 'rgba(56,189,248,0.26)', aEnv * (0.58 - f * 0.14));
+            const pr = (16 + Math.sin(f * Math.PI) * (12 + t * 1.5)) * sc;
+            if (wispImg && k % 2 === 0) {
+              ctx.save();
+              ctx.globalAlpha = aEnv * 0.42;
+              ctx.translate(px, py);
+              ctx.rotate(el * 0.004 + k + stIdx);
+              ctx.drawImage(wispImg, -pr * 1.3, -pr * 1.3, pr * 2.6, pr * 2.6);
+              ctx.restore();
+            }
+            softPuff(px, py, pr * 0.85, 'rgba(224,242,254,0.45)', 'rgba(56,189,248,0.22)', aEnv * 0.48);
           }
 
-          // Surging Armored Wingman Drones banking continuously from ship to boss along the ion stream
+          // Surging 4K Wingman Drones banking continuously from ship to boss
           for (let di = 0; di < dronesPerStream; di++) {
-            const frac = ((p * (1.45 + t * 0.06) + di / dronesPerStream + stIdx * 0.17) % 1.0);
+            const frac = ((p * (1.42 + t * 0.06) + di / dronesPerStream + stIdx * 0.17) % 1.0);
             const waveFreq = 1.6 + t * 0.12;
             const dx = sx + (tgtX - sx) * frac + Math.sin(frac * Math.PI * waveFreq - el * 0.008 + phase) * sAmp * Math.sin(frac * Math.PI * 0.92);
             const dy = sy - (sy - tgtY) * frac;
@@ -11704,60 +11716,53 @@
             const ny = sy - (sy - tgtY) * nextF;
             const flightAng = Math.atan2(ny - dy, nx - dx) + Math.PI * 0.5;
 
-            // Twin thruster ion puffs trailing behind each surging drone
+            // Ion thruster plumes behind each surging drone
             for (let tp = 1; tp <= 3; tp++) {
-              const bx = dx - Math.sin(flightAng) * tp * 8 * sc;
-              const by = dy + Math.cos(flightAng) * tp * 8 * sc;
-              softPuff(bx, by, (10 - tp * 2) * sc, 'rgba(255,255,255,0.6)', 'rgba(56,189,248,0.32)', aEnv * (0.72 - tp * 0.18));
+              const bx = dx - Math.sin(flightAng) * tp * 10 * sc;
+              const by = dy + Math.cos(flightAng) * tp * 10 * sc;
+              softPuff(bx, by, (11 - tp * 2) * sc, 'rgba(255,255,255,0.62)', 'rgba(56,189,248,0.34)', aEnv * (0.72 - tp * 0.18));
             }
 
-            // 3D-shaded Armored Winged Drone silhouette
+            const dSz = (32 + t * 2.4) * sc;
+            if (droneSprite) {
+              ctx.save();
+              ctx.globalCompositeOperation = 'source-over';
+              ctx.globalAlpha = aEnv * 0.96;
+              ctx.translate(dx, dy);
+              ctx.rotate(flightAng);
+              ctx.drawImage(droneSprite, -dSz * 0.5, -dSz * 0.5, dSz, dSz);
+              ctx.restore();
+            } else {
+              softPuff(dx, dy, dSz * 0.32, '#ffffff', '#38bdf8', aEnv * 0.95);
+            }
+          }
+        }
+        if (arcList) {
+          const arcSpr = arcList[Math.floor((el * 0.03) % arcList.length)];
+          if (arcSpr && arcSpr.naturalWidth > 0) {
             ctx.save();
-            ctx.translate(dx, dy);
-            ctx.rotate(flightAng);
-            const ws = (14 + (t >= 5 ? 3 : 0) + (t >= 9 ? 2.5 : 0)) * sc;
-            const bh = 11 * sc;
-            const dg = ctx.createLinearGradient(-ws, -bh, ws, bh);
-            dg.addColorStop(0, '#f8fafc');
-            dg.addColorStop(0.45, t >= 8 ? '#60a5fa' : '#38bdf8');
-            dg.addColorStop(1, '#1e3a8a');
-            ctx.fillStyle = dg;
-            ctx.strokeStyle = t >= 5 ? `rgba(254,240,138,${0.88 * aEnv})` : `rgba(186,230,253,${0.85 * aEnv})`;
-            ctx.lineWidth = 1.2 * sc;
-            ctx.beginPath();
-            ctx.moveTo(0, -bh * 1.2);
-            ctx.lineTo(ws * 0.36, -bh * 0.22);
-            ctx.lineTo(ws, bh * 0.34);
-            ctx.lineTo(ws * 0.44, bh * 0.70);
-            ctx.lineTo(0, bh * 0.36);
-            ctx.lineTo(-ws * 0.44, bh * 0.70);
-            ctx.lineTo(-ws, bh * 0.34);
-            ctx.lineTo(-ws * 0.36, -bh * 0.22);
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-            softPuff(0, -bh * 0.1, 5.8 * sc, '#ffffff', '#38bdf8', aEnv * 0.95);
+            ctx.globalAlpha = aEnv * 0.72;
+            ctx.drawImage(arcSpr, tgtX - 58 * u, tgtY - 58 * u, 116 * u, 116 * u);
             ctx.restore();
           }
         }
-        // Electric ion impact sparks around boss hull
-        for (let s = 0; s < Math.min(18, 6 + totalDrones); s++) {
-          const sa = (s / Math.min(18, 6 + totalDrones)) * Math.PI * 2 + el * 0.007;
-          const sr = (14 + ((s * 17 + Math.floor(el * 0.06)) % 46)) * u;
-          softPuff(tgtX + Math.cos(sa) * sr, tgtY + Math.sin(sa) * sr * 0.68, 3.4 * sc, '#ffffff', t >= 6 ? '#fde047' : '#38bdf8', aEnv * 0.88);
-        }
-        softPuff(tgtX, tgtY, (34 + t * 3.2) * u, '#ffffff', 'rgba(56,189,248,0.68)', aEnv * 0.90);
+        softPuff(tgtX, tgtY, (36 + t * 3.2) * u, '#ffffff', 'rgba(56,189,248,0.68)', aEnv * 0.90);
       } else if (mKey === 'helix') {
-        // ── HELIX (Tiers I–X): SHATTERING 3D PRISM & SAPPHIRE CRYSTAL SWARM ──
+        // ── HELIX (Tiers I–X): REAL 4K PRISM & SAPPHIRE CRYSTAL SWARM ──
         const shardCounts = [0, 6, 8, 10, 12, 14, 17, 20, 23, 26, 30];
         const count = shardCounts[t] || 12;
-        const sc = (0.72 + t * 0.045) * u;
-        const amp = (42 + t * 9) * u;
+        const sc = (0.74 + t * 0.045) * u;
+        const amp = (44 + t * 9) * u;
+        const crystalSpr = (LayeredT4Assets && LayeredT4Assets.loaded && LayeredT4Assets.loaded.coreT10Ice && LayeredT4Assets.loaded.coreT10Ice.helix && LayeredT4Assets.coreT10Ice.helix.naturalWidth > 0)
+          ? LayeredT4Assets.coreT10Ice.helix : null;
+        const boltSpr = (VfxUltraAssets && VfxUltraAssets.loaded && VfxUltraAssets.loaded.gunBolt && VfxUltraAssets.loaded.gunBolt.helix && VfxUltraAssets.gunBolt.helix.naturalWidth > 0)
+          ? VfxUltraAssets.gunBolt.helix : null;
+        const wispSpr = (VfxUltraAssets && VfxUltraAssets.loaded && VfxUltraAssets.loaded.novaWisps && VfxUltraAssets.loaded.novaWisps.helix) ? VfxUltraAssets.novaWisps.helix : null;
 
         for (let i = 0; i < count; i++) {
-          const frac = ((p * (1.5 + t * 0.06) + i / count) % 1.0);
+          const frac = ((p * (1.48 + t * 0.06) + i / count) % 1.0);
           const side = (i % 2 === 0) ? 1 : -1;
-          const waveFreq = 1.2 + (t % 4) * 0.45;
+          const waveFreq = 1.4 + (t % 4) * 0.42;
           const cx = sx + (tgtX - sx) * frac + Math.sin(frac * Math.PI * waveFreq + i * 0.85) * amp * Math.sin(frac * Math.PI) * side;
           const cy = sy - (sy - tgtY) * frac;
           const nextFrac = Math.min(1, frac + 0.03);
@@ -11765,80 +11770,79 @@
           const ny = sy - (sy - tgtY) * nextFrac;
           const ang = Math.atan2(ny - cy, nx - cx) + Math.PI * 0.5;
 
-          // Soft iridescent mist wake behind crystal dagger
-          softPuff(cx, cy, (14 + (i % 3) * 4) * sc, 'rgba(224,242,254,0.28)', i % 2 === 0 ? 'rgba(34,211,238,0.14)' : 'rgba(232,121,249,0.14)', aEnv * 0.72);
+          if (wispSpr && i % 3 === 0) {
+            const ws = (26 + t * 1.4) * sc;
+            ctx.save();
+            ctx.globalAlpha = aEnv * 0.36;
+            ctx.translate(cx, cy);
+            ctx.rotate(ang);
+            ctx.drawImage(wispSpr, -ws * 0.5, -ws * 0.5, ws, ws);
+            ctx.restore();
+          }
+          softPuff(cx, cy, (14 + (i % 3) * 4) * sc, 'rgba(224,242,254,0.28)', i % 2 === 0 ? 'rgba(34,211,238,0.16)' : 'rgba(232,121,249,0.16)', aEnv * 0.72);
 
-          // 3D Faceted Prism / Sapphire Crystal Dagger
-          const sz = (7 + (i % 3) * 2.4 + (t >= 7 ? 2 : 0)) * sc;
-          ctx.save();
-          ctx.translate(cx, cy);
-          ctx.rotate(ang);
-          const cg = ctx.createLinearGradient(-sz, -sz, sz, sz);
-          cg.addColorStop(0, '#ffffff');
-          cg.addColorStop(0.42, i % 3 === 0 ? '#67e8f9' : (i % 3 === 1 ? '#e879f9' : '#93c5fd'));
-          cg.addColorStop(1, '#312e81');
-          ctx.fillStyle = cg;
-          ctx.globalAlpha = aEnv * (0.75 + 0.25 * Math.sin(el * 0.01 + i));
-          ctx.beginPath();
-          ctx.moveTo(0, -sz * 1.55);
-          ctx.lineTo(sz * 0.54, 0);
-          ctx.lineTo(0, sz * 1.05);
-          ctx.lineTo(-sz * 0.54, 0);
-          ctx.closePath();
-          ctx.fill();
-          // Specular glass highlight facet
-          ctx.fillStyle = 'rgba(255,255,255,0.72)';
-          ctx.beginPath();
-          ctx.moveTo(0, -sz * 1.55);
-          ctx.lineTo(sz * 0.54, 0);
-          ctx.lineTo(0, -sz * 0.08);
-          ctx.closePath();
-          ctx.fill();
-          ctx.restore();
+          const spr = (i % 2 === 0 && crystalSpr) ? crystalSpr : boltSpr;
+          const sz = (22 + (i % 3) * 5 + (t >= 7 ? 5 : 0)) * sc;
+          if (spr) {
+            ctx.save();
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.globalAlpha = aEnv * (0.82 + 0.18 * Math.sin(el * 0.01 + i));
+            ctx.translate(cx, cy);
+            ctx.rotate(ang);
+            ctx.drawImage(spr, -sz * 0.5, -sz * 0.75, sz, sz * 1.5);
+            ctx.restore();
+          } else {
+            softPuff(cx, cy, sz * 0.35, '#ffffff', '#67e8f9', aEnv * 0.9);
+          }
         }
-        // Glittering crystal shatter dust on boss armor
-        for (let s = 0; s < 6 + t * 2; s++) {
-          const sa = (s / (6 + t * 2)) * Math.PI * 2 + el * 0.006;
-          const sr = (14 + ((s * 17 + Math.floor(el * 0.05)) % 42)) * u;
-          softPuff(tgtX + Math.cos(sa) * sr, tgtY + Math.sin(sa) * sr * 0.68, 3.2 * sc, '#ffffff', '#67e8f9', aEnv * 0.85);
-        }
-        softPuff(tgtX, tgtY, (30 + t * 3) * u, '#ffffff', 'rgba(232,121,249,0.55)', aEnv * 0.85);
+        softPuff(tgtX, tgtY, (32 + t * 3.2) * u, '#ffffff', 'rgba(232,121,249,0.58)', aEnv * 0.88);
       } else {
-        // ── METEOR (Tiers I–X): SOLAR FLARE / CORONAL PLASMA ERUPTION ──
+        // ── METEOR (Tiers I–X): REAL 4K VOLUMETRIC SOLAR FLARE / CORONAL PLASMA ERUPTION ──
         const streamCount = t <= 3 ? 1 : (t <= 7 ? 2 : 3);
         const puffsPerStream = 12 + t * 2;
         const ftList = this._getDragonFlameTextures ? this._getDragonFlameTextures() : null;
-        const sc = (0.75 + t * 0.05) * u;
+        const nFlame = (VfxUltraAssets && VfxUltraAssets.loaded && VfxUltraAssets.loaded.novaFlame && VfxUltraAssets.loaded.novaFlame.meteor) ? VfxUltraAssets.novaFlame.meteor : null;
+        const nWisp = (VfxUltraAssets && VfxUltraAssets.loaded && VfxUltraAssets.loaded.novaWisps && VfxUltraAssets.loaded.novaWisps.meteor) ? VfxUltraAssets.novaWisps.meteor : null;
+        const sc = (0.78 + t * 0.05) * u;
 
         for (let stIdx = 0; stIdx < streamCount; stIdx++) {
           const phase = stIdx * (Math.PI * 2 / streamCount);
-          const sAmp = (44 + t * 9) * u * (stIdx === 0 ? 1 : 0.78);
+          const sAmp = (46 + t * 9) * u * (stIdx === 0 ? 1 : 0.78);
           for (let k = 0; k < puffsPerStream; k++) {
             const f = k / Math.max(1, puffsPerStream - 1);
-            const reachF = Math.min(1, p * 2.5);
-            if (f > reachF) continue;
+            if (f > Math.min(1, p * 2.5)) continue;
             const curl = Math.sin(f * Math.PI * (1.8 + t * 0.14) - el * 0.008 + phase) * sAmp * Math.sin(f * Math.PI * 0.92);
             const px = sx + (tgtX - sx) * f + curl;
             const py = sy - (sy - tgtY) * f;
-            const pr = (16 + Math.sin(f * Math.PI) * (14 + t * 1.8)) * sc;
+            const pr = (20 + Math.sin(f * Math.PI) * (15 + t * 1.8)) * sc;
 
-            softPuff(px, py, pr, 'rgba(254,249,195,0.68)', f > 0.65 ? 'rgba(239,68,68,0.34)' : 'rgba(249,115,22,0.34)', aEnv * (0.68 - f * 0.16));
-            if (ftList && ftList.length && k % 3 === 0) {
+            if (ftList && ftList.length) {
               const fImg = ftList[(k + stIdx + Math.floor(el * 0.02)) % ftList.length];
               ctx.save();
-              ctx.globalAlpha = 0.55 * aEnv;
-              ctx.drawImage(fImg, px - pr * 0.9, py - pr * 0.9, pr * 1.8, pr * 1.8);
+              ctx.globalAlpha = 0.72 * aEnv;
+              ctx.drawImage(fImg, px - pr, py - pr, pr * 2, pr * 2);
+              ctx.restore();
+            } else if (nFlame) {
+              ctx.save();
+              ctx.globalAlpha = 0.65 * aEnv;
+              ctx.drawImage(nFlame, px - pr, py - pr, pr * 2, pr * 2);
               ctx.restore();
             }
+            if (nWisp && k % 3 === 0) {
+              ctx.save();
+              ctx.globalAlpha = 0.45 * aEnv;
+              ctx.drawImage(nWisp, px - pr * 1.1, py - pr * 1.1, pr * 2.2, pr * 2.2);
+              ctx.restore();
+            }
+            softPuff(px, py, pr * 0.78, 'rgba(254,249,195,0.52)', f > 0.65 ? 'rgba(239,68,68,0.26)' : 'rgba(249,115,22,0.26)', aEnv * 0.55);
           }
         }
-        // Incandescent coronal ember sparks wrapping around boss armor
         for (let e = 0; e < 8 + t * 2; e++) {
           const ea = (e / (8 + t * 2)) * Math.PI * 2 - el * 0.007;
           const er = (16 + ((e * 19 + Math.floor(el * 0.06)) % 52)) * u;
           softPuff(tgtX + Math.cos(ea) * er, tgtY + Math.sin(ea) * er * 0.72, 3.6 * sc, '#fef08a', '#ea580c', aEnv * 0.88);
         }
-        softPuff(tgtX, tgtY, (36 + t * 3.5) * u, '#fffbeb', 'rgba(249,115,22,0.72)', aEnv * 0.92);
+        softPuff(tgtX, tgtY, (38 + t * 3.5) * u, '#fffbeb', 'rgba(249,115,22,0.75)', aEnv * 0.92);
       }
 
       // Crisp Execute X-Flash on Boss Core (#10)
@@ -16641,6 +16645,20 @@
       return { totalDirect, totalSplash, pylonDmg, burnTotal, isExecute };
     },
 
+    // Balanced [F] hazard-node HP damage (no unconditional screen-wide wipe!)
+    _damageSignatureHazardNode(pt, pi, sig, dmg, sparkCol) {
+      if (!pt) return;
+      if (pt.shotHp === undefined) pt.shotHp = getHazardBaseShotHp(pt.nodeClass, state.currentRound);
+      pt.shotHp -= dmg;
+      RoundBossEngine._spawnHitSparks(pt.x, pt.y, sparkCol, 8);
+      if (pt.shotHp <= 0) {
+        if (sig) sig.totalUniqueHits = (sig.totalUniqueHits || 0) + 1;
+        state.score += 240 + ((sig && sig.tier) || 1) * 20;
+        state.particles.splice(pi, 1);
+        this.onEnemyDestroyed();
+      }
+    },
+
     _applySignatureBossEffect(sig, boss, isDirect, ix, iy, now) {
       if (!boss || boss.phase !== 'fighting') return;
       // #5: 4-second Fractured Hull (+20% damage taken from [A] & [S])
@@ -17178,7 +17196,6 @@
         totalUniqueHits: 0
       };
       this.activeSignature = sig;
-      this._purgeAllBadEntities(now, false);
       if (audio.playSignatureSound) audio.playSignatureSound(m, 9);
       updateHeaderUI();
       TouchFireControls.syncSkillCooldownUI();
@@ -17238,7 +17255,6 @@
         recoilFired: false
       };
       this.activeSignature = sig;
-      this._purgeAllBadEntities(now, false);
       if (audio.playSignatureSound) audio.playSignatureSound('helix', 10);
       updateHeaderUI();
       TouchFireControls.syncSkillCooldownUI();
@@ -17295,7 +17311,6 @@
         ]
       };
       this.activeSignature = sig;
-      this._purgeAllBadEntities(now, false);
       if (audio.playSignatureSound) audio.playSignatureSound('meteor', 10);
       updateHeaderUI();
       TouchFireControls.syncSkillCooldownUI();
@@ -17350,7 +17365,6 @@
         rightSweepAligned: true
       };
       this.activeSignature = sig;
-      this._purgeAllBadEntities(now, false);
       if (audio.playSignatureSound) audio.playSignatureSound('dynamo', 10);
       updateHeaderUI();
       TouchFireControls.syncSkillCooldownUI();
@@ -18147,14 +18161,7 @@
           const pt = state.particles[pi];
           if (!pt || !(isHazardNode(pt.nodeClass) || pt.isShard)) continue;
           if (!inFn(pt.x, pt.y, pt.headR || 26)) continue;
-          RoundBossEngine._spawnHitSparks(pt.x, pt.y, sparkHex, 10);
-          if (state.bossShockRings && state.bossShockRings.length < 30) {
-            state.bossShockRings.push({ x: pt.x, y: pt.y, r: 8, maxR: 52, alpha: 0.85, speed: 6.4, color: sparkHex, harmless: true });
-          }
-          sig.totalUniqueHits++;
-          state.score += 240 + t * 20;
-          state.particles.splice(pi, 1);
-          this.onEnemyDestroyed();
+          this._damageSignatureHazardNode(pt, pi, sig, 25 + t * 22, sparkHex);
         }
         if (state.bossBullets && state.bossBullets.length) {
           state.bossBullets = state.bossBullets.filter(bb => !(bb && inFn(bb.x, bb.y, 16)));
@@ -18188,22 +18195,15 @@
                 }
               }
             }
-            if (liveHit.direct) {
-              // Hybrid % Boss Max HP + Flat Floor + Per-Core + Execute (#1, #2, #3, #9)
-              const dmg = Math.max(4, Math.round((b.totalDirect || 30) / waveCount));
-              sig.appliedBossDamage += dmg;
-              RoundBossEngine.damageBoss(dmg, now, true, liveHit.impactX, liveHit.impactY, true);
-              this._applySignatureBossEffect(sig, boss, true, liveHit.impactX, liveHit.impactY, now);
-              this._recordImpactSplash(liveHit.impactX, liveHit.impactY, m, 0.85 + t * 0.055, dmg, now, null, 'sig');
-            } else if (!sig.splashApplied && wi === 0) {
-              // Off-axis deals balanced ambient splash once!
-              sig.splashApplied = true;
-              const dmg = Math.max(4, Math.round(b.totalSplash || 10));
-              sig.appliedBossDamage += dmg;
-              RoundBossEngine.damageBoss(dmg, now, true, boss.x, boss.y + 18, true);
-              this._applySignatureBossEffect(sig, boss, false, boss.x, boss.y + 18, now);
-              this._recordImpactSplash(boss.x, boss.y + 18, m, 0.65, dmg, now, null, 'sig');
-            }
+            // Homing Drones / Crystals / Solar Flares track boss reliably (100% aligned, 85% tracking!)
+            const waveMult = liveHit.direct ? 1.0 : 0.85;
+            const dmg = Math.max(4, Math.round(((b.totalDirect || 30) * waveMult) / waveCount));
+            sig.appliedBossDamage += dmg;
+            const ix = liveHit.direct ? liveHit.impactX : boss.x;
+            const iy = liveHit.direct ? liveHit.impactY : (boss.y + 18);
+            RoundBossEngine.damageBoss(dmg, now, true, ix, iy, true);
+            this._applySignatureBossEffect(sig, boss, liveHit.direct, ix, iy, now);
+            this._recordImpactSplash(ix, iy, m, liveHit.direct ? (0.85 + t * 0.055) : 0.72, dmg, now, null, 'sig');
           }
           syncLowSummary();
         }
@@ -18642,9 +18642,7 @@
       const sweepHalfW = Math.max(28, 34 * u10);
       const waveStarts = [360, 720, 1080];
       const wavePairs = [[0, 5], [1, 4], [2, 3]];
-      if (el >= 220 && el < 2180) {
-        this._purgeAllBadEntities(now, false);
-      }
+      // (Balanced [F]: no unconditional _purgeAllBadEntities screen wipe — damage nodes in path by HP!)
       for (let wi = 0; wi < 3; wi++) {
         if (!sig.wavesTriggered[wi] && el >= waveStarts[wi]) {
           sig.wavesTriggered[wi] = true;
@@ -18657,11 +18655,7 @@
             if (!pt._sigUid) pt._sigUid = 'sigpt_' + (++this._entityUidSeq);
             if (wSet.has(pt._sigUid)) continue;
             wSet.add(pt._sigUid);
-            sig.totalUniqueHits++;
-            RoundBossEngine._spawnHitSparks(pt.x, pt.y, '#67e8f9', 10);
-            state.score += 360;
-            state.particles.splice(pi, 1);
-            this.onEnemyDestroyed();
+            this._damageSignatureHazardNode(pt, pi, sig, 245, '#67e8f9');
           }
           if (state.bossBullets && state.bossBullets.length) state.bossBullets = [];
           if (state.boss && state.boss.phase === 'fighting') {
@@ -18710,11 +18704,7 @@
           if (!pt._sigUid) pt._sigUid = 'sigpt_' + (++this._entityUidSeq);
           if (cSet.has(pt._sigUid)) continue;
           cSet.add(pt._sigUid);
-          sig.totalUniqueHits++;
-          RoundBossEngine._spawnHitSparks(pt.x, pt.y, '#fef08a', 12);
-          state.score += 420;
-          state.particles.splice(pi, 1);
-          this.onEnemyDestroyed();
+          this._damageSignatureHazardNode(pt, pi, sig, 300, '#fef08a');
         }
         if (state.boss && state.boss.phase === 'fighting') {
           if (state.boss.pylons) {
@@ -18733,7 +18723,7 @@
             const bHitR = state.boss.hitR || 72;
             const inFocal = Math.hypot(state.boss.x - diamondX, state.boss.y - diamondY) <= (bHitR + 145) || Math.abs(state.boss.x - cmz.x) <= (bHitR + 82);
             const b = sig._budget || this.getSignatureCombatBudget(10, 'dynamo', state.boss);
-            const convDmg = inFocal ? Math.max(12, Math.round(b.totalDirect * 0.64)) : Math.max(8, Math.round(b.totalSplash));
+            const convDmg = Math.max(12, Math.round(b.totalDirect * (inFocal ? 0.64 : 0.54)));
             sig.convergenceBossDamage += convDmg;
             sig.appliedBossDamage += convDmg;
             const ix = Math.max(state.boss.x - bHitR * 0.5, Math.min(state.boss.x + bHitR * 0.5, diamondX));
