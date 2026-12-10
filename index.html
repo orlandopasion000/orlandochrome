@@ -2021,14 +2021,89 @@
     #ocDesktopSkillHud {
       position: absolute !important;
       right: 18px !important;
-      bottom: 26px !important;
+      bottom: 22px !important;
       z-index: 40 !important;
       display: flex !important;
-      align-items: center !important;
-      gap: 9px !important;
+      flex-direction: column !important;
+      align-items: flex-end !important;
+      gap: 6px !important;
       pointer-events: auto !important;
       user-select: none !important;
     }
+    .oc-desk-main-row {
+      display: flex !important;
+      align-items: center !important;
+      gap: 9px !important;
+    }
+    #ocDeskExtRow {
+      display: flex !important;
+      align-items: center !important;
+      flex-wrap: wrap !important;
+      justify-content: flex-end !important;
+      gap: 4px !important;
+      max-width: 780px !important;
+    }
+    .oc-desk-ext-btn {
+      position: relative !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 4px !important;
+      padding: 4px 7px 5px 6px !important;
+      border-radius: 8px !important;
+      cursor: pointer !important;
+      background: linear-gradient(165deg, rgba(16, 24, 48, 0.90) 0%, rgba(6, 10, 22, 0.95) 100%) !important;
+      border: 1.5px solid rgba(56, 189, 248, 0.55) !important;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45) !important;
+      font-family: 'Lexend', system-ui, -apple-system, sans-serif !important;
+      color: #e2e8f0 !important;
+      overflow: hidden !important;
+      transition: transform 0.1s ease, border-color 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease !important;
+    }
+    .oc-desk-ext-btn:hover { transform: translateY(-2px) !important; }
+    .oc-desk-ext-btn.oc-ext-dynamo { border-color: rgba(56, 189, 248, 0.65) !important; }
+    .oc-desk-ext-btn.oc-ext-dynamo.is-ready { border-color: #38bdf8 !important; box-shadow: 0 0 11px rgba(56, 189, 248, 0.42) !important; }
+    .oc-desk-ext-btn.oc-ext-helix { border-color: rgba(45, 212, 191, 0.65) !important; }
+    .oc-desk-ext-btn.oc-ext-helix.is-ready { border-color: #e879f9 !important; box-shadow: 0 0 11px rgba(232, 121, 249, 0.44) !important; }
+    .oc-desk-ext-btn.oc-ext-meteor { border-color: rgba(249, 115, 22, 0.68) !important; }
+    .oc-desk-ext-btn.oc-ext-meteor.is-ready { border-color: #fb923c !important; box-shadow: 0 0 11px rgba(249, 115, 22, 0.48) !important; }
+    .oc-desk-ext-btn.is-active { border-color: #fef08a !important; box-shadow: 0 0 16px rgba(254, 240, 138, 0.72) !important; }
+    .oc-desk-ext-btn.on-cooldown { opacity: 0.68 !important; }
+    .oc-desk-ext-key {
+      font-size: 9px !important;
+      font-weight: 800 !important;
+      padding: 1px 4px !important;
+      border-radius: 4px !important;
+      background: rgba(255, 255, 255, 0.14) !important;
+      color: #fef08a !important;
+      letter-spacing: 0.02em !important;
+    }
+    .oc-desk-ext-lbl {
+      font-size: 9px !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.02em !important;
+      color: #f8fafc !important;
+      white-space: nowrap !important;
+    }
+    .oc-desk-ext-cd {
+      font-size: 8.5px !important;
+      font-weight: 700 !important;
+      color: #94a3b8 !important;
+      min-width: 18px !important;
+      text-align: right !important;
+    }
+    .oc-desk-ext-btn.is-ready .oc-desk-ext-cd { color: #86efac !important; }
+    .oc-desk-ext-btn.is-active .oc-desk-ext-cd { color: #fef08a !important; }
+    .oc-desk-ext-bar {
+      position: absolute !important;
+      left: 0 !important;
+      bottom: 0 !important;
+      height: 2px !important;
+      width: var(--cd-pct, 0%) !important;
+      background: linear-gradient(90deg, #38bdf8, #fde047) !important;
+      pointer-events: none !important;
+    }
+    .oc-desk-ext-btn.oc-ext-helix .oc-desk-ext-bar { background: linear-gradient(90deg, #2dd4bf, #e879f9) !important; }
+    .oc-desk-ext-btn.oc-ext-meteor .oc-desk-ext-bar { background: linear-gradient(90deg, #f97316, #fde047) !important; }
     #ocDesktopSkillHud.oc-desk-hidden {
       display: none !important;
     }
@@ -5397,7 +5472,7 @@
       </div>
     </div>
   </div>
-  <script src="game.js?v=arcade502_f_3d_polish"></script>
+  <script src="game.js?v=arcade503_10_signature_arsenal"></script>
   <!-- Seasonal Winter Snow & Frost Engine -->
   <script src="assets/seasonal-snow.js?v=seasonal2026" data-seasonal-app="chrome" defer></script>
   <!-- BuildStamp: 2026-11-17T13:55:00.000Z - Quantum Chromatic Monogram v314 -->

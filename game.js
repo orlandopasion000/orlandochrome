@@ -11889,6 +11889,418 @@
       ctx.restore();
     },
 
+    drawExtSkillFX(ctx, eff, el, dur, w, h, u = 1.0) {
+      if (!eff || !eff.key) return;
+      const p = Math.max(0, Math.min(1, el / Math.max(1, dur)));
+      const aIn = Math.min(1, p / 0.12);
+      const aOut = p > 0.80 ? Math.max(0, (1 - p) / 0.20) : 1.0;
+      const aEnv = aIn * aOut;
+      if (aEnv <= 0.01) return;
+
+      const m = eff.mode === 'helix' ? 'helix' : (eff.mode === 'meteor' ? 'meteor' : 'dynamo');
+      const palMap = {
+        dynamo: { pri: '#38bdf8', sec: '#fde047', ter: '#7dd3fc', dark: '#0c4a6e', glow: 'rgba(56,189,248,' },
+        helix:  { pri: '#2dd4bf', sec: '#e879f9', ter: '#f0abfc', dark: '#4a044e', glow: 'rgba(232,121,249,' },
+        meteor: { pri: '#f97316', sec: '#fde047', ter: '#ef4444', dark: '#7c2d12', glow: 'rgba(249,115,22,' }
+      };
+      const pal = palMap[m];
+      const boss = (typeof BossSystem !== 'undefined' && BossSystem.boss && BossSystem.boss.hp > 0) ? BossSystem.boss : null;
+      const tx = boss ? boss.x : (eff.tx || w * 0.5);
+      const ty = boss ? boss.y : (eff.ty || h * 0.24);
+      const sx = eff.sx || (typeof state !== 'undefined' ? state.catcherX * w : w * 0.5);
+      const sy = eff.sy || (typeof state !== 'undefined' ? state.catcherY * h : h * 0.82);
+      const t = Math.max(1, Math.min(10, eff.tier || 1));
+      const sc = u * (0.92 + t * 0.03);
+      const key = eff.key;
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+
+      if (key === 'F') {
+        // [F] DIMENSIONAL GLASS SHATTER ("Reality Break")
+        const crackP = Math.min(1, p / 0.42);
+        const burstP = Math.max(0, (p - 0.36) / 0.64);
+        const rad = (m === 'helix' ? 148 : (m === 'meteor' ? 156 : 142)) * sc;
+        const shards = m === 'helix' ? 14 : (m === 'meteor' ? 11 : 12);
+        ctx.save();
+        ctx.translate(tx, ty);
+        for (let i = 0; i < shards; i++) {
+          const ang = (i / shards) * Math.PI * 2 + (m === 'helix' ? el * 0.0014 : 0.2);
+          const dist = burstP > 0 ? (18 + burstP * (m === 'meteor' ? 135 : 155)) * sc : (rad * (1 - crackP * 0.72));
+          const px = Math.cos(ang) * dist;
+          const py = Math.sin(ang) * dist * 0.78;
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.rotate(ang + burstP * (i % 2 === 0 ? 1.8 : -1.8));
+          ctx.globalAlpha = aEnv * (0.85 - burstP * 0.35);
+          ctx.fillStyle = i % 2 === 0 ? pal.pri : pal.sec;
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.6 * u;
+          ctx.beginPath();
+          if (m === 'dynamo') {
+            ctx.moveTo(0, -18 * sc); ctx.lineTo(12 * sc, -4 * sc); ctx.lineTo(8 * sc, 16 * sc); ctx.lineTo(-10 * sc, 12 * sc);
+          } else if (m === 'helix') {
+            ctx.moveTo(0, -22 * sc); ctx.lineTo(11 * sc, 0); ctx.lineTo(0, 22 * sc); ctx.lineTo(-11 * sc, 0);
+          } else {
+            ctx.moveTo(-14 * sc, -14 * sc); ctx.lineTo(16 * sc, -6 * sc); ctx.lineTo(10 * sc, 18 * sc); ctx.lineTo(-12 * sc, 8 * sc);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+          // Fracture web lines
+          ctx.globalAlpha = aEnv * (1 - burstP * 0.7) * 0.85;
+          ctx.strokeStyle = m === 'meteor' ? pal.ter : pal.sec;
+          ctx.lineWidth = (m === 'dynamo' ? 2.2 : 1.8) * u;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          const midA = ang + (i % 2 === 0 ? 0.16 : -0.16);
+          ctx.lineTo(Math.cos(midA) * rad * 0.45 * crackP, Math.sin(midA) * rad * 0.36 * crackP);
+          ctx.lineTo(Math.cos(ang) * rad * crackP, Math.sin(ang) * rad * 0.8 * crackP);
+          ctx.stroke();
+        }
+        if (burstP > 0 && burstP < 0.55) {
+          ctx.globalAlpha = aEnv * (1 - burstP / 0.55) * 0.9;
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(0, 0, (42 + burstP * 60) * sc, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      } else if (key === 'G') {
+        // [G] CELESTIAL ARMORY PORTALS ("Gate of Babylon")
+        const gates = 7;
+        for (let g = 0; g < gates; g++) {
+          const frac = (g / (gates - 1)) - 0.5;
+          const gx = sx + frac * Math.min(w * 0.64, 440 * u);
+          const gy = sy - (68 + Math.abs(frac) * 90) * u;
+          const gSpin = el * 0.005 * (g % 2 === 0 ? 1 : -1);
+          // Portal halo
+          ctx.save();
+          ctx.translate(gx, gy);
+          ctx.rotate(gSpin);
+          ctx.globalAlpha = aEnv * 0.92;
+          ctx.strokeStyle = g % 2 === 0 ? pal.sec : pal.pri;
+          ctx.lineWidth = 2.6 * u;
+          ctx.beginPath();
+          if (m === 'helix') {
+            for (let k = 0; k < 6; k++) {
+              const ka = (k / 6) * Math.PI * 2;
+              if (k === 0) ctx.moveTo(Math.cos(ka) * 24 * sc, Math.sin(ka) * 24 * sc);
+              else ctx.lineTo(Math.cos(ka) * 24 * sc, Math.sin(ka) * 24 * sc);
+            }
+            ctx.closePath();
+          } else {
+            ctx.arc(0, 0, 22 * sc, 0, Math.PI * 2);
+          }
+          ctx.stroke();
+          ctx.fillStyle = pal.glow + '0.28)';
+          ctx.fill();
+          ctx.restore();
+
+          // Launched Celestial Weapon Spear/Sword from each gate
+          const fireFrac = ((p * 2.4 - g * 0.12) % 1 + 1) % 1;
+          const wx = gx + (tx - gx) * fireFrac;
+          const wy = gy + (ty - gy) * fireFrac;
+          const aim = Math.atan2(ty - gy, tx - gx);
+          ctx.save();
+          ctx.translate(wx, wy);
+          ctx.rotate(aim);
+          ctx.globalAlpha = aEnv * 0.96;
+          ctx.fillStyle = g % 2 === 0 ? '#ffffff' : pal.sec;
+          ctx.strokeStyle = pal.pri;
+          ctx.lineWidth = 2 * u;
+          ctx.beginPath();
+          ctx.moveTo(28 * sc, 0);
+          ctx.lineTo(-14 * sc, -6 * sc);
+          ctx.lineTo(-22 * sc, 0);
+          ctx.lineTo(-14 * sc, 6 * sc);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+      } else if (key === 'H') {
+        // [H] ORBITAL KINETIC DROP ("Rods from God")
+        const rods = 3;
+        for (let r = 0; r < rods; r++) {
+          const rx = tx + (r - 1) * 76 * u;
+          const dropP = Math.max(0, Math.min(1, (p - r * 0.14) / 0.34));
+          const impactP = Math.max(0, (p - (r * 0.14 + 0.30)) / 0.50);
+          const rodY = -60 + (ty + 60) * Math.min(1, dropP * 1.15);
+          if (dropP > 0 && impactP < 0.85) {
+            ctx.save();
+            ctx.globalAlpha = aEnv * (1 - impactP);
+            const grad = ctx.createLinearGradient(rx, Math.max(0, rodY - 260 * u), rx, rodY);
+            grad.addColorStop(0, 'rgba(255,255,255,0)');
+            grad.addColorStop(0.6, pal.pri);
+            grad.addColorStop(1, '#ffffff');
+            ctx.fillStyle = grad;
+            ctx.fillRect(rx - 7 * sc, Math.max(0, rodY - 260 * u), 14 * sc, Math.min(260 * u, rodY + 60));
+            // Pointed Tungsten/Crystal/Obsidian rod tip
+            ctx.fillStyle = pal.sec;
+            ctx.beginPath();
+            ctx.moveTo(rx, rodY + 18 * sc);
+            ctx.lineTo(rx - 9 * sc, rodY - 10 * sc);
+            ctx.lineTo(rx + 9 * sc, rodY - 10 * sc);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
+          if (impactP > 0 && impactP < 1) {
+            ctx.save();
+            ctx.globalAlpha = aEnv * (1 - impactP);
+            ctx.strokeStyle = r === 1 ? '#ffffff' : pal.sec;
+            ctx.lineWidth = (4.5 - impactP * 3) * u;
+            ctx.beginPath();
+            ctx.ellipse(rx, ty, (24 + impactP * 115) * sc, (12 + impactP * 44) * sc, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+      } else if (key === 'J') {
+        // [J] 3D MONOLITH CRUSH ("Tesseract Prison")
+        const clamp = p < 0.45 ? p / 0.45 : (p < 0.75 ? 1 : Math.max(0, 1 - (p - 0.75) / 0.25));
+        const boxW = (170 - clamp * 96) * sc;
+        const boxH = (120 - clamp * 64) * sc;
+        const rot = el * (m === 'helix' ? 0.0022 : 0.0011);
+        ctx.save();
+        ctx.translate(tx, ty);
+        ctx.globalAlpha = aEnv * 0.92;
+        const pts = [
+          [-boxW, -boxH], [boxW, -boxH], [boxW, boxH], [-boxW, boxH]
+        ];
+        const depth = 26 * sc;
+        const dx = Math.cos(rot) * depth;
+        const dy = Math.sin(rot) * depth * 0.65;
+        ctx.strokeStyle = pal.pri;
+        ctx.lineWidth = 3.2 * u;
+        ctx.fillStyle = pal.glow + '0.22)';
+        // Back face
+        ctx.beginPath();
+        pts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt[0] + dx, pt[1] + dy) : ctx.lineTo(pt[0] + dx, pt[1] + dy));
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Front face
+        ctx.strokeStyle = pal.sec;
+        ctx.beginPath();
+        pts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt[0] - dx, pt[1] - dy) : ctx.lineTo(pt[0] - dx, pt[1] - dy));
+        ctx.closePath(); ctx.stroke();
+        // Connecting 3D tesseract struts
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.8 * u;
+        pts.forEach(pt => {
+          ctx.beginPath();
+          ctx.moveTo(pt[0] - dx, pt[1] - dy);
+          ctx.lineTo(pt[0] + dx, pt[1] + dy);
+          ctx.stroke();
+        });
+        ctx.restore();
+      } else if (key === 'K') {
+        // [K] ZODIAC CONSTELLATION COLLAPSE ("Star-Map Judgment")
+        const stars = 7;
+        const implode = Math.max(0, (p - 0.52) / 0.48);
+        const spread = (1 - implode * 0.88) * sc;
+        const nodes = [];
+        for (let i = 0; i < stars; i++) {
+          const ang = (i / stars) * Math.PI * 2 + el * 0.0015;
+          const r = (95 + (i % 2) * 52) * spread;
+          nodes.push([tx + Math.cos(ang) * r, ty + Math.sin(ang) * r * 0.72]);
+        }
+        ctx.save();
+        ctx.globalAlpha = aEnv * 0.92;
+        ctx.strokeStyle = pal.pri;
+        ctx.lineWidth = 2.2 * u;
+        ctx.beginPath();
+        for (let i = 0; i < stars; i++) {
+          const nxt = nodes[(i + 2) % stars];
+          ctx.moveTo(nodes[i][0], nodes[i][1]);
+          ctx.lineTo(nxt[0], nxt[1]);
+        }
+        ctx.stroke();
+        nodes.forEach(([nx, ny], idx) => {
+          ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : pal.sec;
+          ctx.beginPath();
+          ctx.arc(nx, ny, (6 + (1 - implode) * 3) * sc, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        if (implode > 0.2) {
+          ctx.fillStyle = pal.sec;
+          ctx.beginPath();
+          ctx.arc(tx, ty, (24 + implode * 58) * sc, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      } else if (key === 'C') {
+        // [C] CHRONOS PHANTOM REPLAY ("Time-Echo Salvo")
+        const echoes = 3;
+        for (let e = 0; e < echoes; e++) {
+          const offset = (e - 1) * 92 * u;
+          const ex = sx + offset;
+          const ey = sy - 22 * u - Math.abs(e - 1) * 18 * u;
+          const pulse = ((p * 3 - e * 0.22) % 1 + 1) % 1;
+          // Phantom ship silhouette
+          ctx.save();
+          ctx.translate(ex, ey);
+          ctx.globalAlpha = aEnv * 0.58;
+          ctx.strokeStyle = pal.pri;
+          ctx.fillStyle = pal.glow + '0.28)';
+          ctx.lineWidth = 2 * u;
+          ctx.beginPath();
+          ctx.moveTo(0, -24 * sc); ctx.lineTo(20 * sc, 14 * sc); ctx.lineTo(0, 6 * sc); ctx.lineTo(-20 * sc, 14 * sc);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.restore();
+          // Echo beam/salvo bolt
+          const bx = ex + (tx - ex) * pulse;
+          const by = ey + (ty - ey) * pulse;
+          ctx.save();
+          ctx.globalAlpha = aEnv * 0.94;
+          ctx.strokeStyle = e === 1 ? pal.sec : pal.pri;
+          ctx.lineWidth = 5.5 * sc;
+          ctx.beginPath();
+          ctx.moveTo(ex, ey - 16 * sc);
+          ctx.lineTo(bx, by);
+          ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(bx, by, 9 * sc, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      } else if (key === 'V') {
+        // [V] FLOATING GAUSS ACCELERATOR ("Orbital Rail-Coils")
+        const coils = 5;
+        ctx.save();
+        ctx.globalAlpha = aEnv * 0.92;
+        for (let c = 0; c < coils; c++) {
+          const cf = (c + 0.5) / coils;
+          const cx = sx + (tx - sx) * cf;
+          const cy = sy + (ty - sy) * cf;
+          const ang = Math.atan2(ty - sy, tx - sx) + Math.PI * 0.5;
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(ang);
+          ctx.strokeStyle = c % 2 === 0 ? pal.pri : pal.sec;
+          ctx.lineWidth = 3.2 * u;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, (34 - c * 2.5) * sc, 10 * sc, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+        // Hyper-accelerated core rail lance
+        const boltP = ((p * 2.8) % 1);
+        const bx = sx + (tx - sx) * boltP;
+        const by = sy + (ty - sy) * boltP;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 7 * sc;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy); ctx.lineTo(tx, ty);
+        ctx.stroke();
+        ctx.fillStyle = pal.sec;
+        ctx.beginPath();
+        ctx.arc(bx, by, 14 * sc, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      } else if (key === 'B') {
+        // [B] COSMIC BEAST SUMMON ("Leviathan / Dragon / Pegasus Bite")
+        const chomp = p < 0.48 ? Math.sin((p / 0.48) * Math.PI * 0.5) : 1.0;
+        const jawGap = (1 - chomp * 0.88) * 115 * sc;
+        ctx.save();
+        ctx.translate(tx, ty);
+        ctx.globalAlpha = aEnv * 0.94;
+        for (const dir of [-1, 1]) {
+          ctx.save();
+          ctx.translate(0, dir * jawGap);
+          ctx.scale(1, dir);
+          ctx.fillStyle = pal.glow + '0.38)';
+          ctx.strokeStyle = dir === -1 ? pal.sec : pal.pri;
+          ctx.lineWidth = 3.2 * u;
+          ctx.beginPath();
+          ctx.moveTo(-78 * sc, -36 * sc);
+          ctx.lineTo(-28 * sc, -58 * sc);
+          ctx.lineTo(0, -14 * sc);
+          ctx.lineTo(28 * sc, -58 * sc);
+          ctx.lineTo(78 * sc, -36 * sc);
+          ctx.lineTo(46 * sc, 8 * sc);
+          ctx.lineTo(18 * sc, -8 * sc);
+          ctx.lineTo(0, 14 * sc);
+          ctx.lineTo(-18 * sc, -8 * sc);
+          ctx.lineTo(-46 * sc, 8 * sc);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          ctx.restore();
+        }
+        if (chomp > 0.85) {
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 56 * sc, 24 * sc, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      } else if (key === 'N') {
+        // [N] RHYTHMIC CYBER-GRID SLICER ("3-Cut Execution")
+        const cuts = [
+          { t0: 0.05, a: -0.58, len: 185 },
+          { t0: 0.30, a: 0.62,  len: 195 },
+          { t0: 0.55, a: 0.02,  len: 230 }
+        ];
+        ctx.save();
+        ctx.translate(tx, ty);
+        cuts.forEach((ct, idx) => {
+          if (p < ct.t0) return;
+          const cp = Math.min(1, (p - ct.t0) / 0.22);
+          ctx.save();
+          ctx.rotate(ct.a);
+          ctx.globalAlpha = aEnv * (idx === 2 ? 1.0 : 0.88);
+          ctx.strokeStyle = idx === 2 ? '#ffffff' : (idx === 0 ? pal.pri : pal.sec);
+          ctx.lineWidth = (idx === 2 ? 7 : 5) * sc * (1.2 - cp * 0.4);
+          ctx.beginPath();
+          ctx.moveTo(-ct.len * sc * cp, 0);
+          ctx.lineTo(ct.len * sc * cp, 0);
+          ctx.stroke();
+          ctx.restore();
+        });
+        ctx.restore();
+      } else if (key === 'M') {
+        // [M] COSMIC CHAIN & ANCHOR UPPERCUT ("Gravity Tether")
+        const shootP = Math.min(1, p / 0.38);
+        const ax = sx + (tx - sx) * shootP;
+        const ay = sy + (ty - sy) * shootP;
+        ctx.save();
+        ctx.globalAlpha = aEnv * 0.94;
+        // Chain links
+        const links = 12;
+        for (let l = 0; l <= links; l++) {
+          const lf = l / links;
+          const lx = sx + (ax - sx) * lf + Math.sin(lf * Math.PI * 3 + el * 0.02) * 8 * u;
+          const ly = sy + (ay - sy) * lf;
+          ctx.strokeStyle = l % 2 === 0 ? pal.sec : pal.pri;
+          ctx.lineWidth = 3 * u;
+          ctx.beginPath();
+          ctx.ellipse(lx, ly, 7 * sc, 11 * sc, l * 0.5, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        // Heavy Anchor head
+        ctx.save();
+        ctx.translate(ax, ay);
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = pal.pri;
+        ctx.lineWidth = 3 * u;
+        ctx.beginPath();
+        ctx.moveTo(0, -24 * sc);
+        ctx.lineTo(22 * sc, 8 * sc);
+        ctx.lineTo(8 * sc, 4 * sc);
+        ctx.lineTo(0, 18 * sc);
+        ctx.lineTo(-8 * sc, 4 * sc);
+        ctx.lineTo(-22 * sc, 8 * sc);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.restore();
+        ctx.restore();
+      }
+
+      ctx.restore();
+    },
+
     // Front-plane ultra-clean armor impact core hugging the Boss hull (zero giant starbursts, hoops, fractures, or clutter!)
     _drawBossImpactPlume(ctx, mode, impX, impY, beamHalfW, intensity, elapsed, alphaEnv, u = 1.0, skillKind = 'ult') {
       if (alphaEnv <= 0.015 || !Number.isFinite(impX) || !Number.isFinite(impY)) return;
@@ -15762,8 +16174,23 @@
       hud.className = 'oc-desk-hidden';
       const sigDeskMeta = (typeof SkillSystem !== 'undefined' && SkillSystem.getSignatureMeta) ? SkillSystem.getSignatureMeta(curMode, curTier) : { hudName: 'TEMPEST ARRAY' };
       const sigDeskLabel = sigDeskMeta.hudName;
-      const sigDeskShown = (curMode === 'dynamo' || curMode === 'meteor' || curMode === 'helix');
+      const sigDeskShown = false;
+      const extModeCls = curMode === 'helix' ? 'oc-ext-helix' : (curMode === 'meteor' ? 'oc-ext-meteor' : 'oc-ext-dynamo');
+      const extCat = (typeof SkillSystem !== 'undefined' && SkillSystem.EXT_SKILL_CATALOG) ? SkillSystem.EXT_SKILL_CATALOG : {};
+      const extKeys = ['F', 'G', 'H', 'J', 'K', 'C', 'V', 'B', 'N', 'M'];
+      const extHtml = extKeys.map((k) => {
+        const meta = extCat[k] || { label: k };
+        const lbl = (meta[curMode] && meta[curMode].short) || meta.label || k;
+        return '<div class="oc-desk-ext-btn ' + extModeCls + ' is-ready" data-ext-key="' + k + '" id="ocDeskExt_' + k + '" title="[' + k + '] ' + lbl + '">' +
+          '<span class="oc-desk-ext-key">' + k + '</span>' +
+          '<span class="oc-desk-ext-lbl">' + lbl + '</span>' +
+          '<span class="oc-desk-ext-cd" id="ocDeskExtCd_' + k + '">RDY</span>' +
+          '<div class="oc-desk-ext-bar" id="ocDeskExtBar_' + k + '"></div>' +
+        '</div>';
+      }).join('');
       hud.innerHTML =
+        '<div id="ocDeskExtRow">' + extHtml + '</div>' +
+        '<div class="oc-desk-main-row">' +
         '<div class="oc-desk-chip" data-skill="gun" id="ocDeskGunChip">' +
           '<span class="oc-desk-keycap">A</span>' +
           '<span class="oc-desk-emblem" id="ocDeskGunEmb">' + this._buildTouchPadArtwork(curMode, 'gun', curTier) + '</span>' +
@@ -15799,14 +16226,6 @@
           '</div>' +
           '<div class="oc-desk-cdbar" id="ocDeskPulseBar"></div>' +
         '</div>' +
-        '<div class="oc-desk-chip' + (curMode === 'meteor' ? ' oc-sig-meteor' : (curMode === 'helix' ? ' oc-sig-helix' : '')) + (sigDeskShown ? ' is-ready' : ' oc-desk-sig-hidden') + '" data-skill="sig" id="ocDeskSigChip">' +
-          '<span class="oc-desk-keycap">F</span>' +
-          '<span class="oc-desk-emblem" id="ocDeskSigEmb">' + this._buildTouchPadArtwork(curMode, 'sig', curTier) + '</span>' +
-          '<div class="oc-desk-meta">' +
-            '<span class="oc-desk-name" id="ocDeskSigName">' + sigDeskLabel + '</span>' +
-            '<span class="oc-desk-status" id="ocDeskSigStatus">READY</span>' +
-          '</div>' +
-          '<div class="oc-desk-cdbar" id="ocDeskSigBar"></div>' +
         '</div>';
 
       host.appendChild(hud);
@@ -15877,6 +16296,24 @@
           if (state.active && !state.paused) SkillSystem.castSignature(performance.now());
         });
       }
+      this.deskExtBtns = {};
+      ['F', 'G', 'H', 'J', 'K', 'C', 'V', 'B', 'N', 'M'].forEach((k) => {
+        const btn = hud.querySelector('#ocDeskExt_' + k);
+        if (btn) {
+          this.deskExtBtns[k] = {
+            btn,
+            cd: hud.querySelector('#ocDeskExtCd_' + k),
+            bar: hud.querySelector('#ocDeskExtBar_' + k),
+            lbl: btn.querySelector('.oc-desk-ext-lbl')
+          };
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (state.active && !state.paused && typeof SkillSystem !== 'undefined' && SkillSystem.castExtSkill) {
+              SkillSystem.castExtSkill(k, performance.now());
+            }
+          });
+        }
+      });
 
       this._cachedDeskHidden = true;
       this._cachedRealmMode = null;
@@ -16385,6 +16822,39 @@
             }
           }
         }
+        if (this.deskExtBtns && typeof SkillSystem !== 'undefined' && SkillSystem.EXT_SKILL_CATALOG) {
+          const curMode = (typeof state !== 'undefined' && state.catcherType === 'helix') ? 'helix' : ((typeof state !== 'undefined' && state.catcherType === 'meteor') ? 'meteor' : 'dynamo');
+          const modeCls = 'oc-ext-' + curMode;
+          const activeSet = new Set((SkillSystem.extActives || []).map(a => a.key));
+          for (const k of ['F', 'G', 'H', 'J', 'K', 'C', 'V', 'B', 'N', 'M']) {
+            const ref = this.deskExtBtns[k];
+            if (!ref || !ref.btn) continue;
+            const meta = SkillSystem.EXT_SKILL_CATALOG[k];
+            const cdMax = (meta && meta.cooldownMs) || 14000;
+            const cdRem = isPrac ? 0 : Math.max(0, (SkillSystem.extCds && SkillSystem.extCds[k]) || 0);
+            const isAct = activeSet.has(k);
+            const onCd = cdRem > 0 && !isAct;
+            const isRdy = cdRem <= 0 && !isAct;
+            const modeMeta = meta && meta[curMode];
+            if (ref.lbl && modeMeta && modeMeta.short && ref.lbl.textContent !== modeMeta.short) {
+              ref.lbl.textContent = modeMeta.short;
+            }
+            if (cache['extMode_' + k] !== modeCls) {
+              cache['extMode_' + k] = modeCls;
+              ref.btn.classList.remove('oc-ext-dynamo', 'oc-ext-helix', 'oc-ext-meteor');
+              ref.btn.classList.add(modeCls);
+            }
+            ref.btn.classList.toggle('is-active', isAct);
+            ref.btn.classList.toggle('on-cooldown', onCd);
+            ref.btn.classList.toggle('is-ready', isRdy);
+            const txt = isAct ? 'ACT' : (onCd ? `${Math.ceil(cdRem / 1000)}s` : 'RDY');
+            if (ref.cd && ref.cd.textContent !== txt) ref.cd.textContent = txt;
+            if (ref.bar) {
+              const pct = onCd ? Math.round((cdRem / cdMax) * 100) : 0;
+              ref.bar.style.setProperty('--cd-pct', `${pct}%`);
+            }
+          }
+        }
       }
     },
 
@@ -16457,6 +16927,106 @@
     skill2CdMs: 0,
     ultCdMs: 0,
     signatureCdMs: 0,
+    extCds: {},
+    extActives: [],
+    EXT_SKILL_CATALOG: {
+      F: { cooldownMs: 14000, durationMs: 1850, ticks: 5, dynamo: { short: 'ARC BREAK', name: 'Arc-Weld Reality Break' }, helix: { short: 'PRISM BREAK', name: 'Kaleidoscope Reality Break' }, meteor: { short: 'OBSIDIAN BRK', name: 'Volcanic Glass Break' } },
+      G: { cooldownMs: 15000, durationMs: 2100, ticks: 7, dynamo: { short: 'RAIL GATE', name: 'Tesla Armory Portals' }, helix: { short: 'PRISM GATE', name: 'Crystal Armory Portals' }, meteor: { short: 'SOLAR GATE', name: 'Solar Armory Portals' } },
+      H: { cooldownMs: 16000, durationMs: 1950, ticks: 4, dynamo: { short: 'TUNGSTEN', name: 'Orbital Tungsten Drop' }, helix: { short: 'SPIRE DROP', name: 'Diamond Spire Drop' }, meteor: { short: 'MAGMA RODS', name: 'Obsidian Meteor Drop' } },
+      J: { cooldownMs: 15500, durationMs: 2050, ticks: 5, dynamo: { short: 'TESLA CUBE', name: 'Tesla Tesseract Crush' }, helix: { short: 'PRISM CUBE', name: 'Amethyst Tesseract Crush' }, meteor: { short: 'BASALT CUBE', name: 'Molten Monolith Crush' } },
+      K: { cooldownMs: 17000, durationMs: 2200, ticks: 6, dynamo: { short: 'ASTROLABE', name: 'Electric Zodiac Collapse' }, helix: { short: 'STAR PRISM', name: 'Prismatic Star-Map Judgment' }, meteor: { short: 'SOLAR MAP', name: 'Corona Star-Map Collapse' } },
+      C: { cooldownMs: 13500, durationMs: 1800, ticks: 6, dynamo: { short: 'VOLT ECHO', name: 'Chronos Volt-Echo Salvo' }, helix: { short: 'PRISM ECHO', name: 'Chronos Prism-Echo Salvo' }, meteor: { short: 'SOLAR ECHO', name: 'Chronos Solar-Echo Salvo' } },
+      V: { cooldownMs: 14500, durationMs: 1900, ticks: 5, dynamo: { short: 'RAIL COILS', name: 'Orbital Gauss Rail-Coils' }, helix: { short: 'LENS ARRAY', name: 'Photonic Focus Coils' }, meteor: { short: 'FORGE COILS', name: 'Plasma Accelerator Rings' } },
+      B: { cooldownMs: 16500, durationMs: 1950, ticks: 4, dynamo: { short: 'PEGASUS', name: 'Thunder-Pegasus Bite' }, helix: { short: 'LEVIATHAN', name: 'Crystal Leviathan Bite' }, meteor: { short: 'DRAGON BITE', name: 'Solar Dragon Bite' } },
+      N: { cooldownMs: 13000, durationMs: 1650, ticks: 3, dynamo: { short: 'CYBER 3-CUT', name: 'Volt-Grid 3-Cut Execution' }, helix: { short: 'PRISM 3-CUT', name: 'Chromatic 3-Cut Execution' }, meteor: { short: 'SOLAR 3-CUT', name: 'Inferno 3-Cut Execution' } },
+      M: { cooldownMs: 15000, durationMs: 2000, ticks: 5, dynamo: { short: 'MAG ANCHOR', name: 'Arc-Anchor Gravity Tether' }, helix: { short: 'PRISM CHAIN', name: 'Astral Anchor Gravity Tether' }, meteor: { short: 'TITAN CHAIN', name: 'Magma Anchor Gravity Tether' } }
+    },
+    castExtSkill(key, now = performance.now()) {
+      if (!state.active || state.paused) return false;
+      const k = String(key || '').toUpperCase();
+      const meta = this.EXT_SKILL_CATALOG[k];
+      if (!meta) return false;
+      if (!this.extCds) this.extCds = {};
+      if (!this.extActives) this.extActives = [];
+      const cdRem = state.isPracticeMode ? 0 : Math.max(0, this.extCds[k] || 0);
+      if (cdRem > 0 || this.extActives.some(a => a.key === k)) {
+        audio.playCooldownReject();
+        return false;
+      }
+      const mode = (state.catcherType === 'helix') ? 'helix' : (state.catcherType === 'meteor' ? 'meteor' : 'dynamo');
+      const tier = Math.max(1, Math.min(10, Math.floor(state.coreTier || 1)));
+      const w = Math.max(320, state.width || 1280);
+      const h = Math.max(320, state.height || 800);
+      const sx = (state.catcherX || 0.5) * w;
+      const sy = (state.catcherY || 0.82) * h;
+      const boss = (typeof BossSystem !== 'undefined' && BossSystem.boss && BossSystem.boss.hp > 0) ? BossSystem.boss : null;
+      const tx = boss ? boss.x : w * 0.5;
+      const ty = boss ? boss.y : h * 0.24;
+      const budget = this.getSignatureCombatBudget(tier, mode, boss);
+      const eff = {
+        id: ++this._sigSeq,
+        key: k,
+        mode,
+        tier,
+        sx, sy, tx, ty,
+        startAt: now,
+        durationMs: meta.durationMs,
+        ticksTotal: meta.ticks,
+        ticksDone: 0,
+        _budget: budget
+      };
+      this.extActives.push(eff);
+      this.extCds[k] = state.isPracticeMode ? 0 : meta.cooldownMs;
+      if (k === 'F') this.signatureCdMs = state.isPracticeMode ? 0 : meta.cooldownMs;
+      if (k === 'M' && boss) boss.tetherUntil = Math.max(boss.tetherUntil || 0, now + 2600);
+      const modeMeta = meta[mode] || { name: k };
+      state._activeMoveBurst = { name: `[${k}] ${modeMeta.name}`, damage: 0, expiresAt: now + meta.durationMs + 700 };
+      state.signaturesCastTotal = (state.signaturesCastTotal || 0) + 1;
+      if (audio && audio.playCalderaNova) audio.playCalderaNova();
+      TouchFireControls.syncSkillCooldownUI();
+      return true;
+    },
+    _tickExtSkills(dtMs, ctx, now, w, h, u) {
+      if (this.extCds) {
+        for (const k of Object.keys(this.extCds)) {
+          if (this.extCds[k] > 0) this.extCds[k] = Math.max(0, this.extCds[k] - dtMs);
+        }
+      }
+      if (!this.extActives || this.extActives.length === 0) return;
+      for (let i = this.extActives.length - 1; i >= 0; i--) {
+        const eff = this.extActives[i];
+        const el = now - eff.startAt;
+        if (el >= eff.durationMs) {
+          this.extActives.splice(i, 1);
+          continue;
+        }
+        const boss = (typeof BossSystem !== 'undefined' && BossSystem.boss && BossSystem.boss.hp > 0) ? BossSystem.boss : null;
+        if (boss) { eff.tx = boss.x; eff.ty = boss.y; }
+        eff.sx = (state.catcherX || 0.5) * w;
+        eff.sy = (state.catcherY || 0.82) * h;
+        const targetTicks = Math.min(eff.ticksTotal, Math.floor((el / eff.durationMs) * eff.ticksTotal) + 1);
+        while (eff.ticksDone < targetTicks) {
+          eff.ticksDone++;
+          if (boss) {
+            const perTick = Math.max(12, Math.round((eff._budget.totalDirect || 80) / eff.ticksTotal));
+            this._applySignatureBossEffect({ mode: eff.mode, tier: eff.tier, _budget: { totalDirect: perTick * eff.ticksTotal, tickDmg: perTick } }, boss, true, boss.x, boss.y, now);
+          }
+          if (typeof PatternEngine !== 'undefined' && PatternEngine.patterns) {
+            const rad = 185 * u;
+            for (let pi = PatternEngine.patterns.length - 1; pi >= 0; pi--) {
+              const pt = PatternEngine.patterns[pi];
+              if (!pt || pt.type === 'good') continue;
+              if (Math.hypot(pt.x - eff.tx, pt.y - eff.ty) <= rad) {
+                this._damageSignatureHazardNode(pt, pi, eff, eff._budget.totalSplash / eff.ticksTotal, eff.mode === 'meteor' ? '#fb923c' : (eff.mode === 'helix' ? '#e879f9' : '#38bdf8'));
+              }
+            }
+          }
+        }
+        if (ctx && QuantumRenderer.drawExtSkillFX) {
+          QuantumRenderer.drawExtSkillFX(ctx, eff, el, eff.durationMs, w, h, u);
+        }
+      }
+    },
     pendingVolleys: [],   // Active 0.3s lock-on reticle telegraphs before missile launch
     impactBursts: [],     // === CHANGED (v392): Short radial lightning bursts on Dynamo ARC SEEKER hit ===
     activeNova: null,     // Active Caldera Nova beam + expanding shockwave
@@ -17092,27 +17662,7 @@
 
     // === CHANGED (v481): Unified Tier I..X Signature Router — 30 Distinct Game × Tier Signatures ===
     castSignature(now = performance.now()) {
-      if (!state.active || state.paused) return false;
-      if (!this.isSignatureUnlocked()) return false;
-      if ((now - (this._lastSigCastWallAt || 0)) < (state.isPracticeMode ? 40 : 90)) return false;
-      const _mKey = (state.catcherType === 'helix') ? 'helix' : (state.catcherType === 'meteor' ? 'meteor' : 'dynamo');
-      const _curTier = Math.max(1, Math.min(10, Math.floor(state.coreTier || 1)));
-      const _meta = this.getSignatureMeta(_mKey, _curTier);
-      const _prevCd = this.signatureCdMs;
-      let _castOk = false;
-      if (this.isHelixTier10Active()) _castOk = this.castOceanPrism(now);
-      else if (this.isMeteorTier10Active()) _castOk = this.castWorldForge(now);
-      else if (this.isDynamoTier10Active()) _castOk = this.castTempestArray(now);
-      else if (_curTier >= 9) _castOk = this.castTier9Signature(_mKey, now);
-      else _castOk = this.castTier1to8Signature(_mKey, _curTier, now);
-      if (_castOk || this.signatureCdMs > _prevCd) {
-        if (this.activeSignature) {
-          this.activeSignature._budget = this.getSignatureCombatBudget(_curTier, _mKey, state.boss);
-        }
-        state.signaturesCastTotal = (state.signaturesCastTotal || 0) + 1;
-        state._activeMoveBurst = { name: `${_meta.name} (Tier ${_curTier} Signature)`, damage: 0, expiresAt: now + (_meta.durationMs || 2400) + 900 };
-      }
-      return _castOk;
+      return this.castExtSkill('F', now);
     },
 
     // === ADDED (v481): TIER I..VIII BESPOKE SIGNATURE MOVES (24 Unique Moves Across Dynamo / Helix / Meteor) ===
@@ -21125,6 +21675,7 @@
         }
       }
       this._tickSignature(clampedDt, ctx, cx, cy, u, dtScale, now, w, h);
+      this._tickExtSkills(clampedDt, ctx, now, w, h, u);
     },
 
     _tickDamagePopupsAndFlashes(dtMs, now) {
@@ -27881,9 +28432,10 @@
             boss.nextHazardAt = Math.max(boss.nextHazardAt || 0, state.postEvolutionStasisUntil + 420);
           } else {
             const novaSlowMult = SkillSystem.activeNova ? 0.18 : 1.0;
+            const tetherSlowMult = (boss.tetherUntil && now < boss.tetherUntil) ? 0.35 : 1.0;
             // Smoothly bounded movement speed scaling across all 20 rounds (never erratic!)
             const roundSpeedFactor = 1 + Math.min(1.15, (boss.round - 1) * 0.055);
-            const speedMult = (boss.enraged ? 1.26 : 1.0) * roundSpeedFactor * novaSlowMult;
+            const speedMult = (boss.enraged ? 1.26 : 1.0) * roundSpeedFactor * novaSlowMult * tetherSlowMult;
             const margin = Math.max(boss.drawW * 0.50, w * 0.14);
             const span = Math.max(40, (w - margin * 2) * 0.5);
             const minX = w * 0.5 - span * 0.94;
@@ -34273,12 +34825,13 @@
         if (!(typeof SkillSystem !== 'undefined' && (SkillSystem.activeNova || SkillSystem.activeSignature))) {
           cycleCoreTier();
         }
-      } else if (!TouchFireControls.isTouch && (e.code === 'KeyF' || e.key === 'f' || e.key === 'F')) {
-        // [F] = TIER IX & TIER X SIGNATURE (no-op below Tier IX; A is dedicated Gun!)
+      } else if (!TouchFireControls.isTouch && (e.code === 'KeyF' || e.key === 'f' || e.key === 'F' || /^Key[GHJKCVBNM]$/.test(e.code) || /^[ghjkcvbnm]$/i.test(e.key))) {
+        // [F, G, H, J, K, C, V, B, N, M] = 10 Signature Arsenal Skills
         e.preventDefault();
-        if (!e.repeat && typeof SkillSystem !== 'undefined' && SkillSystem.isSignatureUnlocked && SkillSystem.isSignatureUnlocked()) {
-          TouchFireControls.heldKeys.add('KeyF');
-          SkillSystem.castSignature(performance.now());
+        const extLetter = (e.code && e.code.startsWith('Key')) ? e.code.slice(3).toUpperCase() : String(e.key || '').toUpperCase();
+        if (!e.repeat && typeof SkillSystem !== 'undefined' && SkillSystem.castExtSkill) {
+          TouchFireControls.heldKeys.add('Key' + extLetter);
+          SkillSystem.castExtSkill(extLetter, performance.now());
         }
       } else if (!TouchFireControls.isTouch && (e.code === 'KeyA' || e.key === 'a' || e.key === 'A')) {
         // [A] = GUN: steady continuous hold fire (manual only, stops immediately on keyup)
