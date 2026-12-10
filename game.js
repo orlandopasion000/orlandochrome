@@ -11892,285 +11892,326 @@
     drawExtSkillFX(ctx, eff, el, dur, w, h, u = 1.0) {
       if (!eff || !eff.key) return;
       const p = Math.max(0, Math.min(1, el / Math.max(1, dur)));
-      const aIn = Math.min(1, p / 0.12);
-      const aOut = p > 0.80 ? Math.max(0, (1 - p) / 0.20) : 1.0;
+      const aIn = Math.min(1, p / 0.10);
+      const aOut = p > 0.78 ? Math.max(0, (1 - p) / 0.22) : 1.0;
       const aEnv = aIn * aOut;
       if (aEnv <= 0.01) return;
 
       const m = eff.mode === 'helix' ? 'helix' : (eff.mode === 'meteor' ? 'meteor' : 'dynamo');
       const palMap = {
-        dynamo: { pri: '#38bdf8', sec: '#fde047', ter: '#7dd3fc', dark: '#0c4a6e', glow: 'rgba(56,189,248,' },
-        helix:  { pri: '#2dd4bf', sec: '#e879f9', ter: '#f0abfc', dark: '#4a044e', glow: 'rgba(232,121,249,' },
-        meteor: { pri: '#f97316', sec: '#fde047', ter: '#ef4444', dark: '#7c2d12', glow: 'rgba(249,115,22,' }
+        dynamo: { pri: '#38bdf8', sec: '#fde047', ter: '#818cf8', dark: 'rgba(14,165,233,', glow: 'rgba(56,189,248,' },
+        helix:  { pri: '#2dd4bf', sec: '#e879f9', ter: '#f472b6', dark: 'rgba(192,38,211,', glow: 'rgba(232,121,249,' },
+        meteor: { pri: '#f97316', sec: '#fef08a', ter: '#ef4444', dark: 'rgba(220,38,38,',  glow: 'rgba(249,115,22,' }
       };
       const pal = palMap[m];
-      const boss = (typeof BossSystem !== 'undefined' && BossSystem.boss && BossSystem.boss.hp > 0) ? BossSystem.boss : null;
+      const boss = (typeof state !== 'undefined' && state.boss && state.boss.hp > 0 && state.boss.phase === 'fighting') ? state.boss : null;
       const tx = boss ? boss.x : (eff.tx || w * 0.5);
       const ty = boss ? boss.y : (eff.ty || h * 0.24);
-      const sx = eff.sx || (typeof state !== 'undefined' ? state.catcherX * w : w * 0.5);
-      const sy = eff.sy || (typeof state !== 'undefined' ? state.catcherY * h : h * 0.82);
+      const sx = (typeof state !== 'undefined' ? state.catcherX * w : (eff.sx || w * 0.5));
+      const sy = (typeof state !== 'undefined' ? state.catcherY * h : (eff.sy || h * 0.82));
       const t = Math.max(1, Math.min(10, eff.tier || 1));
-      const sc = u * (0.92 + t * 0.03);
+      const sc = u * (1.05 + t * 0.04);
       const key = eff.key;
+      const bHitR = boss ? (boss.hitR || 72) : 68 * u;
+
+      // Shared helper: volumetric glow orb
+      const glowOrb = (ox, oy, rad, innerCol, outerCol, alpha) => {
+        if (rad <= 1 || alpha <= 0.01) return;
+        const g = ctx.createRadialGradient(ox, oy, 0, ox, oy, rad);
+        g.addColorStop(0, innerCol);
+        g.addColorStop(0.35, outerCol);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(ox, oy, rad, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      };
+
+      // Shared helper: multi-layered Ultimate-style energy beam (outer sheath + colored plasma + white core)
+      const energyBeam = (x1, y1, x2, y2, width, cOuter, cMid, alpha) => {
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.globalAlpha = alpha * 0.34;
+        ctx.strokeStyle = cOuter;
+        ctx.lineWidth = width * 2.4;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.globalAlpha = alpha * 0.72;
+        ctx.strokeStyle = cMid;
+        ctx.lineWidth = width * 1.15;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.globalAlpha = alpha * 0.98;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = Math.max(2.5, width * 0.42);
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.restore();
+      };
+
+      // Shared helper: jagged lightning arc (Dynamo) / helix ribbon (Helix) / flame curl (Meteor)
+      const drawModeArc = (x1, y1, x2, y2, seed, alpha) => {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.lineCap = 'round';
+        const segs = 9;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        for (let s = 1; s < segs; s++) {
+          const f = s / segs;
+          const bx = x1 + (x2 - x1) * f;
+          const by = y1 + (y2 - y1) * f;
+          const amp = (m === 'dynamo' ? 28 : (m === 'helix' ? 22 : 18)) * sc * Math.sin(f * Math.PI);
+          const off = m === 'dynamo'
+            ? Math.sin(seed * 17.3 + s * 9.1 + el * 0.04) * amp
+            : Math.sin(f * Math.PI * 4 + el * 0.014 + seed) * amp;
+          ctx.lineTo(bx + off, by);
+        }
+        ctx.lineTo(x2, y2);
+        ctx.strokeStyle = m === 'meteor' ? pal.ter : pal.pri;
+        ctx.lineWidth = 6 * sc;
+        ctx.stroke();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.2 * sc;
+        ctx.stroke();
+        ctx.restore();
+      };
 
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
 
+      // Full-screen atmospheric domain wash + ship launch halo (same scale & drama as [D] Ultimate)
+      glowOrb(tx, ty, (260 + t * 14) * u, pal.glow + '0.32)', pal.dark + '0.14)', aEnv * 0.85);
+      glowOrb(sx, sy - 20 * u, 135 * sc, 'rgba(255,255,255,0.45)', pal.glow + '0.28)', aEnv * 0.72);
+
       if (key === 'F') {
-        // [F] DIMENSIONAL GLASS SHATTER ("Reality Break")
-        const crackP = Math.min(1, p / 0.42);
-        const burstP = Math.max(0, (p - 0.36) / 0.64);
-        const rad = (m === 'helix' ? 148 : (m === 'meteor' ? 156 : 142)) * sc;
-        const shards = m === 'helix' ? 14 : (m === 'meteor' ? 11 : 12);
+        // [F] DIMENSIONAL GLASS SHATTER ("Reality Break") — full-arena mirror fracture + radial reality-rupture burst
+        const crackP = Math.min(1, p / 0.36);
+        const burstP = Math.max(0, (p - 0.32) / 0.68);
+        const rad = Math.max(w, h) * 0.48 * crackP;
+        const planes = 18;
         ctx.save();
         ctx.translate(tx, ty);
-        for (let i = 0; i < shards; i++) {
-          const ang = (i / shards) * Math.PI * 2 + (m === 'helix' ? el * 0.0014 : 0.2);
-          const dist = burstP > 0 ? (18 + burstP * (m === 'meteor' ? 135 : 155)) * sc : (rad * (1 - crackP * 0.72));
-          const px = Math.cos(ang) * dist;
-          const py = Math.sin(ang) * dist * 0.78;
-          ctx.save();
-          ctx.translate(px, py);
-          ctx.rotate(ang + burstP * (i % 2 === 0 ? 1.8 : -1.8));
-          ctx.globalAlpha = aEnv * (0.85 - burstP * 0.35);
-          ctx.fillStyle = i % 2 === 0 ? pal.pri : pal.sec;
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 1.6 * u;
+        // Domain distortion rings
+        for (let r = 0; r < 3; r++) {
+          const rp = ((p * 2.2 - r * 0.25) % 1 + 1) % 1;
+          ctx.globalAlpha = aEnv * (1 - rp) * 0.65;
+          ctx.strokeStyle = r % 2 === 0 ? pal.pri : pal.sec;
+          ctx.lineWidth = (5 - rp * 3) * u;
           ctx.beginPath();
-          if (m === 'dynamo') {
-            ctx.moveTo(0, -18 * sc); ctx.lineTo(12 * sc, -4 * sc); ctx.lineTo(8 * sc, 16 * sc); ctx.lineTo(-10 * sc, 12 * sc);
-          } else if (m === 'helix') {
-            ctx.moveTo(0, -22 * sc); ctx.lineTo(11 * sc, 0); ctx.lineTo(0, 22 * sc); ctx.lineTo(-11 * sc, 0);
-          } else {
-            ctx.moveTo(-14 * sc, -14 * sc); ctx.lineTo(16 * sc, -6 * sc); ctx.lineTo(10 * sc, 18 * sc); ctx.lineTo(-12 * sc, 8 * sc);
-          }
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-          ctx.restore();
-          // Fracture web lines
-          ctx.globalAlpha = aEnv * (1 - burstP * 0.7) * 0.85;
-          ctx.strokeStyle = m === 'meteor' ? pal.ter : pal.sec;
-          ctx.lineWidth = (m === 'dynamo' ? 2.2 : 1.8) * u;
-          ctx.beginPath();
-          ctx.moveTo(0, 0);
-          const midA = ang + (i % 2 === 0 ? 0.16 : -0.16);
-          ctx.lineTo(Math.cos(midA) * rad * 0.45 * crackP, Math.sin(midA) * rad * 0.36 * crackP);
-          ctx.lineTo(Math.cos(ang) * rad * crackP, Math.sin(ang) * rad * 0.8 * crackP);
+          ctx.ellipse(0, 0, (60 + rp * 320) * sc, (42 + rp * 220) * sc, r * 0.4, 0, Math.PI * 2);
           ctx.stroke();
         }
-        if (burstP > 0 && burstP < 0.55) {
-          ctx.globalAlpha = aEnv * (1 - burstP / 0.55) * 0.9;
-          ctx.fillStyle = '#ffffff';
+        // Full-screen fracture lines + 3D glass shard storm
+        for (let i = 0; i < planes; i++) {
+          const ang = (i / planes) * Math.PI * 2 + (m === 'helix' ? el * 0.0012 : 0.18);
+          const dist = burstP > 0 ? (28 + burstP * 380) * sc : (240 * sc * (1 - crackP * 0.78));
+          const sxp = Math.cos(ang) * dist;
+          const syp = Math.sin(ang) * dist * 0.80;
+          // Mirror crack beam
+          energyBeam(0, 0, Math.cos(ang) * rad, Math.sin(ang) * rad * 0.82, (3.2 - burstP * 1.4) * sc, pal.pri, pal.sec, aEnv * (1 - burstP * 0.55));
+          // Shards
+          ctx.save();
+          ctx.translate(sxp, syp);
+          ctx.rotate(ang + burstP * (i % 2 === 0 ? 3.2 : -3.2));
+          ctx.globalAlpha = aEnv * (0.94 - burstP * 0.3);
+          const gSh = ctx.createLinearGradient(-22 * sc, -22 * sc, 22 * sc, 22 * sc);
+          gSh.addColorStop(0, '#ffffff');
+          gSh.addColorStop(0.5, i % 2 === 0 ? pal.pri : pal.sec);
+          gSh.addColorStop(1, pal.ter);
+          ctx.fillStyle = gSh;
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2 * u;
           ctx.beginPath();
-          ctx.arc(0, 0, (42 + burstP * 60) * sc, 0, Math.PI * 2);
-          ctx.fill();
+          if (m === 'dynamo') {
+            ctx.moveTo(0, -34 * sc); ctx.lineTo(22 * sc, -8 * sc); ctx.lineTo(14 * sc, 30 * sc); ctx.lineTo(-18 * sc, 20 * sc);
+          } else if (m === 'helix') {
+            ctx.moveTo(0, -38 * sc); ctx.lineTo(19 * sc, 0); ctx.lineTo(0, 38 * sc); ctx.lineTo(-19 * sc, 0);
+          } else {
+            ctx.moveTo(-26 * sc, -24 * sc); ctx.lineTo(30 * sc, -10 * sc); ctx.lineTo(18 * sc, 32 * sc); ctx.lineTo(-22 * sc, 16 * sc);
+          }
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.restore();
+        }
+        if (burstP > 0 && burstP < 0.7) {
+          glowOrb(0, 0, (140 + burstP * 220) * sc, '#ffffff', pal.sec, aEnv * (1 - burstP / 0.7));
         }
         ctx.restore();
       } else if (key === 'G') {
-        // [G] CELESTIAL ARMORY PORTALS ("Gate of Babylon")
-        const gates = 7;
+        // [G] CELESTIAL ARMORY PORTALS ("Gate of Babylon") — 9 golden/prismatic/solar sky-gates unleashing blazing weapon beams
+        const gates = 9;
         for (let g = 0; g < gates; g++) {
           const frac = (g / (gates - 1)) - 0.5;
-          const gx = sx + frac * Math.min(w * 0.64, 440 * u);
-          const gy = sy - (68 + Math.abs(frac) * 90) * u;
-          const gSpin = el * 0.005 * (g % 2 === 0 ? 1 : -1);
-          // Portal halo
+          const gx = w * 0.5 + frac * Math.min(w * 0.86, 860 * u);
+          const gy = sy - (110 + (1 - Math.abs(frac) * 1.4) * 120) * u;
+          glowOrb(gx, gy, 56 * sc, '#ffffff', g % 2 === 0 ? pal.sec : pal.pri, aEnv * 0.75);
           ctx.save();
           ctx.translate(gx, gy);
-          ctx.rotate(gSpin);
-          ctx.globalAlpha = aEnv * 0.92;
+          ctx.rotate(el * 0.004 * (g % 2 === 0 ? 1 : -1));
+          ctx.globalAlpha = aEnv * 0.96;
           ctx.strokeStyle = g % 2 === 0 ? pal.sec : pal.pri;
-          ctx.lineWidth = 2.6 * u;
+          ctx.lineWidth = 3.5 * u;
           ctx.beginPath();
           if (m === 'helix') {
             for (let k = 0; k < 6; k++) {
               const ka = (k / 6) * Math.PI * 2;
-              if (k === 0) ctx.moveTo(Math.cos(ka) * 24 * sc, Math.sin(ka) * 24 * sc);
-              else ctx.lineTo(Math.cos(ka) * 24 * sc, Math.sin(ka) * 24 * sc);
+              k === 0 ? ctx.moveTo(Math.cos(ka) * 38 * sc, Math.sin(ka) * 38 * sc) : ctx.lineTo(Math.cos(ka) * 38 * sc, Math.sin(ka) * 38 * sc);
             }
             ctx.closePath();
           } else {
-            ctx.arc(0, 0, 22 * sc, 0, Math.PI * 2);
+            ctx.arc(0, 0, 36 * sc, 0, Math.PI * 2);
           }
           ctx.stroke();
-          ctx.fillStyle = pal.glow + '0.28)';
-          ctx.fill();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.6 * u;
+          ctx.beginPath(); ctx.arc(0, 0, 24 * sc, 0, Math.PI * 2); ctx.stroke();
           ctx.restore();
 
-          // Launched Celestial Weapon Spear/Sword from each gate
-          const fireFrac = ((p * 2.4 - g * 0.12) % 1 + 1) % 1;
+          // Continuous glowing weapon trail + giant spear/greatsword
+          const fireFrac = ((p * 2.8 - g * 0.09) % 1 + 1) % 1;
           const wx = gx + (tx - gx) * fireFrac;
           const wy = gy + (ty - gy) * fireFrac;
+          energyBeam(gx, gy, wx, wy, 5.5 * sc, pal.pri, pal.sec, aEnv * 0.85);
           const aim = Math.atan2(ty - gy, tx - gx);
           ctx.save();
           ctx.translate(wx, wy);
           ctx.rotate(aim);
-          ctx.globalAlpha = aEnv * 0.96;
-          ctx.fillStyle = g % 2 === 0 ? '#ffffff' : pal.sec;
-          ctx.strokeStyle = pal.pri;
-          ctx.lineWidth = 2 * u;
+          ctx.globalAlpha = aEnv;
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = pal.sec;
+          ctx.lineWidth = 3 * u;
           ctx.beginPath();
-          ctx.moveTo(28 * sc, 0);
-          ctx.lineTo(-14 * sc, -6 * sc);
-          ctx.lineTo(-22 * sc, 0);
-          ctx.lineTo(-14 * sc, 6 * sc);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
+          ctx.moveTo(46 * sc, 0); ctx.lineTo(-18 * sc, -11 * sc); ctx.lineTo(-32 * sc, 0); ctx.lineTo(-18 * sc, 11 * sc);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
           ctx.restore();
         }
       } else if (key === 'H') {
-        // [H] ORBITAL KINETIC DROP ("Rods from God")
-        const rods = 3;
+        // [H] ORBITAL KINETIC DROP ("Rods from God") — 5 massive orbital sky-pillars slamming down with Mach cones & shockwaves
+        const rods = 5;
         for (let r = 0; r < rods; r++) {
-          const rx = tx + (r - 1) * 76 * u;
-          const dropP = Math.max(0, Math.min(1, (p - r * 0.14) / 0.34));
-          const impactP = Math.max(0, (p - (r * 0.14 + 0.30)) / 0.50);
-          const rodY = -60 + (ty + 60) * Math.min(1, dropP * 1.15);
-          if (dropP > 0 && impactP < 0.85) {
-            ctx.save();
-            ctx.globalAlpha = aEnv * (1 - impactP);
-            const grad = ctx.createLinearGradient(rx, Math.max(0, rodY - 260 * u), rx, rodY);
-            grad.addColorStop(0, 'rgba(255,255,255,0)');
-            grad.addColorStop(0.6, pal.pri);
-            grad.addColorStop(1, '#ffffff');
-            ctx.fillStyle = grad;
-            ctx.fillRect(rx - 7 * sc, Math.max(0, rodY - 260 * u), 14 * sc, Math.min(260 * u, rodY + 60));
-            // Pointed Tungsten/Crystal/Obsidian rod tip
-            ctx.fillStyle = pal.sec;
-            ctx.beginPath();
-            ctx.moveTo(rx, rodY + 18 * sc);
-            ctx.lineTo(rx - 9 * sc, rodY - 10 * sc);
-            ctx.lineTo(rx + 9 * sc, rodY - 10 * sc);
-            ctx.closePath();
-            ctx.fill();
-            ctx.restore();
+          const rx = tx + (r - 2) * 86 * u;
+          const dropP = Math.max(0, Math.min(1, (p - r * 0.09) / 0.28));
+          const impactP = Math.max(0, (p - (r * 0.09 + 0.24)) / 0.55);
+          const rodY = -80 + (ty + 80) * Math.min(1, dropP * 1.15);
+          if (dropP > 0) {
+            energyBeam(rx, 0, rx, rodY, (r === 2 ? 20 : 13) * sc * (1 - impactP * 0.7), pal.pri, pal.sec, aEnv * (1 - impactP * 0.65));
+            // Mach shock-cones along the falling rod
+            for (let c = 0; c < 3; c++) {
+              const cyCone = rodY - (c + 1) * 75 * u;
+              if (cyCone > 0) {
+                ctx.save();
+                ctx.globalAlpha = aEnv * (1 - impactP * 0.8) * 0.85;
+                ctx.strokeStyle = c === 0 ? '#ffffff' : pal.sec;
+                ctx.lineWidth = 3 * u;
+                ctx.beginPath();
+                ctx.ellipse(rx, cyCone, (28 + c * 14) * sc, 9 * sc, 0, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+              }
+            }
           }
           if (impactP > 0 && impactP < 1) {
+            glowOrb(rx, ty, (95 + impactP * 140) * sc, '#ffffff', pal.pri, aEnv * (1 - impactP));
             ctx.save();
             ctx.globalAlpha = aEnv * (1 - impactP);
-            ctx.strokeStyle = r === 1 ? '#ffffff' : pal.sec;
-            ctx.lineWidth = (4.5 - impactP * 3) * u;
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = (7 - impactP * 4.5) * u;
             ctx.beginPath();
-            ctx.ellipse(rx, ty, (24 + impactP * 115) * sc, (12 + impactP * 44) * sc, 0, 0, Math.PI * 2);
+            ctx.ellipse(rx, ty, (40 + impactP * 210) * sc, (18 + impactP * 76) * sc, 0, 0, Math.PI * 2);
             ctx.stroke();
             ctx.restore();
           }
         }
       } else if (key === 'J') {
-        // [J] 3D MONOLITH CRUSH ("Tesseract Prison")
-        const clamp = p < 0.45 ? p / 0.45 : (p < 0.75 ? 1 : Math.max(0, 1 - (p - 0.75) / 0.25));
-        const boxW = (170 - clamp * 96) * sc;
-        const boxH = (120 - clamp * 64) * sc;
-        const rot = el * (m === 'helix' ? 0.0022 : 0.0011);
+        // [J] 3D MONOLITH CRUSH ("Tesseract Prison") — towering 3D nested hypercube + energy beams slamming inward
+        const clamp = p < 0.42 ? p / 0.42 : (p < 0.76 ? 1 : Math.max(0, 1 - (p - 0.76) / 0.24));
+        const boxW = (260 - clamp * 145) * sc;
+        const boxH = (180 - clamp * 95) * sc;
+        const rot = el * (m === 'helix' ? 0.0028 : 0.0014);
+        // 4 corner anchor beams from bottom
+        energyBeam(sx - 120 * u, sy, tx - boxW * 0.6, ty, 6 * sc, pal.pri, pal.sec, aEnv * 0.72);
+        energyBeam(sx + 120 * u, sy, tx + boxW * 0.6, ty, 6 * sc, pal.pri, pal.sec, aEnv * 0.72);
         ctx.save();
         ctx.translate(tx, ty);
-        ctx.globalAlpha = aEnv * 0.92;
-        const pts = [
-          [-boxW, -boxH], [boxW, -boxH], [boxW, boxH], [-boxW, boxH]
-        ];
-        const depth = 26 * sc;
+        const pts = [[-boxW, -boxH], [boxW, -boxH], [boxW, boxH], [-boxW, boxH]];
+        const depth = 46 * sc;
         const dx = Math.cos(rot) * depth;
-        const dy = Math.sin(rot) * depth * 0.65;
+        const dy = Math.sin(rot) * depth * 0.7;
+        ctx.globalAlpha = aEnv * 0.94;
+        ctx.fillStyle = pal.glow + '0.26)';
         ctx.strokeStyle = pal.pri;
-        ctx.lineWidth = 3.2 * u;
-        ctx.fillStyle = pal.glow + '0.22)';
-        // Back face
+        ctx.lineWidth = 5.5 * sc;
         ctx.beginPath();
         pts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt[0] + dx, pt[1] + dy) : ctx.lineTo(pt[0] + dx, pt[1] + dy));
         ctx.closePath(); ctx.fill(); ctx.stroke();
-        // Front face
         ctx.strokeStyle = pal.sec;
+        ctx.lineWidth = 4.5 * sc;
         ctx.beginPath();
         pts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt[0] - dx, pt[1] - dy) : ctx.lineTo(pt[0] - dx, pt[1] - dy));
         ctx.closePath(); ctx.stroke();
-        // Connecting 3D tesseract struts
         ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 1.8 * u;
+        ctx.lineWidth = 2.6 * sc;
         pts.forEach(pt => {
-          ctx.beginPath();
-          ctx.moveTo(pt[0] - dx, pt[1] - dy);
-          ctx.lineTo(pt[0] + dx, pt[1] + dy);
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(pt[0] - dx, pt[1] - dy); ctx.lineTo(pt[0] + dx, pt[1] + dy); ctx.stroke();
         });
+        if (clamp > 0.85) glowOrb(0, 0, 150 * sc, '#ffffff', pal.sec, aEnv * 0.92);
         ctx.restore();
       } else if (key === 'K') {
-        // [K] ZODIAC CONSTELLATION COLLAPSE ("Star-Map Judgment")
-        const stars = 7;
-        const implode = Math.max(0, (p - 0.52) / 0.48);
-        const spread = (1 - implode * 0.88) * sc;
+        // [K] ZODIAC CONSTELLATION COLLAPSE ("Star-Map Judgment") — huge celestial astrolabe + star beams imploding into supernova
+        const stars = 9;
+        const implode = Math.max(0, (p - 0.50) / 0.50);
+        const spread = (1 - implode * 0.86) * sc;
         const nodes = [];
+        // Outer astrolabe ring
+        ctx.save();
+        ctx.translate(tx, ty);
+        ctx.rotate(el * 0.0018);
+        ctx.globalAlpha = aEnv * 0.88;
+        ctx.strokeStyle = pal.sec;
+        ctx.lineWidth = 3.5 * sc;
+        ctx.beginPath(); ctx.ellipse(0, 0, 220 * spread, 155 * spread, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = pal.pri;
+        ctx.lineWidth = 2.2 * sc;
+        ctx.beginPath(); ctx.ellipse(0, 0, 155 * spread, 110 * spread, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
         for (let i = 0; i < stars; i++) {
-          const ang = (i / stars) * Math.PI * 2 + el * 0.0015;
-          const r = (95 + (i % 2) * 52) * spread;
+          const ang = (i / stars) * Math.PI * 2 + el * 0.0018;
+          const r = (150 + (i % 2) * 75) * spread;
           nodes.push([tx + Math.cos(ang) * r, ty + Math.sin(ang) * r * 0.72]);
         }
-        ctx.save();
-        ctx.globalAlpha = aEnv * 0.92;
-        ctx.strokeStyle = pal.pri;
-        ctx.lineWidth = 2.2 * u;
-        ctx.beginPath();
         for (let i = 0; i < stars; i++) {
-          const nxt = nodes[(i + 2) % stars];
-          ctx.moveTo(nodes[i][0], nodes[i][1]);
-          ctx.lineTo(nxt[0], nxt[1]);
+          const nxt = nodes[(i + 3) % stars];
+          energyBeam(nodes[i][0], nodes[i][1], nxt[0], nxt[1], 3.8 * sc, pal.pri, pal.sec, aEnv * 0.86);
         }
-        ctx.stroke();
-        nodes.forEach(([nx, ny], idx) => {
-          ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : pal.sec;
-          ctx.beginPath();
-          ctx.arc(nx, ny, (6 + (1 - implode) * 3) * sc, 0, Math.PI * 2);
-          ctx.fill();
-        });
-        if (implode > 0.2) {
-          ctx.fillStyle = pal.sec;
-          ctx.beginPath();
-          ctx.arc(tx, ty, (24 + implode * 58) * sc, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.restore();
+        nodes.forEach(([nx, ny], idx) => glowOrb(nx, ny, 28 * sc, '#ffffff', idx % 2 === 0 ? pal.sec : pal.pri, aEnv));
+        if (implode > 0.15) glowOrb(tx, ty, (80 + implode * 190) * sc, '#ffffff', pal.sec, aEnv * 0.98);
       } else if (key === 'C') {
-        // [C] CHRONOS PHANTOM REPLAY ("Time-Echo Salvo")
-        const echoes = 3;
+        // [C] CHRONOS PHANTOM REPLAY ("Time-Echo Salvo") — 5 luminous ship phantoms firing convergent Ultimate-width beams
+        const echoes = 5;
         for (let e = 0; e < echoes; e++) {
-          const offset = (e - 1) * 92 * u;
+          const offset = (e - 2) * 110 * u;
           const ex = sx + offset;
-          const ey = sy - 22 * u - Math.abs(e - 1) * 18 * u;
-          const pulse = ((p * 3 - e * 0.22) % 1 + 1) % 1;
-          // Phantom ship silhouette
+          const ey = sy - (25 + Math.abs(e - 2) * 24) * u;
+          glowOrb(ex, ey, 48 * sc, '#ffffff', pal.pri, aEnv * 0.75);
           ctx.save();
           ctx.translate(ex, ey);
-          ctx.globalAlpha = aEnv * 0.58;
-          ctx.strokeStyle = pal.pri;
-          ctx.fillStyle = pal.glow + '0.28)';
-          ctx.lineWidth = 2 * u;
+          ctx.globalAlpha = aEnv * 0.82;
+          ctx.fillStyle = pal.glow + '0.45)';
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2.4 * u;
           ctx.beginPath();
-          ctx.moveTo(0, -24 * sc); ctx.lineTo(20 * sc, 14 * sc); ctx.lineTo(0, 6 * sc); ctx.lineTo(-20 * sc, 14 * sc);
+          ctx.moveTo(0, -34 * sc); ctx.lineTo(28 * sc, 18 * sc); ctx.lineTo(0, 8 * sc); ctx.lineTo(-28 * sc, 18 * sc);
           ctx.closePath(); ctx.fill(); ctx.stroke();
           ctx.restore();
-          // Echo beam/salvo bolt
-          const bx = ex + (tx - ex) * pulse;
-          const by = ey + (ty - ey) * pulse;
-          ctx.save();
-          ctx.globalAlpha = aEnv * 0.94;
-          ctx.strokeStyle = e === 1 ? pal.sec : pal.pri;
-          ctx.lineWidth = 5.5 * sc;
-          ctx.beginPath();
-          ctx.moveTo(ex, ey - 16 * sc);
-          ctx.lineTo(bx, by);
-          ctx.stroke();
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath();
-          ctx.arc(bx, by, 9 * sc, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
+          energyBeam(ex, ey - 20 * sc, tx, ty, (e === 2 ? 14 : 9) * sc, pal.pri, pal.sec, aEnv * 0.92);
+          drawModeArc(ex, ey - 20 * sc, tx, ty, e + 1, aEnv * 0.85);
         }
       } else if (key === 'V') {
-        // [V] FLOATING GAUSS ACCELERATOR ("Orbital Rail-Coils")
-        const coils = 5;
-        ctx.save();
-        ctx.globalAlpha = aEnv * 0.92;
+        // [V] FLOATING GAUSS ACCELERATOR ("Orbital Rail-Coils") — 7 massive accelerator rings + thick hyper-rail cannon beam
+        const coils = 7;
+        energyBeam(sx, sy - 20 * u, tx, ty, 24 * sc, pal.pri, pal.sec, aEnv * 0.98);
+        drawModeArc(sx, sy - 20 * u, tx, ty, 7, aEnv * 0.9);
+        drawModeArc(sx, sy - 20 * u, tx, ty, 13, aEnv * 0.9);
         for (let c = 0; c < coils; c++) {
           const cf = (c + 0.5) / coils;
           const cx = sx + (tx - sx) * cf;
@@ -12179,123 +12220,101 @@
           ctx.save();
           ctx.translate(cx, cy);
           ctx.rotate(ang);
-          ctx.strokeStyle = c % 2 === 0 ? pal.pri : pal.sec;
-          ctx.lineWidth = 3.2 * u;
+          ctx.globalAlpha = aEnv * 0.96;
+          ctx.strokeStyle = c % 2 === 0 ? pal.sec : pal.pri;
+          ctx.lineWidth = 5 * u;
           ctx.beginPath();
-          ctx.ellipse(0, 0, (34 - c * 2.5) * sc, 10 * sc, 0, 0, Math.PI * 2);
+          ctx.ellipse(0, 0, (66 - c * 4) * sc, 18 * sc, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2 * u;
           ctx.stroke();
           ctx.restore();
         }
-        // Hyper-accelerated core rail lance
-        const boltP = ((p * 2.8) % 1);
-        const bx = sx + (tx - sx) * boltP;
-        const by = sy + (ty - sy) * boltP;
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 7 * sc;
-        ctx.beginPath();
-        ctx.moveTo(sx, sy); ctx.lineTo(tx, ty);
-        ctx.stroke();
-        ctx.fillStyle = pal.sec;
-        ctx.beginPath();
-        ctx.arc(bx, by, 14 * sc, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
       } else if (key === 'B') {
-        // [B] COSMIC BEAST SUMMON ("Leviathan / Dragon / Pegasus Bite")
-        const chomp = p < 0.48 ? Math.sin((p / 0.48) * Math.PI * 0.5) : 1.0;
-        const jawGap = (1 - chomp * 0.88) * 115 * sc;
+        // [B] COSMIC BEAST SUMMON ("Leviathan / Dragon / Pegasus Bite") — massive luminous jaws + roaring energy beam
+        const chomp = p < 0.44 ? Math.sin((p / 0.44) * Math.PI * 0.5) : 1.0;
+        const jawGap = (1 - chomp * 0.90) * 165 * sc;
+        energyBeam(sx, sy, tx, ty, 16 * sc, pal.pri, pal.sec, aEnv * 0.72);
         ctx.save();
         ctx.translate(tx, ty);
-        ctx.globalAlpha = aEnv * 0.94;
         for (const dir of [-1, 1]) {
           ctx.save();
           ctx.translate(0, dir * jawGap);
           ctx.scale(1, dir);
-          ctx.fillStyle = pal.glow + '0.38)';
-          ctx.strokeStyle = dir === -1 ? pal.sec : pal.pri;
-          ctx.lineWidth = 3.2 * u;
+          ctx.globalAlpha = aEnv * 0.96;
+          const jg = ctx.createLinearGradient(0, -100 * sc, 0, 30 * sc);
+          jg.addColorStop(0, pal.pri);
+          jg.addColorStop(0.6, pal.sec);
+          jg.addColorStop(1, '#ffffff');
+          ctx.fillStyle = jg;
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 3.5 * u;
           ctx.beginPath();
-          ctx.moveTo(-78 * sc, -36 * sc);
-          ctx.lineTo(-28 * sc, -58 * sc);
-          ctx.lineTo(0, -14 * sc);
-          ctx.lineTo(28 * sc, -58 * sc);
-          ctx.lineTo(78 * sc, -36 * sc);
-          ctx.lineTo(46 * sc, 8 * sc);
-          ctx.lineTo(18 * sc, -8 * sc);
-          ctx.lineTo(0, 14 * sc);
-          ctx.lineTo(-18 * sc, -8 * sc);
-          ctx.lineTo(-46 * sc, 8 * sc);
-          ctx.closePath();
-          ctx.fill(); ctx.stroke();
+          ctx.moveTo(-135 * sc, -58 * sc); ctx.lineTo(-52 * sc, -96 * sc); ctx.lineTo(0, -24 * sc);
+          ctx.lineTo(52 * sc, -96 * sc); ctx.lineTo(135 * sc, -58 * sc); ctx.lineTo(82 * sc, 20 * sc);
+          ctx.lineTo(32 * sc, -14 * sc); ctx.lineTo(0, 30 * sc); ctx.lineTo(-32 * sc, -14 * sc); ctx.lineTo(-82 * sc, 20 * sc);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
           ctx.restore();
         }
-        if (chomp > 0.85) {
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath();
-          ctx.ellipse(0, 0, 56 * sc, 24 * sc, 0, 0, Math.PI * 2);
-          ctx.fill();
-        }
+        if (chomp > 0.80) glowOrb(0, 0, 145 * sc, '#ffffff', pal.sec, aEnv * 0.95);
         ctx.restore();
       } else if (key === 'N') {
-        // [N] RHYTHMIC CYBER-GRID SLICER ("3-Cut Execution")
+        // [N] RHYTHMIC CYBER-GRID SLICER ("3-Cut Execution") — 3 screen-spanning razor dimension slashes
         const cuts = [
-          { t0: 0.05, a: -0.58, len: 185 },
-          { t0: 0.30, a: 0.62,  len: 195 },
-          { t0: 0.55, a: 0.02,  len: 230 }
+          { t0: 0.04, a: -0.52, len: Math.max(w, 600) * 0.55 },
+          { t0: 0.28, a: 0.56,  len: Math.max(w, 600) * 0.58 },
+          { t0: 0.52, a: 0.02,  len: Math.max(w, 600) * 0.68 }
         ];
         ctx.save();
         ctx.translate(tx, ty);
         cuts.forEach((ct, idx) => {
           if (p < ct.t0) return;
-          const cp = Math.min(1, (p - ct.t0) / 0.22);
+          const cp = Math.min(1, (p - ct.t0) / 0.18);
           ctx.save();
           ctx.rotate(ct.a);
-          ctx.globalAlpha = aEnv * (idx === 2 ? 1.0 : 0.88);
-          ctx.strokeStyle = idx === 2 ? '#ffffff' : (idx === 0 ? pal.pri : pal.sec);
-          ctx.lineWidth = (idx === 2 ? 7 : 5) * sc * (1.2 - cp * 0.4);
-          ctx.beginPath();
-          ctx.moveTo(-ct.len * sc * cp, 0);
-          ctx.lineTo(ct.len * sc * cp, 0);
-          ctx.stroke();
+          energyBeam(-ct.len * cp, 0, ct.len * cp, 0, (idx === 2 ? 18 : 11) * sc, pal.pri, pal.sec, aEnv);
           ctx.restore();
         });
+        if (p > 0.54) glowOrb(0, 0, 160 * sc, '#ffffff', pal.sec, aEnv * 0.9);
         ctx.restore();
       } else if (key === 'M') {
-        // [M] COSMIC CHAIN & ANCHOR UPPERCUT ("Gravity Tether")
-        const shootP = Math.min(1, p / 0.38);
+        // [M] COSMIC CHAIN & ANCHOR UPPERCUT ("Gravity Tether") — blazing tether chains + giant glowing anchor uppercut
+        const shootP = Math.min(1, p / 0.34);
         const ax = sx + (tx - sx) * shootP;
         const ay = sy + (ty - sy) * shootP;
-        ctx.save();
-        ctx.globalAlpha = aEnv * 0.94;
-        // Chain links
-        const links = 12;
+        energyBeam(sx, sy, ax, ay, 10 * sc, pal.pri, pal.sec, aEnv * 0.80);
+        const links = 14;
         for (let l = 0; l <= links; l++) {
           const lf = l / links;
-          const lx = sx + (ax - sx) * lf + Math.sin(lf * Math.PI * 3 + el * 0.02) * 8 * u;
+          const lx = sx + (ax - sx) * lf + Math.sin(lf * Math.PI * 3 + el * 0.024) * 14 * u;
           const ly = sy + (ay - sy) * lf;
-          ctx.strokeStyle = l % 2 === 0 ? pal.sec : pal.pri;
-          ctx.lineWidth = 3 * u;
+          ctx.save();
+          ctx.globalAlpha = aEnv * 0.98;
+          ctx.strokeStyle = l % 2 === 0 ? '#ffffff' : pal.sec;
+          ctx.lineWidth = 4.2 * u;
           ctx.beginPath();
-          ctx.ellipse(lx, ly, 7 * sc, 11 * sc, l * 0.5, 0, Math.PI * 2);
+          ctx.ellipse(lx, ly, 11 * sc, 17 * sc, l * 0.5, 0, Math.PI * 2);
           ctx.stroke();
+          ctx.restore();
         }
-        // Heavy Anchor head
+        glowOrb(ax, ay, 72 * sc, '#ffffff', pal.sec, aEnv * 0.85);
         ctx.save();
         ctx.translate(ax, ay);
+        ctx.globalAlpha = aEnv;
         ctx.fillStyle = '#ffffff';
         ctx.strokeStyle = pal.pri;
-        ctx.lineWidth = 3 * u;
+        ctx.lineWidth = 4.5 * u;
         ctx.beginPath();
-        ctx.moveTo(0, -24 * sc);
-        ctx.lineTo(22 * sc, 8 * sc);
-        ctx.lineTo(8 * sc, 4 * sc);
-        ctx.lineTo(0, 18 * sc);
-        ctx.lineTo(-8 * sc, 4 * sc);
-        ctx.lineTo(-22 * sc, 8 * sc);
-        ctx.closePath();
-        ctx.fill(); ctx.stroke();
+        ctx.moveTo(0, -44 * sc); ctx.lineTo(42 * sc, 14 * sc); ctx.lineTo(14 * sc, 8 * sc);
+        ctx.lineTo(0, 34 * sc); ctx.lineTo(-14 * sc, 8 * sc); ctx.lineTo(-42 * sc, 14 * sc);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
         ctx.restore();
-        ctx.restore();
+      }
+
+      // Draw authentic [D]-grade Boss Hull Impact Plume right on the Boss!
+      if (boss && this._drawBossImpactPlume) {
+        this._drawBossImpactPlume(ctx, m, tx, ty + bHitR * 0.16, 46 * u, 1.35, el, aEnv, u, 'ult');
       }
 
       ctx.restore();
@@ -16959,7 +16978,7 @@
       const h = Math.max(320, state.height || 800);
       const sx = (state.catcherX || 0.5) * w;
       const sy = (state.catcherY || 0.82) * h;
-      const boss = (typeof BossSystem !== 'undefined' && BossSystem.boss && BossSystem.boss.hp > 0) ? BossSystem.boss : null;
+      const boss = (state.boss && state.boss.hp > 0 && state.boss.phase === 'fighting') ? state.boss : null;
       const tx = boss ? boss.x : w * 0.5;
       const ty = boss ? boss.y : h * 0.24;
       const budget = this.getSignatureCombatBudget(tier, mode, boss);
@@ -16979,8 +16998,10 @@
       this.extCds[k] = state.isPracticeMode ? 0 : meta.cooldownMs;
       if (k === 'F') this.signatureCdMs = state.isPracticeMode ? 0 : meta.cooldownMs;
       if (k === 'M' && boss) boss.tetherUntil = Math.max(boss.tetherUntil || 0, now + 2600);
+      state.playerInvulnUntil = Math.max(state.playerInvulnUntil || 0, now + meta.durationMs + 450);
+      state.globalScreenShake = Math.max(state.globalScreenShake || 0, 14);
       const modeMeta = meta[mode] || { name: k };
-      state._activeMoveBurst = { name: `[${k}] ${modeMeta.name}`, damage: 0, expiresAt: now + meta.durationMs + 700 };
+      state._activeMoveBurst = { name: `[${k}] ${modeMeta.name}`, damage: budget.totalDirect || 0, expiresAt: now + meta.durationMs + 700 };
       state.signaturesCastTotal = (state.signaturesCastTotal || 0) + 1;
       if (audio && audio.playCalderaNova) audio.playCalderaNova();
       TouchFireControls.syncSkillCooldownUI();
@@ -17000,24 +17021,38 @@
           this.extActives.splice(i, 1);
           continue;
         }
-        const boss = (typeof BossSystem !== 'undefined' && BossSystem.boss && BossSystem.boss.hp > 0) ? BossSystem.boss : null;
+        const boss = (state.boss && state.boss.hp > 0 && state.boss.phase === 'fighting') ? state.boss : null;
         if (boss) { eff.tx = boss.x; eff.ty = boss.y; }
         eff.sx = (state.catcherX || 0.5) * w;
         eff.sy = (state.catcherY || 0.82) * h;
         const targetTicks = Math.min(eff.ticksTotal, Math.floor((el / eff.durationMs) * eff.ticksTotal) + 1);
         while (eff.ticksDone < targetTicks) {
           eff.ticksDone++;
+          const sparkCol = eff.mode === 'meteor' ? '#fb923c' : (eff.mode === 'helix' ? '#e879f9' : '#38bdf8');
           if (boss) {
-            const perTick = Math.max(12, Math.round((eff._budget.totalDirect || 80) / eff.ticksTotal));
-            this._applySignatureBossEffect({ mode: eff.mode, tier: eff.tier, _budget: { totalDirect: perTick * eff.ticksTotal, tickDmg: perTick } }, boss, true, boss.x, boss.y, now);
+            const perTick = Math.max(18, Math.round((eff._budget.totalDirect || 140) / eff.ticksTotal));
+            const ix = boss.x + (Math.random() - 0.5) * 28 * u;
+            const iy = boss.y + (boss.hitR || 72) * 0.22;
+            RoundBossEngine.damageBoss(perTick, now, true, ix, iy, true);
+            this._applySignatureBossEffect(eff, boss, true, ix, iy, now);
+            this._recordImpactSplash(ix, iy, eff.mode, 1.35, perTick, now, null, 'ult');
+            state.globalScreenShake = Math.max(state.globalScreenShake || 0, 10);
+            if (boss.pylons && boss.pylons.length > 0) {
+              const pylDmg = Math.max(4, Math.round((eff._budget.pylonDmg || 12) / eff.ticksTotal));
+              for (let pi = 0; pi < boss.pylons.length; pi++) {
+                const pyl = boss.pylons[pi];
+                if (pyl && pyl.hp > 0) RoundBossEngine.damagePylon(pyl, pylDmg, now, pyl.x, pyl.y);
+              }
+            }
           }
-          if (typeof PatternEngine !== 'undefined' && PatternEngine.patterns) {
-            const rad = 185 * u;
-            for (let pi = PatternEngine.patterns.length - 1; pi >= 0; pi--) {
-              const pt = PatternEngine.patterns[pi];
+          if (state.particles && state.particles.length > 0) {
+            const rad = 280 * u;
+            const nodeDmg = Math.max(8, (eff._budget.totalSplash || 40) / eff.ticksTotal);
+            for (let pi = state.particles.length - 1; pi >= 0; pi--) {
+              const pt = state.particles[pi];
               if (!pt || pt.type === 'good') continue;
-              if (Math.hypot(pt.x - eff.tx, pt.y - eff.ty) <= rad) {
-                this._damageSignatureHazardNode(pt, pi, eff, eff._budget.totalSplash / eff.ticksTotal, eff.mode === 'meteor' ? '#fb923c' : (eff.mode === 'helix' ? '#e879f9' : '#38bdf8'));
+              if (Math.hypot(pt.x - eff.tx, pt.y - eff.ty) <= rad || Math.abs(pt.x - eff.tx) <= 130 * u) {
+                this._damageSignatureHazardNode(pt, pi, eff, nodeDmg, sparkCol);
               }
             }
           }
