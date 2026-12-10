@@ -4003,6 +4003,21 @@
     mfImg.onload = () => { VfxUltraAssets.loaded.meteorFireMissile = true; };
     mfImg.src = 'assets/vfx-meteor-fire-missile.png?v=arcade435_approval_gate';
 
+    const fdImg = new Image();
+    VfxUltraAssets.fSigDrone3d = fdImg;
+    fdImg.onload = () => { VfxUltraAssets.loaded.fSigDrone3d = true; };
+    fdImg.src = 'assets/vfx-f-dynamo-drone-3d.png?v=arcade501_f_3d_boss_grade_assets';
+
+    const fcImg = new Image();
+    VfxUltraAssets.fSigCrystal3d = fcImg;
+    fcImg.onload = () => { VfxUltraAssets.loaded.fSigCrystal3d = true; };
+    fcImg.src = 'assets/vfx-f-helix-crystal-3d.png?v=arcade501_f_3d_boss_grade_assets';
+
+    const fsImg = new Image();
+    VfxUltraAssets.fSigSolar3d = fsImg;
+    fsImg.onload = () => { VfxUltraAssets.loaded.fSigSolar3d = true; };
+    fsImg.src = 'assets/vfx-f-meteor-solar-3d.png?v=arcade501_f_3d_boss_grade_assets';
+
     VfxUltraAssets.dynamoArcs = [0, 1, 2, 3].map((idx) => {
       const aImg = new Image();
       aImg.onload = () => {
@@ -11675,9 +11690,10 @@
         const sc = (0.64 + t * 0.042) * u;
         const swayAmp = (44 + t * 9) * u;
 
-        const droneSprite = (LayeredT4Assets && LayeredT4Assets.loaded && LayeredT4Assets.loaded.coreT10Showcase && LayeredT4Assets.loaded.coreT10Showcase.dynamo && LayeredT4Assets.coreT10Showcase.dynamo.naturalWidth > 0)
-          ? LayeredT4Assets.coreT10Showcase.dynamo
-          : ((LayeredT4Assets && LayeredT4Assets.loaded && LayeredT4Assets.loaded.coreTierSprites && LayeredT4Assets.loaded.coreTierSprites.dynamo && LayeredT4Assets.loaded.coreTierSprites.dynamo[t]) ? LayeredT4Assets.coreTierSprites.dynamo[t] : null);
+        const droneSprite = (VfxUltraAssets && VfxUltraAssets.loaded && VfxUltraAssets.loaded.fSigDrone3d && VfxUltraAssets.fSigDrone3d && VfxUltraAssets.fSigDrone3d.naturalWidth > 0)
+          ? VfxUltraAssets.fSigDrone3d
+          : ((LayeredT4Assets && LayeredT4Assets.loaded && LayeredT4Assets.loaded.coreT10Showcase && LayeredT4Assets.loaded.coreT10Showcase.dynamo && LayeredT4Assets.coreT10Showcase.dynamo.naturalWidth > 0)
+            ? LayeredT4Assets.coreT10Showcase.dynamo : null);
         const wispImg = (VfxUltraAssets && VfxUltraAssets.loaded && VfxUltraAssets.loaded.novaWisps && VfxUltraAssets.loaded.novaWisps.dynamo) ? VfxUltraAssets.novaWisps.dynamo : null;
         const arcList = (VfxUltraAssets && VfxUltraAssets.loaded && VfxUltraAssets.loaded.dynamoArcs && VfxUltraAssets.dynamoArcs.length) ? VfxUltraAssets.dynamoArcs : null;
 
@@ -11753,8 +11769,10 @@
         const count = shardCounts[t] || 12;
         const sc = (0.74 + t * 0.045) * u;
         const amp = (44 + t * 9) * u;
-        const crystalSpr = (LayeredT4Assets && LayeredT4Assets.loaded && LayeredT4Assets.loaded.coreT10Ice && LayeredT4Assets.loaded.coreT10Ice.helix && LayeredT4Assets.coreT10Ice.helix.naturalWidth > 0)
-          ? LayeredT4Assets.coreT10Ice.helix : null;
+        const crystalSpr = (VfxUltraAssets && VfxUltraAssets.loaded && VfxUltraAssets.loaded.fSigCrystal3d && VfxUltraAssets.fSigCrystal3d && VfxUltraAssets.fSigCrystal3d.naturalWidth > 0)
+          ? VfxUltraAssets.fSigCrystal3d
+          : ((LayeredT4Assets && LayeredT4Assets.loaded && LayeredT4Assets.loaded.coreT10Ice && LayeredT4Assets.loaded.coreT10Ice.helix && LayeredT4Assets.coreT10Ice.helix.naturalWidth > 0)
+            ? LayeredT4Assets.coreT10Ice.helix : null);
         const boltSpr = (VfxUltraAssets && VfxUltraAssets.loaded && VfxUltraAssets.loaded.gunBolt && VfxUltraAssets.loaded.gunBolt.helix && VfxUltraAssets.gunBolt.helix.naturalWidth > 0)
           ? VfxUltraAssets.gunBolt.helix : null;
         const wispSpr = (VfxUltraAssets && VfxUltraAssets.loaded && VfxUltraAssets.loaded.novaWisps && VfxUltraAssets.loaded.novaWisps.helix) ? VfxUltraAssets.novaWisps.helix : null;
@@ -11800,6 +11818,8 @@
         // ── METEOR (Tiers I–X): REAL 4K VOLUMETRIC SOLAR FLARE / CORONAL PLASMA ERUPTION ──
         const streamCount = t <= 3 ? 1 : (t <= 7 ? 2 : 3);
         const puffsPerStream = 12 + t * 2;
+        const solar3d = (VfxUltraAssets && VfxUltraAssets.loaded && VfxUltraAssets.loaded.fSigSolar3d && VfxUltraAssets.fSigSolar3d && VfxUltraAssets.fSigSolar3d.naturalWidth > 0)
+          ? VfxUltraAssets.fSigSolar3d : null;
         const ftList = this._getDragonFlameTextures ? this._getDragonFlameTextures() : null;
         const nFlame = (VfxUltraAssets && VfxUltraAssets.loaded && VfxUltraAssets.loaded.novaFlame && VfxUltraAssets.loaded.novaFlame.meteor) ? VfxUltraAssets.novaFlame.meteor : null;
         const nWisp = (VfxUltraAssets && VfxUltraAssets.loaded && VfxUltraAssets.loaded.novaWisps && VfxUltraAssets.loaded.novaWisps.meteor) ? VfxUltraAssets.novaWisps.meteor : null;
@@ -11816,7 +11836,14 @@
             const py = sy - (sy - tgtY) * f;
             const pr = (20 + Math.sin(f * Math.PI) * (15 + t * 1.8)) * sc;
 
-            if (ftList && ftList.length) {
+            if (solar3d) {
+              ctx.save();
+              ctx.globalAlpha = 0.78 * aEnv;
+              ctx.translate(px, py);
+              ctx.rotate(Math.sin(f * Math.PI + stIdx) * 0.35);
+              ctx.drawImage(solar3d, -pr * 1.15, -pr * 1.15, pr * 2.3, pr * 2.3);
+              ctx.restore();
+            } else if (ftList && ftList.length) {
               const fImg = ftList[(k + stIdx + Math.floor(el * 0.02)) % ftList.length];
               ctx.save();
               ctx.globalAlpha = 0.72 * aEnv;
