@@ -4018,6 +4018,14 @@
     fsImg.onload = () => { VfxUltraAssets.loaded.fSigSolar3d = true; };
     fsImg.src = 'assets/vfx-f-meteor-solar-3d.png?v=arcade501_f_3d_boss_grade_assets';
 
+    VfxUltraAssets.ext3d = {};
+    ['f-dynamo', 'f-helix', 'f-meteor', 'g-dynamo', 'g-helix', 'g-meteor'].forEach((slug) => {
+      const im = new Image();
+      im.onload = () => { VfxUltraAssets.loaded['ext_' + slug] = true; };
+      im.src = `assets/vfx-ext-${slug}.png?v=arcade513_boss_grade_3d`;
+      VfxUltraAssets.ext3d[slug] = im;
+    });
+
     VfxUltraAssets.dynamoArcs = [0, 1, 2, 3].map((idx) => {
       const aImg = new Image();
       aImg.onload = () => {
@@ -11985,105 +11993,313 @@
       glowOrb(sx, sy - 20 * u, 135 * sc, 'rgba(255,255,255,0.45)', pal.glow + '0.28)', aEnv * 0.72);
 
       if (key === 'F') {
-        // [F] DIMENSIONAL GLASS SHATTER ("Reality Break") — full-arena mirror fracture + radial reality-rupture burst
-        const crackP = Math.min(1, p / 0.36);
-        const burstP = Math.max(0, (p - 0.32) / 0.68);
-        const rad = Math.max(w, h) * 0.48 * crackP;
-        const planes = 18;
-        ctx.save();
-        ctx.translate(tx, ty);
-        // Domain distortion rings
-        for (let r = 0; r < 3; r++) {
-          const rp = ((p * 2.2 - r * 0.25) % 1 + 1) % 1;
-          ctx.globalAlpha = aEnv * (1 - rp) * 0.65;
-          ctx.strokeStyle = r % 2 === 0 ? pal.pri : pal.sec;
-          ctx.lineWidth = (5 - rp * 3) * u;
-          ctx.beginPath();
-          ctx.ellipse(0, 0, (60 + rp * 320) * sc, (42 + rp * 220) * sc, r * 0.4, 0, Math.PI * 2);
-          ctx.stroke();
-        }
-        // Full-screen fracture lines + 3D glass shard storm
-        for (let i = 0; i < planes; i++) {
-          const ang = (i / planes) * Math.PI * 2 + (m === 'helix' ? el * 0.0012 : 0.18);
-          const dist = burstP > 0 ? (28 + burstP * 380) * sc : (240 * sc * (1 - crackP * 0.78));
-          const sxp = Math.cos(ang) * dist;
-          const syp = Math.sin(ang) * dist * 0.80;
-          // Mirror crack beam
-          energyBeam(0, 0, Math.cos(ang) * rad, Math.sin(ang) * rad * 0.82, (3.2 - burstP * 1.4) * sc, pal.pri, pal.sec, aEnv * (1 - burstP * 0.55));
-          // Shards
-          ctx.save();
-          ctx.translate(sxp, syp);
-          ctx.rotate(ang + burstP * (i % 2 === 0 ? 3.2 : -3.2));
-          ctx.globalAlpha = aEnv * (0.94 - burstP * 0.3);
-          const gSh = ctx.createLinearGradient(-22 * sc, -22 * sc, 22 * sc, 22 * sc);
-          gSh.addColorStop(0, '#ffffff');
-          gSh.addColorStop(0.5, i % 2 === 0 ? pal.pri : pal.sec);
-          gSh.addColorStop(1, pal.ter);
-          ctx.fillStyle = gSh;
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 2 * u;
-          ctx.beginPath();
-          if (m === 'dynamo') {
-            ctx.moveTo(0, -34 * sc); ctx.lineTo(22 * sc, -8 * sc); ctx.lineTo(14 * sc, 30 * sc); ctx.lineTo(-18 * sc, 20 * sc);
-          } else if (m === 'helix') {
-            ctx.moveTo(0, -38 * sc); ctx.lineTo(19 * sc, 0); ctx.lineTo(0, 38 * sc); ctx.lineTo(-19 * sc, 0);
-          } else {
-            ctx.moveTo(-26 * sc, -24 * sc); ctx.lineTo(30 * sc, -10 * sc); ctx.lineTo(18 * sc, 32 * sc); ctx.lineTo(-22 * sc, 16 * sc);
-          }
-          ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.restore();
-        }
-        if (burstP > 0 && burstP < 0.7) {
-          glowOrb(0, 0, (140 + burstP * 220) * sc, '#ffffff', pal.sec, aEnv * (1 - burstP / 0.7));
-        }
-        ctx.restore();
-      } else if (key === 'G') {
-        // [G] CELESTIAL ARMORY PORTALS ("Gate of Babylon") — 9 golden/prismatic/solar sky-gates unleashing blazing weapon beams
-        const gates = 9;
-        for (let g = 0; g < gates; g++) {
-          const frac = (g / (gates - 1)) - 0.5;
-          const gx = w * 0.5 + frac * Math.min(w * 0.86, 860 * u);
-          const gy = sy - (110 + (1 - Math.abs(frac) * 1.4) * 120) * u;
-          glowOrb(gx, gy, 56 * sc, '#ffffff', g % 2 === 0 ? pal.sec : pal.pri, aEnv * 0.75);
-          ctx.save();
-          ctx.translate(gx, gy);
-          ctx.rotate(el * 0.004 * (g % 2 === 0 ? 1 : -1));
-          ctx.globalAlpha = aEnv * 0.96;
-          ctx.strokeStyle = g % 2 === 0 ? pal.sec : pal.pri;
-          ctx.lineWidth = 3.5 * u;
-          ctx.beginPath();
-          if (m === 'helix') {
-            for (let k = 0; k < 6; k++) {
-              const ka = (k / 6) * Math.PI * 2;
-              k === 0 ? ctx.moveTo(Math.cos(ka) * 38 * sc, Math.sin(ka) * 38 * sc) : ctx.lineTo(Math.cos(ka) * 38 * sc, Math.sin(ka) * 38 * sc);
-            }
-            ctx.closePath();
-          } else {
-            ctx.arc(0, 0, 36 * sc, 0, Math.PI * 2);
-          }
-          ctx.stroke();
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 1.6 * u;
-          ctx.beginPath(); ctx.arc(0, 0, 24 * sc, 0, Math.PI * 2); ctx.stroke();
-          ctx.restore();
+        // [F] DIMENSIONAL GLASS SHATTER ("Reality Break") — Clean, Solid, High-Luminance [D]-Ultimate Style!
+        const burstP = Math.max(0, (p - 0.16) / 0.84);
+        const pulse = 0.92 + 0.08 * Math.sin(el * 0.035);
+        const beamW = (38 + t * 2.2) * sc * pulse;
 
-          // Continuous glowing weapon trail + giant spear/greatsword
-          const fireFrac = ((p * 2.8 - g * 0.09) % 1 + 1) % 1;
-          const wx = gx + (tx - gx) * fireFrac;
-          const wy = gy + (ty - gy) * fireFrac;
-          energyBeam(gx, gy, wx, wy, 5.5 * sc, pal.pri, pal.sec, aEnv * 0.85);
-          const aim = Math.atan2(ty - gy, tx - gx);
+        // 1. Clean Ship-Launch Floor Halo (matches [D] Ultimate launch ring)
+        glowOrb(sx, sy - 10 * u, 130 * sc, '#ffffff', pal.pri, aEnv * 0.82);
+        ctx.save();
+        ctx.translate(sx, sy);
+        ctx.globalAlpha = aEnv * 0.85;
+        ctx.strokeStyle = pal.sec;
+        ctx.lineWidth = 3 * u;
+        ctx.beginPath(); ctx.ellipse(0, 0, 115 * sc, 36 * sc, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = pal.pri;
+        ctx.lineWidth = 2 * u;
+        ctx.beginPath(); ctx.ellipse(0, 0, 155 * sc, 48 * sc, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+
+        // 2. Solid High-Luminance [D]-Style Reality Core Pillar (Outer Sheath + Saturated Plasma + Pure White Core)
+        energyBeam(sx, sy - 26 * u, tx, ty, beamW, pal.pri, pal.sec, aEnv * 0.98);
+
+        // 3. Mode-Specific Ultimate Beam Ornamentation (Helix DNA / Dynamo Coils / Meteor Solar Rings)
+        const dx = tx - sx, dy = ty - (sy - 26 * u);
+        const bLen = Math.hypot(dx, dy) || 1;
+        const bAng = Math.atan2(dy, dx);
+        const nx = -dy / bLen, ny = dx / bLen;
+
+        if (m === 'helix') {
+          // Twin-strand Aquamarine & Magenta DNA Helix Ribbons climbing the Reality Pillar
+          for (const strand of [-1, 1]) {
+            ctx.save();
+            ctx.globalAlpha = aEnv * 0.94;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            for (let s = 0; s <= 28; s++) {
+              const f = s / 28;
+              const wave = Math.sin(f * Math.PI * 5 - el * 0.014) * 44 * sc * strand;
+              const px = sx + dx * f + nx * wave;
+              const py = (sy - 26 * u) + dy * f + ny * wave;
+              s === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+            }
+            ctx.strokeStyle = strand === -1 ? '#2dd4bf' : '#e879f9';
+            ctx.lineWidth = 7 * sc;
+            ctx.stroke();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.4 * sc;
+            ctx.stroke();
+            ctx.restore();
+          }
+        } else if (m === 'dynamo') {
+          // Rising Electric Sapphire & Gold Capacitor Rings + Twin Side Rail Beams
+          energyBeam(sx - 34 * u, sy - 16 * u, tx - 18 * u, ty, 8 * sc, '#38bdf8', '#fde047', aEnv * 0.85);
+          energyBeam(sx + 34 * u, sy - 16 * u, tx + 18 * u, ty, 8 * sc, '#38bdf8', '#fde047', aEnv * 0.85);
+          for (let c = 0; c < 6; c++) {
+            const f = ((p * 2.2 + c / 6) % 1);
+            const cxp = sx + dx * f;
+            const cyp = (sy - 26 * u) + dy * f;
+            ctx.save();
+            ctx.translate(cxp, cyp);
+            ctx.rotate(bAng + Math.PI * 0.5);
+            ctx.globalAlpha = aEnv * Math.sin(f * Math.PI) * 0.92;
+            ctx.strokeStyle = c % 2 === 0 ? '#fde047' : '#38bdf8';
+            ctx.lineWidth = 3.2 * sc;
+            ctx.beginPath(); ctx.ellipse(0, 0, 56 * sc, 15 * sc, 0, 0, Math.PI * 2); ctx.stroke();
+            ctx.restore();
+          }
+        } else {
+          // Meteor: Twin Solar-Gold & Crimson Orbital Flame Rings + Side Plasma Lances
+          energyBeam(sx - 30 * u, sy - 16 * u, tx - 16 * u, ty, 9 * sc, '#ef4444', '#fde047', aEnv * 0.86);
+          energyBeam(sx + 30 * u, sy - 16 * u, tx + 16 * u, ty, 9 * sc, '#ef4444', '#fde047', aEnv * 0.86);
+          for (let c = 0; c < 6; c++) {
+            const f = ((p * 2.2 + c / 6) % 1);
+            const cxp = sx + dx * f;
+            const cyp = (sy - 26 * u) + dy * f;
+            ctx.save();
+            ctx.translate(cxp, cyp);
+            ctx.rotate(bAng + Math.PI * 0.5);
+            ctx.globalAlpha = aEnv * Math.sin(f * Math.PI) * 0.92;
+            ctx.strokeStyle = c % 2 === 0 ? '#fef08a' : '#f97316';
+            ctx.lineWidth = 3.6 * sc;
+            ctx.beginPath(); ctx.ellipse(0, 0, 54 * sc, 16 * sc, 0, 0, Math.PI * 2); ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        // 4. Real Boss-Grade 3D Shatter Sprite (vfx-ext-f-{dynamo,helix,meteor}.png) + Diamond Motes
+        const fSlug = 'f-' + m;
+        const fSprite = (typeof VfxUltraAssets !== 'undefined' && VfxUltraAssets.ext3d && VfxUltraAssets.loaded && VfxUltraAssets.loaded['ext_' + fSlug])
+          ? VfxUltraAssets.ext3d[fSlug] : null;
+        if (fSprite) {
+          const sprSize = (360 + Math.sin(p * Math.PI) * 90) * sc;
           ctx.save();
-          ctx.translate(wx, wy);
-          ctx.rotate(aim);
-          ctx.globalAlpha = aEnv;
-          ctx.fillStyle = '#ffffff';
-          ctx.strokeStyle = pal.sec;
-          ctx.lineWidth = 3 * u;
-          ctx.beginPath();
-          ctx.moveTo(46 * sc, 0); ctx.lineTo(-18 * sc, -11 * sc); ctx.lineTo(-32 * sc, 0); ctx.lineTo(-18 * sc, 11 * sc);
-          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.translate(tx, ty);
+          ctx.rotate(el * (m === 'helix' ? 0.0008 : -0.0006));
+          ctx.globalAlpha = aEnv * 0.96;
+          ctx.drawImage(fSprite, -sprSize * 0.5, -sprSize * 0.5, sprSize, sprSize);
           ctx.restore();
+        }
+        for (let d = 0; d < 18; d++) {
+          const da = (d / 18) * Math.PI * 2 + el * 0.0022;
+          const dr = (58 + (d % 3) * 44 + burstP * 40) * sc;
+          const dxp = tx + Math.cos(da) * dr;
+          const dyp = ty + Math.sin(da) * dr * 0.72;
+          ctx.save();
+          ctx.translate(dxp, dyp);
+          ctx.rotate(da);
+          ctx.globalAlpha = aEnv * 0.92;
+          ctx.fillStyle = d % 2 === 0 ? '#ffffff' : pal.sec;
+          ctx.beginPath();
+          ctx.moveTo(0, -14 * sc); ctx.lineTo(7 * sc, 0); ctx.lineTo(0, 14 * sc); ctx.lineTo(-7 * sc, 0);
+          ctx.closePath(); ctx.fill();
+          ctx.restore();
+        }
+
+        // 5. Crisp [D]-Ultimate Boss Impact Core & Concentric Shockwave Rings
+        glowOrb(tx, ty, 175 * sc * pulse, '#ffffff', pal.sec, aEnv * 0.96);
+        for (let r = 0; r < 3; r++) {
+          const rp = ((p * 2.4 - r * 0.28) % 1 + 1) % 1;
+          ctx.save();
+          ctx.globalAlpha = aEnv * (1 - rp) * 0.88;
+          ctx.strokeStyle = r === 0 ? '#ffffff' : pal.sec;
+          ctx.lineWidth = (5.5 - rp * 3.5) * u;
+          ctx.beginPath();
+          ctx.ellipse(tx, ty, (48 + rp * 230) * u, (30 + rp * 150) * u, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      } else if (key === 'G') {
+        // [G] CELESTIAL ARMORY PORTALS ("Gate of Babylon") — ULTRA-MEGA ULTIMATE BEST-OF-THE-BEST
+        const softCloudG = (cxp, cyp, r, cIn, cMid, a) => {
+          if (r <= 1 || a <= 0.01) return;
+          const g = ctx.createRadialGradient(cxp, cyp, 0, cxp, cyp, r);
+          g.addColorStop(0, cIn);
+          g.addColorStop(0.42, cMid);
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, Math.min(1, a));
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(cxp, cyp, r, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        };
+
+        // 1. Imperial Sky-Throne Dimming + Ambient Nebula Wash
+        const bgAlpha = Math.sin(Math.min(1, p / 0.92) * Math.PI) * 0.80;
+        ctx.save();
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = m === 'meteor' ? `rgba(14,3,0,${bgAlpha})` : (m === 'helix' ? `rgba(9,2,20,${bgAlpha})` : `rgba(1,5,16,${bgAlpha})`);
+        ctx.fillRect(0, 0, w, h);
+        ctx.restore();
+        softCloudG(sx, sy - 160 * u, Math.max(w, h) * 0.45, pal.glow + '0.24)', pal.dark + '0.06)', aEnv * 0.9);
+        softCloudG(tx, ty, Math.max(w, h) * 0.48, pal.glow + '0.36)', pal.dark + '0.08)', aEnv * 0.95);
+
+        // 2. 15 Massive Dual-Tier 3D Space-Rift Portals (Cathedral Arch spanning the Arena)
+        const gateSpecs = [];
+        for (let tier = 0; tier < 2; tier++) {
+          const cnt = tier === 0 ? 9 : 6;
+          for (let g = 0; g < cnt; g++) {
+            const frac = (g / (cnt - 1)) - 0.5;
+            const archAngle = frac * Math.PI * (tier === 0 ? 0.96 : 0.80);
+            const rx = Math.min(w * 0.46, (tier === 0 ? 520 : 390) * u);
+            const ry = (tier === 0 ? 150 : 235) * u;
+            const gx = sx + Math.sin(archAngle) * rx;
+            const gy = sy - (125 * u + Math.cos(archAngle) * ry);
+            const gRad = ((tier === 0 ? 56 : 70) + (1 - Math.abs(frac)) * 18) * sc;
+            gateSpecs.push({ gx, gy, gRad, frac, tier, idx: gateSpecs.length });
+          }
+        }
+
+        for (const gs of gateSpecs) {
+          const { gx, gy, gRad, frac, idx } = gs;
+          const gatePop = Math.min(1, Math.max(0, (p - Math.abs(frac) * 0.10) / 0.12));
+          if (gatePop <= 0.01) continue;
+          const rad = gRad * gatePop;
+          const aimToBoss = Math.atan2(ty - gy, tx - gx);
+          const gSlug = 'g-' + m;
+          const gSprite = (typeof VfxUltraAssets !== 'undefined' && VfxUltraAssets.ext3d && VfxUltraAssets.loaded && VfxUltraAssets.loaded['ext_' + gSlug])
+            ? VfxUltraAssets.ext3d[gSlug] : null;
+
+          if (gSprite) {
+            // Real Boss-Grade 3D Ornate Celestial Armory Portal Sprite
+            const sprD = rad * 2.55;
+            ctx.save();
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.translate(gx, gy);
+            ctx.rotate(aimToBoss + Math.PI * 0.5);
+            ctx.globalAlpha = aEnv * 0.98;
+            ctx.drawImage(gSprite, -sprD * 0.5, -sprD * 0.5, sprD, sprD);
+            ctx.restore();
+          } else {
+            // Fallback procedural portal
+            ctx.save();
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.translate(gx, gy);
+            ctx.rotate(aimToBoss + Math.PI * 0.5);
+            ctx.scale(1.0, 0.50);
+            const ehGrad = ctx.createRadialGradient(0, 0, rad * 0.08, 0, 0, rad);
+            ehGrad.addColorStop(0, 'rgba(1,1,6,0.98)');
+            ehGrad.addColorStop(0.55, m === 'meteor' ? 'rgba(69,10,10,0.92)' : (m === 'helix' ? 'rgba(59,7,100,0.92)' : 'rgba(8,47,73,0.92)'));
+            ehGrad.addColorStop(0.84, idx % 2 === 0 ? pal.sec : pal.pri);
+            ehGrad.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.globalAlpha = aEnv * 0.98;
+            ctx.fillStyle = ehGrad;
+            ctx.beginPath(); ctx.arc(0, 0, rad, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+          }
+
+          // Luminous Accretion Wisps & Muzzle Flare
+          for (let wIdx = 0; wIdx < 5; wIdx++) {
+            const wa = el * 0.0045 * (idx % 2 === 0 ? 1 : -1) + (wIdx / 5) * Math.PI * 2;
+            softCloudG(gx + Math.cos(wa) * rad * 0.72, gy + Math.sin(wa) * rad * 0.42, 26 * sc, '#ffffff', idx % 2 === 0 ? pal.sec : pal.pri, aEnv * 0.80);
+          }
+
+          // 2 Staggered Giant 3D Weapons per Gate (30+ total!) arcing along Smooth Bezier Curves
+          for (let wv = 0; wv < 2; wv++) {
+            const fireFrac = ((p * 2.4 - idx * 0.065 - wv * 0.48) % 1 + 1) % 1;
+            const curveSign = frac >= 0 ? 1 : -1;
+            const cpx = (gx + tx) * 0.5 + curveSign * (72 + Math.abs(frac) * 165) * u;
+            const cpy = (gy + ty) * 0.5 - 58 * u;
+            const inv = 1 - fireFrac;
+            const wx = inv * inv * gx + 2 * inv * fireFrac * cpx + fireFrac * fireFrac * tx;
+            const wy = inv * inv * gy + 2 * inv * fireFrac * cpy + fireFrac * fireFrac * ty;
+            const dxdt = 2 * inv * (cpx - gx) + 2 * fireFrac * (tx - cpx);
+            const dydt = 2 * inv * (cpy - gy) + 2 * fireFrac * (ty - cpy);
+            const aim = Math.atan2(dydt, dxdt);
+
+            // Billowing volumetric plasma/flame/prism wake
+            for (let tr = 1; tr <= 7; tr++) {
+              const tf = Math.max(0, fireFrac - tr * 0.036);
+              const tinv = 1 - tf;
+              const txp = tinv * tinv * gx + 2 * tinv * tf * cpx + tf * tf * tx;
+              const typ = tinv * tinv * gy + 2 * tinv * tf * cpy + tf * tf * ty;
+              softCloudG(txp, typ, (26 - tr * 2.4) * sc, 'rgba(255,255,255,0.52)', pal.glow + '0.36)', aEnv * (0.76 - tr * 0.08));
+            }
+
+            // Ultra-Detailed 3D-Lit Colossal Weapon (1.4x larger + glowing fuller + ornate crossguard)
+            ctx.save();
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.translate(wx, wy);
+            ctx.rotate(aim);
+            ctx.globalAlpha = aEnv;
+            const len = (idx === 11 ? 115 : 82) * sc;
+            const wid = (idx === 11 ? 22 : 15) * sc;
+
+            const topG = ctx.createLinearGradient(-len * 0.5, -wid, len, 0);
+            topG.addColorStop(0, m === 'meteor' ? '#fbbf24' : (m === 'helix' ? '#f0abfc' : '#bae6fd'));
+            topG.addColorStop(0.55, '#ffffff');
+            topG.addColorStop(1, '#ffffff');
+            ctx.fillStyle = topG;
+            ctx.beginPath();
+            ctx.moveTo(len, 0); ctx.lineTo(len * 0.14, -wid * 0.88); ctx.lineTo(-len * 0.56, -wid * 0.34); ctx.lineTo(-len * 0.74, 0);
+            ctx.closePath(); ctx.fill();
+
+            const botG = ctx.createLinearGradient(-len * 0.5, 0, len, wid);
+            botG.addColorStop(0, m === 'meteor' ? '#7c2d12' : (m === 'helix' ? '#581c87' : '#0c4a6e'));
+            botG.addColorStop(0.65, pal.pri);
+            botG.addColorStop(1, pal.sec);
+            ctx.fillStyle = botG;
+            ctx.beginPath();
+            ctx.moveTo(len, 0); ctx.lineTo(len * 0.14, wid * 0.88); ctx.lineTo(-len * 0.56, wid * 0.34); ctx.lineTo(-len * 0.74, 0);
+            ctx.closePath(); ctx.fill();
+
+            // Glowing spine fuller & crossguard
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.moveTo(len * 0.72, 0); ctx.lineTo(-len * 0.38, -2.5 * sc); ctx.lineTo(-len * 0.38, 2.5 * sc);
+            ctx.closePath(); ctx.fill();
+            ctx.fillStyle = pal.sec;
+            ctx.beginPath();
+            ctx.ellipse(-len * 0.34, 0, 6 * sc, wid * 1.30, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            softCloudG(wx + Math.cos(aim) * len * 0.45, wy + Math.sin(aim) * len * 0.45, 28 * sc, '#ffffff', pal.sec, aEnv * 0.82);
+          }
+        }
+
+        // 3. Cataclysmic Boss Impale Storm, Anamorphic Flare & Arena Shockwaves
+        const flareW = (460 + Math.sin(p * Math.PI) * 260) * u;
+        const fg = ctx.createLinearGradient(tx - flareW, ty, tx + flareW, ty);
+        fg.addColorStop(0, 'rgba(255,255,255,0)');
+        fg.addColorStop(0.35, pal.glow + '0.52)');
+        fg.addColorStop(0.5, '#ffffff');
+        fg.addColorStop(0.65, pal.glow + '0.52)');
+        fg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.save();
+        ctx.globalAlpha = aEnv * 0.92;
+        ctx.fillStyle = fg;
+        ctx.fillRect(tx - flareW, ty - 6 * sc, flareW * 2, 12 * sc);
+        ctx.restore();
+
+        softCloudG(tx, ty, (240 + Math.sin(el * 0.024) * 50) * sc, '#ffffff', pal.sec, aEnv * 0.96);
+        for (let r = 0; r < 3; r++) {
+          const rp = ((p * 2.4 - r * 0.28) % 1 + 1) % 1;
+          ctx.save();
+          ctx.globalAlpha = aEnv * (1 - rp) * 0.88;
+          ctx.strokeStyle = r === 0 ? '#ffffff' : pal.sec;
+          ctx.lineWidth = (8 - rp * 5) * u;
+          ctx.beginPath();
+          ctx.ellipse(tx, ty, (55 + rp * 340) * sc, (34 + rp * 220) * sc, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+        for (let spk = 0; spk < 64; spk++) {
+          const sa = (spk / 64) * Math.PI * 2 + spk * 0.43;
+          const sr = (32 + ((p * 420 + spk * 27) % 290)) * sc;
+          softCloudG(tx + Math.cos(sa) * sr, ty + Math.sin(sa) * sr * 0.76, (8 + (spk % 3) * 3.5) * sc, '#ffffff', spk % 2 === 0 ? pal.sec : pal.pri, aEnv * 0.88);
         }
       } else if (key === 'H') {
         // [H] ORBITAL KINETIC DROP ("Rods from God") — 5 massive orbital sky-pillars slamming down with Mach cones & shockwaves
@@ -16949,8 +17165,8 @@
     extCds: {},
     extActives: [],
     EXT_SKILL_CATALOG: {
-      F: { cooldownMs: 14000, durationMs: 1850, ticks: 5, dynamo: { short: 'ARC BREAK', name: 'Arc-Weld Reality Break' }, helix: { short: 'PRISM BREAK', name: 'Kaleidoscope Reality Break' }, meteor: { short: 'OBSIDIAN BRK', name: 'Volcanic Glass Break' } },
-      G: { cooldownMs: 15000, durationMs: 2100, ticks: 7, dynamo: { short: 'RAIL GATE', name: 'Tesla Armory Portals' }, helix: { short: 'PRISM GATE', name: 'Crystal Armory Portals' }, meteor: { short: 'SOLAR GATE', name: 'Solar Armory Portals' } },
+      F: { cooldownMs: 14000, durationMs: 2400, ticks: 6, dynamo: { short: 'ARC BREAK', name: 'Arc-Weld Reality Break' }, helix: { short: 'PRISM BREAK', name: 'Kaleidoscope Reality Break' }, meteor: { short: 'OBSIDIAN BRK', name: 'Volcanic Glass Break' } },
+      G: { cooldownMs: 15000, durationMs: 2450, ticks: 7, dynamo: { short: 'RAIL GATE', name: 'Tesla Armory Portals' }, helix: { short: 'PRISM GATE', name: 'Crystal Armory Portals' }, meteor: { short: 'SOLAR GATE', name: 'Solar Armory Portals' } },
       H: { cooldownMs: 16000, durationMs: 1950, ticks: 4, dynamo: { short: 'TUNGSTEN', name: 'Orbital Tungsten Drop' }, helix: { short: 'SPIRE DROP', name: 'Diamond Spire Drop' }, meteor: { short: 'MAGMA RODS', name: 'Obsidian Meteor Drop' } },
       J: { cooldownMs: 15500, durationMs: 2050, ticks: 5, dynamo: { short: 'TESLA CUBE', name: 'Tesla Tesseract Crush' }, helix: { short: 'PRISM CUBE', name: 'Amethyst Tesseract Crush' }, meteor: { short: 'BASALT CUBE', name: 'Molten Monolith Crush' } },
       K: { cooldownMs: 17000, durationMs: 2200, ticks: 6, dynamo: { short: 'ASTROLABE', name: 'Electric Zodiac Collapse' }, helix: { short: 'STAR PRISM', name: 'Prismatic Star-Map Judgment' }, meteor: { short: 'SOLAR MAP', name: 'Corona Star-Map Collapse' } },
