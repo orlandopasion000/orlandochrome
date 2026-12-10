@@ -11739,11 +11739,11 @@
               softPuff(bx, by, (11 - tp * 2) * sc, 'rgba(255,255,255,0.62)', 'rgba(56,189,248,0.34)', aEnv * (0.72 - tp * 0.18));
             }
 
-            const dSz = (32 + t * 2.4) * sc;
+            const dSz = (44 + t * 3.4) * sc;
             if (droneSprite) {
               ctx.save();
               ctx.globalCompositeOperation = 'source-over';
-              ctx.globalAlpha = aEnv * 0.96;
+              ctx.globalAlpha = Math.min(1, aEnv * 0.98);
               ctx.translate(dx, dy);
               ctx.rotate(flightAng);
               ctx.drawImage(droneSprite, -dSz * 0.5, -dSz * 0.5, dSz, dSz);
@@ -11799,15 +11799,15 @@
           }
           softPuff(cx, cy, (14 + (i % 3) * 4) * sc, 'rgba(224,242,254,0.28)', i % 2 === 0 ? 'rgba(34,211,238,0.16)' : 'rgba(232,121,249,0.16)', aEnv * 0.72);
 
-          const spr = (i % 2 === 0 && crystalSpr) ? crystalSpr : boltSpr;
-          const sz = (22 + (i % 3) * 5 + (t >= 7 ? 5 : 0)) * sc;
+          const spr = crystalSpr || boltSpr;
+          const sz = (34 + (i % 3) * 7 + t * 1.8) * sc;
           if (spr) {
             ctx.save();
             ctx.globalCompositeOperation = 'source-over';
-            ctx.globalAlpha = aEnv * (0.82 + 0.18 * Math.sin(el * 0.01 + i));
+            ctx.globalAlpha = Math.min(1, aEnv * (0.88 + 0.12 * Math.sin(el * 0.01 + i)));
             ctx.translate(cx, cy);
             ctx.rotate(ang);
-            ctx.drawImage(spr, -sz * 0.5, -sz * 0.75, sz, sz * 1.5);
+            ctx.drawImage(spr, -sz * 0.5, -sz * 0.72, sz, sz * 1.44);
             ctx.restore();
           } else {
             softPuff(cx, cy, sz * 0.35, '#ffffff', '#67e8f9', aEnv * 0.9);
