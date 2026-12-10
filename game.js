@@ -11995,520 +11995,333 @@
       glowOrb(tx, ty, (260 + t * 14) * u, pal.glow + '0.32)', pal.dark + '0.14)', aEnv * 0.85);
       glowOrb(sx, sy - 20 * u, 135 * sc, 'rgba(255,255,255,0.45)', pal.glow + '0.28)', aEnv * 0.72);
 
-      if (key === 'F') {
-        // [F] DIMENSIONAL GLASS SHATTER ("Reality Break") — Clean, Solid, High-Luminance [D]-Ultimate Style!
-        const burstP = Math.max(0, (p - 0.16) / 0.84);
-        const pulse = 0.92 + 0.08 * Math.sin(el * 0.035);
-        const beamW = (38 + t * 2.2) * sc * pulse;
-
-        // 1. Clean Ship-Launch Floor Halo (matches [D] Ultimate launch ring)
-        glowOrb(sx, sy - 10 * u, 130 * sc, '#ffffff', pal.pri, aEnv * 0.82);
-        ctx.save();
-        ctx.translate(sx, sy);
-        ctx.globalAlpha = aEnv * 0.85;
-        ctx.strokeStyle = pal.sec;
-        ctx.lineWidth = 3 * u;
-        ctx.beginPath(); ctx.ellipse(0, 0, 115 * sc, 36 * sc, 0, 0, Math.PI * 2); ctx.stroke();
-        ctx.strokeStyle = pal.pri;
-        ctx.lineWidth = 2 * u;
-        ctx.beginPath(); ctx.ellipse(0, 0, 155 * sc, 48 * sc, 0, 0, Math.PI * 2); ctx.stroke();
-        ctx.restore();
-
-        // 2. Solid High-Luminance [D]-Style Reality Core Pillar (Outer Sheath + Saturated Plasma + Pure White Core)
-        energyBeam(sx, sy - 26 * u, tx, ty, beamW, pal.pri, pal.sec, aEnv * 0.98);
-
-        // 3. Mode-Specific Ultimate Beam Ornamentation (Helix DNA / Dynamo Coils / Meteor Solar Rings)
-        const dx = tx - sx, dy = ty - (sy - 26 * u);
-        const bLen = Math.hypot(dx, dy) || 1;
-        const bAng = Math.atan2(dy, dx);
-        const nx = -dy / bLen, ny = dx / bLen;
-
-        if (m === 'helix') {
-          // Twin-strand Aquamarine & Magenta DNA Helix Ribbons climbing the Reality Pillar
-          for (const strand of [-1, 1]) {
-            ctx.save();
-            ctx.globalAlpha = aEnv * 0.94;
-            ctx.lineCap = 'round';
-            ctx.beginPath();
-            for (let s = 0; s <= 28; s++) {
-              const f = s / 28;
-              const wave = Math.sin(f * Math.PI * 5 - el * 0.014) * 44 * sc * strand;
-              const px = sx + dx * f + nx * wave;
-              const py = (sy - 26 * u) + dy * f + ny * wave;
-              s === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
-            }
-            ctx.strokeStyle = strand === -1 ? '#2dd4bf' : '#e879f9';
-            ctx.lineWidth = 7 * sc;
-            ctx.stroke();
-            ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = 2.4 * sc;
-            ctx.stroke();
-            ctx.restore();
-          }
-        } else if (m === 'dynamo') {
-          // Rising Electric Sapphire & Gold Capacitor Rings + Twin Side Rail Beams
-          energyBeam(sx - 34 * u, sy - 16 * u, tx - 18 * u, ty, 8 * sc, '#38bdf8', '#fde047', aEnv * 0.85);
-          energyBeam(sx + 34 * u, sy - 16 * u, tx + 18 * u, ty, 8 * sc, '#38bdf8', '#fde047', aEnv * 0.85);
-          for (let c = 0; c < 6; c++) {
-            const f = ((p * 2.2 + c / 6) % 1);
-            const cxp = sx + dx * f;
-            const cyp = (sy - 26 * u) + dy * f;
-            ctx.save();
-            ctx.translate(cxp, cyp);
-            ctx.rotate(bAng + Math.PI * 0.5);
-            ctx.globalAlpha = aEnv * Math.sin(f * Math.PI) * 0.92;
-            ctx.strokeStyle = c % 2 === 0 ? '#fde047' : '#38bdf8';
-            ctx.lineWidth = 3.2 * sc;
-            ctx.beginPath(); ctx.ellipse(0, 0, 56 * sc, 15 * sc, 0, 0, Math.PI * 2); ctx.stroke();
-            ctx.restore();
-          }
-        } else {
-          // Meteor: Twin Solar-Gold & Crimson Orbital Flame Rings + Side Plasma Lances
-          energyBeam(sx - 30 * u, sy - 16 * u, tx - 16 * u, ty, 9 * sc, '#ef4444', '#fde047', aEnv * 0.86);
-          energyBeam(sx + 30 * u, sy - 16 * u, tx + 16 * u, ty, 9 * sc, '#ef4444', '#fde047', aEnv * 0.86);
-          for (let c = 0; c < 6; c++) {
-            const f = ((p * 2.2 + c / 6) % 1);
-            const cxp = sx + dx * f;
-            const cyp = (sy - 26 * u) + dy * f;
-            ctx.save();
-            ctx.translate(cxp, cyp);
-            ctx.rotate(bAng + Math.PI * 0.5);
-            ctx.globalAlpha = aEnv * Math.sin(f * Math.PI) * 0.92;
-            ctx.strokeStyle = c % 2 === 0 ? '#fef08a' : '#f97316';
-            ctx.lineWidth = 3.6 * sc;
-            ctx.beginPath(); ctx.ellipse(0, 0, 54 * sc, 16 * sc, 0, 0, Math.PI * 2); ctx.stroke();
-            ctx.restore();
-          }
-        }
-
-        // 4. Real Boss-Grade 3D Shatter Sprite (vfx-ext-f-{dynamo,helix,meteor}.png) + Diamond Motes
-        const fSlug = 'f-' + m;
-        const fSprite = (typeof VfxUltraAssets !== 'undefined' && VfxUltraAssets.ext3d && VfxUltraAssets.loaded && VfxUltraAssets.loaded['ext_' + fSlug])
-          ? VfxUltraAssets.ext3d[fSlug] : null;
-        if (fSprite) {
-          const sprSize = (360 + Math.sin(p * Math.PI) * 90) * sc;
-          ctx.save();
-          ctx.globalCompositeOperation = 'source-over';
-          ctx.translate(tx, ty);
-          ctx.rotate(el * (m === 'helix' ? 0.0008 : -0.0006));
-          ctx.globalAlpha = aEnv * 0.96;
-          ctx.drawImage(fSprite, -sprSize * 0.5, -sprSize * 0.5, sprSize, sprSize);
-          ctx.restore();
-        }
-        for (let d = 0; d < 18; d++) {
-          const da = (d / 18) * Math.PI * 2 + el * 0.0022;
-          const dr = (58 + (d % 3) * 44 + burstP * 40) * sc;
-          const dxp = tx + Math.cos(da) * dr;
-          const dyp = ty + Math.sin(da) * dr * 0.72;
-          ctx.save();
-          ctx.translate(dxp, dyp);
-          ctx.rotate(da);
-          ctx.globalAlpha = aEnv * 0.92;
-          ctx.fillStyle = d % 2 === 0 ? '#ffffff' : pal.sec;
-          ctx.beginPath();
-          ctx.moveTo(0, -14 * sc); ctx.lineTo(7 * sc, 0); ctx.lineTo(0, 14 * sc); ctx.lineTo(-7 * sc, 0);
-          ctx.closePath(); ctx.fill();
-          ctx.restore();
-        }
-
-        // 5. Crisp [D]-Ultimate Boss Impact Core & Concentric Shockwave Rings
-        glowOrb(tx, ty, 175 * sc * pulse, '#ffffff', pal.sec, aEnv * 0.96);
-        for (let r = 0; r < 3; r++) {
-          const rp = ((p * 2.4 - r * 0.28) % 1 + 1) % 1;
-          ctx.save();
-          ctx.globalAlpha = aEnv * (1 - rp) * 0.88;
-          ctx.strokeStyle = r === 0 ? '#ffffff' : pal.sec;
-          ctx.lineWidth = (5.5 - rp * 3.5) * u;
-          ctx.beginPath();
-          ctx.ellipse(tx, ty, (48 + rp * 230) * u, (30 + rp * 150) * u, 0, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
-        }
-      } else if (key === 'G') {
-        // [G] CELESTIAL ARMORY PORTALS ("Gate of Babylon") — ULTRA-MEGA ULTIMATE BEST-OF-THE-BEST
-        const softCloudG = (cxp, cyp, r, cIn, cMid, a) => {
-          if (r <= 1 || a <= 0.01) return;
-          const g = ctx.createRadialGradient(cxp, cyp, 0, cxp, cyp, r);
-          g.addColorStop(0, cIn);
-          g.addColorStop(0.42, cMid);
-          g.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.save();
-          ctx.globalAlpha = Math.max(0, Math.min(1, a));
-          ctx.fillStyle = g;
-          ctx.beginPath(); ctx.arc(cxp, cyp, r, 0, Math.PI * 2); ctx.fill();
-          ctx.restore();
-        };
-
-        // 1. Imperial Sky-Throne Dimming + Ambient Nebula Wash
-        const bgAlpha = Math.sin(Math.min(1, p / 0.92) * Math.PI) * 0.80;
+      const tArch = 0.54 + (t - 1) * 0.052;
+      const tSize = 0.72 + (t - 1) * 0.032;
+      const getExtSpr = (skSlug) => (typeof VfxUltraAssets !== 'undefined' && VfxUltraAssets.ext3d && VfxUltraAssets.loaded && VfxUltraAssets.loaded['ext_' + skSlug]) ? VfxUltraAssets.ext3d[skSlug] : null;
+      const getBeastSpr = () => (typeof VfxUltraAssets !== 'undefined' && VfxUltraAssets.loaded)
+        ? (m === 'helix' ? (VfxUltraAssets.loaded.fSigCrystal3d && VfxUltraAssets.fSigCrystal3d) : (m === 'meteor' ? (VfxUltraAssets.loaded.fSigSolar3d && VfxUltraAssets.fSigSolar3d) : (VfxUltraAssets.loaded.fSigDrone3d && VfxUltraAssets.fSigDrone3d)))
+        : null;
+      const drawSpr = (spr, cxp, cyp, szW, szH, rot = 0, a = 1, flipX = 1) => {
+        if (!spr || a <= 0.01) return;
         ctx.save();
         ctx.globalCompositeOperation = 'source-over';
-        ctx.fillStyle = m === 'meteor' ? `rgba(14,3,0,${bgAlpha})` : (m === 'helix' ? `rgba(9,2,20,${bgAlpha})` : `rgba(1,5,16,${bgAlpha})`);
-        ctx.fillRect(0, 0, w, h);
+        ctx.translate(cxp, cyp);
+        if (rot) ctx.rotate(rot);
+        if (flipX !== 1) ctx.scale(flipX, 1);
+        ctx.globalAlpha = Math.max(0, Math.min(1, a));
+        ctx.drawImage(spr, -szW * 0.5, -szH * 0.5, szW, szH);
         ctx.restore();
-        softCloudG(sx, sy - 160 * u, Math.max(w, h) * 0.45, pal.glow + '0.24)', pal.dark + '0.06)', aEnv * 0.9);
-        softCloudG(tx, ty, Math.max(w, h) * 0.48, pal.glow + '0.36)', pal.dark + '0.08)', aEnv * 0.95);
+      };
+      const draw3DBlade = (bx, by, aim, len, wid, a = 1) => {
+        ctx.save();
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.translate(bx, by);
+        ctx.rotate(aim);
+        ctx.globalAlpha = Math.max(0, Math.min(1, a));
+        const topG = ctx.createLinearGradient(-len * 0.5, -wid, len, 0);
+        topG.addColorStop(0, m === 'meteor' ? '#fbbf24' : (m === 'helix' ? '#f0abfc' : '#bae6fd'));
+        topG.addColorStop(0.55, '#ffffff');
+        topG.addColorStop(1, '#ffffff');
+        ctx.fillStyle = topG;
+        ctx.beginPath();
+        ctx.moveTo(len, 0); ctx.lineTo(len * 0.14, -wid * 0.88); ctx.lineTo(-len * 0.56, -wid * 0.34); ctx.lineTo(-len * 0.74, 0);
+        ctx.closePath(); ctx.fill();
+        const botG = ctx.createLinearGradient(-len * 0.5, 0, len, wid);
+        botG.addColorStop(0, m === 'meteor' ? '#7c2d12' : (m === 'helix' ? '#581c87' : '#0c4a6e'));
+        botG.addColorStop(0.65, pal.pri);
+        botG.addColorStop(1, pal.sec);
+        ctx.fillStyle = botG;
+        ctx.beginPath();
+        ctx.moveTo(len, 0); ctx.lineTo(len * 0.14, wid * 0.88); ctx.lineTo(-len * 0.56, wid * 0.34); ctx.lineTo(-len * 0.74, 0);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = pal.sec;
+        ctx.beginPath();
+        ctx.ellipse(-len * 0.34, 0, 5 * sc * tSize, wid * 1.25, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      };
+      const drawCurvedStrike = (x0, y0, x1, y1, frac, curveOff, withWake = true) => {
+        const cpx = (x0 + x1) * 0.5 + curveOff;
+        const cpy = (y0 + y1) * 0.5 - 45 * u;
+        const inv = 1 - frac;
+        const wx = inv * inv * x0 + 2 * inv * frac * cpx + frac * frac * x1;
+        const wy = inv * inv * y0 + 2 * inv * frac * cpy + frac * frac * y1;
+        const dxdt = 2 * inv * (cpx - x0) + 2 * frac * (x1 - cpx);
+        const dydt = 2 * inv * (cpy - y0) + 2 * frac * (y1 - cpy);
+        if (withWake) {
+          for (let tr = 1; tr <= 5; tr++) {
+            const tf = Math.max(0, frac - tr * 0.045);
+            const ti = 1 - tf;
+            glowOrb(ti * ti * x0 + 2 * ti * tf * cpx + tf * tf * x1, ti * ti * y0 + 2 * ti * tf * cpy + tf * tf * y1, (20 - tr * 2.4) * sc * tSize, '#ffffff', pal.pri, aEnv * (0.68 - tr * 0.1));
+          }
+        }
+        return { wx, wy, aim: Math.atan2(dydt, dxdt) };
+      };
+      const targets = Array.isArray(eff.targets) ? eff.targets : [];
 
-        // 2. 15 Massive Dual-Tier 3D Space-Rift Portals (Tier-Scaled Cathedral Arch hugging Tier I..X cleanly)
-        const tierArchScale = 0.54 + (t - 1) * 0.052; // 0.54x at Tier I -> 1.01x at Tier X
+      if (key === 'F') {
+        // [F] DIMENSIONAL GLASS SHATTER ("Reality Break") — 7-Portal 3D Mirror Ring + Curved Shards hunting Boss & All Hazards
+        const fSpr = getExtSpr('f-' + m);
+        const gSpr = getExtSpr('g-' + m);
+        const burstP = Math.max(0, (p - 0.18) / 0.82);
+        // 7 orbiting 3D Mirror-Dimension Shatter Nodes around Boss + Ship launch portal
+        drawSpr(gSpr, sx, sy - 20 * u * tArch, 150 * sc * tSize, 150 * sc * tSize, 0, aEnv * 0.88);
+        for (let k = 0; k < 7; k++) {
+          const ang = (k / 7) * Math.PI * 2 + el * 0.0018;
+          const rOrb = (140 + Math.sin(p * Math.PI) * 55) * sc * tArch;
+          const ox = tx + Math.cos(ang) * rOrb;
+          const oy = ty + Math.sin(ang) * rOrb * 0.68;
+          drawSpr(fSpr, ox, oy, 175 * sc * tSize, 175 * sc * tSize, ang + el * 0.001, aEnv * 0.92);
+        }
+        drawSpr(fSpr, tx, ty, (330 + Math.sin(p * Math.PI) * 90) * sc * tSize, (330 + Math.sin(p * Math.PI) * 90) * sc * tSize, -el * 0.0008, aEnv * 0.98);
+        // Curved 3D Reality Blades arcing from Ship to Boss
+        for (let b = 0; b < 8; b++) {
+          const bf = ((p * 2.5 - b * 0.12) % 1 + 1) % 1;
+          const st = drawCurvedStrike(sx, sy - 24 * u, tx, ty, bf, (b - 3.5) * 65 * u * tArch);
+          draw3DBlade(st.wx, st.wy, st.aim, 74 * sc * tSize, 13 * sc * tSize, aEnv);
+        }
+        // Visually shatter EVERY bad node & enemy bullet on screen!
+        targets.forEach((tg, ti) => {
+          const tf = Math.min(1, p / 0.45);
+          const st = drawCurvedStrike(tx, ty, tg.x, tg.y, tf, (ti % 2 === 0 ? 1 : -1) * 75 * u, true);
+          draw3DBlade(st.wx, st.wy, st.aim, 54 * sc * tSize, 10 * sc * tSize, aEnv);
+          if (tf > 0.72) drawSpr(fSpr, tg.x, tg.y, 130 * sc * tSize, 130 * sc * tSize, ti * 0.7, aEnv * (1 - burstP * 0.5));
+        });
+        glowOrb(tx, ty, 195 * sc * tSize, '#ffffff', pal.sec, aEnv * 0.94);
+      } else if (key === 'G') {
+        // [G] CELESTIAL ARMORY PORTALS ("Gate of Babylon") — 15 Tier-Scaled 3D Portals firing into Boss + All Hazards
+        const gSpr = getExtSpr('g-' + m);
+        const fSpr = getExtSpr('f-' + m);
         const gateSpecs = [];
         for (let tier = 0; tier < 2; tier++) {
           const cnt = tier === 0 ? 9 : 6;
           for (let g = 0; g < cnt; g++) {
             const frac = (g / (cnt - 1)) - 0.5;
             const archAngle = frac * Math.PI * 0.94;
-            const rx = Math.min(w * 0.45, (tier === 0 ? 500 : 375) * u * tierArchScale);
-            const ry = (tier === 0 ? 140 : 215) * u * tierArchScale;
+            const rx = Math.min(w * 0.45, (tier === 0 ? 500 : 375) * u * tArch);
+            const ry = (tier === 0 ? 140 : 215) * u * tArch;
             const gx = sx + Math.sin(archAngle) * rx;
-            const gy = sy - (62 * u * tierArchScale + Math.cos(archAngle) * ry);
-            const gRad = ((tier === 0 ? 52 : 64) + (1 - Math.abs(frac)) * 16) * sc * (0.72 + (t - 1) * 0.032);
-            gateSpecs.push({ gx, gy, gRad, frac, tier, idx: gateSpecs.length });
+            const gy = sy - (62 * u * tArch + Math.cos(archAngle) * ry);
+            const gRad = ((tier === 0 ? 52 : 64) + (1 - Math.abs(frac)) * 16) * sc * tSize;
+            gateSpecs.push({ gx, gy, gRad, frac, idx: gateSpecs.length });
           }
         }
-
         for (const gs of gateSpecs) {
           const { gx, gy, gRad, frac, idx } = gs;
           const gatePop = Math.min(1, Math.max(0, (p - Math.abs(frac) * 0.10) / 0.12));
           if (gatePop <= 0.01) continue;
           const rad = gRad * gatePop;
-          const aimToBoss = Math.atan2(ty - gy, tx - gx);
-          const gSlug = 'g-' + m;
-          const gSprite = (typeof VfxUltraAssets !== 'undefined' && VfxUltraAssets.ext3d && VfxUltraAssets.loaded && VfxUltraAssets.loaded['ext_' + gSlug])
-            ? VfxUltraAssets.ext3d[gSlug] : null;
-
-          if (gSprite) {
-            // Real Boss-Grade 3D Ornate Celestial Armory Portal Sprite
-            const sprD = rad * 2.55;
-            ctx.save();
-            ctx.globalCompositeOperation = 'source-over';
-            ctx.translate(gx, gy);
-            ctx.rotate(aimToBoss + Math.PI * 0.5);
-            ctx.globalAlpha = aEnv * 0.98;
-            ctx.drawImage(gSprite, -sprD * 0.5, -sprD * 0.5, sprD, sprD);
-            ctx.restore();
-          } else {
-            // Fallback procedural portal
-            ctx.save();
-            ctx.globalCompositeOperation = 'source-over';
-            ctx.translate(gx, gy);
-            ctx.rotate(aimToBoss + Math.PI * 0.5);
-            ctx.scale(1.0, 0.50);
-            const ehGrad = ctx.createRadialGradient(0, 0, rad * 0.08, 0, 0, rad);
-            ehGrad.addColorStop(0, 'rgba(1,1,6,0.98)');
-            ehGrad.addColorStop(0.55, m === 'meteor' ? 'rgba(69,10,10,0.92)' : (m === 'helix' ? 'rgba(59,7,100,0.92)' : 'rgba(8,47,73,0.92)'));
-            ehGrad.addColorStop(0.84, idx % 2 === 0 ? pal.sec : pal.pri);
-            ehGrad.addColorStop(1, 'rgba(0,0,0,0)');
-            ctx.globalAlpha = aEnv * 0.98;
-            ctx.fillStyle = ehGrad;
-            ctx.beginPath(); ctx.arc(0, 0, rad, 0, Math.PI * 2); ctx.fill();
-            ctx.restore();
-          }
-
-          // Luminous Accretion Wisps & Muzzle Flare
-          for (let wIdx = 0; wIdx < 5; wIdx++) {
-            const wa = el * 0.0045 * (idx % 2 === 0 ? 1 : -1) + (wIdx / 5) * Math.PI * 2;
-            softCloudG(gx + Math.cos(wa) * rad * 0.72, gy + Math.sin(wa) * rad * 0.42, 26 * sc, '#ffffff', idx % 2 === 0 ? pal.sec : pal.pri, aEnv * 0.80);
-          }
-
-          // 2 Staggered Giant 3D Weapons per Gate (30+ total!) arcing along Smooth Bezier Curves
+          drawSpr(gSpr, gx, gy, rad * 2.55, rad * 2.55, Math.atan2(ty - gy, tx - gx) + Math.PI * 0.5, aEnv * 0.98);
           for (let wv = 0; wv < 2; wv++) {
             const fireFrac = ((p * 2.4 - idx * 0.065 - wv * 0.48) % 1 + 1) % 1;
-            const curveSign = frac >= 0 ? 1 : -1;
-            const cpx = (gx + tx) * 0.5 + curveSign * (72 + Math.abs(frac) * 165) * u;
-            const cpy = (gy + ty) * 0.5 - 58 * u;
-            const inv = 1 - fireFrac;
-            const wx = inv * inv * gx + 2 * inv * fireFrac * cpx + fireFrac * fireFrac * tx;
-            const wy = inv * inv * gy + 2 * inv * fireFrac * cpy + fireFrac * fireFrac * ty;
-            const dxdt = 2 * inv * (cpx - gx) + 2 * fireFrac * (tx - cpx);
-            const dydt = 2 * inv * (cpy - gy) + 2 * fireFrac * (ty - cpy);
-            const aim = Math.atan2(dydt, dxdt);
-
-            // Billowing volumetric plasma/flame/prism wake
-            for (let tr = 1; tr <= 7; tr++) {
-              const tf = Math.max(0, fireFrac - tr * 0.036);
-              const tinv = 1 - tf;
-              const txp = tinv * tinv * gx + 2 * tinv * tf * cpx + tf * tf * tx;
-              const typ = tinv * tinv * gy + 2 * tinv * tf * cpy + tf * tf * ty;
-              softCloudG(txp, typ, (26 - tr * 2.4) * sc, 'rgba(255,255,255,0.52)', pal.glow + '0.36)', aEnv * (0.76 - tr * 0.08));
-            }
-
-            // Ultra-Detailed 3D-Lit Colossal Weapon (1.4x larger + glowing fuller + ornate crossguard)
-            ctx.save();
-            ctx.globalCompositeOperation = 'source-over';
-            ctx.translate(wx, wy);
-            ctx.rotate(aim);
-            ctx.globalAlpha = aEnv;
-            const len = (idx === 11 ? 115 : 82) * sc;
-            const wid = (idx === 11 ? 22 : 15) * sc;
-
-            const topG = ctx.createLinearGradient(-len * 0.5, -wid, len, 0);
-            topG.addColorStop(0, m === 'meteor' ? '#fbbf24' : (m === 'helix' ? '#f0abfc' : '#bae6fd'));
-            topG.addColorStop(0.55, '#ffffff');
-            topG.addColorStop(1, '#ffffff');
-            ctx.fillStyle = topG;
-            ctx.beginPath();
-            ctx.moveTo(len, 0); ctx.lineTo(len * 0.14, -wid * 0.88); ctx.lineTo(-len * 0.56, -wid * 0.34); ctx.lineTo(-len * 0.74, 0);
-            ctx.closePath(); ctx.fill();
-
-            const botG = ctx.createLinearGradient(-len * 0.5, 0, len, wid);
-            botG.addColorStop(0, m === 'meteor' ? '#7c2d12' : (m === 'helix' ? '#581c87' : '#0c4a6e'));
-            botG.addColorStop(0.65, pal.pri);
-            botG.addColorStop(1, pal.sec);
-            ctx.fillStyle = botG;
-            ctx.beginPath();
-            ctx.moveTo(len, 0); ctx.lineTo(len * 0.14, wid * 0.88); ctx.lineTo(-len * 0.56, wid * 0.34); ctx.lineTo(-len * 0.74, 0);
-            ctx.closePath(); ctx.fill();
-
-            // Glowing spine fuller & crossguard
-            ctx.fillStyle = '#ffffff';
-            ctx.beginPath();
-            ctx.moveTo(len * 0.72, 0); ctx.lineTo(-len * 0.38, -2.5 * sc); ctx.lineTo(-len * 0.38, 2.5 * sc);
-            ctx.closePath(); ctx.fill();
-            ctx.fillStyle = pal.sec;
-            ctx.beginPath();
-            ctx.ellipse(-len * 0.34, 0, 6 * sc, wid * 1.30, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-
-            softCloudG(wx + Math.cos(aim) * len * 0.45, wy + Math.sin(aim) * len * 0.45, 28 * sc, '#ffffff', pal.sec, aEnv * 0.82);
+            const st = drawCurvedStrike(gx, gy, tx, ty, fireFrac, (frac >= 0 ? 1 : -1) * (72 + Math.abs(frac) * 165) * u);
+            draw3DBlade(st.wx, st.wy, st.aim, (idx === 11 ? 115 : 82) * sc * tSize, (idx === 11 ? 22 : 15) * sc * tSize, aEnv);
           }
         }
-
-        // 3. Cataclysmic Boss Impale Storm, Anamorphic Flare & Arena Shockwaves
-        const flareW = (460 + Math.sin(p * Math.PI) * 260) * u;
-        const fg = ctx.createLinearGradient(tx - flareW, ty, tx + flareW, ty);
-        fg.addColorStop(0, 'rgba(255,255,255,0)');
-        fg.addColorStop(0.35, pal.glow + '0.52)');
-        fg.addColorStop(0.5, '#ffffff');
-        fg.addColorStop(0.65, pal.glow + '0.52)');
-        fg.addColorStop(1, 'rgba(255,255,255,0)');
-        ctx.save();
-        ctx.globalAlpha = aEnv * 0.92;
-        ctx.fillStyle = fg;
-        ctx.fillRect(tx - flareW, ty - 6 * sc, flareW * 2, 12 * sc);
-        ctx.restore();
-
-        softCloudG(tx, ty, (240 + Math.sin(el * 0.024) * 50) * sc, '#ffffff', pal.sec, aEnv * 0.96);
-        for (let r = 0; r < 3; r++) {
-          const rp = ((p * 2.4 - r * 0.28) % 1 + 1) % 1;
-          ctx.save();
-          ctx.globalAlpha = aEnv * (1 - rp) * 0.88;
-          ctx.strokeStyle = r === 0 ? '#ffffff' : pal.sec;
-          ctx.lineWidth = (8 - rp * 5) * u;
-          ctx.beginPath();
-          ctx.ellipse(tx, ty, (55 + rp * 340) * sc, (34 + rp * 220) * sc, 0, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
-        }
-        for (let spk = 0; spk < 64; spk++) {
-          const sa = (spk / 64) * Math.PI * 2 + spk * 0.43;
-          const sr = (32 + ((p * 420 + spk * 27) % 290)) * sc;
-          softCloudG(tx + Math.cos(sa) * sr, ty + Math.sin(sa) * sr * 0.76, (8 + (spk % 3) * 3.5) * sc, '#ffffff', spk % 2 === 0 ? pal.sec : pal.pri, aEnv * 0.88);
-        }
+        // Extra Sacred Blades impaling EVERY bad node & enemy bullet on screen!
+        targets.forEach((tg, ti) => {
+          const gs = gateSpecs[ti % gateSpecs.length];
+          const tf = Math.min(1, p / 0.45);
+          const st = drawCurvedStrike(gs.gx, gs.gy, tg.x, tg.y, tf, (ti % 2 === 0 ? 1 : -1) * 70 * u);
+          draw3DBlade(st.wx, st.wy, st.aim, 64 * sc * tSize, 12 * sc * tSize, aEnv);
+          if (tf > 0.72) drawSpr(fSpr, tg.x, tg.y, 115 * sc * tSize, 115 * sc * tSize, ti, aEnv * 0.9);
+        });
+        glowOrb(tx, ty, 220 * sc * tSize, '#ffffff', pal.sec, aEnv * 0.95);
       } else if (key === 'H') {
-        // [H] ORBITAL KINETIC DROP ("Rods from God") — 5 Boss-Grade 3D Orbital Rods/Spires/Obelisks + Tier-Scaled Shockwaves
-        const tArch = 0.54 + (t - 1) * 0.052;
-        const tSize = 0.72 + (t - 1) * 0.032;
-        const hSpr = (typeof VfxUltraAssets !== 'undefined' && VfxUltraAssets.ext3d && VfxUltraAssets.loaded && VfxUltraAssets.loaded['ext_h-' + m]) ? VfxUltraAssets.ext3d['h-' + m] : null;
-        const rods = 5;
+        // [H] ORBITAL KINETIC DROP ("Rods from God") — 7 Orbital Sky-Gates + Colossal 3D Rods slamming Boss & All Hazards
+        const hSpr = getExtSpr('h-' + m);
+        const gSpr = getExtSpr('g-' + m);
+        const rods = 7;
         for (let r = 0; r < rods; r++) {
-          const rx = tx + (r - 2) * 78 * u * tArch;
-          const dropP = Math.max(0, Math.min(1, (p - r * 0.08) / 0.28));
-          const impactP = Math.max(0, (p - (r * 0.08 + 0.24)) / 0.58);
-          const rodY = -120 + (ty + 120) * Math.min(1, dropP * 1.15);
+          const frac = (r / (rods - 1)) - 0.5;
+          const rx = tx + frac * Math.min(w * 0.56, 460 * u * tArch);
+          const gateY = Math.max(46, ty - 190 * u * tArch + Math.abs(frac) * 55 * u);
+          drawSpr(gSpr, rx, gateY, 135 * sc * tSize, 78 * sc * tSize, 0, aEnv * 0.95);
+          const dropP = Math.max(0, Math.min(1, (p - Math.abs(frac) * 0.14) / 0.30));
+          const impactP = Math.max(0, (p - (Math.abs(frac) * 0.14 + 0.26)) / 0.55);
+          const rodY = gateY + (ty - gateY + 25 * u) * Math.min(1, dropP * 1.15);
           if (dropP > 0) {
-            energyBeam(rx, 0, rx, rodY, (r === 2 ? 16 : 10) * sc * tSize * (1 - impactP * 0.65), pal.pri, pal.sec, aEnv * (1 - impactP * 0.55));
-            if (hSpr) {
-              const rw = (r === 2 ? 160 : 120) * sc * tSize;
-              const rh = rw * 1.45;
-              ctx.save();
-              ctx.globalCompositeOperation = 'source-over';
-              ctx.globalAlpha = aEnv * Math.max(0.25, 1 - impactP * 0.7);
-              ctx.drawImage(hSpr, rx - rw * 0.5, rodY - rh * 0.68, rw, rh);
-              ctx.restore();
-            }
+            drawSpr(hSpr, rx, rodY - 40 * sc * tSize, 145 * sc * tSize, 210 * sc * tSize, 0, aEnv * Math.max(0.28, 1 - impactP * 0.65));
           }
           if (impactP > 0 && impactP < 1) {
-            glowOrb(rx, ty, (110 + impactP * 150) * sc * tSize, '#ffffff', pal.pri, aEnv * (1 - impactP));
-            ctx.save();
-            ctx.globalAlpha = aEnv * (1 - impactP);
-            ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = (7 - impactP * 4.5) * u;
-            ctx.beginPath();
-            ctx.ellipse(rx, ty, (42 + impactP * 220) * sc * tArch, (18 + impactP * 76) * sc * tArch, 0, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.restore();
+            glowOrb(rx, ty, (110 + impactP * 140) * sc * tSize, '#ffffff', pal.pri, aEnv * (1 - impactP));
           }
         }
+        // Dedicated Orbital Rod Drop onto EVERY bad node & enemy bullet on screen!
+        targets.forEach((tg, ti) => {
+          const tf = Math.min(1, p / 0.44);
+          const ry = (tg.y - 180 * u) + (180 * u) * tf;
+          drawSpr(gSpr, tg.x, tg.y - 180 * u, 90 * sc * tSize, 52 * sc * tSize, 0, aEnv * 0.9);
+          drawSpr(hSpr, tg.x, ry - 20 * sc, 96 * sc * tSize, 138 * sc * tSize, 0, aEnv);
+          if (tf > 0.72) glowOrb(tg.x, tg.y, 95 * sc * tSize, '#ffffff', pal.sec, aEnv * 0.9);
+        });
       } else if (key === 'J') {
-        // [J] 3D MONOLITH CRUSH ("Tesseract Prison") — Boss-Grade 3D Tesseract Hypercube enclosing & crushing the Boss
-        const tArch = 0.54 + (t - 1) * 0.052;
-        const tSize = 0.72 + (t - 1) * 0.032;
+        // [J] 3D MONOLITH CRUSH ("Tesseract Prison") — 5-Cube 3D Hypercube Formation + Mini Tesseract Cages on All Hazards
+        const jSpr = getExtSpr('j-' + m);
         const clamp = p < 0.42 ? p / 0.42 : (p < 0.78 ? 1 : Math.max(0, 1 - (p - 0.78) / 0.22));
-        const jSpr = (typeof VfxUltraAssets !== 'undefined' && VfxUltraAssets.ext3d && VfxUltraAssets.loaded && VfxUltraAssets.loaded['ext_j-' + m]) ? VfxUltraAssets.ext3d['j-' + m] : null;
-        energyBeam(sx - 68 * u * tArch, sy, tx - 52 * u * tArch, ty, 8 * sc * tSize, pal.pri, pal.sec, aEnv * 0.76);
-        energyBeam(sx + 68 * u * tArch, sy, tx + 52 * u * tArch, ty, 8 * sc * tSize, pal.pri, pal.sec, aEnv * 0.76);
-        if (jSpr) {
-          const cubeSize = (360 - clamp * 125) * sc * tSize;
-          ctx.save();
-          ctx.globalCompositeOperation = 'source-over';
-          ctx.translate(tx, ty);
-          ctx.rotate(Math.sin(el * 0.002) * 0.16);
-          ctx.globalAlpha = aEnv * 0.96;
-          ctx.drawImage(jSpr, -cubeSize * 0.5, -cubeSize * 0.5, cubeSize, cubeSize);
-          ctx.restore();
+        for (let k = 0; k < 4; k++) {
+          const ka = (k / 4) * Math.PI * 2 + el * 0.0018;
+          const kr = (160 - clamp * 95) * sc * tArch;
+          drawSpr(jSpr, tx + Math.cos(ka) * kr, ty + Math.sin(ka) * kr * 0.7, 165 * sc * tSize, 165 * sc * tSize, ka, aEnv * 0.90);
         }
-        if (clamp > 0.80) glowOrb(tx, ty, 175 * sc * tSize, '#ffffff', pal.sec, aEnv * 0.94);
+        const mainSz = (370 - clamp * 120) * sc * tSize;
+        drawSpr(jSpr, tx, ty, mainSz, mainSz, Math.sin(el * 0.002) * 0.16, aEnv * 0.98);
+        for (let b = 0; b < 6; b++) {
+          const bf = ((p * 2.4 + b * 0.16) % 1);
+          const st = drawCurvedStrike(sx + (b - 2.5) * 45 * u * tArch, sy, tx, ty, bf, (b - 2.5) * 50 * u);
+          draw3DBlade(st.wx, st.wy, st.aim, 58 * sc * tSize, 11 * sc * tSize, aEnv * 0.85);
+        }
+        // Snap a 3D Tesseract Cage shut around EVERY bad node & enemy bullet!
+        targets.forEach((tg, ti) => {
+          const tf = Math.min(1, p / 0.45);
+          const cSz = (165 - tf * 85) * sc * tSize;
+          drawSpr(jSpr, tg.x, tg.y, cSz, cSz, tf * 1.4 + ti, aEnv * 0.95);
+          if (tf > 0.72) glowOrb(tg.x, tg.y, 88 * sc * tSize, '#ffffff', pal.sec, aEnv * 0.9);
+        });
+        if (clamp > 0.75) glowOrb(tx, ty, 190 * sc * tSize, '#ffffff', pal.sec, aEnv * 0.95);
       } else if (key === 'K') {
-        // [K] ZODIAC CONSTELLATION COLLAPSE ("Star-Map Judgment") — Boss-Grade 3D Astrolabe/Star-Wheel/Solar Zodiac Mandala
-        const tSize = 0.72 + (t - 1) * 0.032;
+        // [K] ZODIAC CONSTELLATION COLLAPSE ("Star-Map Judgment") — 5 Rotating 3D Zodiac Mandalas + Curved Star-Lances on All Hazards
+        const kSpr = getExtSpr('k-' + m);
         const implode = Math.max(0, (p - 0.50) / 0.50);
-        const kSpr = (typeof VfxUltraAssets !== 'undefined' && VfxUltraAssets.ext3d && VfxUltraAssets.loaded && VfxUltraAssets.loaded['ext_k-' + m]) ? VfxUltraAssets.ext3d['k-' + m] : null;
-        energyBeam(sx, sy - 20 * u, tx, ty, 16 * sc * tSize, pal.pri, pal.sec, aEnv * 0.82);
-        if (kSpr) {
-          const kSize = (420 * (1 - implode * 0.42)) * sc * tSize;
-          ctx.save();
-          ctx.globalCompositeOperation = 'source-over';
-          ctx.translate(tx, ty);
-          ctx.rotate(el * (m === 'helix' ? 0.0014 : -0.0011));
-          ctx.globalAlpha = aEnv * 0.98;
-          ctx.drawImage(kSpr, -kSize * 0.5, -kSize * 0.5, kSize, kSize);
-          ctx.restore();
+        for (let s = 0; s < 4; s++) {
+          const sa = (s / 4) * Math.PI * 2 + el * 0.0014;
+          const sr = (180 * (1 - implode * 0.65)) * sc * tArch;
+          drawSpr(kSpr, tx + Math.cos(sa) * sr, ty + Math.sin(sa) * sr * 0.65, 190 * sc * tSize, 190 * sc * tSize, sa + el * 0.002, aEnv * 0.90);
         }
-        if (implode > 0.15) glowOrb(tx, ty, (95 + implode * 210) * sc * tSize, '#ffffff', pal.sec, aEnv * 0.98);
+        const kMain = (420 * (1 - implode * 0.40)) * sc * tSize;
+        drawSpr(kSpr, tx, ty, kMain, kMain, el * (m === 'helix' ? 0.0014 : -0.0011), aEnv * 0.98);
+        for (let b = 0; b < 6; b++) {
+          const bf = ((p * 2.6 + b * 0.16) % 1);
+          const st = drawCurvedStrike(sx, sy - 20 * u, tx, ty, bf, (b - 2.5) * 75 * u * tArch);
+          draw3DBlade(st.wx, st.wy, st.aim, 68 * sc * tSize, 12 * sc * tSize, aEnv);
+        }
+        targets.forEach((tg, ti) => {
+          const tf = Math.min(1, p / 0.45);
+          drawSpr(kSpr, tg.x, tg.y, 130 * sc * tSize * (1 - tf * 0.35), 130 * sc * tSize * (1 - tf * 0.35), el * 0.003 + ti, aEnv * 0.94);
+          const st = drawCurvedStrike(tx, ty, tg.x, tg.y, tf, (ti % 2 === 0 ? 1 : -1) * 60 * u);
+          draw3DBlade(st.wx, st.wy, st.aim, 54 * sc * tSize, 10 * sc * tSize, aEnv);
+        });
+        if (implode > 0.15) glowOrb(tx, ty, (110 + implode * 220) * sc * tSize, '#ffffff', pal.sec, aEnv * 0.98);
       } else if (key === 'C') {
-        // [C] CHRONOS PHANTOM REPLAY ("Time-Echo Salvo") — 5 Tier-Scaled 3D Ship Phantoms firing curved salvos
-        const tArch = 0.54 + (t - 1) * 0.052;
-        const tSize = 0.72 + (t - 1) * 0.032;
-        const shipSpr = (typeof VfxUltraAssets !== 'undefined' && VfxUltraAssets.loaded)
-          ? (m === 'helix' ? (VfxUltraAssets.loaded.fSigCrystal3d && VfxUltraAssets.fSigCrystal3d) : (m === 'meteor' ? (VfxUltraAssets.loaded.fSigSolar3d && VfxUltraAssets.fSigSolar3d) : (VfxUltraAssets.loaded.fSigDrone3d && VfxUltraAssets.fSigDrone3d)))
-          : null;
-        const echoes = 5;
+        // [C] CHRONOS PHANTOM REPLAY ("Time-Echo Salvo") — 7 Tier-Scaled 3D Phantoms firing curved 3D salvos into Boss & All Hazards
+        const bSpr = getBeastSpr();
+        const gSpr = getExtSpr('g-' + m);
+        const echoes = 7;
+        const pts = [];
         for (let e = 0; e < echoes; e++) {
           const frac = (e / (echoes - 1)) - 0.5;
-          const ex = sx + frac * Math.min(w * 0.72, 460 * u * tArch);
-          const ey = sy - (48 + (1 - Math.abs(frac) * 1.4) * 52) * u * tArch;
-          glowOrb(ex, ey, 58 * sc * tSize, '#ffffff', pal.pri, aEnv * 0.80);
-          if (shipSpr) {
-            const eSz = 88 * sc * tSize;
-            ctx.save();
-            ctx.globalCompositeOperation = 'source-over';
-            ctx.translate(ex, ey);
-            ctx.globalAlpha = aEnv * 0.88;
-            ctx.drawImage(shipSpr, -eSz * 0.5, -eSz * 0.5, eSz, eSz);
-            ctx.restore();
+          const ex = sx + frac * Math.min(w * 0.78, 520 * u * tArch);
+          const ey = sy - (48 + (1 - Math.abs(frac) * 1.4) * 72) * u * tArch;
+          pts.push({ ex, ey, frac });
+          drawSpr(gSpr, ex, ey, 105 * sc * tSize, 105 * sc * tSize, 0, aEnv * 0.72);
+          drawSpr(bSpr, ex, ey, 110 * sc * tSize, 110 * sc * tSize, 0, aEnv * 0.95);
+          for (let wv = 0; wv < 2; wv++) {
+            const bf = ((p * 2.8 - e * 0.1 - wv * 0.5) % 1 + 1) % 1;
+            const st = drawCurvedStrike(ex, ey - 18 * sc, tx, ty, bf, frac * 140 * u);
+            draw3DBlade(st.wx, st.wy, st.aim, 72 * sc * tSize, 12 * sc * tSize, aEnv);
           }
-          energyBeam(ex, ey - 18 * sc, tx, ty, (e === 2 ? 14 : 9) * sc * tSize, pal.pri, pal.sec, aEnv * 0.92);
-          drawModeArc(ex, ey - 18 * sc, tx, ty, e + 1, aEnv * 0.85);
         }
+        targets.forEach((tg, ti) => {
+          const src = pts[ti % pts.length];
+          const tf = Math.min(1, p / 0.45);
+          const st = drawCurvedStrike(src.ex, src.ey, tg.x, tg.y, tf, (ti % 2 === 0 ? 1 : -1) * 55 * u);
+          draw3DBlade(st.wx, st.wy, st.aim, 58 * sc * tSize, 10 * sc * tSize, aEnv);
+          if (tf > 0.72) glowOrb(tg.x, tg.y, 90 * sc * tSize, '#ffffff', pal.sec, aEnv * 0.9);
+        });
       } else if (key === 'V') {
-        // [V] FLOATING GAUSS ACCELERATOR ("Orbital Rail-Coils") — 7 Boss-Grade 3D Accelerator Gates + Hyper-Rail Lance
-        const tSize = 0.72 + (t - 1) * 0.032;
-        const gSpr = (typeof VfxUltraAssets !== 'undefined' && VfxUltraAssets.ext3d && VfxUltraAssets.loaded && VfxUltraAssets.loaded['ext_g-' + m]) ? VfxUltraAssets.ext3d['g-' + m] : null;
-        const coils = 6;
-        energyBeam(sx, sy - 20 * u, tx, ty, 24 * sc * tSize, pal.pri, pal.sec, aEnv * 0.98);
-        drawModeArc(sx, sy - 20 * u, tx, ty, 7, aEnv * 0.92);
+        // [V] FLOATING GAUSS ACCELERATOR ("Orbital Rail-Coils") — 9 3D Gauss Ring Gates + 3D Kinetic Rods chaining through All Hazards
+        const gSpr = getExtSpr('g-' + m);
+        const hSpr = getExtSpr('h-' + m);
+        const coils = 9;
         const ang = Math.atan2(ty - sy, tx - sx) + Math.PI * 0.5;
         for (let c = 0; c < coils; c++) {
-          const cf = (c + 0.6) / (coils + 0.5);
-          const cxp = sx + (tx - sx) * cf;
-          const cyp = sy + (ty - sy) * cf;
-          const cSz = (128 - c * 10) * sc * tSize;
-          if (gSpr) {
-            ctx.save();
-            ctx.globalCompositeOperation = 'source-over';
-            ctx.translate(cxp, cyp);
-            ctx.rotate(ang);
-            ctx.scale(1, 0.48);
-            ctx.globalAlpha = aEnv * 0.92;
-            ctx.drawImage(gSpr, -cSz * 0.5, -cSz * 0.5, cSz, cSz);
-            ctx.restore();
-          }
+          const cf = (c + 0.5) / (coils + 0.4);
+          const stC = drawCurvedStrike(sx, sy - 20 * u, tx, ty, cf, Math.sin(cf * Math.PI) * 55 * u * tArch, false);
+          const cSz = (165 - c * 8) * sc * tSize;
+          drawSpr(gSpr, stC.wx, stC.wy, cSz, cSz * 0.56, ang, aEnv * 0.96);
         }
+        for (let r = 0; r < 4; r++) {
+          const rf = ((p * 2.8 - r * 0.25) % 1 + 1) % 1;
+          const st = drawCurvedStrike(sx, sy - 20 * u, tx, ty, rf, 55 * u * tArch);
+          drawSpr(hSpr, st.wx, st.wy, 110 * sc * tSize, 165 * sc * tSize, st.aim + Math.PI * 0.5, aEnv * 0.98);
+        }
+        targets.forEach((tg, ti) => {
+          const tf = Math.min(1, p / 0.45);
+          const st = drawCurvedStrike(sx, sy - 20 * u, tg.x, tg.y, tf, (ti % 2 === 0 ? 1 : -1) * 75 * u);
+          drawSpr(hSpr, st.wx, st.wy, 85 * sc * tSize, 125 * sc * tSize, st.aim + Math.PI * 0.5, aEnv);
+          if (tf > 0.72) glowOrb(tg.x, tg.y, 92 * sc * tSize, '#ffffff', pal.sec, aEnv * 0.9);
+        });
       } else if (key === 'B') {
-        // [B] COSMIC BEAST SUMMON ("Leviathan / Dragon / Pegasus Bite") — Boss-Grade 3D Beast Squad + Radiant Chomp
-        const tSize = 0.72 + (t - 1) * 0.032;
+        // [B] COSMIC BEAST SUMMON ("Leviathan / Dragon / Pegasus Bite") — 7 Diving 3D Beasts hunting All Hazards + Colossal Boss Chomp
+        const bSpr = getBeastSpr();
+        const fSpr = getExtSpr('f-' + m);
         const chomp = p < 0.44 ? Math.sin((p / 0.44) * Math.PI * 0.5) : 1.0;
-        const jawGap = (1 - chomp * 0.90) * 145 * sc * tSize;
-        const bSpr = (typeof VfxUltraAssets !== 'undefined' && VfxUltraAssets.loaded)
-          ? (m === 'helix' ? (VfxUltraAssets.loaded.fSigCrystal3d && VfxUltraAssets.fSigCrystal3d) : (m === 'meteor' ? (VfxUltraAssets.loaded.fSigSolar3d && VfxUltraAssets.fSigSolar3d) : (VfxUltraAssets.loaded.fSigDrone3d && VfxUltraAssets.fSigDrone3d)))
-          : null;
-        energyBeam(sx, sy, tx, ty, 18 * sc * tSize, pal.pri, pal.sec, aEnv * 0.76);
-        if (bSpr) {
-          for (let side of [-1, 1]) {
-            const bx = tx + side * (110 - chomp * 75) * sc * tSize;
-            const by = ty + side * jawGap * 0.25;
-            const bSz = 165 * sc * tSize;
-            ctx.save();
-            ctx.globalCompositeOperation = 'source-over';
-            ctx.translate(bx, by);
-            ctx.scale(side, 1);
-            ctx.globalAlpha = aEnv * 0.96;
-            ctx.drawImage(bSpr, -bSz * 0.5, -bSz * 0.5, bSz, bSz);
-            ctx.restore();
-          }
+        // 5 Winged 3D Beasts sweeping from Ship to Boss along curving figure-8 predator arcs
+        for (let i = 0; i < 5; i++) {
+          const bf = ((p * 2.2 - i * 0.16) % 1 + 1) % 1;
+          const st = drawCurvedStrike(sx + (i - 2) * 55 * u * tArch, sy, tx, ty, bf, Math.sin(bf * Math.PI * 2 + i) * 140 * u * tArch);
+          drawSpr(bSpr, st.wx, st.wy, 130 * sc * tSize, 130 * sc * tSize, st.aim + Math.PI * 0.5, aEnv * 0.96, i % 2 === 0 ? 1 : -1);
         }
-        if (chomp > 0.75) glowOrb(tx, ty, 180 * sc * tSize, '#ffffff', pal.sec, aEnv * 0.96);
+        // Twin Colossal Boss-Chomp Beasts + 3D Shatter Core
+        for (const side of [-1, 1]) {
+          const bx = tx + side * (145 - chomp * 100) * sc * tSize;
+          const by = ty + side * (1 - chomp * 0.9) * 80 * sc * tSize;
+          drawSpr(bSpr, bx, by, 195 * sc * tSize, 195 * sc * tSize, 0, aEnv * 0.98, side);
+        }
+        if (chomp > 0.7) drawSpr(fSpr, tx, ty, 240 * sc * tSize, 240 * sc * tSize, el * 0.002, aEnv * 0.92);
+        // Dedicated 3D Beast diving through EVERY bad node & enemy bullet!
+        targets.forEach((tg, ti) => {
+          const tf = Math.min(1, p / 0.45);
+          const st = drawCurvedStrike(sx, sy, tg.x, tg.y, tf, (ti % 2 === 0 ? 1 : -1) * 90 * u);
+          drawSpr(bSpr, st.wx, st.wy, 105 * sc * tSize, 105 * sc * tSize, st.aim + Math.PI * 0.5, aEnv);
+          if (tf > 0.72) glowOrb(tg.x, tg.y, 92 * sc * tSize, '#ffffff', pal.sec, aEnv * 0.9);
+        });
       } else if (key === 'N') {
-        // [N] RHYTHMIC CYBER-GRID SLICER ("3-Cut Execution") — 3 Razor Plasma Cleaves + Final 3D Shatter Core
-        const tSize = 0.72 + (t - 1) * 0.032;
-        const fSpr = (typeof VfxUltraAssets !== 'undefined' && VfxUltraAssets.ext3d && VfxUltraAssets.loaded && VfxUltraAssets.loaded['ext_f-' + m]) ? VfxUltraAssets.ext3d['f-' + m] : null;
+        // [N] RHYTHMIC CYBER-GRID SLICER ("3-Cut Execution") — 3 Sweeping Curved 3D Crescent Blade Waves + Shatter Bursts on All Hazards
+        const fSpr = getExtSpr('f-' + m);
         const cuts = [
-          { t0: 0.04, a: -0.52, len: Math.max(w, 600) * 0.48 * tSize },
-          { t0: 0.28, a: 0.56,  len: Math.max(w, 600) * 0.52 * tSize },
-          { t0: 0.52, a: 0.02,  len: Math.max(w, 600) * 0.62 * tSize }
+          { t0: 0.04, a: -0.52, r: 290 * sc * tSize },
+          { t0: 0.26, a: 0.56,  r: 310 * sc * tSize },
+          { t0: 0.48, a: 0.04,  r: 350 * sc * tSize }
         ];
-        ctx.save();
-        ctx.translate(tx, ty);
         cuts.forEach((ct, idx) => {
           if (p < ct.t0) return;
-          const cp = Math.min(1, (p - ct.t0) / 0.18);
-          ctx.save();
-          ctx.rotate(ct.a);
-          energyBeam(-ct.len * cp, 0, ct.len * cp, 0, (idx === 2 ? 20 : 12) * sc * tSize, pal.pri, pal.sec, aEnv);
-          ctx.restore();
+          const cp = Math.min(1, (p - ct.t0) / 0.24);
+          const arcAng = -0.9 + cp * 1.8;
+          const bx = tx + Math.cos(ct.a + arcAng) * ct.r * 0.55;
+          const by = ty + Math.sin(ct.a + arcAng) * ct.r * 0.38;
+          draw3DBlade(bx, by, ct.a + arcAng + Math.PI * 0.5, 115 * sc * tSize, 20 * sc * tSize, aEnv);
+          glowOrb(bx, by, 70 * sc * tSize, '#ffffff', idx === 2 ? pal.sec : pal.pri, aEnv * 0.85);
         });
-        if (p > 0.52 && fSpr) {
-          const sSz = 310 * sc * tSize;
-          ctx.save();
-          ctx.globalCompositeOperation = 'source-over';
-          ctx.globalAlpha = aEnv * 0.95;
-          ctx.drawImage(fSpr, -sSz * 0.5, -sSz * 0.5, sSz, sSz);
-          ctx.restore();
-        }
-        if (p > 0.54) glowOrb(0, 0, 170 * sc * tSize, '#ffffff', pal.sec, aEnv * 0.92);
-        ctx.restore();
+        if (p > 0.48) drawSpr(fSpr, tx, ty, 330 * sc * tSize, 330 * sc * tSize, el * 0.002, aEnv * 0.98);
+        targets.forEach((tg, ti) => {
+          const tf = Math.min(1, p / 0.45);
+          const st = drawCurvedStrike(tx, ty, tg.x, tg.y, tf, (ti % 2 === 0 ? 1 : -1) * 70 * u);
+          draw3DBlade(st.wx, st.wy, st.aim, 62 * sc * tSize, 11 * sc * tSize, aEnv);
+          if (tf > 0.72) drawSpr(fSpr, tg.x, tg.y, 130 * sc * tSize, 130 * sc * tSize, ti * 0.8, aEnv * 0.94);
+        });
       } else if (key === 'M') {
-        // [M] COSMIC CHAIN & ANCHOR UPPERCUT ("Gravity Tether") — 3D Tesseract Tether Lock + 3D Orbital Anchor Uppercut
-        const tSize = 0.72 + (t - 1) * 0.032;
+        // [M] COSMIC CHAIN & ANCHOR UPPERCUT ("Gravity Tether") — Curving 3D Chains + 3D Anchors hooking Boss & All Hazards into Tesseract
+        const hSpr = getExtSpr('h-' + m);
+        const jSpr = getExtSpr('j-' + m);
         const shootP = Math.min(1, p / 0.34);
-        const ax = sx + (tx - sx) * shootP;
-        const ay = sy + (ty - sy) * shootP;
-        const hSpr = (typeof VfxUltraAssets !== 'undefined' && VfxUltraAssets.ext3d && VfxUltraAssets.loaded && VfxUltraAssets.loaded['ext_h-' + m]) ? VfxUltraAssets.ext3d['h-' + m] : null;
-        const jSpr = (typeof VfxUltraAssets !== 'undefined' && VfxUltraAssets.ext3d && VfxUltraAssets.loaded && VfxUltraAssets.loaded['ext_j-' + m]) ? VfxUltraAssets.ext3d['j-' + m] : null;
-        energyBeam(sx, sy, ax, ay, 12 * sc * tSize, pal.pri, pal.sec, aEnv * 0.84);
-        drawModeArc(sx, sy, ax, ay, 19, aEnv * 0.92);
-        if (jSpr && shootP > 0.75) {
-          const tSz = 230 * sc * tSize;
-          ctx.save();
-          ctx.globalCompositeOperation = 'source-over';
-          ctx.translate(tx, ty);
-          ctx.globalAlpha = aEnv * 0.85;
-          ctx.drawImage(jSpr, -tSz * 0.5, -tSz * 0.5, tSz, tSz);
-          ctx.restore();
+        for (let ch = -1; ch <= 1; ch++) {
+          const links = 12;
+          for (let l = 1; l <= links; l++) {
+            const lf = (l / links) * shootP;
+            const stL = drawCurvedStrike(sx + ch * 42 * u * tArch, sy, tx, ty, lf, ch * 95 * u * tArch, false);
+            draw3DBlade(stL.wx, stL.wy, stL.aim, 34 * sc * tSize, 9 * sc * tSize, aEnv * 0.92);
+          }
+          const stTip = drawCurvedStrike(sx + ch * 42 * u * tArch, sy, tx, ty, shootP, ch * 95 * u * tArch);
+          drawSpr(hSpr, stTip.wx, stTip.wy, 135 * sc * tSize, 185 * sc * tSize, stTip.aim + Math.PI * 0.5, aEnv * 0.98);
         }
-        if (hSpr) {
-          const aSz = 165 * sc * tSize;
-          const aim = Math.atan2(ty - sy, tx - sx) - Math.PI * 0.5;
-          ctx.save();
-          ctx.globalCompositeOperation = 'source-over';
-          ctx.translate(ax, ay);
-          ctx.rotate(aim);
-          ctx.globalAlpha = aEnv * 0.98;
-          ctx.drawImage(hSpr, -aSz * 0.5, -aSz * 0.5, aSz, aSz);
-          ctx.restore();
-        }
-        glowOrb(ax, ay, 95 * sc * tSize, '#ffffff', pal.sec, aEnv * 0.88);
+        if (shootP > 0.70) drawSpr(jSpr, tx, ty, 270 * sc * tSize, 270 * sc * tSize, el * 0.002, aEnv * 0.94);
+        targets.forEach((tg, ti) => {
+          const tf = Math.min(1, p / 0.45);
+          const st = drawCurvedStrike(sx, sy, tg.x, tg.y, tf, (ti % 2 === 0 ? 1 : -1) * 80 * u);
+          drawSpr(hSpr, st.wx, st.wy, 82 * sc * tSize, 118 * sc * tSize, st.aim + Math.PI * 0.5, aEnv);
+          if (tf > 0.72) drawSpr(jSpr, tg.x, tg.y, 115 * sc * tSize, 115 * sc * tSize, ti, aEnv * 0.92);
+        });
       }
 
       // Draw authentic [D]-grade Boss Hull Impact Plume right on the Boss!
@@ -17181,12 +16994,36 @@
       const tx = boss ? boss.x : w * 0.5;
       const ty = boss ? boss.y : h * 0.24;
       const budget = this.getSignatureCombatBudget(tier, mode, boss);
+      // Snapshot all visible bad nodes, Voidbloom rifts, and enemy bossBullets so each skill visually hunts & eliminates them!
+      const targets = [];
+      if (state.particles && state.particles.length > 0) {
+        for (let pi = 0; pi < state.particles.length && targets.length < 24; pi++) {
+          const pt = state.particles[pi];
+          if (pt && (isHazardNode(pt.nodeClass) || pt.isShard)) {
+            targets.push({ x: pt.x, y: pt.y, kind: 'node' });
+          }
+        }
+      }
+      if (state.bossBullets && state.bossBullets.length > 0) {
+        for (let bi = 0; bi < state.bossBullets.length && targets.length < 24; bi++) {
+          const b = state.bossBullets[bi];
+          if (b) targets.push({ x: b.x, y: b.y, kind: 'bullet' });
+        }
+      }
+      if (typeof VoidbloomEngine !== 'undefined' && VoidbloomEngine.nodes && VoidbloomEngine.nodes.length > 0) {
+        for (let vi = 0; vi < VoidbloomEngine.nodes.length && targets.length < 24; vi++) {
+          const vn = VoidbloomEngine.nodes[vi];
+          if (vn) targets.push({ x: vn.x, y: vn.y, kind: 'voidbloom' });
+        }
+      }
       const eff = {
         id: ++this._sigSeq,
         key: k,
         mode,
         tier,
         sx, sy, tx, ty,
+        targets,
+        _clearedAllHazards: false,
         startAt: now,
         durationMs: meta.durationMs,
         ticksTotal: meta.ticks,
@@ -17253,6 +17090,33 @@
               if (Math.hypot(pt.x - eff.tx, pt.y - eff.ty) <= rad || Math.abs(pt.x - eff.tx) <= 130 * u) {
                 this._damageSignatureHazardNode(pt, pi, eff, nodeDmg, sparkCol);
               }
+            }
+          }
+          // On tick 2+, once the 3D projectiles/effects visually reach all targets, eliminate ALL bad nodes, bossBullets & Voidblooms!
+          if (!eff._clearedAllHazards && eff.ticksDone >= Math.min(2, eff.ticksTotal)) {
+            eff._clearedAllHazards = true;
+            if (state.particles && state.particles.length > 0) {
+              for (let pi = state.particles.length - 1; pi >= 0; pi--) {
+                const pt = state.particles[pi];
+                if (!pt || !(isHazardNode(pt.nodeClass) || pt.isShard)) continue;
+                RoundBossEngine._spawnHitSparks(pt.x, pt.y, sparkCol, 10);
+                if (state.bossShockRings && state.bossShockRings.length < 30) {
+                  state.bossShockRings.push({ x: pt.x, y: pt.y, r: 8, maxR: 52, alpha: 0.88, speed: 6.4, color: sparkCol, harmless: true });
+                }
+                state.score += 320;
+                state.particles.splice(pi, 1);
+                this.onEnemyDestroyed();
+              }
+            }
+            if (state.bossBullets && state.bossBullets.length > 0) {
+              for (let bi = 0; bi < state.bossBullets.length; bi++) {
+                const bb = state.bossBullets[bi];
+                if (bb) RoundBossEngine._spawnHitSparks(bb.x, bb.y, sparkCol, 8);
+              }
+              state.bossBullets = [];
+            }
+            if (typeof VoidbloomEngine !== 'undefined' && VoidbloomEngine.destroyAllByNova) {
+              VoidbloomEngine.destroyAllByNova(now);
             }
           }
         }
@@ -33294,6 +33158,32 @@
             if (isHaz && typeof SkillSystem !== 'undefined' && SkillSystem.onEnemyDestroyed) {
               SkillSystem.onEnemyDestroyed();
             }
+            // Show Boss-grade 3D Shatter burst at every eliminated hazard node!
+            if (isHaz && typeof VfxUltraAssets !== 'undefined' && VfxUltraAssets.ext3d) {
+              const qm = fp.mode === 'helix' ? 'helix' : (fp.mode === 'meteor' ? 'meteor' : 'dynamo');
+              const qSpr = VfxUltraAssets.loaded && VfxUltraAssets.loaded['ext_f-' + qm] ? VfxUltraAssets.ext3d['f-' + qm] : null;
+              if (qSpr) {
+                ctx.save();
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.globalAlpha = 0.92;
+                ctx.drawImage(qSpr, pt.x - 56, pt.y - 56, 112, 112);
+                ctx.restore();
+              }
+            }
+          }
+        }
+
+        // Visual 3D Pulse Arcs & Boss-grade Ring Portal on [Q] Flux Pulse
+        if (typeof VfxUltraAssets !== 'undefined' && VfxUltraAssets.ext3d) {
+          const qm = fp.mode === 'helix' ? 'helix' : (fp.mode === 'meteor' ? 'meteor' : 'dynamo');
+          const gSpr = VfxUltraAssets.loaded && VfxUltraAssets.loaded['ext_g-' + qm] ? VfxUltraAssets.ext3d['g-' + qm] : null;
+          if (gSpr && fp.alpha > 0.1) {
+            const pSz = Math.min(w * 0.85, Math.max(140, fp.radius * 0.55));
+            ctx.save();
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.globalAlpha = Math.max(0, Math.min(0.82, fp.alpha * 0.82));
+            ctx.drawImage(gSpr, fp.x - pSz * 0.5, fp.y - pSz * 0.5, pSz, pSz);
+            ctx.restore();
           }
         }
 
