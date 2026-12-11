@@ -11916,8 +11916,8 @@
       };
       const pal = palMap[m];
       const boss = (typeof state !== 'undefined' && state.boss && state.boss.hp > 0 && state.boss.phase === 'fighting') ? state.boss : null;
-      const tx = boss ? boss.x : (eff.tx || w * 0.5);
-      const ty = boss ? boss.y : (eff.ty || h * 0.24);
+      let tx = boss ? boss.x : (eff.tx || w * 0.5);
+      let ty = boss ? boss.y : (eff.ty || h * 0.24);
       const sx = (typeof state !== 'undefined' ? state.catcherX * w : (eff.sx || w * 0.5));
       const sy = (typeof state !== 'undefined' ? state.catcherY * h : (eff.sy || h * 0.82));
       const t = Math.max(1, Math.min(10, eff.tier || 1));
@@ -12058,6 +12058,38 @@
         return { wx, wy, aim: Math.atan2(dydt, dxdt) };
       };
       const targets = Array.isArray(eff.targets) ? eff.targets : [];
+      const hasAnyTarget = Boolean(boss || targets.length > 0);
+      // If no Boss and no hazards exist, sweep dynamically ahead of the ship instead of firing at a fixed point!
+      if (!hasAnyTarget) {
+        tx = sx + Math.sin(p * Math.PI * 2.5) * 160 * u * tArch;
+        ty = Math.max(90, sy - 380 * u * tArch);
+      }
+      const stepTarget = (tg, ti, fSpr) => {
+        if (!tg) return { active: false, tf: 1 };
+        if (!tg.killedAt) {
+          const tf = Math.min(1, p / 0.36);
+          // Crisp rotating Lock-On Target Reticle on live moving bad node/bullet
+          ctx.save();
+          ctx.translate(tg.x, tg.y);
+          ctx.rotate(el * 0.008 + ti);
+          ctx.globalAlpha = aEnv * 0.92;
+          ctx.strokeStyle = pal.sec;
+          ctx.lineWidth = 2.6 * u;
+          ctx.beginPath(); ctx.arc(0, 0, (34 - tf * 10) * sc * tSize, 0, Math.PI * 1.4); ctx.stroke();
+          ctx.strokeStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(0, 0, (24 - tf * 6) * sc * tSize, Math.PI, Math.PI * 2.4); ctx.stroke();
+          ctx.restore();
+          return { active: true, tf };
+        }
+        const age = el - tg.killedAt;
+        if (age >= 0 && age < 420) {
+          const kf = age / 420;
+          const kFade = 1 - kf;
+          if (fSpr) drawSpr(fSpr, tg.x, tg.y, (130 + kf * 65) * sc * tSize, (130 + kf * 65) * sc * tSize, ti + kf * 1.2, aEnv * kFade);
+          glowOrb(tg.x, tg.y, (95 + kf * 75) * sc * tSize, '#ffffff', pal.sec, aEnv * kFade);
+        }
+        return { active: false, tf: 1 };
+      };
 
       if (key === 'F') {
         // [F] DIMENSIONAL GLASS SHATTER ("Reality Break") — 7-Portal 3D Mirror Ring + Curved Shards hunting Boss & All Hazards
@@ -12082,10 +12114,10 @@
         }
         // Visually shatter EVERY bad node & enemy bullet on screen!
         targets.forEach((tg, ti) => {
-          const tf = Math.min(1, p / 0.45);
-          const st = drawCurvedStrike(tx, ty, tg.x, tg.y, tf, (ti % 2 === 0 ? 1 : -1) * 75 * u, true);
+          const ts = stepTarget(tg, ti, fSpr);
+          if (!ts.active) return;
+          const st = drawCurvedStrike(tx, ty, tg.x, tg.y, ts.tf, (ti % 2 === 0 ? 1 : -1) * 75 * u, true);
           draw3DBlade(st.wx, st.wy, st.aim, 54 * sc * tSize, 10 * sc * tSize, aEnv);
-          if (tf > 0.72) drawSpr(fSpr, tg.x, tg.y, 130 * sc * tSize, 130 * sc * tSize, ti * 0.7, aEnv * (1 - burstP * 0.5));
         });
         glowOrb(tx, ty, 195 * sc * tSize, '#ffffff', pal.sec, aEnv * 0.94);
       } else if (key === 'G') {
@@ -12120,11 +12152,11 @@
         }
         // Extra Sacred Blades impaling EVERY bad node & enemy bullet on screen!
         targets.forEach((tg, ti) => {
+          const ts = stepTarget(tg, ti, fSpr);
+          if (!ts.active) return;
           const gs = gateSpecs[ti % gateSpecs.length];
-          const tf = Math.min(1, p / 0.45);
-          const st = drawCurvedStrike(gs.gx, gs.gy, tg.x, tg.y, tf, (ti % 2 === 0 ? 1 : -1) * 70 * u);
+          const st = drawCurvedStrike(gs.gx, gs.gy, tg.x, tg.y, ts.tf, (ti % 2 === 0 ? 1 : -1) * 70 * u);
           draw3DBlade(st.wx, st.wy, st.aim, 64 * sc * tSize, 12 * sc * tSize, aEnv);
-          if (tf > 0.72) drawSpr(fSpr, tg.x, tg.y, 115 * sc * tSize, 115 * sc * tSize, ti, aEnv * 0.9);
         });
         glowOrb(tx, ty, 220 * sc * tSize, '#ffffff', pal.sec, aEnv * 0.95);
       } else if (key === 'H') {
@@ -12148,12 +12180,13 @@
           }
         }
         // Dedicated Orbital Rod Drop onto EVERY bad node & enemy bullet on screen!
+        const fSprH = getExtSpr('f-' + m);
         targets.forEach((tg, ti) => {
-          const tf = Math.min(1, p / 0.44);
-          const ry = (tg.y - 180 * u) + (180 * u) * tf;
+          const ts = stepTarget(tg, ti, fSprH);
+          if (!ts.active) return;
+          const ry = (tg.y - 180 * u) + (180 * u) * ts.tf;
           drawSpr(gSpr, tg.x, tg.y - 180 * u, 90 * sc * tSize, 52 * sc * tSize, 0, aEnv * 0.9);
           drawSpr(hSpr, tg.x, ry - 20 * sc, 96 * sc * tSize, 138 * sc * tSize, 0, aEnv);
-          if (tf > 0.72) glowOrb(tg.x, tg.y, 95 * sc * tSize, '#ffffff', pal.sec, aEnv * 0.9);
         });
       } else if (key === 'J') {
         // [J] 3D MONOLITH CRUSH ("Tesseract Prison") — 5-Cube 3D Hypercube Formation + Mini Tesseract Cages on All Hazards
@@ -12172,11 +12205,12 @@
           draw3DBlade(st.wx, st.wy, st.aim, 58 * sc * tSize, 11 * sc * tSize, aEnv * 0.85);
         }
         // Snap a 3D Tesseract Cage shut around EVERY bad node & enemy bullet!
+        const fSprJ = getExtSpr('f-' + m);
         targets.forEach((tg, ti) => {
-          const tf = Math.min(1, p / 0.45);
-          const cSz = (165 - tf * 85) * sc * tSize;
-          drawSpr(jSpr, tg.x, tg.y, cSz, cSz, tf * 1.4 + ti, aEnv * 0.95);
-          if (tf > 0.72) glowOrb(tg.x, tg.y, 88 * sc * tSize, '#ffffff', pal.sec, aEnv * 0.9);
+          const ts = stepTarget(tg, ti, fSprJ);
+          if (!ts.active) return;
+          const cSz = (165 - ts.tf * 85) * sc * tSize;
+          drawSpr(jSpr, tg.x, tg.y, cSz, cSz, ts.tf * 1.4 + ti, aEnv * 0.95);
         });
         if (clamp > 0.75) glowOrb(tx, ty, 190 * sc * tSize, '#ffffff', pal.sec, aEnv * 0.95);
       } else if (key === 'K') {
@@ -12195,10 +12229,12 @@
           const st = drawCurvedStrike(sx, sy - 20 * u, tx, ty, bf, (b - 2.5) * 75 * u * tArch);
           draw3DBlade(st.wx, st.wy, st.aim, 68 * sc * tSize, 12 * sc * tSize, aEnv);
         }
+        const fSprK = getExtSpr('f-' + m);
         targets.forEach((tg, ti) => {
-          const tf = Math.min(1, p / 0.45);
-          drawSpr(kSpr, tg.x, tg.y, 130 * sc * tSize * (1 - tf * 0.35), 130 * sc * tSize * (1 - tf * 0.35), el * 0.003 + ti, aEnv * 0.94);
-          const st = drawCurvedStrike(tx, ty, tg.x, tg.y, tf, (ti % 2 === 0 ? 1 : -1) * 60 * u);
+          const ts = stepTarget(tg, ti, fSprK);
+          if (!ts.active) return;
+          drawSpr(kSpr, tg.x, tg.y, 130 * sc * tSize * (1 - ts.tf * 0.35), 130 * sc * tSize * (1 - ts.tf * 0.35), el * 0.003 + ti, aEnv * 0.94);
+          const st = drawCurvedStrike(tx, ty, tg.x, tg.y, ts.tf, (ti % 2 === 0 ? 1 : -1) * 60 * u);
           draw3DBlade(st.wx, st.wy, st.aim, 54 * sc * tSize, 10 * sc * tSize, aEnv);
         });
         if (implode > 0.15) glowOrb(tx, ty, (110 + implode * 220) * sc * tSize, '#ffffff', pal.sec, aEnv * 0.98);
@@ -12221,12 +12257,13 @@
             draw3DBlade(st.wx, st.wy, st.aim, 72 * sc * tSize, 12 * sc * tSize, aEnv);
           }
         }
+        const fSprC = getExtSpr('f-' + m);
         targets.forEach((tg, ti) => {
+          const ts = stepTarget(tg, ti, fSprC);
+          if (!ts.active) return;
           const src = pts[ti % pts.length];
-          const tf = Math.min(1, p / 0.45);
-          const st = drawCurvedStrike(src.ex, src.ey, tg.x, tg.y, tf, (ti % 2 === 0 ? 1 : -1) * 55 * u);
+          const st = drawCurvedStrike(src.ex, src.ey, tg.x, tg.y, ts.tf, (ti % 2 === 0 ? 1 : -1) * 55 * u);
           draw3DBlade(st.wx, st.wy, st.aim, 58 * sc * tSize, 10 * sc * tSize, aEnv);
-          if (tf > 0.72) glowOrb(tg.x, tg.y, 90 * sc * tSize, '#ffffff', pal.sec, aEnv * 0.9);
         });
       } else if (key === 'V') {
         // [V] FLOATING GAUSS ACCELERATOR ("Orbital Rail-Coils") — 9 3D Gauss Ring Gates + 3D Kinetic Rods chaining through All Hazards
@@ -12245,11 +12282,12 @@
           const st = drawCurvedStrike(sx, sy - 20 * u, tx, ty, rf, 55 * u * tArch);
           drawSpr(hSpr, st.wx, st.wy, 110 * sc * tSize, 165 * sc * tSize, st.aim + Math.PI * 0.5, aEnv * 0.98);
         }
+        const fSprV = getExtSpr('f-' + m);
         targets.forEach((tg, ti) => {
-          const tf = Math.min(1, p / 0.45);
-          const st = drawCurvedStrike(sx, sy - 20 * u, tg.x, tg.y, tf, (ti % 2 === 0 ? 1 : -1) * 75 * u);
+          const ts = stepTarget(tg, ti, fSprV);
+          if (!ts.active) return;
+          const st = drawCurvedStrike(sx, sy - 20 * u, tg.x, tg.y, ts.tf, (ti % 2 === 0 ? 1 : -1) * 75 * u);
           drawSpr(hSpr, st.wx, st.wy, 85 * sc * tSize, 125 * sc * tSize, st.aim + Math.PI * 0.5, aEnv);
-          if (tf > 0.72) glowOrb(tg.x, tg.y, 92 * sc * tSize, '#ffffff', pal.sec, aEnv * 0.9);
         });
       } else if (key === 'B') {
         // [B] COSMIC BEAST SUMMON ("Leviathan / Dragon / Pegasus Bite") — 7 Diving 3D Beasts hunting All Hazards + Colossal Boss Chomp
@@ -12271,10 +12309,10 @@
         if (chomp > 0.7) drawSpr(fSpr, tx, ty, 240 * sc * tSize, 240 * sc * tSize, el * 0.002, aEnv * 0.92);
         // Dedicated 3D Beast diving through EVERY bad node & enemy bullet!
         targets.forEach((tg, ti) => {
-          const tf = Math.min(1, p / 0.45);
-          const st = drawCurvedStrike(sx, sy, tg.x, tg.y, tf, (ti % 2 === 0 ? 1 : -1) * 90 * u);
+          const ts = stepTarget(tg, ti, fSpr);
+          if (!ts.active) return;
+          const st = drawCurvedStrike(sx, sy, tg.x, tg.y, ts.tf, (ti % 2 === 0 ? 1 : -1) * 90 * u);
           drawSpr(bSpr, st.wx, st.wy, 105 * sc * tSize, 105 * sc * tSize, st.aim + Math.PI * 0.5, aEnv);
-          if (tf > 0.72) glowOrb(tg.x, tg.y, 92 * sc * tSize, '#ffffff', pal.sec, aEnv * 0.9);
         });
       } else if (key === 'N') {
         // [N] RHYTHMIC CYBER-GRID SLICER ("3-Cut Execution") — 3 Sweeping Curved 3D Crescent Blade Waves + Shatter Bursts on All Hazards
@@ -12295,10 +12333,10 @@
         });
         if (p > 0.48) drawSpr(fSpr, tx, ty, 330 * sc * tSize, 330 * sc * tSize, el * 0.002, aEnv * 0.98);
         targets.forEach((tg, ti) => {
-          const tf = Math.min(1, p / 0.45);
-          const st = drawCurvedStrike(tx, ty, tg.x, tg.y, tf, (ti % 2 === 0 ? 1 : -1) * 70 * u);
+          const ts = stepTarget(tg, ti, fSpr);
+          if (!ts.active) return;
+          const st = drawCurvedStrike(tx, ty, tg.x, tg.y, ts.tf, (ti % 2 === 0 ? 1 : -1) * 70 * u);
           draw3DBlade(st.wx, st.wy, st.aim, 62 * sc * tSize, 11 * sc * tSize, aEnv);
-          if (tf > 0.72) drawSpr(fSpr, tg.x, tg.y, 130 * sc * tSize, 130 * sc * tSize, ti * 0.8, aEnv * 0.94);
         });
       } else if (key === 'M') {
         // [M] COSMIC CHAIN & ANCHOR UPPERCUT ("Gravity Tether") — Curving 3D Chains + 3D Anchors hooking Boss & All Hazards into Tesseract
@@ -12316,11 +12354,12 @@
           drawSpr(hSpr, stTip.wx, stTip.wy, 135 * sc * tSize, 185 * sc * tSize, stTip.aim + Math.PI * 0.5, aEnv * 0.98);
         }
         if (shootP > 0.70) drawSpr(jSpr, tx, ty, 270 * sc * tSize, 270 * sc * tSize, el * 0.002, aEnv * 0.94);
+        const fSprM = getExtSpr('f-' + m);
         targets.forEach((tg, ti) => {
-          const tf = Math.min(1, p / 0.45);
-          const st = drawCurvedStrike(sx, sy, tg.x, tg.y, tf, (ti % 2 === 0 ? 1 : -1) * 80 * u);
+          const ts = stepTarget(tg, ti, fSprM);
+          if (!ts.active) return;
+          const st = drawCurvedStrike(sx, sy, tg.x, tg.y, ts.tf, (ti % 2 === 0 ? 1 : -1) * 80 * u);
           drawSpr(hSpr, st.wx, st.wy, 82 * sc * tSize, 118 * sc * tSize, st.aim + Math.PI * 0.5, aEnv);
-          if (tf > 0.72) drawSpr(jSpr, tg.x, tg.y, 115 * sc * tSize, 115 * sc * tSize, ti, aEnv * 0.92);
         });
       }
 
@@ -16991,37 +17030,38 @@
       const sx = (state.catcherX || 0.5) * w;
       const sy = (state.catcherY || 0.82) * h;
       const boss = (state.boss && state.boss.hp > 0 && state.boss.phase === 'fighting') ? state.boss : null;
-      const tx = boss ? boss.x : w * 0.5;
-      const ty = boss ? boss.y : h * 0.24;
-      const budget = this.getSignatureCombatBudget(tier, mode, boss);
-      // Snapshot all visible bad nodes, Voidbloom rifts, and enemy bossBullets so each skill visually hunts & eliminates them!
+      // Snapshot live references to bad nodes, Voidblooms, and bossBullets so projectiles track moving targets pixel-for-pixel!
       const targets = [];
       if (state.particles && state.particles.length > 0) {
         for (let pi = 0; pi < state.particles.length && targets.length < 24; pi++) {
           const pt = state.particles[pi];
           if (pt && (isHazardNode(pt.nodeClass) || pt.isShard)) {
-            targets.push({ x: pt.x, y: pt.y, kind: 'node' });
+            targets.push({ ref: pt, x: pt.x, y: pt.y, kind: 'node', killedAt: null });
           }
         }
       }
       if (state.bossBullets && state.bossBullets.length > 0) {
         for (let bi = 0; bi < state.bossBullets.length && targets.length < 24; bi++) {
           const b = state.bossBullets[bi];
-          if (b) targets.push({ x: b.x, y: b.y, kind: 'bullet' });
+          if (b) targets.push({ ref: b, x: b.x, y: b.y, kind: 'bullet', killedAt: null });
         }
       }
       if (typeof VoidbloomEngine !== 'undefined' && VoidbloomEngine.nodes && VoidbloomEngine.nodes.length > 0) {
         for (let vi = 0; vi < VoidbloomEngine.nodes.length && targets.length < 24; vi++) {
           const vn = VoidbloomEngine.nodes[vi];
-          if (vn) targets.push({ x: vn.x, y: vn.y, kind: 'voidbloom' });
+          if (vn) targets.push({ ref: vn, x: vn.x, y: vn.y, kind: 'voidbloom', killedAt: null });
         }
       }
+      const tx = boss ? boss.x : (targets.length > 0 ? targets[0].x : sx);
+      const ty = boss ? boss.y : (targets.length > 0 ? targets[0].y : Math.max(90, sy - 420 * (h / 800)));
+      const budget = this.getSignatureCombatBudget(tier, mode, boss);
       const eff = {
         id: ++this._sigSeq,
         key: k,
         mode,
         tier,
         sx, sy, tx, ty,
+        hasTarget: Boolean(boss || targets.length > 0),
         targets,
         _clearedAllHazards: false,
         startAt: now,
@@ -17058,9 +17098,26 @@
           continue;
         }
         const boss = (state.boss && state.boss.hp > 0 && state.boss.phase === 'fighting') ? state.boss : null;
-        if (boss) { eff.tx = boss.x; eff.ty = boss.y; }
         eff.sx = (state.catcherX || 0.5) * w;
         eff.sy = (state.catcherY || 0.82) * h;
+        // Track live moving bad nodes / bullets pixel-for-pixel until impact!
+        if (Array.isArray(eff.targets)) {
+          for (let ti = 0; ti < eff.targets.length; ti++) {
+            const tg = eff.targets[ti];
+            if (tg && !tg.killedAt && tg.ref && Number.isFinite(tg.ref.x) && Number.isFinite(tg.ref.y)) {
+              tg.x = tg.ref.x;
+              tg.y = tg.ref.y;
+            }
+          }
+        }
+        if (boss) {
+          eff.tx = boss.x; eff.ty = boss.y; eff.hasTarget = true;
+        } else if (eff.targets && eff.targets.length > 0) {
+          eff.tx = eff.targets[0].x; eff.ty = eff.targets[0].y; eff.hasTarget = true;
+        } else {
+          // No enemy: sweep forward along player's live ship lane instead of firing at a fixed point!
+          eff.tx = eff.sx; eff.ty = Math.max(80, eff.sy - 420 * u); eff.hasTarget = false;
+        }
         const targetTicks = Math.min(eff.ticksTotal, Math.floor((el / eff.durationMs) * eff.ticksTotal) + 1);
         while (eff.ticksDone < targetTicks) {
           eff.ticksDone++;
@@ -17092,16 +17149,21 @@
               }
             }
           }
-          // On tick 2+, once the 3D projectiles/effects visually reach all targets, eliminate ALL bad nodes, bossBullets & Voidblooms!
-          if (!eff._clearedAllHazards && eff.ticksDone >= Math.min(2, eff.ticksTotal)) {
+          // Synchronize exact detonation at p >= 0.36 (right when 3D projectiles visually strike live targets!)
+          if (!eff._clearedAllHazards && (el / eff.durationMs) >= 0.36) {
             eff._clearedAllHazards = true;
+            if (Array.isArray(eff.targets)) {
+              for (let ti = 0; ti < eff.targets.length; ti++) {
+                if (eff.targets[ti] && !eff.targets[ti].killedAt) eff.targets[ti].killedAt = el;
+              }
+            }
             if (state.particles && state.particles.length > 0) {
               for (let pi = state.particles.length - 1; pi >= 0; pi--) {
                 const pt = state.particles[pi];
                 if (!pt || !(isHazardNode(pt.nodeClass) || pt.isShard)) continue;
-                RoundBossEngine._spawnHitSparks(pt.x, pt.y, sparkCol, 10);
+                RoundBossEngine._spawnHitSparks(pt.x, pt.y, sparkCol, 12);
                 if (state.bossShockRings && state.bossShockRings.length < 30) {
-                  state.bossShockRings.push({ x: pt.x, y: pt.y, r: 8, maxR: 52, alpha: 0.88, speed: 6.4, color: sparkCol, harmless: true });
+                  state.bossShockRings.push({ x: pt.x, y: pt.y, r: 8, maxR: 58, alpha: 0.92, speed: 6.6, color: sparkCol, harmless: true });
                 }
                 state.score += 320;
                 state.particles.splice(pi, 1);
@@ -17111,7 +17173,7 @@
             if (state.bossBullets && state.bossBullets.length > 0) {
               for (let bi = 0; bi < state.bossBullets.length; bi++) {
                 const bb = state.bossBullets[bi];
-                if (bb) RoundBossEngine._spawnHitSparks(bb.x, bb.y, sparkCol, 8);
+                if (bb) RoundBossEngine._spawnHitSparks(bb.x, bb.y, sparkCol, 10);
               }
               state.bossBullets = [];
             }
